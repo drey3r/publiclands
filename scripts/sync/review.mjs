@@ -1,5 +1,5 @@
 // "What the records show" (Finding): one export/review/<PRC>.json per lease read from the Commission's records
-// (wetsand export schema: review/*.json v1). Read from REVIEW_DIR, else RESEARCH_DIR/review, else data/review
+// (research export schema: review/*.json v1). Read from REVIEW_DIR, else RESEARCH_DIR/review, else data/review
 // (committed). Every file is checked; a file that doesn't match the schema stops the build with its name and the problem.
 import fs from "node:fs";
 import path from "node:path";
@@ -7,7 +7,7 @@ import path from "node:path";
 const isStr = (v) => typeof v === "string";
 const strOrNull = (v) => v === null || v === undefined || typeof v === "string";
 function check(f, file) {
-  const bad = (msg) => { throw new Error(`review: ${file}: ${msg} (expected wetsand export review/*.json schemaVersion 1; see its SCHEMA.md)`); };
+  const bad = (msg) => { throw new Error(`review: ${file}: ${msg} (expected research export review/*.json schemaVersion 1; see its SCHEMA.md)`); };
   if (f?.schemaVersion !== 1) bad(`schemaVersion is ${JSON.stringify(f?.schemaVersion)}, not 1`);
   if (!isStr(f.prc) || !f.prc) bad("prc missing");
   if (!f.finding || !isStr(f.finding.kind) || !isStr(f.finding.value) || !isStr(f.finding.summary)) bad("finding.kind/value/summary must be text");

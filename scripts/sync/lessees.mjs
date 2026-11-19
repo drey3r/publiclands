@@ -1,7 +1,7 @@
-// Copies the lessee names from the research export (wetsand `leases.public.json`, schema v3+) into
+// Copies the lessee names from the research export (`leases.public.json`, schema v3+) into
 // data/lessees.json, the committed snapshot the map builds from. Run by hand when the export changes:
 //
-//   npm run sync:lessees                 # reads RESEARCH_DIR, else ../../wetsand/export
+//   RESEARCH_DIR=<export folder> npm run sync:lessees
 //   node scripts/sync/lessees.mjs <path to leases.public.json>
 //
 // Only organizations are copied. The export withholds the names of private individuals and trusts
@@ -11,9 +11,8 @@ import fs from "node:fs";
 import path from "node:path";
 
 const root = path.resolve(import.meta.dirname, "../..");
-const src = process.argv[2]
-  ? path.resolve(process.argv[2])
-  : path.resolve(root, process.env.RESEARCH_DIR ?? "../../wetsand/export", "leases.public.json");
+if (!process.argv[2] && !process.env.RESEARCH_DIR) throw new Error("sync:lessees: set RESEARCH_DIR to the research export folder, or pass the path to leases.public.json");
+const src = process.argv[2] ? path.resolve(process.argv[2]) : path.resolve(root, process.env.RESEARCH_DIR, "leases.public.json");
 const exp = JSON.parse(fs.readFileSync(src, "utf8"));
 if (!(exp.schemaVersion >= 3)) throw new Error(`${src}: schemaVersion ${exp.schemaVersion}; the lessee field needs 3 or later`);
 
