@@ -8,7 +8,7 @@ import { pageUrl, type Review } from "@/lib/review";
 import type { SourcedRecord } from "@/lib/records-merge";
 import type { DataMeta, FullLease, Inferred, KindKey } from "@/lib/types";
 import { Cite, H3, Mark, Note, Rows } from "./parts";
-import { fmtDate, section, type FileEvent, type LeaseFile } from "./model";
+import { fmtDate, section, type Block, type FileEvent, type LeaseFile } from "./model";
 
 const iconKind = (l: FullLease): KindKey | null => {
   const k = l.derived.categoryKey, t = l.derived.typeKey;
@@ -31,6 +31,70 @@ export function actionOf(title: string): { label: string; key: boolean } | null 
 
 const itemOf = (r: { item?: string | number | null; pages?: string | number | null }) =>
   [r.item != null && r.item !== "" ? `Item ${r.item}` : null, r.pages != null && r.pages !== "" ? `pages ${r.pages}` : null].filter(Boolean).join(" · ");
+
+/** Commission records as timeline events: an action named in the item's title is a key event; the rest wait behind the control. */
+export function recordEvents(records: SourcedRecord[]): FileEvent[] {
+  return records.filter((r) => r.date).map((r) => {
+    const a = actionOf(r.title);
+    return { date: r.date!.slice(0, 10), kind: a ? "action" : "record", key: !!a?.key, label: a?.label ?? "Commission item", what: [r.title], links: [{ label: itemOf(r) || "Open the record", url: r.url }], mark: "source", more: { href: "#commission", label: "All records" } } as FileEvent;
+  });
+}
+/** The dated quotes of "What the records show" as timeline events. */
+export function reviewEvents(review: Review | null): FileEvent[] {
+  return (review?.evidence ?? []).filter((e) => e.date).map((e) => ({
+    date: e.date!.slice(0, 10), kind: "status", key: true, label: "Record read for status", what: [`${review!.finding.kind}: ${review!.finding.value}`],
+    quotes: [{ text: e.quote, source: { label: e.label, url: e.url, page: e.page } }], links: e.url ? [{ label: e.label, url: e.url }] : [], mark: "finding", more: { href: "#records-show", label: "Status and evidence" },
+  }));
+}
+/** "What the records show": the finding, its summary, and each quote with its page. */
+export function reviewBlock(review: Review): Block {
+  return (q) => (
+  <div id="records-show" className="scroll-mt-28">
+    <H3>{review.heading}<Mark kind="finding" text title="Finding: what this project read in the Commission's records, with each quote and its page" /></H3>
+    <p className="text-[12.5px] text-ink-faint">{review.finding.kind}</p>
+    <p className="text-[18px] font-semibold leading-snug text-ink">{review.finding.value}</p>
+    <p className="mt-1.5 text-[14.5px] leading-relaxed text-ink">{review.finding.summary}</p>
+    {review.whatWasThere && <p className="mt-2 text-[13.5px] text-ink-soft"><b className="text-ink">What was there:</b> {review.whatWasThere}</p>}
+    {review.evidence.map((e, i) => <div key={i}>{q.block(e.quote, { label: e.label, url: e.url, page: e.page })}</div>)}
+    {(review.method || review.readOn) && <Note>{review.method}{review.readOn ? ` Read ${fmtDate(review.readOn)}.` : ""}</Note>}
+  </div>
+);
+}
+
+/** Commission staff reports and meeting items for a lease (Source data), newest first. */
+export function recordsBlock(records: SourcedRecord[], hint: { minuteItem: string | null; lastApproval: string | null } | null): Block {
+  return () => (
+    <div id="commission" className="scroll-mt-28">
+      <H3>Commission records<Mark kind="source" text title="Source data: State Lands Commission staff reports and meeting items" /></H3>
+      {records.length ? (
+        <>
+          <ol className="divide-y divide-line rounded-xl border border-line bg-paper">
+            {records.map((r) => (
+              <li key={r.url} className="grid gap-x-3 px-3 py-2 text-[13px] sm:grid-cols-[100px_1fr]">
+                <span className="tabular-nums text-ink-faint">{fmtDate(r.date) ?? "Undated"}</span>
+                <span className="min-w-0">
+                  <a href={r.url} target="_blank" rel="noopener" className="font-medium text-water underline decoration-water/40 underline-offset-2">{r.title} ↗</a>
+                  <span className="block text-[11.5px] text-ink-faint">{itemOf(r)}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+          <Note>Staff reports and meeting items for this lease, newest first.</Note>
+        </>
+      ) : (
+        <div className="rounded-xl border border-line bg-paper p-3.5 text-[13px] text-ink-soft">
+          <p className="text-ink">No Commission records linked here yet.</p>
+          {hint && (
+            <p className="mt-1">
+              The layer points to Commission minute item {hint.minuteItem ?? "(none listed)"}
+              {hint.lastApproval ? ` from ${fmtDate(hint.lastApproval)}` : ""}. Useful next records: the original lease file, the staff report for that meeting, and any removal or abandonment conditions.
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function baseFile(l: FullLease, meta: DataMeta, { review, records, near }: { review: Review | null; records: SourcedRecord[]; near: { o: FullLease; d: number }[] }): LeaseFile {
   const cs = l.caseStudy;
@@ -76,16 +140,8 @@ export function baseFile(l: FullLease, meta: DataMeta, { review, records, near }
     const past = l.facts.expiration.slice(0, 10) < today;
     events.push({ date: l.facts.expiration.slice(0, 10), kind: "deadline", key: true, label: past ? "Term expired" : "Term expires", what: [`The lease record gives this expiration date.${past ? " The record is still in the active layer." : ""}`], mark: "source", more: { href: "#layer-facts", label: "Facts from the lease record" } });
   }
-  for (const r of records) {
-    if (!r.date) continue;
-    const a = actionOf(r.title);
-    events.push({ date: r.date.slice(0, 10), kind: a ? "action" : "record", key: !!a?.key, label: a?.label ?? "Commission item", what: [r.title], links: [{ label: itemOf(r) || "Open the record", url: r.url }], mark: "source", more: { href: "#commission", label: "All records" } });
-  }
   for (const m of cs?.milestones ?? []) events.push({ date: m.date, kind: "status", key: true, label: m.event.length > 46 ? `${m.event.slice(0, 44).replace(/\s+\S*$/, "")}…` : m.event, what: [m.event, ...(m.source ? [`Source: ${m.source}`] : [])], mark: "finding", more: { href: "#case-study", label: "Case study" } });
-  for (const e of review?.evidence ?? []) {
-    if (!e.date) continue;
-    events.push({ date: e.date.slice(0, 10), kind: "status", key: true, label: "Record read for status", what: [`${review!.finding.kind}: ${review!.finding.value}`], quotes: [{ text: e.quote, source: { label: e.label, url: e.url, page: e.page } }], links: e.url ? [{ label: e.label, url: e.url }] : [], mark: "finding", more: { href: "#records-show", label: "Status and evidence" } });
-  }
+  events.push(...recordEvents(records), ...reviewEvents(review));
 
   const file: LeaseFile = {
     prc: l.prc, title: cs?.title ?? l.name, place: l.facts.location, badges,
@@ -162,18 +218,7 @@ export function baseFile(l: FullLease, meta: DataMeta, { review, records, near }
     s.mark = cs || review ? "finding" : "estimate";
     s.summary = review ? review.finding.value : cs ? (l.completed ? "Case study: completed" : "Case study") : `Candidate for review: the lease record says “${l.derived.stateText}”`;
     s.count = (review?.evidence.length ?? 0) + (cs?.sources.length ?? 0) + (l.derived.firstTarget ? 1 : 0);
-    if (review)
-      s.blocks.push((q) => (
-        <div id="records-show" className="scroll-mt-28">
-          <H3>{review.heading}<Mark kind="finding" text title="Finding: what this project read in the Commission's records, with each quote and its page" /></H3>
-          <p className="text-[12.5px] text-ink-faint">{review.finding.kind}</p>
-          <p className="text-[18px] font-semibold leading-snug text-ink">{review.finding.value}</p>
-          <p className="mt-1.5 text-[14.5px] leading-relaxed text-ink">{review.finding.summary}</p>
-          {review.whatWasThere && <p className="mt-2 text-[13.5px] text-ink-soft"><b className="text-ink">What was there:</b> {review.whatWasThere}</p>}
-          {review.evidence.map((e, i) => <div key={i}>{q.block(e.quote, { label: e.label, url: e.url, page: e.page })}</div>)}
-          {(review.method || review.readOn) && <Note>{review.method}{review.readOn ? ` Read ${fmtDate(review.readOn)}.` : ""}</Note>}
-        </div>
-      ));
+    if (review) s.blocks.push(reviewBlock(review));
     if (cs)
       s.blocks.push(() => (
         <div id="case-study" className="scroll-mt-28">
@@ -278,35 +323,7 @@ export function baseFile(l: FullLease, meta: DataMeta, { review, records, near }
     ? `${records.length} Commission record${records.length === 1 ? "" : "s"}${records[0].date ? `, newest ${fmtDate(records[0].date)}` : ""}`
     : cs?.sources.length ? `${cs.sources.length} source${cs.sources.length === 1 ? "" : "s"} for the case study` : "No documents gathered for this site yet";
   rs.mark = "source";
-  rs.blocks.push(() => (
-    <div id="commission" className="scroll-mt-28">
-      <H3>Commission records<Mark kind="source" text title="Source data: State Lands Commission staff reports and meeting items" /></H3>
-      {records.length ? (
-        <>
-          <ol className="divide-y divide-line rounded-xl border border-line bg-paper">
-            {records.map((r) => (
-              <li key={r.url} className="grid gap-x-3 px-3 py-2 text-[13px] sm:grid-cols-[100px_1fr]">
-                <span className="tabular-nums text-ink-faint">{fmtDate(r.date) ?? "Undated"}</span>
-                <span className="min-w-0">
-                  <a href={r.url} target="_blank" rel="noopener" className="font-medium text-water underline decoration-water/40 underline-offset-2">{r.title} ↗</a>
-                  <span className="block text-[11.5px] text-ink-faint">{itemOf(r)}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
-          <Note>Staff reports and meeting items for this lease, newest first.</Note>
-        </>
-      ) : (
-        <div className="rounded-xl border border-line bg-paper p-3.5 text-[13px] text-ink-soft">
-          <p className="text-ink">No Commission records linked here yet.</p>
-          <p className="mt-1">
-            The layer points to Commission minute item {l.facts.minuteItem ?? "(none listed)"}
-            {l.facts.lastSlcApproval ? ` from ${fmtDate(l.facts.lastSlcApproval)}` : ""}. Useful next records: the original lease file, the staff report for that meeting, and any removal or abandonment conditions.
-          </p>
-        </div>
-      )}
-    </div>
-  ));
+  rs.blocks.push(recordsBlock(records, { minuteItem: l.facts.minuteItem, lastApproval: l.facts.lastSlcApproval }));
   if (docs.length && !records.length)
     rs.blocks.push(() => (
       <div>
