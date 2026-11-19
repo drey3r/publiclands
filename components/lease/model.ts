@@ -113,7 +113,8 @@ export function mergeEvents(list: FileEvent[]): FileEvent[] {
     for (const w of e.what) if (!have.what.some((x) => norm(x) === norm(w))) have.what.push(w);
     for (const q of e.quotes ?? []) if (!have.quotes!.some((x) => sameQuote(x.text, q.text))) have.quotes!.push(q);
     for (const s of e.links ?? []) if (s.url && !have.links!.some((x) => x.url && urlKey(x.url) === urlKey(s.url!) && (x.page ?? null) === (s.page ?? null))) have.links!.push(s);
-    if (KIND_RANK.indexOf(e.kind) < KIND_RANK.indexOf(have.kind)) { have.kind = e.kind; have.label = e.label; }
+    // The event is named for its key entry; among equals, for the weightier kind.
+    if ((e.key && !have.key) || (e.key === have.key && KIND_RANK.indexOf(e.kind) < KIND_RANK.indexOf(have.kind))) { have.kind = e.kind; have.label = e.label; }
     if (MARK_RANK.indexOf(e.mark) < MARK_RANK.indexOf(have.mark)) have.mark = e.mark;
     have.key ||= e.key;
     have.more ??= e.more;

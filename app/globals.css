@@ -198,7 +198,8 @@ a.lf-fact:hover .lf-fact-go { color: var(--ink); }
 #lf-summary .lf-mark { margin-left: 1px; }
 .lf-list-today { padding: 4px 0 0 2px; }
 .lf-dot-passed { background: var(--paper); border-color: var(--water); border-width: 2px; }
-.lf-dot-unchecked { border-style: dashed; }
+.lf-dot-unchecked { outline: 1.5px dashed var(--ink-soft); outline-offset: 2px; }
+.lf-dot-unchecked:focus-visible { outline: 2px solid var(--water); }
 .lf-hint .lf-dot { position: static; display: inline-block; transform: none; width: 11px; height: 11px; vertical-align: -1px; margin-right: 4px; cursor: default; }
 .lf-label b em { font-style: normal; font-weight: 500; color: var(--water); }
 .lf-part-out { border-top-color: var(--clay); }
