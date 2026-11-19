@@ -195,3 +195,5 @@ a.lf-fact:hover .lf-fact-go { color: var(--ink); }
 }
 @media (max-width: 719px) { .lf-fact-wide { display: none; } }
 .lf-stage { border-bottom: 1px solid var(--line); }
+#lf-summary .lf-mark { margin-left: 1px; }
+.lf-list-today { padding: 4px 0 0 2px; }

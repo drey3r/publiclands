@@ -27,11 +27,11 @@ export function FileShell({ file }: { file: LeaseFile }) {
 
   return (
     <div className="lf min-h-screen bg-cream">
-      <header className="sticky top-0 z-30 flex items-center gap-2 whitespace-nowrap border-b border-line bg-cream/95 px-3 py-2.5 backdrop-blur sm:gap-3 sm:px-4">
+      <header className="sticky top-0 z-30 flex items-center gap-2 overflow-x-auto whitespace-nowrap border-b border-line bg-cream/95 px-3 py-2.5 backdrop-blur sm:gap-3 sm:px-4">
         <Link href={file.backHref} className="rounded-full border border-line bg-paper px-3 py-1.5 text-[13px] font-medium text-ink hover:border-ink-soft">← <span className="sm:hidden">Map</span><span className="hidden sm:inline">Back to map</span></Link>
         {file.flyHref && <Link href={file.flyHref} className="rounded-full bg-ink px-3 py-1.5 text-[13px] font-semibold text-paper hover:bg-ink-soft">Fly in</Link>}
         <a href={ABOUT_URL} className="hidden text-[13px] font-medium text-ink-soft underline-offset-2 hover:text-ink hover:underline sm:inline">About</a>
-        {BACK_URL && <a href={BACK_URL} className="truncate text-[13px] font-medium text-ink-soft underline-offset-2 hover:text-ink hover:underline">{BACK_LABEL}</a>}
+        {BACK_URL && <a href={BACK_URL} className="shrink-0 text-[13px] font-medium text-ink-soft underline-offset-2 hover:text-ink hover:underline">{BACK_LABEL}</a>}
         <span className="ml-auto flex items-center gap-2">
           {file.fixture && <FixtureBadge />}
           <ShareButton path={`/lease/${encodeURIComponent(file.prc)}`} title={`PRC ${file.prc} · ${file.title}`} />
@@ -63,8 +63,7 @@ export function FileShell({ file }: { file: LeaseFile }) {
                 {file.summary.map((s, i) => (
                   <p key={i} className="text-[15px] leading-relaxed text-ink">
                     {s.lead && <span className="text-ink-faint">{s.lead} </span>}
-                    {s.text}
-                    <Mark kind={s.mark} />
+                    {s.text}{"\u00A0"}<Mark kind={s.mark} />
                   </p>
                 ))}
               </div>

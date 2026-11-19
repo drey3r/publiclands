@@ -547,6 +547,64 @@ for (const v of [{ width: 1280, height: 720 }, { width: 1440, height: 900 }, { w
   }, v);
 }
 
+// ---------------------------------------------------------------- the lease page as a file
+for (const v of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+  await check(`lease file (${v.width}px): cover and key facts, timeline events open by click and keyboard, sections open from the index, quotes printed once`, async (page) => {
+    await page.goto(BASE + "/lease/1579", { waitUntil: "load", timeout: 90000 });
+    await page.waitForTimeout(1500);
+    assert((await page.locator(".lf-cover h1").innerText()).length > 3, "no title on the cover");
+    assert(/PRC 1579/.test(await page.locator(".lf-tab").innerText()), "the tab does not carry the lease number");
+    const facts = await page.locator("a.lf-fact").evaluateAll((els) => els.map((a) => a.getAttribute("href")));
+    assert(facts.length >= 6, `only ${facts.length} key facts`);
+    const dead = await page.evaluate((hs) => hs.filter((h) => !document.getElementById(h.slice(1))), facts);
+    assert(!dead.length, `key facts link nowhere: ${dead.join(", ")}`);
+    // Sections start closed, each with a summary line.
+    const folds = page.locator("details.lf-fold");
+    assert((await folds.count()) >= 3, "fewer than three sections");
+    assert((await folds.evaluateAll((ds) => ds.filter((d) => d.open).length)) === 0, "sections do not start closed");
+    assert((await page.locator(".lf-fold-sum").evaluateAll((els) => els.filter((e) => !e.textContent.trim()).length)) === 0, "a section has no summary line");
+    // Timeline: the visible variant's events open their detail; arrow keys move; Escape closes.
+    const wide = v.width >= 768;
+    const evs = page.locator(wide ? ".lf-axis button.lf-dot" : ".lf-list button.lf-row");
+    assert((await evs.count()) >= 4, "timeline has fewer than four events");
+    await evs.first().focus();
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(250);
+    assert((await page.locator(".lf-detail:visible").count()) === 1, "Enter did not open the event");
+    const first = await page.locator(".lf-detail:visible h3").innerText();
+    await page.keyboard.press("ArrowRight");
+    await page.waitForTimeout(250);
+    assert((await page.locator(".lf-detail:visible h3").innerText()) !== first || (await evs.count()) === 1, "arrow key did not move to the next event");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(200);
+    assert((await page.locator(".lf-detail:visible").count()) === 0, "Escape did not close the event");
+    // A key fact opens the section that holds its evidence.
+    await page.locator("a.lf-fact[href='#estimates']").click();
+    await page.waitForTimeout(700);
+    assert(await page.locator("#facts").evaluate((d) => d.open), "the key fact did not open its section");
+    assert(await page.locator("#estimates").isVisible(), "the evidence is not in view");
+    // The index lists every section; a quote id is never used twice.
+    if (!wide) await page.locator(".lf-nav-bar > summary").click();
+    const nav = page.locator(wide ? "nav.lf-nav a" : ".lf-nav-bar a");
+    assert((await nav.count()) === (await folds.count()), "the index and the sections disagree");
+    await nav.first().click();
+    await page.waitForTimeout(600);
+    assert(await folds.first().evaluate((d) => d.open), "the index did not open its section");
+    const ids = await page.locator("figure.lf-quote[id]").evaluateAll((els) => els.map((e) => e.id));
+    assert(new Set(ids).size === ids.length, "a quote is printed twice");
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert(overflow <= 1, `the page scrolls sideways by ${overflow}px`);
+  }, v);
+}
+await check("lease file: a lease with almost nothing on record still reads as a whole page", async (page) => {
+  await page.goto(BASE + "/lease/4960", { waitUntil: "load", timeout: 90000 });
+  await page.waitForTimeout(1200);
+  assert((await page.locator("#lf-summary p").count()) >= 1, "no summary on the cover");
+  assert((await page.locator("details.lf-fold").count()) === 2, "expected two sections");
+  assert(await page.locator("#facts").evaluate((d) => d.open), "the facts are not open on a thin file");
+  assert((await page.locator(".lf-axis").evaluate((e) => e.getBoundingClientRect().height)) < 130, "the timeline is tall for one event");
+});
+
 await browser.close();
 console.log(failed ? `\n${failed} failed` : `\nall ${results.length} passed`);
 process.exit(failed ? 1 : 0);
