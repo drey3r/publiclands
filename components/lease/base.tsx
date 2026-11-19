@@ -42,7 +42,7 @@ export function recordEvents(records: SourcedRecord[]): FileEvent[] {
 /** The dated quotes of "What the records show" as timeline events. */
 export function reviewEvents(review: Review | null): FileEvent[] {
   return (review?.evidence ?? []).filter((e) => e.date).map((e) => ({
-    date: e.date!.slice(0, 10), kind: "status", key: true, label: "Record read for status", what: [`${review!.finding.kind}: ${review!.finding.value}`],
+    date: e.date!.slice(0, 10), kind: "status", key: true, label: review!.finding.value.length > 44 ? `${review!.finding.value.slice(0, 42).replace(/\s+\S*$/, "")}…` : review!.finding.value, what: [`${review!.finding.kind}: ${review!.finding.value}`],
     quotes: [{ text: e.quote, source: { label: e.label, url: e.url, page: e.page } }], links: e.url ? [{ label: e.label, url: e.url }] : [], mark: "finding", more: { href: "#records-show", label: "Status and evidence" },
   }));
 }
