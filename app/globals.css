@@ -87,7 +87,7 @@ a.lf-mark:hover { color: var(--ink); }
 .lf-mark-source .lf-mark-shape { background: var(--sage-deep); }
 .lf-mark-estimate .lf-mark-shape { border: 1.5px solid var(--ink-faint); background: var(--paper); }
 .lf-mark-finding .lf-mark-shape { width: 6px; height: 6px; border-radius: 1px; background: var(--clay); transform: rotate(45deg); }
-.lf-count { display: inline-block; min-width: 22px; padding: 0 7px; border-radius: 999px; background: var(--sand); color: var(--ink-soft); font-size: 11.5px; font-weight: 600; line-height: 20px; text-align: center; font-variant-numeric: tabular-nums; }
+.lf-count { display: inline-block; flex: none; white-space: nowrap; min-width: 22px; padding: 0 7px; border-radius: 999px; background: var(--sand); color: var(--ink-soft); font-size: 11.5px; font-weight: 600; line-height: 20px; text-align: center; font-variant-numeric: tabular-nums; }
 .lf-chev { display: inline-block; width: 8px; height: 8px; border-right: 1.6px solid var(--ink-faint); border-bottom: 1.6px solid var(--ink-faint); transform: rotate(45deg); transition: transform 0.16s ease; margin: 0 4px 3px; }
 details[open] > summary .lf-chev { transform: rotate(225deg); margin-bottom: -2px; }
 

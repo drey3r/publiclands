@@ -9,6 +9,15 @@ import { mergeRecords, type CommissionRecord, type SourcedRecord } from "./recor
  * (or `{ records: [...] }`). Sources: every subfolder of data/records, plus any folders named in
  * RECORDS_DIRS (comma-separated, relative to this project). Duplicates (same URL) are dropped.
  */
+let gen: { mtime: number; byPrc: Record<string, CommissionRecord[]> } | null = null;
+function generated() {
+  const file = path.join(process.cwd(), "data/generated/records.json");
+  let mtime = 0;
+  try { mtime = fs.statSync(file).mtimeMs; } catch { return {}; }
+  if (!gen || gen.mtime !== mtime) gen = { mtime, byPrc: JSON.parse(fs.readFileSync(file, "utf8")) };
+  return gen.byPrc;
+}
+
 export function loadRecords(prc: string): SourcedRecord[] {
   const root = process.cwd();
   const base = path.join(root, "data/records");
@@ -30,5 +39,8 @@ export function loadRecords(prc: string): SourcedRecord[] {
       console.warn(`[records] could not read ${file}: ${(e as Error).message}`);
     }
   }
+  // Records gathered at build time (scripts/sync-data.mjs may write data/generated/records.json: { [prc]: records }).
+  const g = generated()[prc];
+  if (g?.length) lists.push({ source: "generated", records: g });
   return mergeRecords(lists);
 }
