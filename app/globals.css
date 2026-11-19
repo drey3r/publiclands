@@ -79,3 +79,119 @@ body { background: var(--cream); color: var(--ink); overflow-wrap: break-word; }
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
+
+/* ---------------------------------------------------------------- the lease page as a file (components/lease) */
+.lf-mark { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; vertical-align: middle; white-space: nowrap; text-decoration: none; color: var(--ink-faint); font-size: 10.5px; font-weight: 500; letter-spacing: 0.02em; text-transform: none; }
+a.lf-mark:hover { color: var(--ink); }
+.lf-mark-shape { display: inline-block; width: 7px; height: 7px; flex: none; border-radius: 999px; }
+.lf-mark-source .lf-mark-shape { background: var(--sage-deep); }
+.lf-mark-estimate .lf-mark-shape { border: 1.5px solid var(--ink-faint); background: var(--paper); }
+.lf-mark-finding .lf-mark-shape { width: 6px; height: 6px; border-radius: 1px; background: var(--clay); transform: rotate(45deg); }
+.lf-count { display: inline-block; min-width: 22px; padding: 0 7px; border-radius: 999px; background: var(--sand); color: var(--ink-soft); font-size: 11.5px; font-weight: 600; line-height: 20px; text-align: center; font-variant-numeric: tabular-nums; }
+.lf-chev { display: inline-block; width: 8px; height: 8px; border-right: 1.6px solid var(--ink-faint); border-bottom: 1.6px solid var(--ink-faint); transform: rotate(45deg); transition: transform 0.16s ease; margin: 0 4px 3px; }
+details[open] > summary .lf-chev { transform: rotate(225deg); margin-bottom: -2px; }
+
+/* cover: a folder with its tab */
+.lf-cover { position: relative; margin-top: 30px; background: var(--paper); border: 1px solid var(--line); border-radius: 0 16px 16px 16px; box-shadow: 0 1px 0 rgb(43 42 38 / 0.03), 0 10px 30px -18px rgb(43 42 38 / 0.25); }
+.lf-tab { position: absolute; top: -30px; left: -1px; height: 30px; display: flex; align-items: center; gap: 6px; padding: 0 16px; background: var(--paper); border: 1px solid var(--line); border-bottom: 0; border-radius: 11px 11px 0 0; font-size: 12.5px; font-weight: 600; color: var(--ink); letter-spacing: 0.02em; }
+.lf-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+@media (min-width: 720px) { .lf-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.lf-fact { position: relative; display: block; padding: 10px 26px 11px 16px; background: var(--paper); text-decoration: none; min-width: 0; }
+a.lf-fact:hover { background: var(--cream); }
+.lf-fact dt { font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); font-weight: 600; }
+.lf-fact dt .lf-mark { margin-left: 5px; }
+.lf-fact dd { margin-top: 2px; font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--ink); }
+.lf-fact dd.lf-fact-note { font-size: 11.5px; font-weight: 400; color: var(--ink-faint); }
+.lf-fact-go { position: absolute; right: 10px; top: 10px; font-size: 11px; color: var(--ink-faint); }
+a.lf-fact:hover .lf-fact-go { color: var(--ink); }
+.lf-stage { padding: 10px 16px 12px; border-bottom: 1px solid var(--line); }
+.lf-legend { padding: 8px 16px 10px 10px; font-size: 11px; color: var(--ink-faint); }
+
+/* timeline */
+.lf-timeline { margin-top: 28px; }
+.lf-axis { position: relative; margin-top: 10px; }
+.lf-rail { position: absolute; height: 2px; background: var(--ink-soft); border-radius: 2px; }
+.lf-rail-ahead { background: none; border-top: 2px dashed var(--ink-faint); opacity: 0.6; }
+.lf-tick { position: absolute; bottom: 0; transform: translateX(-50%); font-size: 10.5px; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+.lf-tick i { position: absolute; left: 50%; width: 1px; height: 7px; background: var(--ink-faint); opacity: 0.55; }
+.lf-today { position: absolute; bottom: 0; transform: translateX(-50%); font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--water); font-weight: 600; white-space: nowrap; }
+.lf-today i { position: absolute; left: 50%; bottom: 16px; border-left: 1px dotted var(--water); opacity: 0.8; }
+.lf-dot { position: absolute; width: 16px; height: 16px; padding: 0; transform: translate(-50%, -50%); border-radius: 999px; background: var(--gold); border: 1.5px solid var(--ink); cursor: pointer; transition: box-shadow 0.15s ease, transform 0.15s ease; z-index: 2; }
+.lf-dot::after { content: ""; position: absolute; inset: -7px; }
+.lf-dot:hover { box-shadow: 0 0 0 4px rgb(43 42 38 / 0.1); }
+.lf-dot.lf-on { box-shadow: 0 0 0 4px rgb(43 42 38 / 0.2); transform: translate(-50%, -50%) scale(1.15); }
+.lf-k-start { background: var(--sage-deep); }
+.lf-k-status, .lf-k-removal { background: var(--clay); }
+.lf-k-end { background: var(--ink); }
+.lf-k-deadline { background: var(--water); }
+.lf-k-record { background: var(--paper); }
+.lf-dot-minor { width: 9px; height: 9px; border-color: var(--ink-faint); background: var(--paper); z-index: 1; }
+.lf-dot-ahead { background: var(--paper); border-style: dashed; border-color: var(--water); }
+.lf-stem { position: absolute; width: 1px; background: var(--ink-faint); opacity: 0.45; }
+.lf-label { position: absolute; padding: 1px 3px; background: var(--cream); border: 0; border-radius: 6px; text-align: center; font-size: 11.5px; line-height: 1.25; color: var(--ink-soft); cursor: pointer; z-index: 1; }
+.lf-label b { display: block; font-size: 11px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.lf-label span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.lf-label:hover, .lf-label.lf-on { color: var(--ink); }
+.lf-label.lf-on span { text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 3px; text-decoration-thickness: 2px; }
+.lf-hint { margin-top: 2px; font-size: 12.5px; color: var(--ink-faint); }
+.lf-detail { margin-top: 8px; padding: 14px 16px 16px; background: var(--paper); border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: 12px; animation: lf-in 0.18s ease-out; }
+@keyframes lf-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.lf-list { position: relative; margin-top: 10px; }
+.lf-list > li { position: relative; padding-left: 26px; }
+.lf-list > li::before { content: ""; position: absolute; left: 8px; top: 0; bottom: 0; border-left: 2px solid var(--ink-soft); }
+.lf-list > li:first-child::before { top: 18px; } .lf-list > li:last-child::before { bottom: calc(100% - 18px); }
+.lf-list > li.lf-li-ahead::before { border-left: 2px dashed var(--ink-faint); opacity: 0.7; }
+.lf-list-today { display: block; margin: 2px 0 2px -4px; font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 600; color: var(--water); }
+.lf-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px; width: 100%; min-height: 40px; align-items: baseline; padding: 8px 6px 8px 0; background: none; border: 0; text-align: left; font-size: 13.5px; color: var(--ink); cursor: pointer; border-radius: 8px; }
+.lf-row b { font-size: 12px; font-weight: 600; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.lf-row .lf-dot { left: 9px; top: 18px; }
+.lf-row-minor { min-height: 32px; padding-top: 5px; padding-bottom: 5px; font-size: 12.5px; color: var(--ink-soft); }
+.lf-row-minor .lf-dot { top: 15px; }
+.lf-row.lf-on span { font-weight: 600; }
+.lf-list .lf-detail { margin: 0 0 10px; }
+
+/* quotes: printed once, pointed to after */
+.lf-quote { margin-top: 10px; scroll-margin-top: 120px; }
+.lf-quote blockquote { padding-left: 12px; border-left: 2px solid rgb(165 104 79 / 0.4); font-family: var(--font-serif); font-size: 14.5px; line-height: 1.5; color: var(--ink-soft); }
+.lf-quote figcaption { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 4px; padding-left: 14px; font-size: 12px; color: var(--ink-faint); }
+.lf-quote-n { font-weight: 600; color: var(--ink-soft); }
+.lf-quote-ref { margin-top: 4px; font-size: 12px; color: var(--ink-faint); }
+.lf-quote-ref a { color: var(--ink-soft); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 2px; }
+.lf-flash { animation: lf-flash 1.4s ease-out; }
+@keyframes lf-flash { 0%, 35% { background-color: rgb(192 143 47 / 0.16); } 100% { background-color: transparent; } }
+
+/* parts of a mixed lease */
+.lf-part { padding: 14px 16px; background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--gold); border-radius: 12px; }
+
+/* sections that open, and the index */
+.lf-fold { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; scroll-margin-top: 112px; }
+.lf-fold + .lf-fold { margin-top: 10px; }
+.lf-fold > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 2px 10px; padding: 13px 16px 13px 18px; cursor: pointer; list-style: none; border-radius: 14px; }
+.lf-fold > summary::-webkit-details-marker { display: none; }
+.lf-fold > summary:hover { background: var(--cream); }
+.lf-fold-title { font-size: 20px; color: var(--ink); }
+.lf-fold-sum { grid-column: 1 / -1; font-size: 13px; line-height: 1.4; color: var(--ink-soft); }
+.lf-fold[open] { border-left: 3px solid var(--gold); }
+.lf-fold[open] > summary { border-bottom: 1px solid var(--line); border-radius: 14px 14px 0 0; padding-left: 16px; }
+.lf-fold-body { padding: 16px 16px 18px; animation: lf-in 0.18s ease-out; }
+.lf-block + .lf-block { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+.lf-nav { font-size: 13px; }
+.lf-nav ul { display: grid; gap: 1px; }
+.lf-nav a { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px 6px 10px; border-left: 2px solid var(--line); color: var(--ink-soft); text-decoration: none; }
+.lf-nav a:hover { color: var(--ink); background: var(--paper); }
+.lf-nav a[aria-current] { border-left-color: var(--gold); color: var(--ink); font-weight: 600; }
+.lf-nav-all { margin-top: 10px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); font-size: 12px; color: var(--ink-soft); cursor: pointer; }
+.lf-nav-all:hover { border-color: var(--ink-soft); color: var(--ink); }
+@media (min-width: 1024px) { nav.lf-nav { position: sticky; top: 68px; align-self: start; } }
+.lf-nav-bar { position: sticky; top: 50px; z-index: 20; margin: 0 -4px 12px; background: var(--cream); border: 1px solid var(--line); border-radius: 12px; }
+.lf-nav-bar > summary { display: flex; align-items: center; gap: 10px; padding: 9px 12px; cursor: pointer; list-style: none; }
+.lf-nav-bar > summary::-webkit-details-marker { display: none; }
+.lf-nav-bar > summary .lf-chev { margin-left: auto; }
+.lf-nav-bar ul { padding: 0 10px; }
+.lf-nav-bar .lf-nav-all { margin: 8px 10px 10px; }
+@media (prefers-reduced-motion: reduce) {
+  .lf-detail, .lf-fold-body, .lf-flash { animation: none; }
+  .lf-dot, .lf-chev { transition: none; }
+}
+@media (max-width: 719px) { .lf-fact-wide { display: none; } }
+.lf-stage { border-bottom: 1px solid var(--line); }
