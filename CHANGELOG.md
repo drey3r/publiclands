@@ -3,6 +3,23 @@
 Changes to the California Public Lands Map, newest first. Data snapshots and
 counts are unchanged unless an entry says otherwise.
 
+## 2026-11-19 · The lease page reads like a file
+
+**Data:** counts unchanged. No lease or land data was touched; the page shows the same facts, quotes and links as before.
+
+- **A cover.** Lease number, lessee, place, the map, the kind icon and screen score, a short summary, and a row of
+  key facts. Each key fact links to where the page shows it in full. The 7-stage line is still there, smaller.
+- **A timeline.** The lease's life on one line (down the page on a phone): estimated original issue, the current
+  term, Commission items, the expiration date, and a mark for today. Select an event to read what the record says
+  and open the document. Items that share a day are one event. Other records appear with one control. Arrow keys
+  move between events.
+- **Sections that open.** Status and evidence, Facts from the records and All records each show a one-line summary
+  and a count when closed. An index stays in view on wide screens and folds into one bar on phones.
+- **Each quote once.** A quote is printed in full the first time and pointed to after ("Quote 2, above").
+- **Quieter labels.** Source data, Estimate and Finding are now one small mark per item (dot, ring, diamond), with
+  the words spelled out once per section. Each still links to its explanation on the About page.
+- **Fixed:** `npm run sync:lessees` now takes the export folder from `RESEARCH_DIR` or a path; it no longer assumes one.
+
 ## 2026-11-11 · A lighter sky, calmer fresh water, swell at the shore
 
 **Data:** counts unchanged (4,206 leases; categories, kinds and Worth watching groups as before). No lease or land
