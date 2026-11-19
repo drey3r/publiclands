@@ -115,13 +115,13 @@ export function FileShell({ file }: { file: LeaseFile }) {
           <section aria-labelledby="parts" className="mt-8">
             <div className="flex flex-wrap items-baseline gap-x-3">
               <h2 id="parts" className="display text-[22px] text-ink">What this lease covers</h2>
-              <p className="text-[12.5px] text-ink-faint">{file.parts.length} parts, each with its own status<Mark kind="finding" /></p>
+              <p className="text-[12.5px] text-ink-faint">{file.parts.length} part{file.parts.length === 1 ? "" : "s"}, each with its own status<Mark kind="finding" /></p>
             </div>
             {file.partsNote && <p className="mt-1 text-[13px] text-ink-soft">{file.partsNote}</p>}
             <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(240px,1fr))]">
               {file.parts.map((p) => (
-                <li key={p.name} className="lf-part">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-faint">Part</p>
+                <li key={p.name} className={`lf-part ${p.tone ? `lf-part-${p.tone}` : ""}`}>
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-faint">{p.tone === "out" ? "Out of service or left in place" : p.tone === "in" ? "In use or present" : p.tone === "removed" ? "Removed" : p.tone === "unclear" ? "Not settled by the record" : "Part"}</p>
                   <h3 className="text-[15px] font-semibold leading-snug text-ink">{p.name}</h3>
                   <p className="mt-2 text-[11px] uppercase tracking-wide text-ink-faint">Status</p>
                   <p className="text-[14px] font-semibold text-ink">{p.status}{p.lastConfirmed ? <span className="font-normal text-ink-soft"> · last confirmed {p.lastConfirmed}</span> : null}</p>

@@ -25,10 +25,20 @@ export type FileEvent = {
   mark: LabelKind;
   /** Where the page says more about it. */
   more?: { href: string; label: string };
+  /** The date as the record words it, when it is not a plain date ("the late 1980's", "about 2017"). */
+  dateLabel?: string;
+  /** A date the record sets: already passed, or still coming. */
+  state?: "passed" | "coming";
+  /** A quiet caveat shown with the event (e.g. the date was found by a script and not yet checked by a person). */
+  note?: string;
+  /** True when that caveat applies: the marker is drawn with a dashed ring. */
+  unchecked?: boolean;
+  /** Entries with the same date and the same mergeKey are one event (dates coarser than a day). */
+  mergeKey?: string;
 };
 export type KeyFact = { label: string; value: string; note?: string; href?: string; mark?: LabelKind };
 /** One structure under a lease that covers several, with its own status. */
-export type Part = { name: string; status: string; lastConfirmed?: string | null; quote?: Quote | null };
+export type Part = { name: string; status: string; lastConfirmed?: string | null; quote?: Quote | null; /** How the part reads: out of service or left in place, in use, removed, or not settled by the record. */ tone?: "out" | "in" | "removed" | "unclear" };
 export type Badge = { text: string; tone: "ink" | "clay" | "gold" | "sage" | "quiet"; title?: string };
 /** A block of a section's body. It is given the page's quote book, so a quote is printed once and pointed to after. */
 export type Block = (q: QuoteBook) => ReactNode;
@@ -97,7 +107,7 @@ export function mergeEvents(list: FileEvent[]): FileEvent[] {
   const out = new Map<string, FileEvent>();
   for (const e of list) {
     if (!/^\d{4}(-\d{2}(-\d{2})?)?$/.test(e.date)) continue;
-    const k = e.date.length === 10 ? e.date : `${e.date}|${docKey(e)}`;
+    const k = e.date.length === 10 ? e.date : `${e.date}|${e.mergeKey ?? docKey(e)}`;
     const have = out.get(k);
     if (!have) { out.set(k, { ...e, what: [...e.what], quotes: [...(e.quotes ?? [])], links: [...(e.links ?? [])] }); continue; }
     for (const w of e.what) if (!have.what.some((x) => norm(x) === norm(w))) have.what.push(w);
@@ -107,6 +117,10 @@ export function mergeEvents(list: FileEvent[]): FileEvent[] {
     if (MARK_RANK.indexOf(e.mark) < MARK_RANK.indexOf(have.mark)) have.mark = e.mark;
     have.key ||= e.key;
     have.more ??= e.more;
+    have.state ??= e.state;
+    have.dateLabel ??= e.dateLabel;
+    if (e.note && e.note !== have.note) have.note = have.note ? `${have.note} ${e.note}` : e.note;
+    have.unchecked ||= e.unchecked;
   }
   return [...out.values()].sort((a, b) => a.date.localeCompare(b.date));
 }

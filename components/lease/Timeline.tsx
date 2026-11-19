@@ -13,7 +13,9 @@ const T = (d: string) => Date.UTC(+d.slice(0, 4), d.length >= 7 ? +d.slice(5, 7)
 const fmt = (d: string) =>
   d.length === 4 ? d
   : new Date(T(d)).toLocaleDateString("en-US", d.length === 7 ? { year: "numeric", month: "short", timeZone: "UTC" } : { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
-const KIND_WORD: Record<EventKind, string> = { start: "Lease term", action: "Commission action", status: "Status", removal: "Removal", bond: "Bond", deadline: "Date ahead", end: "Lease end", record: "Record" };
+const KIND_WORD: Record<EventKind, string> = { start: "Start", action: "Commission action", status: "Status", removal: "Removal", bond: "Bond", deadline: "Date set by the record", end: "End", record: "Record" };
+const when = (e: { date: string; dateLabel?: string }) => e.dateLabel ?? fmt(e.date);
+const dotClass = (e: TimelineEvent, today: string) => `lf-dot lf-k-${e.kind} ${e.key ? "" : "lf-dot-minor"} ${e.date > today ? "lf-dot-ahead" : ""} ${e.state === "passed" ? "lf-dot-passed" : ""} ${e.unchecked ? "lf-dot-unchecked" : ""}`;
 const pageHref = (s: Src) => (s.url ? (s.page ? `${s.url}#page=${s.page}` : s.url) : null);
 
 const LANES = [-1, 1, -2, 2]; // above, below, further above, further below
@@ -127,15 +129,15 @@ export function Timeline({ events, today }: { events: TimelineEvent[]; today: st
                 data-ev={e.id}
                 aria-expanded={on}
                 aria-controls="lf-detail"
-                aria-label={`${fmt(e.date)}: ${e.label}`}
+                aria-label={`${when(e)}: ${e.label}${e.state ? ` (${e.state})` : ""}`}
                 onClick={() => toggle(e.id)}
                 onKeyDown={onKey(e.id)}
-                className={`lf-dot lf-k-${e.kind} ${e.key ? "" : "lf-dot-minor"} ${future(e) ? "lf-dot-ahead" : ""} ${on ? "lf-on" : ""}`}
+                className={`${dotClass(e, today)} ${on ? "lf-on" : ""}`}
                 style={{ left: x, top: lay.railY }}
               />
               {lab && (
                 <button type="button" tabIndex={-1} aria-hidden onClick={() => toggle(e.id)} className={`lf-label ${on ? "lf-on" : ""}`} style={{ left: lab.left, width: LABEL_W, ...(lab.lane < 0 ? { bottom: lay.H - lay.railY + 14 + (lab.lane === -2 ? 46 : 0) } : { top: lay.railY + 14 + (lab.lane === 2 ? 46 : 0) }) }}>
-                  <b>{e.date.slice(0, 4)}</b>
+                  <b>{e.date.slice(0, 4)}{e.state ? <em> · {e.state}</em> : null}</b>
                   <span>{e.label}</span>
                 </button>
               )}
@@ -143,6 +145,7 @@ export function Timeline({ events, today }: { events: TimelineEvent[]; today: st
           );
         })}
       </div>
+      {shown.some((e) => e.unchecked) && <p className="lf-hint hidden md:block"><i aria-hidden className="lf-dot lf-dot-unchecked lf-dot-key" /> Dashed ring: the date was found in the records by a script and is not yet checked by a person.</p>}
       <div id="lf-detail" className="hidden md:block" aria-live="polite">
         {cur ? <Detail e={cur} onClose={() => setSel(null)} /> : <p className="lf-hint">Select an event to read what the record says.</p>}
       </div>
@@ -156,8 +159,8 @@ export function Timeline({ events, today }: { events: TimelineEvent[]; today: st
             <li key={e.id} className={`${future(e) ? "lf-li-ahead" : ""}`}>
               {crossing && <span className="lf-list-today">Today</span>}
               <button type="button" data-ev={e.id} aria-expanded={on} onClick={() => toggle(e.id)} onKeyDown={onKey(e.id)} className={`lf-row ${e.key ? "" : "lf-row-minor"} ${on ? "lf-on" : ""}`}>
-                <i aria-hidden className={`lf-dot lf-k-${e.kind} ${e.key ? "" : "lf-dot-minor"} ${future(e) ? "lf-dot-ahead" : ""} ${on ? "lf-on" : ""}`} />
-                <b>{fmt(e.date)}</b>
+                <i aria-hidden className={`${dotClass(e, today)} ${on ? "lf-on" : ""}`} />
+                <b>{when(e)}</b>
                 <span>{e.label}</span>
               </button>
               {on && <Detail e={e} onClose={() => setSel(null)} />}
@@ -165,6 +168,7 @@ export function Timeline({ events, today }: { events: TimelineEvent[]; today: st
           );
         })}
       </ol>
+      {shown.some((e) => e.unchecked) && <p className="lf-hint md:hidden">Dashed ring: the date was found in the records by a script and is not yet checked by a person.</p>}
     </section>
   );
 }
@@ -179,8 +183,8 @@ function Detail({ e, onClose }: { e: TimelineEvent; onClose: () => void }) {
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-ink-faint">
-            <b className="text-[13px] font-semibold tabular-nums text-ink">{fmt(e.date)}</b>
-            <span>{KIND_WORD[e.kind]}</span>
+            <b className="text-[13px] font-semibold tabular-nums text-ink">{when(e)}</b>
+            <span>{KIND_WORD[e.kind]}{e.state ? ` · ${e.state}` : ""}</span>
             <Shape kind={e.mark} />
           </p>
           <h3 className="display mt-0.5 text-[19px] text-ink">{e.label}</h3>
@@ -188,6 +192,7 @@ function Detail({ e, onClose }: { e: TimelineEvent; onClose: () => void }) {
         <button type="button" onClick={onClose} className="rounded-full px-2 py-0.5 text-[13px] text-ink-faint hover:bg-sand hover:text-ink" aria-label="Close this event">✕</button>
       </div>
       {e.what.map((w, i) => <p key={i} className="mt-2 text-[14px] leading-relaxed text-ink">{w}</p>)}
+      {e.note && <p className="mt-2 text-[12px] text-ink-faint">{e.note}</p>}
       {e.quotes.map((q, i) => (
         <figure key={i} className="lf-quote mt-3">
           <blockquote>&ldquo;{q.text}&rdquo;</blockquote>
