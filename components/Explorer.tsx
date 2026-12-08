@@ -12,7 +12,8 @@ import { LeaseSwatch, MapControls, type LayerToggle, type Preset } from "./MapCo
 import { LAND, NONPROFIT_COLOR, landOf, type LandKey } from "@/lib/legend";
 import { PlaceCard, type Place } from "./PlaceCard";
 import { SearchBox, type Suggestion } from "./SearchBox";
-import { FixtureBadge } from "./ui";
+import { FixtureBadge, whatLabel } from "./ui";
+import { MobileSheet } from "./MobileSheet";
 import type { Bounds, ColorBy } from "./MapView";
 import type * as maplibregl from "maplibre-gl";
 import { AUTO_PITCH, AUTO_ZOOM, bearingWithin, type Camera, type CameraOverride } from "@/lib/camera";
@@ -76,8 +77,9 @@ function useIsMobile() {
 
 /** Width the view panel takes on the right of the map, plus a margin (desktop). */
 const VIEW_W = 312;
-/** Bottom-sheet height when collapsed on phones (title + layer toggles + controls button). */
-const PEEK = 178;
+/** Bottom-sheet height at peek on phones (handle and one summary line), plus room for a card when one is selected. */
+const PEEK = 72;
+const PEEK_CARD = 132;
 function viewPanelRight() {
   const el = document.getElementById("view-panel");
   const host = el?.parentElement;
@@ -144,6 +146,13 @@ export default function Explorer() {
   });
   const [limit, setLimit] = useState(PAGE);
   const [sheet, setSheet] = useState<Sheet>("peek");
+  const sheetRef = useRef<Sheet>("peek");
+  sheetRef.current = sheet;
+  /** Phones: the Layers sheet (every map control) replaces the list sheet while open. */
+  const [layersOpen, setLayersOpen] = useState(false);
+  const [layersPos, setLayersPos] = useState<Sheet>("half");
+  const sheetVisible = useRef(PEEK);
+  const onSheetVisible = useCallback((px: number) => (sheetVisible.current = px), []);
   const mobile = useIsMobile();
   const [findParam, setFindParam] = useState<string | null>(null);
   // Read before the map mounts: ?mask=fade|blank|outline compares outside-California treatments.
@@ -311,7 +320,7 @@ export default function Explorer() {
     const m = map.current;
     if (!m) return null;
     const phone = window.innerWidth < 768;
-    const pad = phone ? { top: 12, bottom: PEEK + 8, left: 50, right: 12 } : { top: 18, bottom: 26, left: 58, right: 18 };
+    const pad = phone ? { top: 12, bottom: PEEK + 8, left: 50, right: 58 } : { top: 18, bottom: 26, left: 58, right: 18 };
     const cam = homeCamera(m, pad);
     limitToHome(m, cam);
     // The view panel floats over Nevada: it ends above California's border, and scrolls inside.
@@ -343,7 +352,7 @@ export default function Explorer() {
     m.once("moveend", () => (away.current = false));
   }, [homeView]);
   const padding = useCallback(
-    () => (mobile ? { top: 70, bottom: Math.round(window.innerHeight * 0.45), left: 20, right: 20 } : { top: 40, bottom: 40, left: 40, right: viewPanelRight() }),
+    () => (mobile ? { top: 70, bottom: Math.min(Math.round(window.innerHeight * 0.6), sheetVisible.current + 16), left: 20, right: 20 } : { top: 40, bottom: 40, left: 40, right: viewPanelRight() }),
     [mobile],
   );
 
@@ -361,7 +370,7 @@ export default function Explorer() {
         prevView.current = { center: [c.lng, c.lat], zoom: m.getZoom(), pitch: m.getPitch(), bearing: m.getBearing(), terrain };
       }
       if (mobile) setSheet("peek");
-      const pad = mobile ? { top: 70, bottom: PEEK + 10, left: 20, right: 20 } : padding();
+      const pad = mobile ? { top: 70, bottom: PEEK_CARD + 16, left: 20, right: 20 } : padding();
       const ov = { ...opts.camera, ...cameras[key] };
       let center = ov.center;
       let zoom = ov.zoom;
@@ -423,9 +432,9 @@ export default function Explorer() {
         setOgSel(null);
         setSelectedPlace(null);
         setSelPlace(null);
-        setTab("leases");
+        // Phones: the selection shows as a card in the peek; a reader browsing a list keeps their tab.
+        if (!mobile || sheetRef.current === "peek") setTab("leases");
         setShow((v) => ({ ...v, leases: true }));
-        if (mobile) setSheet((s) => (s === "peek" ? "half" : s));
         const l = byPrc.get(p);
         if (l && fly) focusLease(l);
         requestAnimationFrame(() => document.getElementById("list-scroll")?.scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" }));
@@ -504,8 +513,7 @@ export default function Explorer() {
       setSelected(null);
       setPinned(null);
       setOgSel(null);
-      setTab("lands");
-      if (mobile) setSheet((st) => (st === "peek" ? "half" : st));
+      if (!mobile || sheetRef.current === "peek") setTab("lands");
       requestAnimationFrame(() => document.getElementById("list-scroll")?.scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" }));
       if (opts.fit) fitPlace(pl);
     },
@@ -615,8 +623,7 @@ export default function Explorer() {
       setSelected(null);
       setSelPlace(null);
       setSelectedPlace(null);
-      setTab("oilgas");
-      if (mobile) setSheet((st) => (st === "peek" ? "half" : st));
+      if (!mobile || sheetRef.current === "peek") setTab("oilgas");
       requestAnimationFrame(() => document.getElementById("list-scroll")?.scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" }));
     }
   };
@@ -788,10 +795,9 @@ export default function Explorer() {
   const listNote = (t: string) => <p className="mb-2.5 text-[12px] text-ink-faint">{t}</p>;
   const panel = (
     <div className="flex h-full flex-col">
-      {/* Phones: the view controls sit at the top of the bottom sheet. */}
-      {mobile && controls("sheet")}
+      {/* Phones: the map controls live in their own Layers sheet; this sheet is tabs and cards only. */}
       {tabBar}
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-6 pt-3" id="list-scroll" role="tabpanel" aria-labelledby={`list-tab-${curTab}`}>
+      <div className={`min-h-0 flex-1 overscroll-contain px-4 pb-6 pt-3 ${mobile && sheet !== "full" ? "overflow-hidden" : "overflow-y-auto"}`} id="list-scroll" data-sheet-scroll role="tabpanel" aria-labelledby={`list-tab-${curTab}`}>
         {error && <p className="rounded-lg bg-clay/10 p-3 text-sm text-clay">Could not load map data: {error}</p>}
         {missingPrc && (
           <div role="alert" className="mb-4 rounded-2xl border border-clay/40 bg-clay/5 p-3.5 text-[13px]">
@@ -910,10 +916,42 @@ export default function Explorer() {
     </div>
   );
 
+  // ---- phones: the sheet's peek line, or the selected item's card in its place
+  const sheetTitle =
+    [
+      show.leases ? `Leases ${loaded.leases ? counts.leases.toLocaleString() : "…"}` : "",
+      spacesOn ? `Public lands ${landLoaded ? placesInView.length.toLocaleString() : "…"}` : "",
+    ].filter(Boolean).join(" · ") || "Nothing switched on";
+  const details = (t: ListTab) => {
+    setTab(t);
+    setSheet("half");
+    scrollListTop();
+  };
+  const clearSel = () => {
+    select(null);
+    selectPlace(null);
+    setOgSel(null);
+  };
+  const peekCard = !mobile ? null : sel ? (
+    <PeekCard title={sel.n} sub={`PRC ${sel.p} · ${whatLabel(sel.t, sel.k, sel.og)}`} onClose={clearSel}>
+      <Link href={`/lease/${encodeURIComponent(sel.p)}`} prefetch={false} className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-ink text-[14px] font-semibold text-paper">Open file</Link>
+      <button type="button" onClick={() => details("leases")} className="flex min-h-11 flex-1 items-center justify-center rounded-full border border-line bg-paper text-[14px] font-medium text-ink">Details ▴</button>
+    </PeekCard>
+  ) : selPlace ? (
+    <PeekCard title={selPlace.name} sub={selPlace.manager ?? "Manager not recorded"} onClose={clearSel}>
+      <button type="button" onClick={() => flyPlace(selPlace)} className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-ink text-[14px] font-semibold text-paper">Fly in</button>
+      <button type="button" onClick={() => details("lands")} className="flex min-h-11 flex-1 items-center justify-center rounded-full border border-line bg-paper text-[14px] font-medium text-ink">Details ▴</button>
+    </PeekCard>
+  ) : ogSel && show.oilgas ? (
+    <PeekCard title={ogSel.kind === "well" ? `Well API ${ogSel.id}` : ogSel.kind === "terminal" ? `Marine oil terminal, berth ${ogSel.id}` : `Offshore lease PRC ${ogSel.id}`} sub="State oil & gas" onClose={clearSel}>
+      <button type="button" onClick={() => details("oilgas")} className="flex min-h-11 flex-1 items-center justify-center rounded-full border border-line bg-paper text-[14px] font-medium text-ink">Details ▴</button>
+    </PeekCard>
+  ) : null;
+
   return (
     <div className="fixed inset-0 flex flex-col bg-cream">
       {/* Header */}
-      <header className="relative z-30 flex items-center gap-3 border-b border-line bg-cream/95 px-3 py-2 backdrop-blur md:px-4">
+      <header className="relative z-30 flex items-center gap-3 border-b border-line bg-cream/95 px-3 py-2 backdrop-blur md:px-4" style={{ paddingTop: "max(0.5rem, env(safe-area-inset-top))" }}>
         <Brand />
         <div className="min-w-0 flex-1 md:max-w-md">
           <SearchBox leases={all} places={places} applied={filters.q} onPick={onPick} onClear={() => setFilters((f) => ({ ...f, q: "" }))} autoFind={findParam} />
@@ -974,6 +1012,7 @@ export default function Explorer() {
             }}
             onFlyLease={flyIn}
             onViewport={onViewport}
+            touch={mobile}
             onCreate={onCreate}
             onReady={onReady}
             mask={mask}
@@ -995,13 +1034,33 @@ export default function Explorer() {
           {!mobile && controls("panel")}
         </div>
 
-        {/* Mobile bottom sheet */}
-        {mobile && <BottomSheet state={sheet} setState={setSheet} title={
-              [
-                show.leases ? `Leases ${loaded.leases ? counts.leases.toLocaleString() : "…"}` : "",
-                spacesOn ? `Public lands ${landLoaded ? placesInView.length.toLocaleString() : "…"}` : "",
-              ].filter(Boolean).join(" · ") || "Nothing switched on"
-            }>{panel}</BottomSheet>}
+        {/* Phones: Layers button on the map, the list sheet, and the Layers sheet */}
+        {mobile && !layersOpen && (
+          <button
+            type="button"
+            onClick={() => { setLayersOpen(true); setLayersPos("half"); }}
+            className="absolute right-2.5 top-2.5 z-10 flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-paper/95 px-3 text-[14px] font-semibold text-ink shadow-[0_4px_14px_rgba(43,42,38,0.12)] backdrop-blur"
+            aria-label={`Layers and filters${nActive ? `, ${nActive} filters on` : ""}`}
+          >
+            <LayersGlyph />
+            Layers{nActive ? <span className="rounded-full bg-ink px-1.5 text-[11px] text-paper">{nActive}</span> : null}
+          </button>
+        )}
+        {mobile && (
+          <MobileSheet pos={sheet} setPos={setSheet} peekPx={peekCard ? PEEK_CARD : PEEK} label="Results" onVisible={onSheetVisible} hidden={layersOpen} header={peekCard ?? (
+            <p className="truncate px-4 pb-3 text-center text-[14px] font-semibold text-ink" aria-live="polite">{sheetTitle}</p>
+          )}>{panel}</MobileSheet>
+        )}
+        {mobile && layersOpen && (
+          <MobileSheet pos={layersPos} setPos={setLayersPos} peekPx={PEEK} label="Layers" z={25} header={
+            <div className="flex items-center justify-between px-4 pb-2">
+              <h2 className="text-[16px] font-semibold text-ink">Layers</h2>
+              <button type="button" onClick={() => setLayersOpen(false)} className="flex h-11 w-11 items-center justify-center rounded-full text-[18px] text-ink-soft hover:bg-sand" aria-label="Close layers">✕</button>
+            </div>
+          }>
+            <div className={`h-full overscroll-contain ${layersPos === "full" ? "overflow-y-auto" : "overflow-hidden"}`} data-sheet-scroll>{controls("sheet")}</div>
+          </MobileSheet>
+        )}
       </div>
     </div>
   );
@@ -1042,55 +1101,29 @@ function SourceNote({ meta, manifest, overlays }: { meta?: LeasesPayload["meta"]
   );
 }
 
-function BottomSheet({ state, setState, title, children }: { state: Sheet; setState: (s: Sheet) => void; title: string; children: React.ReactNode }) {
-  const heights: Record<Sheet, string> = { peek: `${PEEK}px`, half: "52dvh", full: "calc(100dvh - 64px)" };
-  const drag = useRef<{ y: number; h: number } | null>(null);
-  const dragged = useRef(false);
-  const ref = useRef<HTMLDivElement>(null);
-  const order: Sheet[] = ["peek", "half", "full"];
+/** Phones: the selected item in the sheet's peek (no popup over the map). */
+function PeekCard({ title, sub, onClose, children }: { title: string; sub: string; onClose: () => void; children: React.ReactNode }) {
   return (
-    <div
-      ref={ref}
-      className="absolute inset-x-0 bottom-0 z-20 flex flex-col rounded-t-2xl border-t border-line bg-cream shadow-[0_-8px_30px_rgba(43,42,38,0.14)] transition-[height] duration-200"
-      style={{ height: heights[state] }}
-      aria-label="Results"
-    >
-      <button
-        type="button"
-        className="flex w-full touch-none flex-col items-center gap-1 pb-1 pt-2"
-        aria-label={`${title}. ${state === "full" ? "Collapse" : "Expand"} list`}
-        onClick={() => {
-          if (dragged.current) return void (dragged.current = false);
-          setState(order[(order.indexOf(state) + 1) % 3]);
-        }}
-        onPointerDown={(e) => {
-          drag.current = { y: e.clientY, h: ref.current!.getBoundingClientRect().height };
-          (e.target as HTMLElement).setPointerCapture(e.pointerId);
-        }}
-        onPointerMove={(e) => {
-          if (!drag.current || !ref.current) return;
-          const h = Math.max(96, Math.min(window.innerHeight - 64, drag.current.h - (e.clientY - drag.current.y)));
-          ref.current.style.transition = "none";
-          ref.current.style.height = `${h}px`;
-        }}
-        onPointerUp={(e) => {
-          if (!drag.current || !ref.current) return;
-          const moved = Math.abs(e.clientY - drag.current.y) > 6;
-          const h = ref.current.getBoundingClientRect().height;
-          ref.current.style.transition = "";
-          ref.current.style.height = "";
-          drag.current = null;
-          if (!moved) return; // click handler cycles
-          dragged.current = true;
-          const vh = window.innerHeight;
-          setState(h < vh * 0.3 ? "peek" : h < vh * 0.72 ? "half" : "full");
-        }}
-      >
-        <span aria-hidden className="h-1.5 w-10 rounded-full bg-line" />
-        <span className="text-[13px] font-semibold text-ink">{title}</span>
-      </button>
-      <div className="min-h-0 flex-1">{children}</div>
+    <div className="px-4 pb-3">
+      <div className="flex items-start gap-2">
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[15px] font-semibold leading-snug text-ink">{title}</p>
+          <p className="truncate text-[13px] text-ink-soft">{sub}</p>
+        </div>
+        <button type="button" onClick={onClose} className="-mr-2 -mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[17px] text-ink-soft" aria-label="Clear the selection">✕</button>
+      </div>
+      <div className="mt-2 flex gap-2">{children}</div>
     </div>
+  );
+}
+
+function LayersGlyph() {
+  return (
+    <svg aria-hidden viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">
+      <path d="M10 3 2.5 7 10 11l7.5-4L10 3Z" />
+      <path d="m2.5 10.5 7.5 4 7.5-4" />
+      <path d="m2.5 14 7.5 4 7.5-4" />
+    </svg>
   );
 }
 
@@ -1108,7 +1141,7 @@ function ListSkeleton() {
 
 function Brand() {
   return (
-    <a href={ABOUT_URL} className="flex min-w-0 shrink-0 items-center gap-2.5" aria-label="California Public Lands Map: about this project">
+    <a href={ABOUT_URL} className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2.5 md:min-w-0 md:justify-start" aria-label="California Public Lands Map: about this project">
       <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-full bg-sage-deep text-[14px] font-bold text-paper">CA</span>
       <span className="hidden min-w-0 flex-col leading-tight sm:flex">
         <span className="display text-[17px] text-ink">California Public Lands Map</span>
