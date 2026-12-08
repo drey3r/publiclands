@@ -25,7 +25,8 @@ export const metadata: Metadata = {
   ...(process.env.NEXT_PUBLIC_NOINDEX === "1" ? { robots: { index: false, follow: false } } : {}),
 };
 
-export const viewport: Viewport = { themeColor: "#f4efe4", width: "device-width", initialScale: 1 };
+// viewport-fit=cover: the phone layout pads its top bar and sheet with the safe-area insets itself.
+export const viewport: Viewport = { themeColor: "#f4efe4", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
