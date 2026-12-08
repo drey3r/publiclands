@@ -219,10 +219,12 @@ await check("phone: bottom sheet with tabs; expands; tabs switch", async (page) 
   await open(page);
   const sheet = page.locator('[aria-label="Results"]');
   assert(await sheet.isVisible(), "no bottom sheet");
-  const h0 = (await sheet.boundingBox()).height;
+  // The sheet is full height and slides (transform): measure how much of it is on screen.
+  const shown = async () => 844 - (await sheet.boundingBox()).y;
+  const h0 = await shown();
   await sheet.locator("button").first().click();
   await page.waitForTimeout(500);
-  assert((await sheet.boundingBox()).height > h0 + 50, "sheet did not expand");
+  assert((await shown()) > h0 + 50, "sheet did not expand");
   await page.getByRole("tab", { name: /^Public lands/ }).click();
   await page.waitForTimeout(400);
   assert((await selectedTab(page, "Lists")).startsWith("Public lands"), "phone tab did not switch");
