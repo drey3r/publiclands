@@ -543,7 +543,12 @@ export class WaterFx implements CustomLayerInterface {
 
   /** Lease clusters, marks and icons on screen: every circle layer and every icon layer. */
   private marks(m: MLMap): { x: number; y: number; r: number }[] {
-    const ids = m.getStyle().layers.filter((l) => (l.type === "circle" || (l.type === "symbol" && l.layout?.["icon-image"] != null)) && l.layout?.visibility !== "none").map((l) => l.id);
+    // A walk over the layers, not getStyle(): that serializes the whole style, inline lease data included, on every rebuild.
+    const ids = m.getLayersOrder().filter((id) => {
+      const l = m.getLayer(id);
+      if (!l || m.getLayoutProperty(id, "visibility") === "none") return false;
+      return l.type === "circle" || (l.type === "symbol" && m.getLayoutProperty(id, "icon-image") != null);
+    });
     if (!ids.length) return [];
     const out: { x: number; y: number; r: number }[] = [];
     const seen = new Set<string>();

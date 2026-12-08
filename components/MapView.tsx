@@ -267,6 +267,8 @@ export default function MapView(props: Props) {
         id: "cluster",
         type: "circle",
         source: "leases",
+        // Clusters exist only up to clusterMaxZoom (9): skipped from zoom 10.
+        maxzoom: 10,
         filter: ["has", "point_count"],
         paint: {
           "circle-color": LEASE_MARK.fill,
@@ -280,6 +282,7 @@ export default function MapView(props: Props) {
         id: "cluster-count",
         type: "symbol",
         source: "leases",
+        maxzoom: 10,
         filter: ["has", "point_count"],
         layout: { "text-field": ["get", "point_count_abbreviated"], "text-font": ["Noto Sans Bold"], "text-size": 12, "text-allow-overlap": true },
         paint: { "text-color": LEASE_MARK.text },
@@ -344,9 +347,9 @@ export default function MapView(props: Props) {
       // Invisible blockers the size of each lease mark: place names slide aside or drop
       // instead of being drawn under a cluster or point.
       if (!m.hasImage("blk")) m.addImage("blk", { width: 2, height: 2, data: new Uint8Array(16) });
-      const block = (id: string, filter: ExpressionSpecification, size: ExpressionSpecification) =>
-        m.addLayer({ id, type: "symbol", source: "leases", filter, layout: { "icon-image": "blk", "icon-size": size, "icon-allow-overlap": true, "icon-ignore-placement": false }, paint: { "icon-opacity": 0 } });
-      block("cluster-block", ["has", "point_count"] as unknown as ExpressionSpecification, ["interpolate", ["linear"], ["sqrt", ["get", "point_count"]], 1, 12, 10, 23, 30, 35] as unknown as ExpressionSpecification);
+      const block = (id: string, filter: ExpressionSpecification, size: ExpressionSpecification, maxzoom = 24) =>
+        m.addLayer({ id, type: "symbol", source: "leases", maxzoom, filter, layout: { "icon-image": "blk", "icon-size": size, "icon-allow-overlap": true, "icon-ignore-placement": false }, paint: { "icon-opacity": 0 } });
+      block("cluster-block", ["has", "point_count"] as unknown as ExpressionSpecification, ["interpolate", ["linear"], ["sqrt", ["get", "point_count"]], 1, 12, 10, 23, 30, 35] as unknown as ExpressionSpecification, 10);
       block("lease-block", ["!", ["has", "point_count"]] as unknown as ExpressionSpecification, ["interpolate", ["linear"], ["zoom"], 5, 4.5, 10, 6.5, ICON_Z - 0.01, 7, ICON_Z, atIcon(7, ICON_PX / 2 + 1), 15, atIcon(9.5, ICON_PX / 2 + 1)] as unknown as ExpressionSpecification);
 
       // Interaction
@@ -513,7 +516,7 @@ export default function MapView(props: Props) {
       const later = (fn: () => void) => ("requestIdleCallback" in window ? window.requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 200));
       m.once("idle", () => later(() => {
       if (!map.current || map.current !== m) return;
-      for (const l of m.getStyle().layers) if (l.type === "hillshade") m.setLayoutProperty(l.id, "visibility", "visible");
+      for (const id of m.getLayersOrder()) if (m.getLayer(id)?.type === "hillshade") m.setLayoutProperty(id, "visibility", "visible");
       ambience.current = addAmbience(m, { clouds: cb.current.clouds, cloudsUrl: CLOUDS_URL, oceanUrl: OCEAN_URL, onClouds: (t) => cb.current.onCloudsTime?.(t), quality });
       // A slow first two seconds (under 40 frames a second) caps the pixel ratio too, unless ?quality= says otherwise.
       if (quality === "high" && !forcedQuality() && (window.devicePixelRatio || 1) > LOW_PIXEL_RATIO) {
@@ -630,7 +633,11 @@ export default function MapView(props: Props) {
     if (!m || !ready.current) return;
     const { selected, selectedPlace: sp } = cb.current;
     const f = sp ? (["==", ["to-string", ["coalesce", ["get", "id"], ["get", "unitId"], ""]], sp.id] as unknown as ExpressionSpecification) : SEL_NONE;
-    for (const id of ["access-sel-fill", "access-sel-halo", "access-sel-line"]) if (m.getLayer(id)) m.setFilter(id, f);
+    // Hidden while no unit is selected, so the three layers cost nothing per frame.
+    for (const id of ["access-sel-fill", "access-sel-halo", "access-sel-line"]) if (m.getLayer(id)) {
+      m.setFilter(id, f);
+      m.setLayoutProperty(id, "visibility", sp ? "visible" : "none");
+    }
     const l = selected ? byPrc.current.get(selected) : null;
     let at: [number, number] | null = null;
     let el: HTMLElement | null = null;
