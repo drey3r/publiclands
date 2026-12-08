@@ -3,8 +3,8 @@
 import { useEffect, useRef } from "react";
 import * as maplibregl from "maplibre-gl";
 import type { GeoJSONSource, Map as MLMap, ExpressionSpecification, MapLayerMouseEvent } from "maplibre-gl";
-import { baseStyle } from "@/lib/mapStyle";
-import { CA_BOUNDS, CA_PATH, CLOUDS_URL, OCEAN_URL, type MaskMode } from "@/lib/config";
+import { baseStyle, setTerrainOn } from "@/lib/mapStyle";
+import { CA_BOUNDS, CA_PATH, CLOUDS_URL, OCEAN_URL, v, type MaskMode } from "@/lib/config";
 import { kindMarker } from "@/lib/icons";
 import { CAT_COLOR, TYPE_COLOR } from "@/lib/legend";
 import { CATS, CAT_LABEL, ERAS, ERA_UNKNOWN, LAND, LAYER_INFO, LEASE_MARK, LEASE_TIER, NONPROFIT_COLOR, SCORE_BANDS, SCORE_UNKNOWN, TYPES, TYPE_LABEL, type LandKey } from "@/lib/legend";
@@ -14,9 +14,10 @@ import { OG_FILL_LAYERS, OG_POINT_LAYERS, addOg, addWaters, setOgSelPoint, syncO
 import { LABEL, actionLabel, compLabel } from "@/lib/oilgas";
 import { addAmbience, type Ambience } from "@/lib/ambience";
 import { addSeaFloor } from "@/lib/seafloor";
+import { LOW_PIXEL_RATIO, forcedQuality, pickQuality, pixelRatioFor } from "@/lib/quality";
 
 // Served by scripts/sync-data.mjs (webpack can't bundle the v6 module worker).
-maplibregl.setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
+maplibregl.setWorkerUrl(v("/maplibre/maplibre-gl-worker.mjs"));
 
 export type ColorBy = "lease" | "cat" | "type" | "era" | "score";
 export type Bounds = [number, number, number, number];
@@ -65,7 +66,12 @@ type Props = {
   clouds: boolean;
   /** The clouds' model time once loaded (ISO), or null if they couldn't be loaded. */
   onCloudsTime?: (time: string | null) => void;
+  /** Phones: no popups or hover tips (the selection shows in the sheet), and taps search a 22 px box. */
+  touch?: boolean;
 };
+
+/** Half the tap box on phones (22 px square). */
+const TAP_SLOP = 11;
 
 export type OgSel = { kind: "well" | "terminal" | "footprint" | "former"; id: string; coords?: [number, number] };
 
@@ -130,8 +136,18 @@ const LEASE_RADIUS = [
 const dotOpacity = (base: unknown) => ["step", ["zoom"], base, ICON_Z, atIcon(base, 0)] as unknown as ExpressionSpecification;
 const iconImage = (fill: ExpressionSpecification) => ["concat", "m|", ["get", "ic"], "|", fill] as unknown as ExpressionSpecification;
 const ICON_KINDS: KindKey[] = ["cable", "pipeline", "outfall", "power", "roads", "shore", "oilgas"];
-/** Every disc color any Color by mode can produce. */
-const ICON_FILLS = [...new Set([LEASE_TIER[1].fill, LEASE_TIER[2].fill, LEASE_TIER[3].fill, ...CATS.map((c) => c.color), ...TYPES.map((t) => t.color), ...ERAS.map((e) => e.color), ERA_UNKNOWN, ...SCORE_BANDS.map((b) => b.color), SCORE_UNKNOWN])];
+/** The disc colors each Color by mode can produce. Only the current mode's icons are drawn (about 20, not 200). */
+const ICON_FILLS: Record<ColorBy, string[]> = {
+  lease: [LEASE_TIER[1].fill, LEASE_TIER[2].fill, LEASE_TIER[3].fill],
+  cat: CATS.map((c) => c.color),
+  type: TYPES.map((t) => t.color),
+  era: [...ERAS.map((e) => e.color), ERA_UNKNOWN],
+  score: [...SCORE_BANDS.map((b) => b.color), SCORE_UNKNOWN],
+};
+/** Adds the kind icons for a mode's colors. Called before the icon layer uses them (a layout change re-lays the tiles out). */
+function ensureIcons(m: MLMap, c: ColorBy) {
+  for (const fill of ICON_FILLS[c]) for (const k of ICON_KINDS) if (!m.hasImage(`m|${k}|${fill}`)) m.addImage(`m|${k}|${fill}`, kindMarker(k, ICON_PX, 2, fill), { pixelRatio: 2 });
+}
 const iconOf = (l: MiniLease) => (l.k === "infra" && l.t !== "other" ? l.t : l.k === "roads" || l.k === "shore" ? l.k : l.og ? "oilgas" : "");
 
 /** The selected public-land unit's outline color (dark gold). */
@@ -208,9 +224,15 @@ export default function MapView(props: Props) {
   useEffect(() => {
     if (!el.current) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const quality = pickQuality();
+    // Staged start: the hillshade (elevation tiles from another host) is switched on once the map has first gone
+    // idle with its own shapes, marks and land; the ocean and clouds follow (see the load handler).
+    const style = baseStyle({ mask: cb.current.mask, seaFloor: false });
+    for (const l of style.layers) if (l.type === "hillshade") l.layout = { ...l.layout, visibility: "none" };
     const m = new maplibregl.Map({
+      pixelRatio: pixelRatioFor(quality),
       container: el.current,
-      style: baseStyle({ mask: cb.current.mask, seaFloor: false }),
+      style,
       bounds: CA_BOUNDS,
       renderWorldCopies: false,
       // Explorer observes the container and resizes (it re-frames Home); see onCreate.
@@ -221,7 +243,8 @@ export default function MapView(props: Props) {
     });
     map.current = m;
     cb.current.onCreate(m);
-    if (process.env.NODE_ENV !== "production") (window as unknown as { __map: MLMap }).__map = m; // dev: camera tuning
+    // Measurement hook (handoff/speed-mobile tools): only with ?debug in the address, and always in development.
+    if (process.env.NODE_ENV !== "production" || new URLSearchParams(location.search).has("debug")) (window as unknown as { __map: MLMap }).__map = m;
     m.on("error", (e) => console.warn("[map]", e.error?.message ?? e));
     // Compact (ⓘ) so credits never cover the bottom of the state; one tap opens them.
     m.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: cb.current.attribution }), "bottom-right");
@@ -238,9 +261,10 @@ export default function MapView(props: Props) {
       // The sea floor first: the sovereign-lands tint and the wave marks place themselves around it.
       addSeaFloor(m);
 
-      // Kind icons: "m|<kind>|<disc color>" (the disc follows Color by). All are added before the
-      // layer exists: an image added later (styleimagemissing) never reaches tiles already parsed.
-      for (const fill of ICON_FILLS) for (const k of ICON_KINDS) m.addImage(`m|${k}|${fill}`, kindMarker(k, ICON_PX, 2, fill), { pixelRatio: 2 });
+      // Kind icons: "m|<kind>|<disc color>" (the disc follows Color by). The current mode's are added before the
+      // layer exists: an image added later (styleimagemissing) never reaches tiles already parsed. syncColor adds a
+      // new mode's icons before it switches the layer over.
+      ensureIcons(m, cb.current.colorBy);
       m.addSource("leases", { type: "geojson", data: toGeoJSON([]), cluster: true, clusterRadius: 44, clusterMaxZoom: 9 });
       m.addSource("hl", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
 
@@ -248,6 +272,8 @@ export default function MapView(props: Props) {
         id: "cluster",
         type: "circle",
         source: "leases",
+        // Clusters exist only up to clusterMaxZoom (9): skipped from zoom 10.
+        maxzoom: 10,
         filter: ["has", "point_count"],
         paint: {
           "circle-color": LEASE_MARK.fill,
@@ -261,6 +287,7 @@ export default function MapView(props: Props) {
         id: "cluster-count",
         type: "symbol",
         source: "leases",
+        maxzoom: 10,
         filter: ["has", "point_count"],
         layout: { "text-field": ["get", "point_count_abbreviated"], "text-font": ["Noto Sans Bold"], "text-size": 12, "text-allow-overlap": true },
         paint: { "text-color": LEASE_MARK.text },
@@ -325,9 +352,9 @@ export default function MapView(props: Props) {
       // Invisible blockers the size of each lease mark: place names slide aside or drop
       // instead of being drawn under a cluster or point.
       if (!m.hasImage("blk")) m.addImage("blk", { width: 2, height: 2, data: new Uint8Array(16) });
-      const block = (id: string, filter: ExpressionSpecification, size: ExpressionSpecification) =>
-        m.addLayer({ id, type: "symbol", source: "leases", filter, layout: { "icon-image": "blk", "icon-size": size, "icon-allow-overlap": true, "icon-ignore-placement": false }, paint: { "icon-opacity": 0 } });
-      block("cluster-block", ["has", "point_count"] as unknown as ExpressionSpecification, ["interpolate", ["linear"], ["sqrt", ["get", "point_count"]], 1, 12, 10, 23, 30, 35] as unknown as ExpressionSpecification);
+      const block = (id: string, filter: ExpressionSpecification, size: ExpressionSpecification, maxzoom = 24) =>
+        m.addLayer({ id, type: "symbol", source: "leases", maxzoom, filter, layout: { "icon-image": "blk", "icon-size": size, "icon-allow-overlap": true, "icon-ignore-placement": false }, paint: { "icon-opacity": 0 } });
+      block("cluster-block", ["has", "point_count"] as unknown as ExpressionSpecification, ["interpolate", ["linear"], ["sqrt", ["get", "point_count"]], 1, 12, 10, 23, 30, 35] as unknown as ExpressionSpecification, 10);
       block("lease-block", ["!", ["has", "point_count"]] as unknown as ExpressionSpecification, ["interpolate", ["linear"], ["zoom"], 5, 4.5, 10, 6.5, ICON_Z - 0.01, 7, ICON_Z, atIcon(7, ICON_PX / 2 + 1), 15, atIcon(9.5, ICON_PX / 2 + 1)] as unknown as ExpressionSpecification);
 
       // Interaction
@@ -342,7 +369,7 @@ export default function MapView(props: Props) {
       });
       m.on("mousemove", "lease-pt", (e: MapLayerMouseEvent) => {
         const f = e.features?.[0];
-        if (!f) return;
+        if (!f || cb.current.touch) return;
         pointer(true);
         const p = f.properties.p as string;
         if (cb.current.hover !== p) cb.current.onHover(p);
@@ -368,8 +395,35 @@ export default function MapView(props: Props) {
       m.on("click", async (e: maplibregl.MapMouseEvent) => {
         const hits = m.queryRenderedFeatures(e.point, { layers: ["lease-pt", "cluster"].filter((id) => m.getLayer(id)) });
         if (hits.length) return;
+        // Phones: a finger is wide. Look in a 22 px box for the nearest lease or cluster before anything under it.
+        const near = (layers: string[]) => {
+          if (!cb.current.touch) return null;
+          const { x, y } = e.point;
+          const box: [[number, number], [number, number]] = [[x - TAP_SLOP, y - TAP_SLOP], [x + TAP_SLOP, y + TAP_SLOP]];
+          const fs = m.queryRenderedFeatures(box, { layers: layers.filter((id) => m.getLayer(id) && m.getLayoutProperty(id, "visibility") !== "none") });
+          let best: (typeof fs)[number] | null = null;
+          let bestD = Infinity;
+          for (const f of fs) {
+            if (f.geometry.type !== "Point") continue;
+            const p = m.project(f.geometry.coordinates as [number, number]);
+            const d = Math.hypot(p.x - x, p.y - y);
+            if (d < bestD) { best = f; bestD = d; }
+          }
+          return best;
+        };
+        const lease = near(["lease-pt", "cluster"]);
+        if (lease) {
+          if (lease.layer.id === "cluster") {
+            const z = await (m.getSource("leases") as GeoJSONSource).getClusterExpansionZoom(lease.properties.cluster_id);
+            m.easeTo({ center: (lease.geometry as GeoJSON.Point).coordinates as [number, number], zoom: z + 0.2 });
+          } else {
+            selPt.current = { prc: lease.properties.p, at: (lease.geometry as GeoJSON.Point).coordinates as [number, number] };
+            cb.current.onSelect(lease.properties.p as string);
+          }
+          return;
+        }
         // State oil & gas: points first (wells, terminals, former leases), then footprints.
-        const ogPt = cb.current.og.on ? m.queryRenderedFeatures(e.point, { layers: OG_POINT_LAYERS.filter((id) => m.getLayer(id)) })[0] : null;
+        const ogPt = cb.current.og.on ? (m.queryRenderedFeatures(e.point, { layers: OG_POINT_LAYERS.filter((id) => m.getLayer(id)) })[0] ?? near(OG_POINT_LAYERS)) : null;
         const ogFp = cb.current.og.on && !ogPt ? m.queryRenderedFeatures(e.point, { layers: OG_FILL_LAYERS.filter((id) => m.getLayer(id)) })[0] : null;
         if (ogPt?.layer.id === "og-well-cluster") {
           const z = await (m.getSource("og-wells-c") as GeoJSONSource).getClusterExpansionZoom(ogPt.properties.cluster_id);
@@ -403,7 +457,7 @@ export default function MapView(props: Props) {
       // State oil & gas tooltips (plain HTML; full details in the card).
       const ogTip = (e: MapLayerMouseEvent) => {
         const f = e.features?.[0];
-        if (!f) return;
+        if (!f || cb.current.touch) return;
         pointer(true);
         const p = f.properties ?? {};
         const id = f.layer.id;
@@ -423,6 +477,7 @@ export default function MapView(props: Props) {
         m.on("mouseleave", id, () => { pointer(false); popup.current?.remove(); });
       }
       m.on("mousemove", "sov-wb", (e: MapLayerMouseEvent) => {
+        if (cb.current.touch) return;
         const p = e.features?.[0]?.properties ?? {};
         popup.current ??= new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10, className: "lease-tip" });
         popup.current.setLngLat(e.lngLat).setHTML(`<div style="font-size:12px;line-height:1.35;max-width:240px"><div style="font-weight:600;color:#2b2a26">${esc(titleCase(String(p.name ?? "")))}</div><div style="color:#57534a">${esc(LABEL.waterbodies)}</div></div>`).addTo(m);
@@ -431,11 +486,23 @@ export default function MapView(props: Props) {
       m.on("mouseenter", "access-fill", () => pointer(true));
       m.on("mouseleave", "access-fill", () => pointer(false));
 
-      const emit = () => {
+      const emitNow = () => {
         const b = m.getBounds();
         cb.current.onViewport([b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]);
       };
+      // The list hears about the view only once the map has rested for 200 ms: no React work between the
+      // legs of a glide or while a pinch is still settling.
+      let restTimer: ReturnType<typeof setTimeout> | null = null;
+      const emit = () => {
+        if (restTimer) clearTimeout(restTimer);
+        restTimer = setTimeout(() => {
+          restTimer = null;
+          if (!m.isMoving()) emitNow();
+        }, 200);
+      };
+      m.on("movestart", () => { if (restTimer) clearTimeout(restTimer); restTimer = null; });
       m.on("moveend", emit);
+      m.once("remove", () => restTimer && clearTimeout(restTimer));
       // Esc closes the popup and clears the selection.
       const onKey = (ev: KeyboardEvent) => {
         if (ev.key !== "Escape") return;
@@ -473,13 +540,30 @@ export default function MapView(props: Props) {
       m.on("moveend", () => (spacesDirty.current = true));
       m.on("sourcedata", (e) => { if (e.sourceId === "ov-access" && e.isSourceLoaded) spacesDirty.current = true; });
       ready.current = true;
-      // Moving water and live clouds (after the lease layers exist, so clouds sit under them).
-      ambience.current = addAmbience(m, { clouds: cb.current.clouds, cloudsUrl: CLOUDS_URL, oceanUrl: OCEAN_URL, onClouds: (t) => cb.current.onCloudsTime?.(t) });
-      if (process.env.NODE_ENV !== "production") (window as unknown as { __ambience: Ambience }).__ambience = ambience.current; // dev: browser checks
-      emit();
+      emitNow();
       syncAll();
       syncSelection();
       cb.current.onReady(m);
+      // After the first idle (when the browser is free): hillshade, then moving water and live clouds (after the
+      // lease layers exist, so clouds sit under them).
+      const later = (fn: () => void) => ("requestIdleCallback" in window ? window.requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 200));
+      m.once("idle", () => later(() => {
+      if (!map.current || map.current !== m) return;
+      for (const id of m.getLayersOrder()) if (m.getLayer(id)?.type === "hillshade") m.setLayoutProperty(id, "visibility", "visible");
+      ambience.current = addAmbience(m, { clouds: cb.current.clouds, cloudsUrl: CLOUDS_URL, oceanUrl: OCEAN_URL, onClouds: (t) => cb.current.onCloudsTime?.(t), quality });
+      // A slow first two seconds (under 40 frames a second) caps the pixel ratio too, unless ?quality= says otherwise.
+      if (quality === "high" && !forcedQuality() && (window.devicePixelRatio || 1) > LOW_PIXEL_RATIO) {
+        let frames = 0;
+        const t0 = performance.now();
+        const count = () => {
+          frames++;
+          if (performance.now() - t0 < 2000) return void requestAnimationFrame(count);
+          if (frames / ((performance.now() - t0) / 1000) < 40 && map.current === m) m.setPixelRatio(LOW_PIXEL_RATIO);
+        };
+        requestAnimationFrame(count);
+      }
+      if (process.env.NODE_ENV !== "production") (window as unknown as { __ambience: Ambience }).__ambience = ambience.current; // dev: browser checks
+      }));
     });
 
     return () => {
@@ -514,7 +598,7 @@ export default function MapView(props: Props) {
       const def = man[name]!;
       const src = `ov-${name}`;
       const attribution = def.fixture ? "FIXTURE outlines" : def.source ?? undefined;
-      m.addSource(src, def.kind === "pmtiles" ? { type: "vector", url: `pmtiles://${location.origin}${def.url}`, attribution } : { type: "geojson", data: def.url, attribution });
+      m.addSource(src, def.kind === "pmtiles" ? { type: "vector", url: `pmtiles://${location.origin}${v(def.url)}`, attribution } : { type: "geojson", data: v(def.url), attribution });
       const sl = def.kind === "pmtiles" ? { "source-layer": def.sourceLayer } : {};
       const color = LAYER_INFO[name].color;
       if (name === "waterlines") {
@@ -582,7 +666,11 @@ export default function MapView(props: Props) {
     if (!m || !ready.current) return;
     const { selected, selectedPlace: sp } = cb.current;
     const f = sp ? (["==", ["to-string", ["coalesce", ["get", "id"], ["get", "unitId"], ""]], sp.id] as unknown as ExpressionSpecification) : SEL_NONE;
-    for (const id of ["access-sel-fill", "access-sel-halo", "access-sel-line"]) if (m.getLayer(id)) m.setFilter(id, f);
+    // Hidden while no unit is selected, so the three layers cost nothing per frame.
+    for (const id of ["access-sel-fill", "access-sel-halo", "access-sel-line"]) if (m.getLayer(id)) {
+      m.setFilter(id, f);
+      m.setLayoutProperty(id, "visibility", sp ? "visible" : "none");
+    }
     const l = selected ? byPrc.current.get(selected) : null;
     let at: [number, number] | null = null;
     let el: HTMLElement | null = null;
@@ -599,7 +687,8 @@ export default function MapView(props: Props) {
       el.querySelector(".pop-card")!.addEventListener("click", () => cb.current.onSelectPlace(sp));
       el.querySelector(".pop-fly")!.addEventListener("click", () => cb.current.onFlyPlace(sp));
     }
-    if (!at || !el) {
+    // Phones show the selection in the sheet, not in a popup over the map.
+    if (!at || !el || cb.current.touch) {
       pin.current?.remove();
       return;
     }
@@ -620,7 +709,7 @@ export default function MapView(props: Props) {
       const src = `uo-${o.id}`;
       if (on && !userAdded.current.has(o.id)) {
         userAdded.current.add(o.id);
-        m.addSource(src, { type: "geojson", data: o.url, attribution: o.attribution ?? undefined });
+        m.addSource(src, { type: "geojson", data: v(o.url), attribution: o.attribution ?? undefined });
         const poly = ["==", ["geometry-type"], "Polygon"] as unknown as ExpressionSpecification;
         const line = ["any", ["==", ["geometry-type"], "LineString"], ["==", ["geometry-type"], "Polygon"]] as unknown as ExpressionSpecification;
         const pt = ["==", ["geometry-type"], "Point"] as unknown as ExpressionSpecification;
@@ -641,7 +730,7 @@ export default function MapView(props: Props) {
           const id = `${src}-${kind}`;
           m.on("mousemove", id, (e: MapLayerMouseEvent) => {
             const f = e.features?.[0];
-            if (!f) return;
+            if (!f || cb.current.touch) return;
             m.getCanvas().style.cursor = "pointer";
             const p = f.properties ?? {};
             const title = p.title ?? p.name ?? o.title;
@@ -712,6 +801,7 @@ export default function MapView(props: Props) {
     if (!m || !ready.current) return;
     const c = cb.current.colorBy;
     const fill = c === "era" ? ERA_EXPR : c === "type" ? TYPE_EXPR : c === "cat" ? CAT_EXPR : c === "score" ? SCORE_EXPR : TIER_FILL;
+    ensureIcons(m, c);
     m.setPaintProperty("lease-pt", "circle-color", fill);
     m.setLayoutProperty("lease-icon", "icon-image", iconImage(fill));
   }
@@ -720,8 +810,7 @@ export default function MapView(props: Props) {
     const m = map.current;
     if (!m || !ready.current) return;
     const on = cb.current.terrain;
-    if (on && !m.getTerrain()) m.setTerrain({ source: "terrainDem", exaggeration: 1.35 });
-    if (!on && m.getTerrain()) m.setTerrain(null);
+    setTerrainOn(m, on);
   }
 
   function syncCounties() {
@@ -765,7 +854,7 @@ export default function MapView(props: Props) {
 
   useEffect(syncData, [props.leases]);
   useEffect(syncHighlight, [props.hover, props.selected, props.leases]);
-  useEffect(syncSelection, [props.selected, props.selectedPlace, props.leases]);
+  useEffect(syncSelection, [props.selected, props.selectedPlace, props.leases, props.touch]);
   useEffect(syncColor, [props.colorBy]);
   useEffect(syncLeasesVisible, [props.showLeases]);
   useEffect(syncUserOverlays, [props.overlays, props.overlayVis]);

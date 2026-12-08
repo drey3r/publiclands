@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import * as maplibregl from "maplibre-gl";
-import { baseStyle } from "@/lib/mapStyle";
+import { baseStyle, setTerrainOn } from "@/lib/mapStyle";
 import { LEASE_MARK } from "@/lib/legend";
 import type { TypeKey } from "@/lib/types";
 
@@ -30,7 +30,7 @@ export default function MiniMap({ points, t, pitch = 50, approximate = false }: 
     m.on("load", () => {
       // Start the compact attribution collapsed (still one tap away via the ⓘ button).
       el.current?.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
-      m.setTerrain({ source: "terrainDem", exaggeration: 1.3 });
+      setTerrainOn(m, true, 1.3);
       m.setSky({ "sky-color": "#dfe5e0", "horizon-color": "#f4efe4", "fog-color": "#f4efe4", "atmosphere-blend": 0 });
       m.addSource("pts", { type: "geojson", data: { type: "FeatureCollection", features: points.map((c) => ({ type: "Feature", geometry: { type: "Point", coordinates: c }, properties: {} })) } });
       if (approximate) {

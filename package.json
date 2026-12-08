@@ -15,7 +15,8 @@
     "fetch:layers": "node scripts/fetch-layers.ts",
     "fetch": "node scripts/fetch-cslc.ts && node scripts/fetch-layers.ts",
     "sync:lessees": "node scripts/sync/lessees.mjs",
-    "check:ui": "node tests/ui.check.mjs"
+    "check:ui": "node tests/ui.check.mjs",
+    "images:webp": "node scripts/make-webp.mjs"
   },
   "dependencies": {
     "earcut": "^3.2.4",

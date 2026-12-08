@@ -141,6 +141,8 @@ export function MapControls(p: Props) {
   const [tab, setTab] = useState<PanelTab>("views");
   const [more, setMore] = useState(false);
   const [above, setAbove] = useState(false);
+  /** A very small map (a phone held sideways): collapsed to its header alone, no chips over the map. */
+  const [tiny, setTiny] = useState(false);
   const userSet = useRef(false);
 
   // Floating panel: collapse to a bar when the map area is too small for it.
@@ -150,6 +152,7 @@ export function MapControls(p: Props) {
     if (!host) return;
     const ro = new ResizeObserver(() => {
       const small = host.clientWidth < 700 || host.clientHeight < 420;
+      setTiny(host.clientWidth < 560 || host.clientHeight < 360);
       if (!userSet.current) setOpen(!small);
     });
     ro.observe(host);
@@ -248,7 +251,7 @@ export function MapControls(p: Props) {
 
   // The layer stack: one row per layer (swatch, name, count, switch). Rows are 40px tall.
   const stack = (
-    <ul className={sheet ? "grid grid-cols-2 gap-1.5" : "space-y-1.5"} role="group" aria-label="Layers on the map">
+    <ul className="space-y-1.5" role="group" aria-label="Layers on the map">
       {p.toggles.map((t) => (
         <li key={t.key}>
           <button
@@ -257,11 +260,11 @@ export function MapControls(p: Props) {
             aria-checked={t.on}
             onClick={t.onToggle}
             title={t.title}
-            className={`flex min-h-10 w-full items-center gap-2.5 rounded-xl border px-2.5 py-1 text-left transition-colors ${t.on ? "border-ink/70 bg-white text-ink" : "border-line bg-paper/60 text-ink-faint hover:border-ink-soft"}`}
+            className={`flex ${sheet ? "min-h-12" : "min-h-10"} w-full items-center gap-2.5 rounded-xl border px-2.5 py-1 text-left transition-colors ${t.on ? "border-ink/70 bg-white text-ink" : "border-line bg-paper/60 text-ink-faint hover:border-ink-soft"}`}
           >
             <span aria-hidden className={`flex h-5 w-5 shrink-0 items-center justify-center ${t.on ? "" : "opacity-40 grayscale"}`}>{t.swatch}</span>
-            <span className={`min-w-0 flex-1 font-semibold leading-tight ${sheet ? "text-[13px]" : "text-[13.5px]"}`}>{t.label}</span>
-            {!sheet && <span className={`shrink-0 text-[11.5px] tabular-nums ${t.on ? "text-ink-soft" : "text-ink-faint"}`}>{t.on ? t.status.replace(/ in view$/, "") : "Off"}</span>}
+            <span className={`min-w-0 flex-1 font-semibold leading-tight ${sheet ? "text-[15px]" : "text-[13.5px]"}`}>{t.label}</span>
+            <span className={`shrink-0 tabular-nums ${sheet ? "text-[13px]" : "text-[11.5px]"} ${t.on ? "text-ink-soft" : "text-ink-faint"}`}>{t.on ? t.status.replace(/ in view$/, "") : "Off"}</span>
             <SwitchMark on={t.on} />
           </button>
         </li>
@@ -501,7 +504,7 @@ export function MapControls(p: Props) {
           aria-selected={tab === x.key}
           aria-controls="view-panel-body"
           onClick={() => setTab(x.key)}
-          className={`min-h-8 rounded-lg px-1 text-[12.5px] font-semibold ${tab === x.key ? "bg-white text-ink shadow-sm" : "text-ink-soft hover:text-ink"}`}
+          className={`${sheet ? "min-h-11 text-[14px]" : "min-h-8 text-[12.5px]"} rounded-lg px-1 font-semibold ${tab === x.key ? "bg-white text-ink shadow-sm" : "text-ink-soft hover:text-ink"}`}
         >
           {x.label}
           {x.key === "status" && p.filterCount > 0 ? <span className="ml-1 rounded-full bg-ink px-1.5 text-[10.5px] text-paper">{p.filterCount}</span> : null}
@@ -510,19 +513,14 @@ export function MapControls(p: Props) {
     </div>
   );
 
+  // Phones: the Layers sheet. One full-width row per layer, then every desktop tab (Views with Quick view, 3D and
+  // the quick filters; Types; Eras; Status; Reference; Sources), always open.
   if (sheet) {
     return (
-      <div className="border-b border-line px-4 pb-3 pt-1">
+      <div className="space-y-3 px-4 pb-6 pt-1">
         {stack}
-        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="mt-2 min-h-9 w-full rounded-full border border-line bg-paper text-[13px] font-medium text-ink-soft">
-          {open ? "Hide views, key and filters" : `Views, key, 3D and filters${p.filterCount ? ` · ${p.filterCount} on` : ""}`}
-        </button>
-        {open && (
-          <div className="space-y-3 pt-3">
-            {tabBar}
-            <div id="view-panel-body" role="tabpanel" aria-labelledby={`vp-tab-${tab}`}>{body[tab]}</div>
-          </div>
-        )}
+        {tabBar}
+        <div id="view-panel-body" role="tabpanel" aria-labelledby={`vp-tab-${tab}`}>{body[tab]}</div>
       </div>
     );
   }
@@ -532,7 +530,7 @@ export function MapControls(p: Props) {
       ref={ref}
       id="view-panel"
       data-compact={!open ? "1" : undefined}
-      className="pointer-events-auto absolute right-3 top-3 z-10 flex max-h-[calc(100%-24px)] w-[312px] max-w-[calc(100%-24px)] flex-col rounded-2xl border border-line bg-paper/95 shadow-[0_6px_24px_rgba(43,42,38,0.12)] backdrop-blur"
+      className={`pointer-events-auto absolute right-3 top-3 z-10 flex max-h-[calc(100%-24px)] ${tiny && !open ? "w-auto" : "w-[312px]"} max-w-[calc(100%-24px)] flex-col rounded-2xl border border-line bg-paper/95 shadow-[0_6px_24px_rgba(43,42,38,0.12)] backdrop-blur`}
       style={p.maxHeight ? { maxHeight: `min(${p.maxHeight}px, calc(100% - 24px))` } : undefined}
       aria-label="Map view controls"
       role="region"
@@ -566,8 +564,8 @@ export function MapControls(p: Props) {
           )}
         </div>
       ) : (
-        // Compact bar: the layers as chips.
-        <div className="px-3 pb-2.5">{chips}</div>
+        // Compact bar: the layers as chips (on a very small map, the header alone).
+        !tiny && <div className="px-3 pb-2.5">{chips}</div>
       )}
     </div>
   );

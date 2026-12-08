@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { memo } from "react";
 import type { KindKey, MiniLease } from "@/lib/types";
 import { leaseSetting } from "@/lib/settings";
@@ -29,6 +30,10 @@ export const iconKind = (l: Pick<MiniLease, "k" | "t" | "og">): KindKey | null =
  */
 export const LeaseCard = memo(function LeaseCard({ l, active, selected, onHover, onSelect, onFly, watch }: Props) {
   const ik = iconKind(l);
+  const router = useRouter();
+  const href = `/lease/${encodeURIComponent(l.p)}`;
+  // Not prefetched when the card scrolls into view (dozens of lease pages at startup); on hover or focus instead.
+  const warm = () => router.prefetch(href);
   return (
     <li
       id={`card-${l.p}`}
@@ -82,7 +87,11 @@ export const LeaseCard = memo(function LeaseCard({ l, active, selected, onHover,
           </button>
         )}
         <Link
-          href={`/lease/${encodeURIComponent(l.p)}`}
+          href={href}
+          prefetch={false}
+          onMouseEnter={warm}
+          onFocus={warm}
+          onTouchStart={warm}
           className="flex min-h-8 items-center justify-center rounded-full border border-line bg-paper px-3 text-[12.5px] font-medium text-ink-soft hover:border-ink-soft hover:text-ink"
           aria-label={`Open lease page for PRC ${l.p}, ${l.n}`}
         >

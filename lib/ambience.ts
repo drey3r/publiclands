@@ -1,6 +1,7 @@
 import type { CustomLayerInterface, CustomRenderMethodInput, Map as MLMap, StyleImageInterface } from "maplibre-gl";
 import { OCEAN_LAYER, OceanLayer, WAVES_MAX_Z, type OceanFlow } from "./ocean";
 import { WATERFX_LAYER, WaterFx } from "./waterfx";
+import { v } from "./config";
 
 /**
  * Ambience: the ocean's moving wave marks, the surf line along the coast, and the live cloud layer.
@@ -437,7 +438,7 @@ class CloudLayer implements CustomLayerInterface {
   private morph = 0;
   private last = 0;
 
-  constructor(g: CloudGrid, private seaUrl = "/data/ocean-mask.png") {
+  constructor(g: CloudGrid, private seaUrl = v("/data/ocean-mask.webp")) {
     this.grid = g;
   }
 
@@ -665,7 +666,7 @@ export type Ambience = {
  */
 export function addAmbience(
   m: MLMap,
-  opts: { clouds: boolean; waves?: boolean; cloudsUrl?: string; oceanUrl?: string; maskUrl?: string; onClouds?: (time: string | null) => void },
+  opts: { clouds: boolean; waves?: boolean; cloudsUrl?: string; oceanUrl?: string; maskUrl?: string; onClouds?: (time: string | null) => void; quality?: "high" | "low" },
 ): Ambience {
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   // Phones get the same still frame: measured on a 390 px viewport at 4x CPU throttle, the ticker's
@@ -674,7 +675,7 @@ export function addAmbience(
   const reduce = () => motion.matches || small.matches;
   const t0 = performance.now();
   const now = () => (performance.now() - t0) / 1000 + 40; // start mid-cycle, never at a blank frame
-  const ocean = new OceanLayer(opts.maskUrl ?? "/data/ocean-mask.png");
+  const ocean = new OceanLayer(opts.maskUrl ?? v("/data/ocean-mask.webp"));
   if (!m.getLayer(OCEAN_LAYER) && m.getLayer("water-ocean")) {
     // Right above the sea-floor depth (or the plain ocean), so the State sovereign lands tint, which
     // ogLayers.addWaters puts below the depth, never covers them.
@@ -745,7 +746,8 @@ export function addAmbience(
   // Close in: swell lines on the open coast, a ripple in the bays, glints on fresh water (lib/waterfx.ts),
   // right above the surf line: over the water's own color and depth, under every land fill, tint, line,
   // name and mark. Not on phones.
-  const fx: WaterFx | null = small.matches || opts.waves === false ? null : new WaterFx();
+  // Also not on the low quality tier (lib/quality.ts): it is the most expensive pass.
+  const fx: WaterFx | null = small.matches || opts.waves === false || opts.quality === "low" ? null : new WaterFx();
   if (fx && !m.getLayer(WATERFX_LAYER) && m.getLayer("water-ocean")) {
     const ids = m.getLayersOrder();
     const under = [SURF_LAYER, OCEAN_LAYER, "ocean-depth", "water-ocean"].find((id) => m.getLayer(id))!;
@@ -766,6 +768,9 @@ export function addAmbience(
 
   function frame() {
     if (!wavesVisible() && !cloudsVisible() && !fx?.active()) return stop();
+    // While the map moves it redraws every frame anyway: hold the animation (no surf redraw, no texture upload),
+    // and carry on from where it was once the map rests.
+    if (m.isMoving()) return;
     if (fx?.active()) fx.t = now();
     if (wavesVisible()) ocean.t = now();
     if (m.getZoom() < SURF_MAX_Z) surf.draw(now());
