@@ -97,7 +97,7 @@ export class SeaFloorLayer implements CustomLayerInterface {
   private image: HTMLImageElement | null = null;
   private size = 0;
 
-  constructor(private url = "/data/ocean-depth.png") {}
+  constructor(private url = "/data/ocean-depth.webp") {}
 
   /** Whether the depth picture has arrived (for the browser checks). */
   ready() {

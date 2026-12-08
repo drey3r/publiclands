@@ -523,7 +523,8 @@ export class WaterFx implements CustomLayerInterface {
   private onRest = () => this.schedule(60);
   private onMove = () => {
     // Tiles arriving trigger their own rebuild; this only keeps a long glide from going stale, and backs off where a rebuild is slow.
-    if (performance.now() - this.lastBuild > Math.max(900, 12 * this.buildMs)) this.schedule(0);
+    // The rebuild queries every rendered mark and the basemap's water, so on the move it waits at least 2 s.
+    if (performance.now() - this.lastBuild > Math.max(2000, 12 * this.buildMs)) this.schedule(0);
   };
   private onSource = (e: { sourceId?: string; isSourceLoaded?: boolean }) => {
     if (e.sourceId && e.isSourceLoaded) this.schedule(140);
@@ -532,7 +533,7 @@ export class WaterFx implements CustomLayerInterface {
     if (this.dead || this.timer) return;
     // On the move, no more often than every 300 ms, and less often where a rebuild is slow.
     // (At rest too there is a floor, so a run of small moves cannot rebuild on every one.)
-    const gap = this.map?.isMoving() ? Math.max(300, 12 * this.buildMs) : Math.max(150, 8 * this.buildMs);
+    const gap = this.map?.isMoving() ? Math.max(2000, 12 * this.buildMs) : Math.max(150, 8 * this.buildMs);
     ms = Math.max(ms, this.lastBuild + gap - performance.now());
     this.timer = setTimeout(() => {
       this.timer = null;

@@ -14,6 +14,7 @@ import { OG_FILL_LAYERS, OG_POINT_LAYERS, addOg, addWaters, setOgSelPoint, syncO
 import { LABEL, actionLabel, compLabel } from "@/lib/oilgas";
 import { addAmbience, type Ambience } from "@/lib/ambience";
 import { addSeaFloor } from "@/lib/seafloor";
+import { LOW_PIXEL_RATIO, forcedQuality, pickQuality, pixelRatioFor } from "@/lib/quality";
 
 // Served by scripts/sync-data.mjs (webpack can't bundle the v6 module worker).
 maplibregl.setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
@@ -208,7 +209,9 @@ export default function MapView(props: Props) {
   useEffect(() => {
     if (!el.current) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const quality = pickQuality();
     const m = new maplibregl.Map({
+      pixelRatio: pixelRatioFor(quality),
       container: el.current,
       style: baseStyle({ mask: cb.current.mask, seaFloor: false }),
       bounds: CA_BOUNDS,
@@ -487,7 +490,18 @@ export default function MapView(props: Props) {
       m.on("sourcedata", (e) => { if (e.sourceId === "ov-access" && e.isSourceLoaded) spacesDirty.current = true; });
       ready.current = true;
       // Moving water and live clouds (after the lease layers exist, so clouds sit under them).
-      ambience.current = addAmbience(m, { clouds: cb.current.clouds, cloudsUrl: CLOUDS_URL, oceanUrl: OCEAN_URL, onClouds: (t) => cb.current.onCloudsTime?.(t) });
+      ambience.current = addAmbience(m, { clouds: cb.current.clouds, cloudsUrl: CLOUDS_URL, oceanUrl: OCEAN_URL, onClouds: (t) => cb.current.onCloudsTime?.(t), quality });
+      // A slow first two seconds (under 40 frames a second) caps the pixel ratio too, unless ?quality= says otherwise.
+      if (quality === "high" && !forcedQuality() && (window.devicePixelRatio || 1) > LOW_PIXEL_RATIO) {
+        let frames = 0;
+        const t0 = performance.now();
+        const count = () => {
+          frames++;
+          if (performance.now() - t0 < 2000) return void requestAnimationFrame(count);
+          if (frames / ((performance.now() - t0) / 1000) < 40 && map.current === m) m.setPixelRatio(LOW_PIXEL_RATIO);
+        };
+        requestAnimationFrame(count);
+      }
       if (process.env.NODE_ENV !== "production") (window as unknown as { __ambience: Ambience }).__ambience = ambience.current; // dev: browser checks
       emitNow();
       syncAll();
