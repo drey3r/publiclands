@@ -106,12 +106,10 @@ export function MobileSheet({
     const b = d.pts[d.pts.length - 1];
     const v = b.t > a.t ? (b.y - a.y) / (b.t - a.t) : 0; // px per ms, positive = down
     const cur = d.off0 + (e.clientY - d.y0);
-    let next = nearest(cur);
-    if (Math.abs(v) > 0.45) {
-      // A flick: one step from where the drag started, in its direction.
-      const from = ORDER.indexOf(nearest(d.off0));
-      next = ORDER[Math.max(0, Math.min(2, from + (v < 0 ? 1 : -1)))];
-    }
+    // Where the sheet would coast to in a quarter second: a flick carries on to the next position, a slow drag
+    // settles on the nearest one, a long fast drag lands where it was headed.
+    let next = nearest(cur + v * 250);
+    if (Math.abs(v) > 0.45 && next === nearest(d.off0)) next = ORDER[Math.max(0, Math.min(2, ORDER.indexOf(next) + (v < 0 ? 1 : -1)))];
     setDragOff(null);
     setPos(next);
     // Swallow the click that ends a drag.
