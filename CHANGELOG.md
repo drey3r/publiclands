@@ -3,6 +3,21 @@
 Changes to the California Public Lands Map, newest first. Data snapshots and
 counts are unchanged unless an entry says otherwise.
 
+## 2026-12-07 · Faster, and made for phones
+
+**Data:** counts unchanged (4,206 leases with points, the same land units). The sea pictures now load as WebP with
+identical pixels. Details and before/after numbers: [docs/speed-and-mobile.md](docs/speed-and-mobile.md).
+
+- **Faster:** lease marks appear in about a third of the time on desktop (1.9 s to 0.6 s) and half on a slowed phone
+  (2.4 s to 1.3 s). The list no longer recomputes while the map moves; long tasks while gliding fell from 127 ms to 0 on
+  desktop and 523 to 298 ms on a slowed phone. One elevation source instead of three; hillshade, ocean motion and
+  clouds start after the map is ready; effects pause during a move; phones draw at pixel ratio 1.5.
+- **Phones:** full-screen map with a three-position bottom sheet (peek, half, full; drag, flick or tap), a Layers
+  sheet with every toggle and the six tabs, taps that select into the sheet without popups, 44 px controls, a 16 px
+  search field, and a lease page that fits the screen. "Back to map" returns to the same view.
+- **Cache:** files under `/data` are versioned per deploy and cached for a year.
+- **New:** `npm run images:webp`; `?quality=high|low`; `?debug` exposes the map for measurement scripts.
+
 ## 2026-11-19 · The lease page reads like a file
 
 **Data:** counts unchanged. No lease or land data was touched; the page shows the same facts, quotes and links as before.
