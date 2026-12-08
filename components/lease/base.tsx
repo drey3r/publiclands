@@ -70,7 +70,7 @@ export function recordsBlock(records: SourcedRecord[], hint: { minuteItem: strin
         <>
           <ol className="divide-y divide-line rounded-xl border border-line bg-paper">
             {records.map((r) => (
-              <li key={r.url} className="grid gap-x-3 px-3 py-2 text-[13px] sm:grid-cols-[100px_1fr]">
+              <li key={r.url} className="grid grid-cols-1 gap-x-3 px-3 py-2 text-[13px] sm:grid-cols-[100px_1fr]">
                 <span className="tabular-nums text-ink-faint">{fmtDate(r.date) ?? "Undated"}</span>
                 <span className="min-w-0">
                   <a href={r.url} target="_blank" rel="noopener" className="font-medium text-water underline decoration-water/40 underline-offset-2">{r.title} ↗</a>
@@ -185,7 +185,7 @@ export function baseFile(l: FullLease, meta: DataMeta, { review, records, near }
         {near.length > 0 && (
           <section className="mt-8" aria-labelledby="near">
             <h2 id="near" className="display text-[20px] text-ink">Nearby lease sites</h2>
-            <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+            <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
               {near.map(({ o, d }) => (
                 <li key={o.prc}>
                   <Link href={`/lease/${encodeURIComponent(o.prc)}`} className="card flex items-center gap-3 p-3 hover:border-sage">

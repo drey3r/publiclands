@@ -6,6 +6,7 @@ import { ShareButton } from "@/components/ShareButton";
 import { FixtureBadge, ScoreRing, StageTracker } from "@/components/ui";
 import { ABOUT_URL, BACK_LABEL, BACK_URL } from "@/lib/config";
 import { STAGES } from "@/lib/legend";
+import { BackToMap } from "./BackToMap";
 import { FileNav } from "./FileNav";
 import { Mark, Quotes } from "./parts";
 import { Timeline, type TimelineEvent } from "./Timeline";
@@ -28,7 +29,7 @@ export function FileShell({ file }: { file: LeaseFile }) {
   return (
     <div className="lf min-h-screen bg-cream">
       <header className="sticky top-0 z-30 flex items-center gap-2 overflow-x-auto whitespace-nowrap border-b border-line bg-cream/95 px-3 py-2.5 backdrop-blur sm:gap-3 sm:px-4">
-        <Link href={file.backHref} className="rounded-full border border-line bg-paper px-3 py-1.5 text-[13px] font-medium text-ink hover:border-ink-soft">← <span className="sm:hidden">Map</span><span className="hidden sm:inline">Back to map</span></Link>
+        <BackToMap href={file.backHref} />
         {file.flyHref && <Link href={file.flyHref} className="rounded-full bg-ink px-3 py-1.5 text-[13px] font-semibold text-paper hover:bg-ink-soft">Fly in</Link>}
         <a href={ABOUT_URL} className="hidden text-[13px] font-medium text-ink-soft underline-offset-2 hover:text-ink hover:underline sm:inline">About</a>
         {BACK_URL && <a href={BACK_URL} className="shrink-0 text-[13px] font-medium text-ink-soft underline-offset-2 hover:text-ink hover:underline">{BACK_LABEL}</a>}
@@ -45,7 +46,7 @@ export function FileShell({ file }: { file: LeaseFile }) {
             <span>PRC {file.prc}</span>
             {file.note ? <span className="font-normal text-ink-faint">· {file.note}</span> : <Mark kind="source" />}
           </p>
-          <div className="grid gap-5 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="grid grid-cols-1 gap-5 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_360px]">
             <div className="min-w-0">
               {file.badges.length > 0 && (
                 <p id="lf-badges" className="mb-2 flex flex-wrap items-center gap-1.5 text-[12px]">
@@ -118,7 +119,7 @@ export function FileShell({ file }: { file: LeaseFile }) {
               <p className="text-[12.5px] text-ink-faint">{file.parts.length} part{file.parts.length === 1 ? "" : "s"}, each with its own status<Mark kind="finding" /></p>
             </div>
             {file.partsNote && <p className="mt-1 text-[13px] text-ink-soft">{file.partsNote}</p>}
-            <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(240px,1fr))]">
+            <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(240px,1fr))]">
               {file.parts.map((p) => (
                 <li key={p.name} className={`lf-part ${p.tone ? `lf-part-${p.tone}` : ""}`}>
                   <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-faint">{p.tone === "out" ? "Out of service or left in place" : p.tone === "in" ? "In use or present" : p.tone === "removed" ? "Removed" : p.tone === "unclear" ? "Not settled by the record" : "Part"}</p>

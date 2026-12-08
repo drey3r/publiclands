@@ -14,6 +14,7 @@ import { PlaceCard, type Place } from "./PlaceCard";
 import { SearchBox, type Suggestion } from "./SearchBox";
 import { FixtureBadge, whatLabel } from "./ui";
 import { MobileSheet } from "./MobileSheet";
+import { noteLeaving, saveView, savedViewFor } from "@/lib/mapReturn";
 import type { Bounds, ColorBy } from "./MapView";
 import type * as maplibregl from "maplibre-gl";
 import { AUTO_PITCH, AUTO_ZOOM, bearingWithin, type Camera, type CameraOverride } from "@/lib/camera";
@@ -159,6 +160,11 @@ export default function Explorer() {
   const [mask] = useState<MaskMode>(() => (typeof window === "undefined" ? maskFrom(null) : maskFrom(new URLSearchParams(window.location.search).get("mask"))));
   const map = useRef<MLMap | null>(null);
   const initial = useRef<URLSearchParams | null>(null);
+  /** A return from a lease page: "pending" until the saved camera is applied, then "done" (or "none"). */
+  const restored = useRef<"pending" | "done" | "none">("none");
+  /** The address as loaded (before the page rewrites it), to recognise a return from a lease page. */
+  const initialSearch = useRef("");
+  const backView = useRef<ReturnType<typeof savedViewFor>>(null);
   // ---- State oil & gas (fetched the first time the family is switched on)
   const [ogParts, setOgParts] = useState<Record<OgPart, boolean>>({ ...OG_DEFAULT });
   const [ogSel, setOgSel] = useState<OgSel | null>(null);
@@ -168,6 +174,9 @@ export default function Explorer() {
   // ---- load data
   useEffect(() => {
     initial.current = new URLSearchParams(window.location.search);
+    initialSearch.current = window.location.search;
+    backView.current = savedViewFor(window.location.search);
+    if (backView.current) restored.current = "pending";
     setFilters(fromQuery(initial.current));
     const v0 = viewFromQuery(initial.current);
     setShow(v0.show);
@@ -196,6 +205,16 @@ export default function Explorer() {
         setManifest(man);
       })
       .catch((e) => setError(String(e)));
+  }, []);
+
+  // A lease page opened from here can send the reader back in history (same view, layers and selection).
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as HTMLElement | null)?.closest?.("a[href^='/lease/']") as HTMLAnchorElement | null;
+      if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey) noteLeaving(new URL(a.href).pathname);
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
   }, []);
 
   useEffect(() => {
@@ -299,7 +318,15 @@ export default function Explorer() {
       setSpacesReady(true);
     });
   }, []);
-  const onViewport = useCallback((b: Bounds) => startTransition(() => setBounds(b)), []);
+  const onViewport = useCallback((b: Bounds) => {
+    startTransition(() => setBounds(b));
+    // Saved with the address it belongs to, so Back from a lease page restores this camera (lib/mapReturn.ts).
+    const m = map.current;
+    if (m && restored.current !== "pending") {
+      const c = m.getCenter();
+      saveView({ q: location.search, center: [c.lng, c.lat], zoom: m.getZoom(), pitch: m.getPitch(), bearing: m.getBearing() });
+    }
+  }, []);
   const land = useMemo(() => ({ groups: LAND_KEYS.filter((k) => show[k]), openOnly }), [show, openOnly]);
   const counties = useMemo(() => [...new Set(all.map((l) => l.c).filter(Boolean) as string[])].sort(), [all]);
   const waterbodies = useMemo(() => {
@@ -556,6 +583,15 @@ export default function Explorer() {
     (m: MLMap) => {
       map.current = m;
       const sp = initial.current;
+      const back = backView.current;
+      if (back) {
+        // After this render's address rewrite and Home framing: then the saved camera, then saving resumes.
+        setTimeout(() => {
+          away.current = true;
+          m.jumpTo({ center: back.center, zoom: back.zoom, pitch: back.pitch, bearing: back.bearing });
+          restored.current = "done";
+        }, 0);
+      }
       const story = sp?.get("story");
       const prc = sp?.get("prc");
       if (story) setTimeout(() => playStory(story), 300);
@@ -571,6 +607,8 @@ export default function Explorer() {
     if (flewInitial.current || !prc || !map.current || !byPrc.size || initial.current?.get("story")) return;
     const l = byPrc.get(prc);
     flewInitial.current = true;
+    // Back from a lease page: the saved camera is already there; keep it (the lease stays selected).
+    if (l && restored.current !== "none") return void setTab((t) => t);
     // ?fly=1 (the lease page's Fly in link): straight into 3D.
     if (l) setTab("leases");
     if (l && initial.current?.get("fly") === "1") flyInLease(l, 5000);
