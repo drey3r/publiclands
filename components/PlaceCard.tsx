@@ -1,4 +1,5 @@
 "use client";
+import { memo } from "react";
 import { placeSetting } from "@/lib/settings";
 import { SettingBand } from "./SettingBand";
 
@@ -21,7 +22,7 @@ const ACCESS_BUBBLE: Record<string, { cls: string; title: string }> = {
   "No Public Access": { cls: "bg-clay/15 text-clay", title: "CPAD: not open to the public" },
 };
 
-export function PlaceCard({ p, selected, onSelect, onFly }: { p: Place; selected: boolean; onSelect: (p: Place) => void; onFly?: (p: Place) => void }) {
+export const PlaceCard = memo(function PlaceCard({ p, selected, onSelect, onFly }: { p: Place; selected: boolean; onSelect: (p: Place) => void; onFly?: (p: Place) => void }) {
   const bubble = ACCESS_BUBBLE[p.access ?? ""];
   return (
     <li
@@ -60,4 +61,4 @@ export function PlaceCard({ p, selected, onSelect, onFly }: { p: Place; selected
       <SettingBand s={placeSetting(p)} />
     </li>
   );
-}
+});

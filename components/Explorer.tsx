@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { startTransition, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import type { Map as MLMap } from "maplibre-gl";
 import { ABOUT_URL, BACK_LABEL, BACK_URL, DISCLAIMER, REPO_URL, STORIES, maskFrom, type MaskMode } from "@/lib/config";
 import { EMPTY, activeCount, applyFilters, fromQuery, inBounds, kindCounts, kindOf, sortForList, toQuery, withKind, type Filters } from "@/lib/filters";
@@ -260,11 +260,13 @@ export default function Explorer() {
   }, [og, bounds, wells, fps, terminals, ogParts, filters.watch, watchFp]);
   const ogCount = ogInView.wells.length + new Set(ogInView.fps.map((f) => f.properties.recordsKey)).size + ogInView.terminals;
   const deferredFiltered = useDeferredValue(filtered);
+  // Sorted once per filter change; a map move only filters the sorted list (order is kept).
+  const sortedFiltered = useMemo(() => sortForList(deferredFiltered), [deferredFiltered]);
   const inView = useMemo(() => {
-    const ls = sortForList(inBounds(deferredFiltered, bounds));
+    const ls = inBounds(sortedFiltered, bounds);
     const i = pinned ? ls.findIndex((l) => l.p === pinned) : -1;
     return i > 0 ? [ls[i], ...ls.slice(0, i), ...ls.slice(i + 1)] : ls;
-  }, [deferredFiltered, bounds, pinned]);
+  }, [sortedFiltered, bounds, pinned]);
   // Public spaces in view come from the map's rendered tiles; largest first.
   // Counted per kind of land (what each row of the stack would show), listed for the kinds that are on.
   const openPlaces = useMemo(() => (openOnly ? places.filter((p) => p.access === "Open Access") : places), [places, openOnly]);
@@ -283,9 +285,12 @@ export default function Explorer() {
   // made that effect repaint the map, whose `idle` then set state here again (an endless ~13 redraws a second).
   const mapLayers = useMemo(() => ({ ...layers, access: spacesOn }), [layers, spacesOn]);
   const onSpaces = useCallback((sp: Place[]) => {
-    setPlaces(sp);
-    setSpacesReady(true);
+    startTransition(() => {
+      setPlaces(sp);
+      setSpacesReady(true);
+    });
   }, []);
+  const onViewport = useCallback((b: Bounds) => startTransition(() => setBounds(b)), []);
   const land = useMemo(() => ({ groups: LAND_KEYS.filter((k) => show[k]), openOnly }), [show, openOnly]);
   const counties = useMemo(() => [...new Set(all.map((l) => l.c).filter(Boolean) as string[])].sort(), [all]);
   const waterbodies = useMemo(() => {
@@ -595,6 +600,13 @@ export default function Explorer() {
   };
 
   const sel = selected ? byPrc.get(selected) : null;
+  const selectFly = useCallback((p: string) => select(p, true), [select]);
+  const selectPlaceFit = useCallback((pl: Place) => selectPlace(pl, { fit: true }), [selectPlace]);
+  const flyPlace = useCallback((pl: Place) => {
+    selectPlace(pl);
+    const [w, so, e, n] = pl.bbox;
+    flyTo3D(`place:${pl.id}`, [[w, so], [e, n]], { label: pl.name });
+  }, [selectPlace, flyTo3D]);
 
   // ---- State oil & gas selection: a footprint (also from a former-lease mark or the table), a well, a terminal
   const selectOg = (x: OgSel | null) => {
@@ -808,7 +820,7 @@ export default function Explorer() {
                 )}
                 <ul className="space-y-2" aria-label="Lease sites in view">
                   {inView.slice(0, limit).map((l) => (
-                    <LeaseCard key={l.p} l={l} active={hover === l.p} selected={selected === l.p} onHover={setHover} onSelect={(p) => select(p, true)} onFly={flyIn} watch={filters.watch ? leaseWatch(l).map((r) => r.reason) : undefined} />
+                    <LeaseCard key={l.p} l={l} active={hover === l.p} selected={selected === l.p} onHover={setHover} onSelect={selectFly} onFly={flyIn} watch={filters.watch ? leaseWatch(l).map((r) => r.reason) : undefined} />
                   ))}
                 </ul>
                 {inView.length > limit && (
@@ -834,12 +846,8 @@ export default function Explorer() {
                       key={p.id}
                       p={p}
                       selected={selectedPlace === p.id}
-                      onSelect={(pl) => selectPlace(pl, { fit: true })}
-                      onFly={(pl) => {
-                        selectPlace(pl);
-                        const [w, so, e, n] = pl.bbox;
-                        flyTo3D(`place:${pl.id}`, [[w, so], [e, n]], { label: pl.name });
-                      }}
+                      onSelect={selectPlaceFit}
+                      onFly={flyPlace}
                     />
                   ))}
                 </ul>
@@ -965,7 +973,7 @@ export default function Explorer() {
               flyTo3D(`place:${pl.id}`, [[w, so], [e, n]], { label: pl.name });
             }}
             onFlyLease={flyIn}
-            onViewport={setBounds}
+            onViewport={onViewport}
             onCreate={onCreate}
             onReady={onReady}
             mask={mask}

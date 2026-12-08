@@ -221,7 +221,8 @@ export default function MapView(props: Props) {
     });
     map.current = m;
     cb.current.onCreate(m);
-    if (process.env.NODE_ENV !== "production") (window as unknown as { __map: MLMap }).__map = m; // dev: camera tuning
+    // Measurement hook (handoff/speed-mobile tools): only with ?debug in the address, and always in development.
+    if (process.env.NODE_ENV !== "production" || new URLSearchParams(location.search).has("debug")) (window as unknown as { __map: MLMap }).__map = m;
     m.on("error", (e) => console.warn("[map]", e.error?.message ?? e));
     // Compact (ⓘ) so credits never cover the bottom of the state; one tap opens them.
     m.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: cb.current.attribution }), "bottom-right");
@@ -431,11 +432,23 @@ export default function MapView(props: Props) {
       m.on("mouseenter", "access-fill", () => pointer(true));
       m.on("mouseleave", "access-fill", () => pointer(false));
 
-      const emit = () => {
+      const emitNow = () => {
         const b = m.getBounds();
         cb.current.onViewport([b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]);
       };
+      // The list hears about the view only once the map has rested for 200 ms: no React work between the
+      // legs of a glide or while a pinch is still settling.
+      let restTimer: ReturnType<typeof setTimeout> | null = null;
+      const emit = () => {
+        if (restTimer) clearTimeout(restTimer);
+        restTimer = setTimeout(() => {
+          restTimer = null;
+          if (!m.isMoving()) emitNow();
+        }, 200);
+      };
+      m.on("movestart", () => { if (restTimer) clearTimeout(restTimer); restTimer = null; });
       m.on("moveend", emit);
+      m.once("remove", () => restTimer && clearTimeout(restTimer));
       // Esc closes the popup and clears the selection.
       const onKey = (ev: KeyboardEvent) => {
         if (ev.key !== "Escape") return;
@@ -476,7 +489,7 @@ export default function MapView(props: Props) {
       // Moving water and live clouds (after the lease layers exist, so clouds sit under them).
       ambience.current = addAmbience(m, { clouds: cb.current.clouds, cloudsUrl: CLOUDS_URL, oceanUrl: OCEAN_URL, onClouds: (t) => cb.current.onCloudsTime?.(t) });
       if (process.env.NODE_ENV !== "production") (window as unknown as { __ambience: Ambience }).__ambience = ambience.current; // dev: browser checks
-      emit();
+      emitNow();
       syncAll();
       syncSelection();
       cb.current.onReady(m);

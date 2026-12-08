@@ -181,7 +181,9 @@ export function inBounds(ls: MiniLease[], b: [number, number, number, number] | 
   return ls.filter((l) => l.pts.some(([x, y]) => x >= w && x <= e && y >= s && y <= n));
 }
 
+/** One collator for every PRC comparison: localeCompare with options builds a new one per call (slow on 4,000 rows). */
+const PRC_ORDER = new Intl.Collator(undefined, { numeric: true });
 export function sortForList(ls: MiniLease[]) {
   // By screen score, highest first (no score last); ties: case studies, candidates, then PRC.
-  return [...ls].sort((a, b) => (b.s ?? -1) - (a.s ?? -1) || b.cs - a.cs || b.f - a.f || a.p.localeCompare(b.p, undefined, { numeric: true }));
+  return [...ls].sort((a, b) => (b.s ?? -1) - (a.s ?? -1) || b.cs - a.cs || b.f - a.f || PRC_ORDER.compare(a.p, b.p));
 }
