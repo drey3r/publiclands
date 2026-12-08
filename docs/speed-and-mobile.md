@@ -69,4 +69,4 @@ the display's cap on desktop.
 
 - `npm run images:webp` rebuilds the WebP copies of the sea pictures and checks their pixels against the PNGs.
 - `?debug` exposes the map as `window.__map` for measurement scripts; `?quality=high|low` forces a drawing tier.
-- `npm run check:ui` (against `npm run dev`) passes (31 results from 24 checks).
+- `npm run check:ui` (against `npm run dev`) passes all 30 checks.
