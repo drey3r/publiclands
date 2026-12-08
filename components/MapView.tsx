@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import * as maplibregl from "maplibre-gl";
 import type { GeoJSONSource, Map as MLMap, ExpressionSpecification, MapLayerMouseEvent } from "maplibre-gl";
-import { baseStyle } from "@/lib/mapStyle";
+import { baseStyle, setTerrainOn } from "@/lib/mapStyle";
 import { CA_BOUNDS, CA_PATH, CLOUDS_URL, OCEAN_URL, type MaskMode } from "@/lib/config";
 import { kindMarker } from "@/lib/icons";
 import { CAT_COLOR, TYPE_COLOR } from "@/lib/legend";
@@ -733,8 +733,7 @@ export default function MapView(props: Props) {
     const m = map.current;
     if (!m || !ready.current) return;
     const on = cb.current.terrain;
-    if (on && !m.getTerrain()) m.setTerrain({ source: "terrainDem", exaggeration: 1.35 });
-    if (!on && m.getTerrain()) m.setTerrain(null);
+    setTerrainOn(m, on);
   }
 
   function syncCounties() {

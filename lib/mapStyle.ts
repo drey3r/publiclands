@@ -343,6 +343,21 @@ function oceanDepth(): LayerSpecification {
   } as unknown as LayerSpecification;
 }
 
+/**
+ * The 3D terrain's elevation source. Not in the base style: it is added when 3D is switched on and removed when it
+ * goes off, so a flat map never loads a third copy of the elevation tiles.
+ */
+export const TERRAIN_SOURCE = "terrainDem";
+export function setTerrainOn(m: { getSource(id: string): unknown; addSource(id: string, s: any): unknown; removeSource(id: string): unknown; setTerrain(t: any): unknown; getTerrain(): unknown }, on: boolean, exaggeration = 1.35) {
+  if (on) {
+    if (!m.getSource(TERRAIN_SOURCE)) m.addSource(TERRAIN_SOURCE, { type: "raster-dem", tiles: [TERRARIUM], encoding: "terrarium", tileSize: 256, maxzoom: 14 });
+    if (!m.getTerrain()) m.setTerrain({ source: TERRAIN_SOURCE, exaggeration });
+  } else {
+    if (m.getTerrain()) m.setTerrain(null);
+    if (m.getSource(TERRAIN_SOURCE)) m.removeSource(TERRAIN_SOURCE);
+  }
+}
+
 export function baseStyle(opts: { mask?: MaskMode; seaFloor?: boolean } = {}): StyleSpecification {
   const mask = opts.mask ?? MASK_MODE;
   return {
@@ -351,12 +366,12 @@ export function baseStyle(opts: { mask?: MaskMode; seaFloor?: boolean } = {}): S
     sources: {
       omt: { type: "vector", url: "https://tiles.openfreemap.org/planet", attribution: ATTRIBUTION },
       hillshadeDem: { type: "raster-dem", tiles: [TERRARIUM], encoding: "terrarium", tileSize: 256, maxzoom: 15, attribution: TERRAIN_ATTR },
-      terrainDem: { type: "raster-dem", tiles: [TERRARIUM], encoding: "terrarium", tileSize: 256, maxzoom: 14 },
       // The sea floor reads its own copy of the terrain tiles, never past zoom 8. Deeper tiles are built
       // from land surveys near the coast: most carry no bathymetry (the sea is flat zero), a few do, and
       // the depth shading showed that as lighter rectangles and dark seams from zoom 9. Zoom 8 tiles
       // carry the ocean-wide bathymetry (about as fine as it is surveyed) everywhere, and scale up smoothly.
-      depthDem: { type: "raster-dem", tiles: [TERRARIUM], encoding: "terrarium", tileSize: 256, maxzoom: DEPTH_DEM_MAX_Z },
+      // Only where the sea floor is shaded from terrain tiles (the lease page locator); the main map draws it from a picture.
+      ...(opts.seaFloor === false ? {} : { depthDem: { type: "raster-dem", tiles: [TERRARIUM], encoding: "terrarium", tileSize: 256, maxzoom: DEPTH_DEM_MAX_Z } }),
       caMask: { type: "geojson", data: "/data/ca-mask.geojson" },
       caBorder: { type: "geojson", data: "/data/ca-border.geojson" },
       caCounties: { type: "geojson", data: "/data/ca-county-lines.geojson" },
