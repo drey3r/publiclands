@@ -205,7 +205,7 @@ export default function Explorer() {
     const keep = new URLSearchParams(window.location.search);
     const next = new URLSearchParams(qs);
     next.set("layers", [...SHOW_KEYS.filter((k) => show[k]), ...(openOnly ? ["open"] : [])].join(",") || "none");
-    for (const k of ["mask", "panelw"]) if (keep.get(k)) next.set(k, keep.get(k)!);
+    for (const k of ["mask", "panelw", "debug"]) if (keep.has(k)) next.set(k, keep.get(k) ?? "");
     if (selected) next.set("prc", selected);
     else keep.delete("prc");
     if (tab !== "leases") next.set("tab", tab);
