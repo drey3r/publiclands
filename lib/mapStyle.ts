@@ -1,6 +1,6 @@
 import type { LayerSpecification, StyleSpecification } from "maplibre-gl";
 import type { ExpressionSpecification } from "maplibre-gl";
-import { MASK_MODE, type MaskMode } from "./config";
+import { MASK_MODE, v, type MaskMode } from "./config";
 import frame from "@/data/ref/ca-frame.json";
 
 // Basemap: OpenFreeMap vector tiles (OpenMapTiles schema, no key).
@@ -372,11 +372,11 @@ export function baseStyle(opts: { mask?: MaskMode; seaFloor?: boolean } = {}): S
       // carry the ocean-wide bathymetry (about as fine as it is surveyed) everywhere, and scale up smoothly.
       // Only where the sea floor is shaded from terrain tiles (the lease page locator); the main map draws it from a picture.
       ...(opts.seaFloor === false ? {} : { depthDem: { type: "raster-dem", tiles: [TERRARIUM], encoding: "terrarium", tileSize: 256, maxzoom: DEPTH_DEM_MAX_Z } }),
-      caMask: { type: "geojson", data: "/data/ca-mask.geojson" },
-      caBorder: { type: "geojson", data: "/data/ca-border.geojson" },
-      caCounties: { type: "geojson", data: "/data/ca-county-lines.geojson" },
-      caCountyLabels: { type: "geojson", data: "/data/ca-county-labels.geojson" },
-      caLabels: { type: "geojson", data: "/data/ca-labels.geojson" },
+      caMask: { type: "geojson", data: v("/data/ca-mask.geojson") },
+      caBorder: { type: "geojson", data: v("/data/ca-border.geojson") },
+      caCounties: { type: "geojson", data: v("/data/ca-county-lines.geojson") },
+      caCountyLabels: { type: "geojson", data: v("/data/ca-county-labels.geojson") },
+      caLabels: { type: "geojson", data: v("/data/ca-labels.geojson") },
     },
     layers: [
       { id: "bg", type: "background", paint: { "background-color": C.land } },

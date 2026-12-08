@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Source_Serif_4 } from "next/font/google";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./globals.css";
-import { MAP_URL } from "@/lib/config";
+import { CLOUDS_URL, MAP_URL } from "@/lib/config";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const serif = Source_Serif_4({ variable: "--font-serif4", subsets: ["latin"], weight: ["400", "500", "600"] });
@@ -30,6 +30,12 @@ export const viewport: Viewport = { themeColor: "#f4efe4", width: "device-width"
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
+      <head>
+        {/* The map's other hosts: basemap tiles and fonts, elevation tiles, and (on a second deployment) clouds and ocean. */}
+        <link rel="preconnect" href="https://tiles.openfreemap.org" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://s3.amazonaws.com" crossOrigin="anonymous" />
+        {/^https?:\/\//.test(CLOUDS_URL) && <link rel="preconnect" href={new URL(CLOUDS_URL).origin} crossOrigin="anonymous" />}
+      </head>
       <body className={`${inter.variable} ${serif.variable} font-sans antialiased`}>{children}</body>
     </html>
   );

@@ -1,6 +1,7 @@
 import type { CustomLayerInterface, CustomRenderMethodInput, Map as MLMap, StyleImageInterface } from "maplibre-gl";
 import { OCEAN_LAYER, OceanLayer, WAVES_MAX_Z, type OceanFlow } from "./ocean";
 import { WATERFX_LAYER, WaterFx } from "./waterfx";
+import { v } from "./config";
 
 /**
  * Ambience: the ocean's moving wave marks, the surf line along the coast, and the live cloud layer.
@@ -437,7 +438,7 @@ class CloudLayer implements CustomLayerInterface {
   private morph = 0;
   private last = 0;
 
-  constructor(g: CloudGrid, private seaUrl = "/data/ocean-mask.webp") {
+  constructor(g: CloudGrid, private seaUrl = v("/data/ocean-mask.webp")) {
     this.grid = g;
   }
 
@@ -674,7 +675,7 @@ export function addAmbience(
   const reduce = () => motion.matches || small.matches;
   const t0 = performance.now();
   const now = () => (performance.now() - t0) / 1000 + 40; // start mid-cycle, never at a blank frame
-  const ocean = new OceanLayer(opts.maskUrl ?? "/data/ocean-mask.webp");
+  const ocean = new OceanLayer(opts.maskUrl ?? v("/data/ocean-mask.webp"));
   if (!m.getLayer(OCEAN_LAYER) && m.getLayer("water-ocean")) {
     // Right above the sea-floor depth (or the plain ocean), so the State sovereign lands tint, which
     // ogLayers.addWaters puts below the depth, never covers them.

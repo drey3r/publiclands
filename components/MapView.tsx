@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import * as maplibregl from "maplibre-gl";
 import type { GeoJSONSource, Map as MLMap, ExpressionSpecification, MapLayerMouseEvent } from "maplibre-gl";
 import { baseStyle, setTerrainOn } from "@/lib/mapStyle";
-import { CA_BOUNDS, CA_PATH, CLOUDS_URL, OCEAN_URL, type MaskMode } from "@/lib/config";
+import { CA_BOUNDS, CA_PATH, CLOUDS_URL, OCEAN_URL, v, type MaskMode } from "@/lib/config";
 import { kindMarker } from "@/lib/icons";
 import { CAT_COLOR, TYPE_COLOR } from "@/lib/legend";
 import { CATS, CAT_LABEL, ERAS, ERA_UNKNOWN, LAND, LAYER_INFO, LEASE_MARK, LEASE_TIER, NONPROFIT_COLOR, SCORE_BANDS, SCORE_UNKNOWN, TYPES, TYPE_LABEL, type LandKey } from "@/lib/legend";
@@ -17,7 +17,7 @@ import { addSeaFloor } from "@/lib/seafloor";
 import { LOW_PIXEL_RATIO, forcedQuality, pickQuality, pixelRatioFor } from "@/lib/quality";
 
 // Served by scripts/sync-data.mjs (webpack can't bundle the v6 module worker).
-maplibregl.setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
+maplibregl.setWorkerUrl(v("/maplibre/maplibre-gl-worker.mjs"));
 
 export type ColorBy = "lease" | "cat" | "type" | "era" | "score";
 export type Bounds = [number, number, number, number];
@@ -131,8 +131,18 @@ const LEASE_RADIUS = [
 const dotOpacity = (base: unknown) => ["step", ["zoom"], base, ICON_Z, atIcon(base, 0)] as unknown as ExpressionSpecification;
 const iconImage = (fill: ExpressionSpecification) => ["concat", "m|", ["get", "ic"], "|", fill] as unknown as ExpressionSpecification;
 const ICON_KINDS: KindKey[] = ["cable", "pipeline", "outfall", "power", "roads", "shore", "oilgas"];
-/** Every disc color any Color by mode can produce. */
-const ICON_FILLS = [...new Set([LEASE_TIER[1].fill, LEASE_TIER[2].fill, LEASE_TIER[3].fill, ...CATS.map((c) => c.color), ...TYPES.map((t) => t.color), ...ERAS.map((e) => e.color), ERA_UNKNOWN, ...SCORE_BANDS.map((b) => b.color), SCORE_UNKNOWN])];
+/** The disc colors each Color by mode can produce. Only the current mode's icons are drawn (about 20, not 200). */
+const ICON_FILLS: Record<ColorBy, string[]> = {
+  lease: [LEASE_TIER[1].fill, LEASE_TIER[2].fill, LEASE_TIER[3].fill],
+  cat: CATS.map((c) => c.color),
+  type: TYPES.map((t) => t.color),
+  era: [...ERAS.map((e) => e.color), ERA_UNKNOWN],
+  score: [...SCORE_BANDS.map((b) => b.color), SCORE_UNKNOWN],
+};
+/** Adds the kind icons for a mode's colors. Called before the icon layer uses them (a layout change re-lays the tiles out). */
+function ensureIcons(m: MLMap, c: ColorBy) {
+  for (const fill of ICON_FILLS[c]) for (const k of ICON_KINDS) if (!m.hasImage(`m|${k}|${fill}`)) m.addImage(`m|${k}|${fill}`, kindMarker(k, ICON_PX, 2, fill), { pixelRatio: 2 });
+}
 const iconOf = (l: MiniLease) => (l.k === "infra" && l.t !== "other" ? l.t : l.k === "roads" || l.k === "shore" ? l.k : l.og ? "oilgas" : "");
 
 /** The selected public-land unit's outline color (dark gold). */
@@ -210,10 +220,14 @@ export default function MapView(props: Props) {
     if (!el.current) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const quality = pickQuality();
+    // Staged start: the hillshade (elevation tiles from another host) is switched on once the map has first gone
+    // idle with its own shapes, marks and land; the ocean and clouds follow (see the load handler).
+    const style = baseStyle({ mask: cb.current.mask, seaFloor: false });
+    for (const l of style.layers) if (l.type === "hillshade") l.layout = { ...l.layout, visibility: "none" };
     const m = new maplibregl.Map({
       pixelRatio: pixelRatioFor(quality),
       container: el.current,
-      style: baseStyle({ mask: cb.current.mask, seaFloor: false }),
+      style,
       bounds: CA_BOUNDS,
       renderWorldCopies: false,
       // Explorer observes the container and resizes (it re-frames Home); see onCreate.
@@ -242,9 +256,10 @@ export default function MapView(props: Props) {
       // The sea floor first: the sovereign-lands tint and the wave marks place themselves around it.
       addSeaFloor(m);
 
-      // Kind icons: "m|<kind>|<disc color>" (the disc follows Color by). All are added before the
-      // layer exists: an image added later (styleimagemissing) never reaches tiles already parsed.
-      for (const fill of ICON_FILLS) for (const k of ICON_KINDS) m.addImage(`m|${k}|${fill}`, kindMarker(k, ICON_PX, 2, fill), { pixelRatio: 2 });
+      // Kind icons: "m|<kind>|<disc color>" (the disc follows Color by). The current mode's are added before the
+      // layer exists: an image added later (styleimagemissing) never reaches tiles already parsed. syncColor adds a
+      // new mode's icons before it switches the layer over.
+      ensureIcons(m, cb.current.colorBy);
       m.addSource("leases", { type: "geojson", data: toGeoJSON([]), cluster: true, clusterRadius: 44, clusterMaxZoom: 9 });
       m.addSource("hl", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
 
@@ -489,7 +504,16 @@ export default function MapView(props: Props) {
       m.on("moveend", () => (spacesDirty.current = true));
       m.on("sourcedata", (e) => { if (e.sourceId === "ov-access" && e.isSourceLoaded) spacesDirty.current = true; });
       ready.current = true;
-      // Moving water and live clouds (after the lease layers exist, so clouds sit under them).
+      emitNow();
+      syncAll();
+      syncSelection();
+      cb.current.onReady(m);
+      // After the first idle (when the browser is free): hillshade, then moving water and live clouds (after the
+      // lease layers exist, so clouds sit under them).
+      const later = (fn: () => void) => ("requestIdleCallback" in window ? window.requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 200));
+      m.once("idle", () => later(() => {
+      if (!map.current || map.current !== m) return;
+      for (const l of m.getStyle().layers) if (l.type === "hillshade") m.setLayoutProperty(l.id, "visibility", "visible");
       ambience.current = addAmbience(m, { clouds: cb.current.clouds, cloudsUrl: CLOUDS_URL, oceanUrl: OCEAN_URL, onClouds: (t) => cb.current.onCloudsTime?.(t), quality });
       // A slow first two seconds (under 40 frames a second) caps the pixel ratio too, unless ?quality= says otherwise.
       if (quality === "high" && !forcedQuality() && (window.devicePixelRatio || 1) > LOW_PIXEL_RATIO) {
@@ -503,10 +527,7 @@ export default function MapView(props: Props) {
         requestAnimationFrame(count);
       }
       if (process.env.NODE_ENV !== "production") (window as unknown as { __ambience: Ambience }).__ambience = ambience.current; // dev: browser checks
-      emitNow();
-      syncAll();
-      syncSelection();
-      cb.current.onReady(m);
+      }));
     });
 
     return () => {
@@ -541,7 +562,7 @@ export default function MapView(props: Props) {
       const def = man[name]!;
       const src = `ov-${name}`;
       const attribution = def.fixture ? "FIXTURE outlines" : def.source ?? undefined;
-      m.addSource(src, def.kind === "pmtiles" ? { type: "vector", url: `pmtiles://${location.origin}${def.url}`, attribution } : { type: "geojson", data: def.url, attribution });
+      m.addSource(src, def.kind === "pmtiles" ? { type: "vector", url: `pmtiles://${location.origin}${v(def.url)}`, attribution } : { type: "geojson", data: v(def.url), attribution });
       const sl = def.kind === "pmtiles" ? { "source-layer": def.sourceLayer } : {};
       const color = LAYER_INFO[name].color;
       if (name === "waterlines") {
@@ -647,7 +668,7 @@ export default function MapView(props: Props) {
       const src = `uo-${o.id}`;
       if (on && !userAdded.current.has(o.id)) {
         userAdded.current.add(o.id);
-        m.addSource(src, { type: "geojson", data: o.url, attribution: o.attribution ?? undefined });
+        m.addSource(src, { type: "geojson", data: v(o.url), attribution: o.attribution ?? undefined });
         const poly = ["==", ["geometry-type"], "Polygon"] as unknown as ExpressionSpecification;
         const line = ["any", ["==", ["geometry-type"], "LineString"], ["==", ["geometry-type"], "Polygon"]] as unknown as ExpressionSpecification;
         const pt = ["==", ["geometry-type"], "Point"] as unknown as ExpressionSpecification;
@@ -739,6 +760,7 @@ export default function MapView(props: Props) {
     if (!m || !ready.current) return;
     const c = cb.current.colorBy;
     const fill = c === "era" ? ERA_EXPR : c === "type" ? TYPE_EXPR : c === "cat" ? CAT_EXPR : c === "score" ? SCORE_EXPR : TIER_FILL;
+    ensureIcons(m, c);
     m.setPaintProperty("lease-pt", "circle-color", fill);
     m.setLayoutProperty("lease-icon", "icon-image", iconImage(fill));
   }

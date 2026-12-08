@@ -1,4 +1,5 @@
 import type { CustomLayerInterface, CustomRenderMethodInput, Map as MLMap } from "maplibre-gl";
+import { v } from "./config";
 
 /**
  * The sea floor: a faint translucent ink that deepens with depth, in soft bands whose edges follow
@@ -97,7 +98,7 @@ export class SeaFloorLayer implements CustomLayerInterface {
   private image: HTMLImageElement | null = null;
   private size = 0;
 
-  constructor(private url = "/data/ocean-depth.webp") {}
+  constructor(private url = v("/data/ocean-depth.webp")) {}
 
   /** Whether the depth picture has arrived (for the browser checks). */
   ready() {

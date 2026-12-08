@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { startTransition, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import type { Map as MLMap } from "maplibre-gl";
-import { ABOUT_URL, BACK_LABEL, BACK_URL, DISCLAIMER, REPO_URL, STORIES, maskFrom, type MaskMode } from "@/lib/config";
+import { ABOUT_URL, BACK_LABEL, BACK_URL, DISCLAIMER, REPO_URL, STORIES, maskFrom, v, type MaskMode } from "@/lib/config";
 import { EMPTY, activeCount, applyFilters, fromQuery, inBounds, kindCounts, kindOf, sortForList, toQuery, withKind, type Filters } from "@/lib/filters";
 import type { LayerManifest, LayerName, LeasesPayload, MiniLease, OverlayDef } from "@/lib/types";
 import { LeaseCard } from "./LeaseCard";
@@ -170,18 +170,18 @@ export default function Explorer() {
     setCountyNames(initial.current.get("cnames") === "1");
     const t0 = initial.current.get("tab") as ListTab | null;
     if (t0 && LIST_TABS.includes(t0)) setTab(t0);
-    fetch("/data/cameras.json")
+    fetch(v("/data/cameras.json"))
       .then((r) => (r.ok ? r.json() : {}))
       .then(setCameras)
       .catch(() => setCameras({}));
-    fetch("/data/overlays/index.json")
+    fetch(v("/data/overlays/index.json"))
       .then((r) => (r.ok ? r.json() : []))
       .then((o: OverlayDef[]) => {
         setOverlays(o);
         setOverlayVis(Object.fromEntries(o.map((x) => [x.id, x.visible])));
       })
       .catch(() => setOverlays([]));
-    Promise.all([fetch("/data/leases.min.json").then((r) => r.json()), fetch("/data/layers/manifest.json").then((r) => r.json())])
+    Promise.all([fetch(v("/data/leases.min.json")).then((r) => r.json()), fetch(v("/data/layers/manifest.json")).then((r) => r.json())])
       .then(async ([d, man]: [LeasesPayload, LayerManifest]) => {
         setData(d);
         setManifest(man);
@@ -192,7 +192,7 @@ export default function Explorer() {
   useEffect(() => {
     if (!show.oilgas || og || ogLoading.current) return;
     ogLoading.current = true;
-    const j = (f: string) => fetch(`${OG_BASE}/${f}`).then((r) => r.json());
+    const j = (f: string) => fetch(v(`${OG_BASE}/${f}`)).then((r) => r.json());
     Promise.all([j("offshore-leases.geojson"), j("state-lease-wells.geojson"), j("marine-oil-terminals.geojson"), j("former-leases.json"), j("records.json"), j("index.json")])
       .then(([footprints, wells, terminals, former, records, index]) => setOg({ data: { footprints, wells, terminals }, former: former.leases, records, terminalsCaveat: index.terminalsCaveat ?? "" }))
       .catch((e) => { ogLoading.current = false; setError(String(e)); });

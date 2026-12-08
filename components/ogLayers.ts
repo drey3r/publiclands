@@ -2,6 +2,7 @@
 // the lease marks (lease points and their icons stay on top, infrastructure strongest).
 import type { ExpressionSpecification, GeoJSONSource, Map as MLMap } from "maplibre-gl";
 import { GLYPH, MARK_GLYPH, markImage } from "@/lib/icons";
+import { v } from "@/lib/config";
 import { FP, MARK, OG_BASE, WELL_BROWN, WELL_GROUPS, WELL_IDLE, type Footprint, type OgPart, type WellGroup } from "@/lib/oilgas";
 
 export const OG_ICON_Z = 11;
@@ -153,10 +154,10 @@ export const WATERS_LAYERS = ["sov-ocean", "sov-outside", "sov-wb", "sov-wb-line
 export function addWaters(m: MLMap, grantedUrl: string | null) {
   if (m.getSource("sov-outside")) return;
   m.addImage("sov|hatch", hatch(SOV.granted, 6), { pixelRatio: 2 });
-  m.addSource("sov-outside", { type: "geojson", data: `${OG_BASE}/sla-outside.geojson` });
-  m.addSource("sov-wb", { type: "geojson", data: `${OG_BASE}/sovereign-waterbodies.geojson`, attribution: "Sovereign lands: California State Lands Commission; SLA boundary: BOEM" });
-  m.addSource("sov-sla", { type: "geojson", data: `${OG_BASE}/sla-boundary.geojson` });
-  if (grantedUrl) m.addSource("sov-granted", { type: "geojson", data: grantedUrl });
+  m.addSource("sov-outside", { type: "geojson", data: v(`${OG_BASE}/sla-outside.geojson`) });
+  m.addSource("sov-wb", { type: "geojson", data: v(`${OG_BASE}/sovereign-waterbodies.geojson`), attribution: "Sovereign lands: California State Lands Commission; SLA boundary: BOEM" });
+  m.addSource("sov-sla", { type: "geojson", data: v(`${OG_BASE}/sla-boundary.geojson`) });
+  if (grantedUrl) m.addSource("sov-granted", { type: "geojson", data: v(grantedUrl) });
   const before = m.getLayer("county-line") ? "county-line" : undefined;
   // The tint and its seaward water sit under the sea-floor depth and wave marks (lib/ambience.ts), so the
   // ocean reads the same with the tint on or off; the lake beds, granted hatch and SLA line stay above them.
