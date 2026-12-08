@@ -182,7 +182,10 @@ export function SearchBox({ leases, places, applied, onPick, onClear, autoFind }
             else if (e.key === "Enter") { e.preventDefault(); enter(); }
             else if (e.key === "Escape") setOpen(false);
           }}
-          className="h-10 min-w-0 flex-1 bg-transparent px-2.5 text-[14px] text-ink placeholder:text-ink-faint focus:outline-none"
+          enterKeyHint="search"
+          inputMode="search"
+          // 16 px on phones so iOS does not zoom the page when the field takes focus.
+          className="h-11 min-w-0 flex-1 bg-transparent px-2.5 text-[16px] text-ink placeholder:text-ink-faint focus:outline-none md:h-10 md:text-[14px]"
         />
         {(q || applied) && (
           <button type="button" onClick={() => { setQ(""); onClear(); }} className="rounded-full px-2 py-1 text-[13px] text-ink-faint hover:text-ink" aria-label="Clear search">✕</button>
