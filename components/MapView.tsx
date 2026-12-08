@@ -66,7 +66,12 @@ type Props = {
   clouds: boolean;
   /** The clouds' model time once loaded (ISO), or null if they couldn't be loaded. */
   onCloudsTime?: (time: string | null) => void;
+  /** Phones: no popups or hover tips (the selection shows in the sheet), and taps search a 22 px box. */
+  touch?: boolean;
 };
+
+/** Half the tap box on phones (22 px square). */
+const TAP_SLOP = 11;
 
 export type OgSel = { kind: "well" | "terminal" | "footprint" | "former"; id: string; coords?: [number, number] };
 
@@ -364,7 +369,7 @@ export default function MapView(props: Props) {
       });
       m.on("mousemove", "lease-pt", (e: MapLayerMouseEvent) => {
         const f = e.features?.[0];
-        if (!f) return;
+        if (!f || cb.current.touch) return;
         pointer(true);
         const p = f.properties.p as string;
         if (cb.current.hover !== p) cb.current.onHover(p);
@@ -390,8 +395,35 @@ export default function MapView(props: Props) {
       m.on("click", async (e: maplibregl.MapMouseEvent) => {
         const hits = m.queryRenderedFeatures(e.point, { layers: ["lease-pt", "cluster"].filter((id) => m.getLayer(id)) });
         if (hits.length) return;
+        // Phones: a finger is wide. Look in a 22 px box for the nearest lease or cluster before anything under it.
+        const near = (layers: string[]) => {
+          if (!cb.current.touch) return null;
+          const { x, y } = e.point;
+          const box: [[number, number], [number, number]] = [[x - TAP_SLOP, y - TAP_SLOP], [x + TAP_SLOP, y + TAP_SLOP]];
+          const fs = m.queryRenderedFeatures(box, { layers: layers.filter((id) => m.getLayer(id) && m.getLayoutProperty(id, "visibility") !== "none") });
+          let best: (typeof fs)[number] | null = null;
+          let bestD = Infinity;
+          for (const f of fs) {
+            if (f.geometry.type !== "Point") continue;
+            const p = m.project(f.geometry.coordinates as [number, number]);
+            const d = Math.hypot(p.x - x, p.y - y);
+            if (d < bestD) { best = f; bestD = d; }
+          }
+          return best;
+        };
+        const lease = near(["lease-pt", "cluster"]);
+        if (lease) {
+          if (lease.layer.id === "cluster") {
+            const z = await (m.getSource("leases") as GeoJSONSource).getClusterExpansionZoom(lease.properties.cluster_id);
+            m.easeTo({ center: (lease.geometry as GeoJSON.Point).coordinates as [number, number], zoom: z + 0.2 });
+          } else {
+            selPt.current = { prc: lease.properties.p, at: (lease.geometry as GeoJSON.Point).coordinates as [number, number] };
+            cb.current.onSelect(lease.properties.p as string);
+          }
+          return;
+        }
         // State oil & gas: points first (wells, terminals, former leases), then footprints.
-        const ogPt = cb.current.og.on ? m.queryRenderedFeatures(e.point, { layers: OG_POINT_LAYERS.filter((id) => m.getLayer(id)) })[0] : null;
+        const ogPt = cb.current.og.on ? (m.queryRenderedFeatures(e.point, { layers: OG_POINT_LAYERS.filter((id) => m.getLayer(id)) })[0] ?? near(OG_POINT_LAYERS)) : null;
         const ogFp = cb.current.og.on && !ogPt ? m.queryRenderedFeatures(e.point, { layers: OG_FILL_LAYERS.filter((id) => m.getLayer(id)) })[0] : null;
         if (ogPt?.layer.id === "og-well-cluster") {
           const z = await (m.getSource("og-wells-c") as GeoJSONSource).getClusterExpansionZoom(ogPt.properties.cluster_id);
@@ -425,7 +457,7 @@ export default function MapView(props: Props) {
       // State oil & gas tooltips (plain HTML; full details in the card).
       const ogTip = (e: MapLayerMouseEvent) => {
         const f = e.features?.[0];
-        if (!f) return;
+        if (!f || cb.current.touch) return;
         pointer(true);
         const p = f.properties ?? {};
         const id = f.layer.id;
@@ -445,6 +477,7 @@ export default function MapView(props: Props) {
         m.on("mouseleave", id, () => { pointer(false); popup.current?.remove(); });
       }
       m.on("mousemove", "sov-wb", (e: MapLayerMouseEvent) => {
+        if (cb.current.touch) return;
         const p = e.features?.[0]?.properties ?? {};
         popup.current ??= new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10, className: "lease-tip" });
         popup.current.setLngLat(e.lngLat).setHTML(`<div style="font-size:12px;line-height:1.35;max-width:240px"><div style="font-weight:600;color:#2b2a26">${esc(titleCase(String(p.name ?? "")))}</div><div style="color:#57534a">${esc(LABEL.waterbodies)}</div></div>`).addTo(m);
@@ -654,7 +687,8 @@ export default function MapView(props: Props) {
       el.querySelector(".pop-card")!.addEventListener("click", () => cb.current.onSelectPlace(sp));
       el.querySelector(".pop-fly")!.addEventListener("click", () => cb.current.onFlyPlace(sp));
     }
-    if (!at || !el) {
+    // Phones show the selection in the sheet, not in a popup over the map.
+    if (!at || !el || cb.current.touch) {
       pin.current?.remove();
       return;
     }
@@ -696,7 +730,7 @@ export default function MapView(props: Props) {
           const id = `${src}-${kind}`;
           m.on("mousemove", id, (e: MapLayerMouseEvent) => {
             const f = e.features?.[0];
-            if (!f) return;
+            if (!f || cb.current.touch) return;
             m.getCanvas().style.cursor = "pointer";
             const p = f.properties ?? {};
             const title = p.title ?? p.name ?? o.title;
@@ -820,7 +854,7 @@ export default function MapView(props: Props) {
 
   useEffect(syncData, [props.leases]);
   useEffect(syncHighlight, [props.hover, props.selected, props.leases]);
-  useEffect(syncSelection, [props.selected, props.selectedPlace, props.leases]);
+  useEffect(syncSelection, [props.selected, props.selectedPlace, props.leases, props.touch]);
   useEffect(syncColor, [props.colorBy]);
   useEffect(syncLeasesVisible, [props.showLeases]);
   useEffect(syncUserOverlays, [props.overlays, props.overlayVis]);
