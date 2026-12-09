@@ -1,0 +1,319 @@
+{
+ "about": "One entry per dataset on the map. Checked by scripts/catalog.mjs; read by scripts/build-registry.mjs for the Layers panel.",
+ "datasets": [
+  {
+   "key": "cslc-leases",
+   "title": "State Lands Commission leases",
+   "publisher": "California State Lands Commission",
+   "url": "https://services3.arcgis.com/5aaQCuq3e4GRvkFG/arcgis/rest/services/CA_State_Lands_Commission_Leases/FeatureServer/0",
+   "licence": "No licence stated; published as a public GIS service. Not suitable for any legal purpose (publisher's statement).",
+   "edition": "2026-03-18",
+   "lastChecked": "2026-11-06",
+   "file": "data/cslc/leases-2026-11-06.geojson",
+   "sha256": "0d6e1a1ad2be423275e3cf4dceb0b63a02e1524e3cc031a60337dcf1395c2855",
+   "bytes": 2962930,
+   "rebuild": "npm run fetch:leases && npm run sync",
+   "layers": [
+    "leases"
+   ]
+  },
+  {
+   "key": "cslc-lessees",
+   "title": "Lessee names (organizations)",
+   "publisher": "California State Lands Commission (meeting-item index)",
+   "url": "https://www.slc.ca.gov/meetings/",
+   "licence": "No licence stated; published as a public GIS service. Not suitable for any legal purpose (publisher's statement).",
+   "edition": null,
+   "lastChecked": "2026-11-11",
+   "file": "data/lessees.json",
+   "sha256": "b41d021a3af94ea432e970b5acee833d48a8da398c8fb9d29f6502485ba36d68",
+   "bytes": 338746,
+   "rebuild": "npm run sync:lessees",
+   "layers": [
+    "leases"
+   ],
+   "note": "Organizations only. The source publishes no edition date."
+  },
+  {
+   "key": "cpad",
+   "title": "Parks and protected lands (CPAD units)",
+   "publisher": "GreenInfo Network; served by the California Natural Resources Agency",
+   "url": "https://gis.cnra.ca.gov/arcgis/rest/services/Boundaries/CPAD_AgencyLevel/MapServer/1",
+   "licence": "© GreenInfo Network. Free to use and redistribute with citation: \"California Protected Areas Database (CPAD), www.calands.org\".",
+   "edition": "CPAD 2026a",
+   "lastChecked": "2026-11-06",
+   "file": "data/layers/access.pmtiles",
+   "sha256": "e82797747c529ec782105d74dc754faf2e62f4000c7adfb05876113ed5e49a4d",
+   "bytes": 15215930,
+   "rebuild": "npm run fetch:layers (tippecanoe); or npm run tiles for a versioned file",
+   "layers": [
+    "state",
+    "federal",
+    "local"
+   ]
+  },
+  {
+   "key": "cpad-units",
+   "title": "Land unit list for search (from the CPAD tiles)",
+   "publisher": "GreenInfo Network; served by the California Natural Resources Agency",
+   "url": "https://gis.cnra.ca.gov/arcgis/rest/services/Boundaries/CPAD_AgencyLevel/MapServer/1",
+   "licence": "© GreenInfo Network. Free to use and redistribute with citation: \"California Protected Areas Database (CPAD), www.calands.org\".",
+   "edition": "CPAD 2026a",
+   "lastChecked": "2026-11-06",
+   "file": "data/layers/access-units.json",
+   "sha256": "c4dd6beb43e820e8e886020aa65061d06189e77f4438e1b28c9f05c0196936d3",
+   "bytes": 2779329,
+   "rebuild": "node scripts/tiles/land-units.mjs",
+   "layers": [
+    "state",
+    "federal",
+    "local"
+   ],
+   "note": "Derived: one row per unit, read back from data/layers/access.pmtiles; the unit count is checked against the tileset's."
+  },
+  {
+   "key": "cslc-granted",
+   "title": "Granted public trust lands (CSLC)",
+   "publisher": "California State Lands Commission",
+   "url": "https://services3.arcgis.com/5aaQCuq3e4GRvkFG/arcgis/rest/services/Granted_Lands/FeatureServer/0",
+   "licence": "No licence stated; published as a public GIS service. Not suitable for any legal purpose (publisher's statement).",
+   "edition": "2025-12-16",
+   "lastChecked": "2026-11-06",
+   "file": "data/layers/granted.geojson",
+   "sha256": "27446deb00eaf62f39b8b9b05a74727f89c7cbe878eccaf50f61da8523ec7cd2",
+   "bytes": 147142,
+   "rebuild": "npm run fetch:layers",
+   "layers": [
+    "granted",
+    "waters"
+   ]
+  },
+  {
+   "key": "cslc-school",
+   "title": "State school lands (CSLC)",
+   "publisher": "California State Lands Commission, Land Management Division",
+   "url": "https://services3.arcgis.com/5aaQCuq3e4GRvkFG/arcgis/rest/services/School_Lands_Public/FeatureServer/0",
+   "licence": "No licence stated; published as a public GIS service. Not suitable for any legal purpose (publisher's statement).",
+   "edition": "2025-10-06",
+   "lastChecked": "2026-11-06",
+   "file": "data/layers/school.geojson",
+   "sha256": "31574579da26bf54e6b0aeb732d485e5656eadb17dbfbe9ef12b3c37238a3a17",
+   "bytes": 419084,
+   "rebuild": "npm run fetch:layers",
+   "layers": [
+    "school"
+   ]
+  },
+  {
+   "key": "cslc-waterlines",
+   "title": "Ordinary high and low water lines (CSLC administrative maps)",
+   "publisher": "California State Lands Commission",
+   "url": "https://services3.arcgis.com/5aaQCuq3e4GRvkFG/arcgis/rest/services/AdminMapsPublic/FeatureServer/2",
+   "licence": "No licence stated; published as a public GIS service. Not suitable for any legal purpose (publisher's statement).",
+   "edition": "2025-05-29",
+   "lastChecked": "2026-11-06",
+   "file": "data/layers/waterlines.geojson",
+   "sha256": "a128cc0316e9693b442d2daf3031c3eb0846ae7e1ca5e3b16f3dc06602b58cc5",
+   "bytes": 234377,
+   "rebuild": "npm run fetch:layers",
+   "layers": [
+    "waterlines"
+   ]
+  },
+  {
+   "key": "og-footprints",
+   "title": "Offshore oil and gas lease footprints (CSLC)",
+   "publisher": "California State Lands Commission",
+   "url": "https://services3.arcgis.com/5aaQCuq3e4GRvkFG/ArcGIS/rest/services/Offshore_Lease_Polygons/FeatureServer/0",
+   "licence": "No licence stated; published as a public GIS service. Not suitable for any legal purpose (publisher's statement).",
+   "edition": "2025-06-04",
+   "lastChecked": "2026-11-11",
+   "file": "data/state-oil-gas/offshore-leases.geojson",
+   "sha256": "b6ca7e54610e5c3a2d7654b2de22ee907bb6c843d8fc2b7eb23986ef6170dcfe",
+   "bytes": 78054,
+   "rebuild": "see scripts/data/README.md (fetch-state-oil-gas.ts, state_lease_wells.py, build_state_oil_gas.py)",
+   "layers": [
+    "oilgas"
+   ]
+  },
+  {
+   "key": "og-status-pages",
+   "title": "Oil and gas lease status pages (CSLC)",
+   "publisher": "California State Lands Commission",
+   "url": "https://www.slc.ca.gov/oil-gas/leases/lease-information/",
+   "licence": "No licence stated; published as a public GIS service. Not suitable for any legal purpose (publisher's statement).",
+   "edition": "2026-07-28",
+   "lastChecked": "2026-11-11",
+   "file": "data/state-oil-gas/former-leases.json",
+   "sha256": "e2a0b4b41e4d50c467ac52d769539268cefefb8297ae5290ac040c141bbea277",
+   "bytes": 32911,
+   "rebuild": "see scripts/data/README.md",
+   "layers": [
+    "oilgas"
+   ]
+  },
+  {
+   "key": "og-terminals",
+   "title": "Marine oil terminals (CSLC)",
+   "publisher": "California State Lands Commission",
+   "url": "https://services3.arcgis.com/5aaQCuq3e4GRvkFG/ArcGIS/rest/services/Marine_Oil_Terminals/FeatureServer/0",
+   "licence": "No licence stated; published as a public GIS service. Not suitable for any legal purpose (publisher's statement).",
+   "edition": "2025-12-09",
+   "lastChecked": "2026-11-11",
+   "file": "data/state-oil-gas/marine-oil-terminals.geojson",
+   "sha256": "3a881cf10efcd4e9f5bb8f47865c14c422a5dc65e5083434ef770a658a29d167",
+   "bytes": 11958,
+   "rebuild": "see scripts/data/README.md",
+   "layers": [
+    "oilgas"
+   ]
+  },
+  {
+   "key": "og-wells",
+   "title": "Oil and gas wells on state leases (CalGEM)",
+   "publisher": "California Geologic Energy Management Division (CalGEM)",
+   "url": "https://gis.conservation.ca.gov/server/rest/services/WellSTAR/Wells/MapServer/0",
+   "licence": "No licence stated; public GIS service.",
+   "edition": null,
+   "lastChecked": "2026-11-11",
+   "file": "data/state-oil-gas/state-lease-wells.geojson",
+   "sha256": "d82f2e73ae8f4100d191afe1d32dc86439c132aaa0c3c6bf6a29a8e5b0e63e5e",
+   "bytes": 883024,
+   "rebuild": "see scripts/data/README.md",
+   "layers": [
+    "oilgas"
+   ],
+   "note": "CalGEM publishes no last-updated date for this layer."
+  },
+  {
+   "key": "sla",
+   "title": "Submerged Lands Act boundary (BOEM)",
+   "publisher": "Bureau of Ocean Energy Management",
+   "url": "https://services7.arcgis.com/G5Ma95RzqJRPKsWL/arcgis/rest/services/OCS_BOEM_Offshore_Boundary_Lines/FeatureServer/8",
+   "licence": "U.S. Government work (public domain).",
+   "edition": "2026-08-15",
+   "lastChecked": "2026-11-11",
+   "file": "data/state-oil-gas/sla-boundary.geojson",
+   "sha256": "b116204206efbc4740b6d1999d0bf412af26d83470f5109e02f67caa9c835724",
+   "bytes": 95426,
+   "rebuild": "see scripts/data/README.md",
+   "layers": [
+    "waters"
+   ]
+  },
+  {
+   "key": "sovereign-waterbodies",
+   "title": "Sovereign lake and lagoon beds (CSLC Significant Lands)",
+   "publisher": "California State Lands Commission",
+   "url": "https://services3.arcgis.com/5aaQCuq3e4GRvkFG/ArcGIS/rest/services/Significant_Lands_Waterbodies/FeatureServer/0",
+   "licence": "No licence stated; published as a public GIS service. Not suitable for any legal purpose (publisher's statement).",
+   "edition": "2025-08-12",
+   "lastChecked": "2026-11-11",
+   "file": "data/state-oil-gas/sovereign-waterbodies.geojson",
+   "sha256": "e22135cc2a550af2e20888f927ea163f343c46c86c001fc4a7d86ff4610975d5",
+   "bytes": 267421,
+   "rebuild": "see scripts/data/README.md",
+   "layers": [
+    "waters"
+   ]
+  },
+  {
+   "key": "ca-counties",
+   "title": "California county boundaries",
+   "publisher": "US Census Bureau, via the click_that_hood project",
+   "url": "https://github.com/codeforgermany/click_that_hood",
+   "licence": "Public domain (US Census Bureau).",
+   "edition": null,
+   "lastChecked": "2026-11-09",
+   "file": "data/ref/ca-county-lines.geojson",
+   "sha256": "50db16561c4c9f4beefa987952204cf8bdca2d06843af7848809102742568a15",
+   "bytes": 87504,
+   "rebuild": "mapshaper data/ref/ca-counties.geojson -innerlines (see DATA_SOURCES.md)",
+   "layers": [
+    "counties",
+    "cnames"
+   ],
+   "note": "Edition not recorded when the file was taken."
+  },
+  {
+   "key": "ocean-depth",
+   "title": "Sea-floor depth picture",
+   "publisher": "AWS Terrain Tiles (ETOPO1, GMTED2010)",
+   "url": "https://registry.opendata.aws/terrain-tiles/",
+   "licence": "Open data; attribution required (USGS 3DEP, SRTM, GMTED2010, ETOPO1).",
+   "edition": null,
+   "lastChecked": "2026-11-11",
+   "file": "data/ref/ocean-depth.webp",
+   "sha256": "833b68f6749aada0379e1eaf15068b66fd608c833b5be27c77314e3ee4a870bc",
+   "bytes": 154006,
+   "rebuild": "node scripts/make-depth.mjs && npm run images:webp",
+   "layers": [
+    "ocean"
+   ]
+  },
+  {
+   "key": "basemap",
+   "title": "Basemap vector tiles",
+   "publisher": "OpenFreeMap (OpenMapTiles schema); data © OpenStreetMap contributors",
+   "url": "https://openfreemap.org/",
+   "licence": "ODbL (OpenStreetMap data); © OpenMapTiles (schema).",
+   "edition": "live service",
+   "lastChecked": null,
+   "file": null,
+   "sha256": null,
+   "bytes": null,
+   "rebuild": "none: read live from tiles.openfreemap.org (an own California extract can be cut with scripts/tiles/basemap-extract.sh)",
+   "layers": [
+    "basemap"
+   ]
+  },
+  {
+   "key": "terrain",
+   "title": "Elevation tiles (hillshade, 3D)",
+   "publisher": "AWS Terrain Tiles (Mapzen/Tilezen: USGS 3DEP, SRTM, GMTED2010, ETOPO1)",
+   "url": "https://registry.opendata.aws/terrain-tiles/",
+   "licence": "Open data; attribution required.",
+   "edition": "live service",
+   "lastChecked": null,
+   "file": null,
+   "sha256": null,
+   "bytes": null,
+   "rebuild": "none: read live from the AWS open-data bucket",
+   "layers": [
+    "hillshade"
+   ]
+  },
+  {
+   "key": "clouds",
+   "title": "Cloud cover",
+   "publisher": "Open-Meteo (NOAA HRRR and GFS models)",
+   "url": "https://open-meteo.com/",
+   "licence": "CC BY 4.0 data; the free API is for non-commercial use.",
+   "edition": "live service, refreshed every three hours",
+   "lastChecked": null,
+   "file": null,
+   "sha256": null,
+   "bytes": null,
+   "rebuild": "none: /api/clouds reads it live",
+   "layers": [
+    "clouds"
+   ]
+  },
+  {
+   "key": "ocean-flow",
+   "title": "Sea currents and swell",
+   "publisher": "Open-Meteo Marine (Copernicus Marine Service)",
+   "url": "https://open-meteo.com/en/docs/marine-weather-api",
+   "licence": "CC BY 4.0 data; the free API is for non-commercial use.",
+   "edition": "live service, refreshed every three hours",
+   "lastChecked": null,
+   "file": null,
+   "sha256": null,
+   "bytes": null,
+   "rebuild": "none: /api/ocean reads it live",
+   "layers": [
+    "ocean"
+   ]
+  }
+ ]
+}

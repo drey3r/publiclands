@@ -1,0 +1,25 @@
+{
+  "id": "waters",
+  "title": "State sovereign lands",
+  "group": "stack",
+  "order": 70,
+  "z": 5,
+  "defaultOn": false,
+  "builds": [
+    "public",
+    "private"
+  ],
+  "lazy": true,
+  "swatch": {
+    "kind": "custom",
+    "name": "waters"
+  },
+  "precision": "Not a legal boundary determination.",
+  "catalog": [
+    "sla",
+    "sovereign-waterbodies",
+    "cslc-granted"
+  ],
+  "note": "State sovereign lands (public trust): tide and submerged lands. Managed by the State Lands Commission, or by local trustees where the state has granted them.",
+  "status": "Reference"
+}

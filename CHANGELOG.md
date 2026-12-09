@@ -3,6 +3,25 @@
 Changes to the California Public Lands Map, newest first. Data snapshots and
 counts are unchanged unless an entry says otherwise.
 
+## 2026-12-09 · Layers as a registry; search finds every park; links carry the view
+
+**Data:** counts unchanged (4,206 leases, 17,930 public-land units; no lease or land data was touched). New derived
+file: `data/layers/access-units.json`, one row per public-land unit read back from the CPAD tiles (17,930, checked
+against the tileset) for the search index. New: `data/catalog.json` lists every dataset with its publisher, licence,
+edition, last-checked date and file hash. How it works: [docs/platform.md](docs/platform.md).
+
+- **Search:** finds any public-land unit in the state (before: only those on screen), operators by name, and the
+  map's own place and county names, from an index loaded when the box is first used.
+- **What is here:** a tap lists everything under it from every layer that is on, including the reference layers.
+- **Links:** the address now carries the view, the selected land unit or oil and gas item, 3D, and the reference
+  layers and clouds switch, beside the layers and filters it already carried.
+- **3D:** relief is drawn stronger while 3D is on. No globe: the map stays California-first.
+- **Sources tab:** "Editions and last checked" lists each dataset's edition and the day it was last checked.
+- **Underneath:** every layer is a folder under `layers/` ([docs/adding-a-layer.md](docs/adding-a-layer.md)); MapLibre
+  6.21; label fonts served from this site; tile builds and an own-basemap comparison prepared but not switched on
+  (`scripts/tiles/README.md`); speed budgets, screenshot comparison and a load-every-layer test run on every change.
+- **Not changed:** the basemap, where tiles are hosted, every existing layer's look and the `?layers=` names.
+
 ## 2026-12-07 · Faster, and made for phones
 
 **Data:** counts unchanged (4,206 leases with points, the same land units). The sea pictures now load as WebP with

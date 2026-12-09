@@ -1,0 +1,1 @@
+{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"name":"Test point A","note":"throwaway"},"geometry":{"type":"Point","coordinates":[-119.5,37.3]}},{"type":"Feature","properties":{"name":"Test point B","note":"throwaway"},"geometry":{"type":"Point","coordinates":[-121.5,38.6]}}]}

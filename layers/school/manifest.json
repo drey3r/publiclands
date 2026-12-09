@@ -1,0 +1,61 @@
+{
+  "id": "school",
+  "title": "CSLC school lands",
+  "group": "reference",
+  "order": 20,
+  "defaultOn": false,
+  "builds": [
+    "public",
+    "private"
+  ],
+  "lazy": true,
+  "requires": "school",
+  "slot": "land",
+  "swatch": {
+    "kind": "fill",
+    "color": "#a8754f",
+    "opacity": 0.7
+  },
+  "sources": {
+    "ov-school": {
+      "type": "geojson",
+      "data": "{DATA}/layers/school.geojson"
+    }
+  },
+  "styleLayers": [
+    {
+      "id": "school-fill",
+      "type": "fill",
+      "source": "ov-school",
+      "paint": {
+        "fill-color": "#a8754f",
+        "fill-opacity": 0.22
+      }
+    },
+    {
+      "id": "school-line",
+      "type": "line",
+      "source": "ov-school",
+      "paint": {
+        "line-color": "#a8754f",
+        "line-width": 1,
+        "line-opacity": 0.75
+      }
+    }
+  ],
+  "interactive": {
+    "layers": [
+      "school-fill"
+    ],
+    "priority": 5
+  },
+  "describe": {
+    "title": "School lands: section {section}, {township} {range}",
+    "subtitle": "{county} County · {acres} acres"
+  },
+  "precision": "School lands only. Not a legal boundary.",
+  "catalog": [
+    "cslc-school"
+  ],
+  "z": 120
+}

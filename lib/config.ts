@@ -56,3 +56,16 @@ export const STORIES = [
     camera: { center: [-120.0905, 38.9545] as [number, number], zoom: 14, pitch: 70, bearing: 185 },
   },
 ] as const;
+
+/**
+ * Where tiles (PMTiles and other layer files a manifest addresses as {TILES}/…) are served from. Unset: this
+ * deployment's own /data folder. Set NEXT_PUBLIC_TILES_URL to an object-storage or CDN address to move them; nothing
+ * else changes (layers/host.ts resolveUrl).
+ */
+export const TILES_URL = process.env.NEXT_PUBLIC_TILES_URL || "";
+
+/**
+ * The elevation tiles (Terrarium encoding), one setting for everything that reads height: hillshade, 3D terrain, the
+ * fly-in camera. Unset: the AWS open-data bucket. Set NEXT_PUBLIC_ELEVATION_URL to a self-hosted copy to move it.
+ */
+export const ELEVATION_URL = process.env.NEXT_PUBLIC_ELEVATION_URL || "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";

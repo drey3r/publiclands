@@ -4,12 +4,13 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { matchesQuery } from "@/lib/filters";
 import type { MiniLease } from "@/lib/types";
 import type { Place } from "./PlaceCard";
+import { loadSearch, searchIndex, type SearchIndex } from "@/lib/search";
 
 export type Suggestion =
   | { kind: "lease"; l: MiniLease }
   | { kind: "place"; p: Place }
-  | { kind: "geo"; name: string; detail: string; center: [number, number]; bbox?: [number, number, number, number] }
-  | { kind: "filter"; q: string; n: number };
+  | { kind: "geo"; name: string; detail: string; center: [number, number]; bbox?: [number, number, number, number]; /** From the map's own index (not the place-search service). */ own?: boolean; /** A registry layer to switch on with it. */ layer?: string }
+  | { kind: "filter"; q: string; n: number; /** An operator's name: its leases. */ operator?: boolean };
 
 type Props = {
   leases: MiniLease[];
@@ -53,6 +54,12 @@ export function SearchBox({ leases, places, applied, onPick, onClear, autoFind }
   const id = useId();
   const box = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
+  // The search index (land units statewide, operators, the map's own place names, searchable layers): fetched the
+  // first time the box takes focus.
+  const [ix, setIx] = useState<SearchIndex | null>(null);
+  const wantIndex = () => { if (!ix) loadSearch().then((x) => x && setIx(x)); };
+  /** How long the last index query took (ms), for the checks. */
+  const took = useRef(0);
 
   useEffect(() => setQ(applied), [applied]);
 
@@ -62,11 +69,21 @@ export function SearchBox({ leases, places, applied, onPick, onClear, autoFind }
     const ls = leases.filter((l) => matchesQuery(l, t));
     const exact = ls.filter((l) => l.p.toLowerCase() === t.toLowerCase().replace(/^prc\s*/, ""));
     const top = [...exact, ...ls.filter((l) => !exact.includes(l)).sort((a, b) => (b.s ?? -1) - (a.s ?? -1))].slice(0, 5);
-    const ps = places.filter((p) => p.name.toLowerCase().includes(t.toLowerCase())).slice(0, 3);
+    // Land units: those on screen first, then the rest of the state from the index.
+    const t0 = performance.now();
+    const hits = ix ? searchIndex(ix, t) : null;
+    took.current = performance.now() - t0;
+    const inView = places.filter((p) => p.name.toLowerCase().includes(t.toLowerCase())).slice(0, 3);
+    const ps = [...inView, ...(hits?.units ?? []).filter((u) => !inView.some((p) => p.id === u.id))].slice(0, 4);
     const out: Suggestion[] = top.map((l) => ({ kind: "lease", l }));
     if (ls.length > 1) out.push({ kind: "filter", q: t, n: ls.length });
-    return [...out, ...ps.map((p) => ({ kind: "place" as const, p }))];
-  }, [q, leases, places]);
+    const own: Suggestion[] = [
+      ...(hits?.places ?? []).map((x) => ({ kind: "geo" as const, own: true, ...x })),
+      ...(hits?.extra ?? []).map((x) => ({ kind: "geo" as const, own: true, name: x.title, detail: [x.subtitle, x.layerTitle].filter(Boolean).join(" · "), center: x.center, bbox: x.bbox, layer: x.layer })),
+    ];
+    const operators: Suggestion[] = (hits?.operators ?? []).filter((o) => o.name.toLowerCase() !== t.toLowerCase() || o.leases !== ls.length).map((o) => ({ kind: "filter" as const, q: o.name, n: o.leases, operator: true }));
+    return [...own, ...out, ...operators, ...ps.map((p) => ({ kind: "place" as const, p }))];
+  }, [q, leases, places, ix]);
 
   useEffect(() => {
     const t = q.trim();
@@ -91,8 +108,11 @@ export function SearchBox({ leases, places, applied, onPick, onClear, autoFind }
 
   // A place name lists places first; a PRC number lists leases first.
   const prcLike = looksLikePrc(q);
-  const placeFirst = (xs: Suggestion[]) => [...geo, ...xs.filter((s) => s.kind === "place"), ...xs.filter((s) => s.kind !== "place")];
-  const items = prcLike ? [...local, ...geo] : placeFirst(local);
+  // The map's own names, then the place search (without names the map already listed), parks, operators, leases.
+  const ownNames = new Set(local.filter((s) => s.kind === "geo").map((s) => (s.kind === "geo" ? s.name.toLowerCase() : "")));
+  const geoNew = geo.filter((s) => s.kind !== "geo" || !ownNames.has(s.name.toLowerCase()));
+  const placeFirst = (xs: Suggestion[]) => [...xs.filter((s) => s.kind === "geo"), ...geoNew, ...xs.filter((s) => s.kind === "place"), ...xs.filter((s) => s.kind === "filter" && s.operator), ...xs.filter((s) => s.kind === "lease" || (s.kind === "filter" && !s.operator))];
+  const items = prcLike ? [...local.filter((s) => s.kind !== "geo"), ...geo] : placeFirst(local);
   useEffect(() => {
     setActive(0);
     moved.current = false;
@@ -129,10 +149,16 @@ export function SearchBox({ leases, places, applied, onPick, onClear, autoFind }
     if (geo[0] && q.trim() === t) return pick(best(geo));
     setSearching(true);
     try {
-      const g = t.length >= 2 ? await geocode(t, new AbortController().signal).catch(() => [] as Suggestion[]) : [];
+      // The place-search service gets two seconds; past that the map's own index answers (its place names, then parks).
+      const ac = new AbortController();
+      const limit = setTimeout(() => ac.abort(), 2000);
+      const g = t.length >= 2 ? await geocode(t, ac.signal).catch(() => [] as Suggestion[]) : [];
+      clearTimeout(limit);
       if (g[0]) return pick(best(g));
       const tl = t.toLowerCase();
-      const park = places.find((p) => p.name.toLowerCase().includes(tl));
+      const own = await loadSearch().then((x) => (x ? searchIndex(x, t, 1) : null));
+      if (own?.places[0]) return pick({ kind: "geo", own: true, ...own.places[0] });
+      const park = places.find((p) => p.name.toLowerCase().includes(tl)) ?? own?.units[0];
       if (park) return pick({ kind: "place", p: park });
       const ls = leases.filter((l) => matchesQuery(l, t));
       if (ls.length > 1) return pick({ kind: "filter", q: t, n: ls.length });
@@ -148,6 +174,7 @@ export function SearchBox({ leases, places, applied, onPick, onClear, autoFind }
   useEffect(() => {
     if (!autoFind || ranAuto.current || !leases.length) return;
     ranAuto.current = true;
+    wantIndex();
     setQ(autoFind);
     enter(autoFind);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -175,7 +202,7 @@ export function SearchBox({ leases, places, applied, onPick, onClear, autoFind }
             setQ(e.target.value);
             setOpen(true);
           }}
-          onFocus={() => setOpen(true)}
+          onFocus={() => { setOpen(true); wantIndex(); }}
           onKeyDown={(e) => {
             if (e.key === "ArrowDown") { e.preventDefault(); moved.current = true; setOpen(true); setActive((a) => Math.min(a + 1, items.length - 1)); }
             else if (e.key === "ArrowUp") { e.preventDefault(); moved.current = true; setActive((a) => Math.max(a - 1, 0)); }
@@ -192,7 +219,7 @@ export function SearchBox({ leases, places, applied, onPick, onClear, autoFind }
         )}
       </div>
       {open && items.length > 0 && (
-        <ul id={`${id}-list`} role="listbox" className="absolute left-0 right-0 top-12 z-40 max-h-[60vh] overflow-auto rounded-xl border border-line bg-paper py-1 shadow-[0_10px_30px_rgba(43,42,38,0.14)]">
+        <ul id={`${id}-list`} role="listbox" data-index={ix ? "ready" : "none"} data-search-ms={took.current.toFixed(2)} className="absolute left-0 right-0 top-12 z-40 max-h-[60vh] overflow-auto rounded-xl border border-line bg-paper py-1 shadow-[0_10px_30px_rgba(43,42,38,0.14)]">
           {items.map((s, i) => (
             <li
               key={i}
@@ -204,7 +231,8 @@ export function SearchBox({ leases, places, applied, onPick, onClear, autoFind }
               className={`cursor-pointer px-3 py-2 text-[13px] ${i === active ? "bg-sand" : ""}`}
             >
               {s.kind === "lease" && (<><span className="font-semibold text-ink">PRC {s.l.p}</span> <span className="text-ink-soft">{s.l.n}</span></>)}
-              {s.kind === "filter" && <span className="text-ink-soft">Show all <b className="text-ink">{s.n}</b> lease sites matching “{s.q}”</span>}
+              {s.kind === "filter" && !s.operator && <span className="text-ink-soft">Show all <b className="text-ink">{s.n}</b> lease sites matching “{s.q}”</span>}
+              {s.kind === "filter" && s.operator && (<><span className="text-[11px] font-semibold uppercase tracking-wide text-ink-faint">Operator</span> <span className="text-ink">{s.q}</span> <span className="text-ink-faint">{s.n} lease {s.n === 1 ? "site" : "sites"}</span></>)}
               {s.kind === "place" && (<><span className="text-[11px] font-semibold uppercase tracking-wide text-sage-deep">Visit</span> <span className="text-ink">{s.p.name}</span></>)}
               {s.kind === "geo" && (<><span className="text-[11px] font-semibold uppercase tracking-wide text-water">Go to</span> <span className="text-ink">{s.name}</span> <span className="text-ink-faint">{s.detail}</span></>)}
             </li>

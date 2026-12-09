@@ -1,0 +1,66 @@
+{
+  "id": "granted",
+  "title": "CSLC granted lands",
+  "group": "reference",
+  "order": 10,
+  "defaultOn": false,
+  "builds": [
+    "public",
+    "private"
+  ],
+  "lazy": true,
+  "requires": "granted",
+  "slot": "land",
+  "swatch": {
+    "kind": "fill",
+    "color": "#5b7b8f",
+    "opacity": 0.7
+  },
+  "sources": {
+    "ov-granted": {
+      "type": "geojson",
+      "data": "{DATA}/layers/granted.geojson"
+    }
+  },
+  "styleLayers": [
+    {
+      "id": "granted-fill",
+      "type": "fill",
+      "source": "ov-granted",
+      "paint": {
+        "fill-color": "#5b7b8f",
+        "fill-opacity": 0.22
+      }
+    },
+    {
+      "id": "granted-line",
+      "type": "line",
+      "source": "ov-granted",
+      "paint": {
+        "line-color": "#5b7b8f",
+        "line-width": 1,
+        "line-opacity": 0.75
+      }
+    }
+  ],
+  "interactive": {
+    "layers": [
+      "granted-fill"
+    ],
+    "priority": 6
+  },
+  "describe": {
+    "title": "Granted lands: {grantee}",
+    "subtitle": "{county} County · {status}"
+  },
+  "precision": "Incomplete: the Commission notes parcel digitization is partial. Not a legal boundary.",
+  "catalog": [
+    "cslc-granted"
+  ],
+  "z": 110,
+  "searchable": {
+    "text": [
+      "grantee"
+    ]
+  }
+}

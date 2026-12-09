@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CATS, ERAS, ERA_UNKNOWN, LAYER_INFO, LEASE_MARK, LEASE_TIER, SCORE_BANDS, SCORE_UNKNOWN, TYPES } from "@/lib/legend";
-import type { LayerManifest, LayerName, OverlayDef } from "@/lib/types";
+import { CATS, ERAS, ERA_UNKNOWN, LEASE_MARK, LEASE_TIER, SCORE_BANDS, SCORE_UNKNOWN, TYPES } from "@/lib/legend";
+import type { OverlayDef } from "@/lib/types";
+import type { Group, Swatch as SwatchSpec } from "@/layers/types";
+import { Swatch } from "./Swatch";
 import type { ColorBy } from "./MapView";
 import { KindIcon } from "./KindIcon";
 import { DataDates } from "./DataDates";
@@ -42,6 +44,9 @@ export type LayerToggle = {
   legend?: React.ReactNode;
 };
 
+/** A switchable layer outside the stack: a Reference checkbox, or a switch beside 3D (group "ambient"). */
+export type SideRow = { id: string; title: string; group: Group; on: boolean; swatch?: SwatchSpec; note?: string; fixture?: string | null };
+
 /** One-click views. */
 export type Preset = { key: string; label: string };
 
@@ -56,17 +61,18 @@ type Props = {
   colorBy: ColorBy;
   setColorBy: (c: ColorBy) => void;
   leasesOn: boolean;
-  layers: Record<LayerName, boolean>;
-  setLayers: (l: Record<LayerName, boolean>) => void;
-  manifest: LayerManifest | null;
+  /** The registry's other switchable layers, and the switch. */
+  side: SideRow[];
+  onToggleLayer: (id: string) => void;
+  /** One line per dataset on the map: its edition and when it was last checked (data/catalog.json). */
+  editions: string[];
   overlays: OverlayDef[];
   overlayVis: Record<string, boolean>;
   setOverlayVis: (v: Record<string, boolean>) => void;
   terrain: boolean;
   setTerrain: (t: boolean) => void;
-  /** Live clouds, and their model time once loaded. */
+  /** Live clouds are on; their model time once loaded. */
   clouds: boolean;
-  setClouds: (on: boolean) => void;
   cloudsAt: string | null;
   filterCount: number;
   /** Datasets with pull dates and the source's own last-updated date (map key). */
@@ -79,11 +85,6 @@ type Props = {
   onClearFilters: () => void;
   /** "panel": floating over the map (desktop). "sheet": inside the phone bottom sheet. */
   variant?: "panel" | "sheet";
-  /** County lines (on by default) and, separately, county names. */
-  counties: boolean;
-  setCounties: (on: boolean) => void;
-  countyNames: boolean;
-  setCountyNames: (on: boolean) => void;
   /** Floating panel: tallest it may be (px) so it stays off California at Home; it scrolls inside. */
   maxHeight?: number | null;
   /** Worth watching (Estimate, map-wide): this map flags it; the state does not. */
@@ -181,8 +182,8 @@ export function MapControls(p: Props) {
     setOpen(v);
   };
 
-  const reference = (Object.keys(LAYER_INFO) as LayerName[]).filter((k) => k !== "access" && p.manifest?.[k]);
-  const refOn = reference.filter((k) => p.layers[k]).length + (p.counties ? 1 : 0) + p.overlays.filter((o) => p.overlayVis[o.id] ?? o.visible).length;
+  const reference = p.side.filter((r) => r.group === "reference");
+  const refOn = reference.filter((r) => r.on).length + p.overlays.filter((o) => p.overlayVis[o.id] ?? o.visible).length;
 
   const terrainSwitch = (
     <button
@@ -219,19 +220,21 @@ export function MapControls(p: Props) {
       Live clouds as of {cloudsTime} · {cloudsAge}
     </p>
   ) : null;
-  const cloudsSwitch = (
+  // Switches beside 3D: the registry's "ambient" layers (the clouds).
+  const ambientSwitches = p.side.filter((r) => r.group === "ambient").map((r) => (
     <button
+      key={r.id}
       type="button"
       role="switch"
-      onClick={() => p.setClouds(!p.clouds)}
-      aria-checked={p.clouds}
+      onClick={() => p.onToggleLayer(r.id)}
+      aria-checked={r.on}
       className="flex min-h-9 items-center gap-2 whitespace-nowrap rounded-lg px-2 text-[13px] font-semibold text-ink-soft hover:bg-sand hover:text-ink"
-      title={`Current cloud cover (Open-Meteo: NOAA HRRR and GFS models), refreshed every three hours, blended with an illustrative marine layer along the coast and a few light patches over land; high, mid and low cloud, passed in turn as you zoom in${cloudsTime ? `. Model time ${cloudsTime}` : ""}`}
+      title={`${r.note ?? r.title}${cloudsTime ? `. Model time ${cloudsTime}` : ""}`}
     >
-      Clouds
-      <SwitchMark on={p.clouds} />
+      {r.title}
+      <SwitchMark on={r.on} />
     </button>
-  );
+  ));
 
   const presetSelect = (
     <label className="flex items-center gap-2 text-[13px]">
@@ -392,24 +395,14 @@ export function MapControls(p: Props) {
 
   const referenceList = (
     <div className="space-y-0.5 text-[12.5px]">
-      {reference.map((k) => (
-        <label key={k} className="flex min-h-9 cursor-pointer items-center gap-2.5 rounded-md px-1 hover:bg-sand">
-          <input type="checkbox" checked={p.layers[k]} onChange={(e) => p.setLayers({ ...p.layers, [k]: e.target.checked })} className="h-4 w-4 accent-[#2f6b3a]" />
-          <span aria-hidden className="h-2.5 w-3.5 rounded-sm" style={{ background: LAYER_INFO[k].color, opacity: 0.7 }} />
-          <span className="text-ink">{LAYER_INFO[k].label}</span>
-          {p.manifest?.[k]?.fixture && <span className="ml-auto rounded border border-dashed border-clay/60 px-1 text-[10px] text-clay" title={p.manifest[k]?.source ?? "Fixture"}>fixture</span>}
+      {reference.map((r) => (
+        <label key={r.id} className="flex min-h-9 cursor-pointer items-center gap-2.5 rounded-md px-1 hover:bg-sand" title={r.note}>
+          <input type="checkbox" checked={r.on} onChange={() => p.onToggleLayer(r.id)} className="h-4 w-4 accent-[#2f6b3a]" />
+          <Swatch spec={r.swatch} size="ref" />
+          <span className="text-ink">{r.title}</span>
+          {r.fixture && <span className="ml-auto rounded border border-dashed border-clay/60 px-1 text-[10px] text-clay" title={r.fixture}>fixture</span>}
         </label>
       ))}
-      <label className="flex min-h-9 cursor-pointer items-center gap-2.5 rounded-md px-1 hover:bg-sand">
-        <input type="checkbox" checked={p.counties} onChange={(e) => p.setCounties(e.target.checked)} className="h-4 w-4 accent-[#2f6b3a]" />
-        <span aria-hidden className="h-0 w-3.5 border-t-[1.5px] border-[#4d4538]" />
-        <span className="text-ink">County lines</span>
-      </label>
-      <label className="flex min-h-9 cursor-pointer items-center gap-2.5 rounded-md px-1 hover:bg-sand">
-        <input type="checkbox" checked={p.countyNames} onChange={(e) => p.setCountyNames(e.target.checked)} className="h-4 w-4 accent-[#2f6b3a]" />
-        <span aria-hidden className="w-3.5 text-center text-[9px] font-semibold leading-none tracking-wider text-[#7d7360]">Aa</span>
-        <span className="text-ink">County names</span>
-      </label>
       {p.overlays.map((o) => (
         <label key={o.id} className="flex min-h-9 cursor-pointer items-center gap-2.5 rounded-md px-1 hover:bg-sand" title={o.description ?? undefined}>
           <input type="checkbox" checked={p.overlayVis[o.id] ?? o.visible} onChange={(e) => p.setOverlayVis({ ...p.overlayVis, [o.id]: e.target.checked })} className="h-4 w-4 accent-[#2f6b3a]" />
@@ -434,7 +427,7 @@ export function MapControls(p: Props) {
         {presetSelect}
         {!sheet && stack}
         {p.stackNote}
-        <div className="flex justify-end gap-1">{cloudsSwitch}{terrainSwitch}</div>
+        <div className="flex justify-end gap-1">{ambientSwitches}{terrainSwitch}</div>
         {cloudsAsOf}
         <QuickFilters f={fp.f} set={fp.set} />
         {matchLine}
@@ -485,6 +478,12 @@ export function MapControls(p: Props) {
     sources: p.datasets.length ? (
       <div>
         <DataDates datasets={p.datasets} compact />
+        {p.editions.length > 0 && (
+          <details id="layer-editions" className="mt-2 text-[12px] text-ink-faint">
+            <summary className="cursor-pointer font-medium text-ink-soft">Editions and last checked</summary>
+            <ul className="mt-1 space-y-0.5 leading-snug">{p.editions.map((e) => <li key={e}>{e}</li>)}</ul>
+          </details>
+        )}
         <p id="sources-ambience" className="mt-2 text-[12px] leading-snug text-ink-faint">
           Clouds blend live cloud cover (Open-Meteo) with an illustrative marine layer along the coast, fuller in the morning and lighter in the afternoon, and a few light patches and high wisps over land; the marine layer, the patches and the wisps are not data. Sea drift follows live currents and swell (Open-Meteo Marine). Close in, the swell lines along the coast, the ripple in the bays and the glints on lakes and rivers are illustrative; only the swell's direction and period are live.
         </p>

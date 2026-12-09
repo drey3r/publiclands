@@ -1,0 +1,164 @@
+// The layer registry's shapes. One folder per layer under layers/: a manifest.json (this file's Manifest) and,
+// when the layer needs behaviour a manifest cannot say, an index.ts exporting a LayerModule.
+// docs/adding-a-layer.md walks through it.
+import type * as maplibregl from "maplibre-gl";
+import type { LayerSpecification, Map as MLMap, MapGeoJSONFeature, MapMouseEvent } from "maplibre-gl";
+import type { LayerManifest as DataManifest } from "@/lib/types";
+
+/** Which site a build is for. A manifest lists the builds it belongs to; other builds never bundle it. */
+export type Build = "public" | "private";
+/**
+ * Where a layer shows in the panel: "stack" = a row in the layer stack (and in ?layers=); "reference" = a checkbox
+ * on the Reference tab; "ambient" = a switch beside 3D (clouds) or no control at all; "base" = part of the basemap.
+ */
+export type Group = "stack" | "reference" | "ambient" | "base";
+/**
+ * Bands of the drawing order, bottom to top. A layer is inserted at the top of its band, so layers never name each
+ * other. sea: over the ocean fill, under the sea floor · land: under county lines and every label · labels: under the
+ * place names · under-marks: over the labels, under lease marks · marks · above-marks · ring (selection) · top.
+ */
+export type Slot = "hillshade" | "sea" | "land" | "lines" | "labels" | "names" | "under-marks" | "marks" | "above-marks" | "ring" | "top";
+export const SLOTS: Slot[] = ["hillshade", "sea", "land", "lines", "labels", "names", "under-marks", "marks", "above-marks", "ring", "top"];
+export const slotId = (s: Slot) => `slot-${s}`;
+
+/** A small picture of the layer for its panel row and legend. */
+export type Swatch =
+  | { kind: "fill"; color: string; color2?: string; line?: string; opacity?: number }
+  | { kind: "dot"; color: string; line?: string }
+  | { kind: "line"; color: string; dashed?: boolean }
+  | { kind: "text"; color: string; text: string }
+  | { kind: "custom"; name: string };
+
+export type Describe = {
+  /** "{name}" templates over the feature's properties. */
+  title: string;
+  subtitle?: string;
+  /** A page for the feature, e.g. "/lease/{p}". */
+  page?: string;
+};
+
+export type Provenance = { key: string; title: string; publisher: string | null; licence: string | null; edition: string | null; lastChecked: string | null; url: string | null };
+
+export type Manifest = {
+  id: string;
+  title: string;
+  group: Group;
+  /** Position in its panel group (low first). */
+  order: number;
+  /** Rank inside a drawing band (higher draws on top). Defaults to `order`. */
+  z?: number;
+  /** Name in the address: ?layers= for the stack, ?ref= for the rest. Defaults to the id. */
+  urlName?: string;
+  /** Older names still accepted in ?layers= (e.g. "spaces" for all public land). */
+  urlAliases?: string[];
+  /** Its own address parameter instead (county lines: ?counties=0). `on`/`off` are the values written; null = left out. */
+  urlParam?: { name: string; on: string | null; off: string | null };
+  defaultOn: boolean;
+  /** No control: always on (hillshade, the ocean). */
+  fixed?: boolean;
+  /** Added with the map even while switched off (hidden), so switching on is instant. */
+  preload?: boolean;
+  builds: Build[];
+  /** Tooltip on the panel row. */
+  note?: string;
+  /** Shown in place of a count on the panel row ("Reference"). */
+  status?: string;
+  swatch?: Swatch;
+  legend?: { swatch: Swatch; label: string }[];
+  /**
+   * Sources by id. URLs may use {LAYER} (this layer's own data/ folder), {DATA} (this deploy's /data, versioned),
+   * {TILES} (the tile host setting) and {ELEVATION} (the elevation tiles).
+   */
+  sources?: Record<string, Record<string, unknown>>;
+  styleLayers?: (LayerSpecification & { slot?: Slot })[];
+  /** Band the style layers go in (a style layer may name its own). */
+  slot?: Slot;
+  /** The style layers are part of the first style (no flash, also on the small locator map). */
+  inBaseStyle?: boolean;
+  /** "load": with the map; "idle": after the map has first rested (effects and elevation come second). */
+  stage?: "load" | "idle";
+  /** Fetched and added the first time it is switched on. Default-on layers are bundled. */
+  lazy?: boolean;
+  /** Has an index.ts (set by the generator). */
+  code?: boolean;
+  /** Rows that share one drawing (public land: three rows, one tileset): the family's name and this row's part of it. */
+  family?: string;
+  member?: string;
+  /** Only offered when the synced data manifest (public/data/layers/manifest.json) lists this file. */
+  requires?: string;
+  /** Style layers a tap or hover answers from, and the order taps are tried in (high first). */
+  interactive?: { layers: string[]; priority: number; near?: boolean };
+  describe?: Describe;
+  /** Property names offered to the search index (scripts/build-search.mjs) with the describe block. */
+  searchable?: { file?: string; text: string[] };
+  precision?: string;
+  /** Keys in data/catalog.json. */
+  catalog?: string[];
+  quality?: { low?: { hide?: string[] } };
+};
+
+/** What a tap found, for the "what is here" answer. */
+export type HereItem = { layer: string; layerTitle: string; title: string; subtitle?: string; page?: string; key: string; precision?: string };
+
+/** What the map host gives a layer's code. */
+export type Ctx<S = unknown> = {
+  id: string;
+  manifest: Manifest;
+  map: MLMap;
+  gl: typeof maplibregl;
+  /** The style layer id to insert before, for a band (its marker). Prefer addLayer. */
+  slot(s: Slot): string | undefined;
+  /**
+   * Add a style layer in a band. Within a band, layers stack by their manifest's `z` (higher on top), whichever
+   * loaded first; equal `z` stacks in the order added.
+   */
+  addLayer(spec: maplibregl.AddLayerObject, s: Slot): void;
+  /** Resolves {DATA} and {TILES} and adds the deploy's version to local files. */
+  url(u: string): string;
+  /** Is this layer (or another, by id) switched on. */
+  on(id?: string): boolean;
+  /** This layer's view state from the page (filters, selection, data), or another layer's. */
+  state<T = S>(id?: string): T | undefined;
+  /** Tell the page something happened (a selection, a hover, a list of what is in view). */
+  emit(type: string, payload?: unknown): void;
+  touch(): boolean;
+  quality(): "high" | "low";
+  /** The shared hover tip; null removes it. */
+  tip(at: maplibregl.LngLatLike | null, html?: string, offset?: number): void;
+  /** The map has rested once since it loaded (effects may start). */
+  rested(): boolean;
+  pointer(on: boolean): void;
+  /** The selection's popup (one at a time, owned by the layer that opened it). */
+  pin(at: [number, number], el: HTMLElement, onClose: () => void): void;
+  unpin(): void;
+  dataManifest(): DataManifest | null;
+  /** Registers the pmtiles:// protocol (once). */
+  pmtiles(): Promise<void>;
+  /** Ask for sync() again (after an async load). */
+  resync(): void;
+};
+
+export type HitGroup = {
+  layers: string[];
+  /** Taps are offered to groups from the highest priority down; the first group with a feature takes it. */
+  priority: number;
+  /** On phones, also the nearest point feature within the finger's 22 px box. `always`: on desktop too (0 px). */
+  near?: boolean;
+  /** Return false to pass the tap on. */
+  hit(ctx: Ctx, f: MapGeoJSONFeature, e: MapMouseEvent): void | boolean | Promise<void | boolean>;
+  /** The "what is here" line for a feature of this group. */
+  describe?(ctx: Ctx, f: MapGeoJSONFeature): Omit<HereItem, "layer" | "layerTitle"> | null;
+};
+
+export type LayerModule = {
+  /** Add sources, images and style layers. Called once, the first time the layer is on (or at its stage). */
+  add(ctx: Ctx): void | Promise<void>;
+  /** Apply on/off and the page's state. Called after add and on every change. */
+  sync?(ctx: Ctx): void;
+  /** The map has first rested: start what was waiting for that (effects). Only layers already added are told. */
+  rest?(ctx: Ctx): void;
+  hits?: HitGroup[];
+  /** A tap on empty map (nothing hit anywhere). */
+  clear?(ctx: Ctx): void;
+  destroy?(ctx: Ctx): void;
+};

@@ -1,3 +1,4 @@
+import { oceanFilter } from "./basemap";
 import type { CustomLayerInterface, CustomRenderMethodInput, Map as MLMap, StyleImageInterface } from "maplibre-gl";
 import { OCEAN_LAYER, OceanLayer, WAVES_MAX_Z, type OceanFlow } from "./ocean";
 import { WATERFX_LAYER, WaterFx } from "./waterfx";
@@ -728,7 +729,7 @@ export function addAmbience(
         type: "line",
         source: "omt",
         "source-layer": "water",
-        filter: ["==", ["get", "class"], "ocean"],
+        filter: oceanFilter(),
         maxzoom: SURF_MAX_Z,
         layout: { "line-join": "round" },
         paint: {

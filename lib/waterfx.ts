@@ -1,3 +1,4 @@
+import { isOcean } from "./basemap";
 import earcut from "earcut";
 import type { CustomLayerInterface, CustomRenderMethodInput, Map as MLMap } from "maplibre-gl";
 
@@ -596,7 +597,7 @@ export class WaterFx implements CustomLayerInterface {
       else if (geo.type === "MultiPolygon") for (const poly of geo.coordinates) add(poly, r, g, b, a);
     };
     for (const f of m.querySourceFeatures("omt", { sourceLayer: "water" })) {
-      if (f.properties?.class === "ocean") each(f, 255, 0, 0, 0);
+      if (isOcean(f.properties)) each(f, 255, 0, 0, 0);
       else each(f, 0, 255, 0, 0);
     }
     // Public-land shapes are drawn over the water they cover: no effect under them. Further out they are

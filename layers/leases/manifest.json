@@ -1,0 +1,35 @@
+{
+  "id": "leases",
+  "title": "Lease sites",
+  "group": "stack",
+  "order": 30,
+  "defaultOn": true,
+  "builds": [
+    "public",
+    "private"
+  ],
+  "note": "State Lands Commission lease sites (source data: one point per lease, approximate)",
+  "swatch": {
+    "kind": "dot",
+    "color": "#d2b06a",
+    "line": "#2b2a26"
+  },
+  "describe": {
+    "title": "{n}",
+    "subtitle": "PRC {p}",
+    "page": "/lease/{p}"
+  },
+  "searchable": {
+    "file": "leases",
+    "text": [
+      "p",
+      "n"
+    ]
+  },
+  "precision": "One point per lease, approximate. Not legal or survey data.",
+  "catalog": [
+    "cslc-leases",
+    "cslc-lessees"
+  ],
+  "preload": true
+}

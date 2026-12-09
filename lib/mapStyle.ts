@@ -1,20 +1,27 @@
 import type { LayerSpecification, StyleSpecification } from "maplibre-gl";
 import type { ExpressionSpecification } from "maplibre-gl";
-import { MASK_MODE, v, type MaskMode } from "./config";
+import { DATA_V, ELEVATION_URL, MASK_MODE, v, type MaskMode } from "./config";
 import frame from "@/data/ref/ca-frame.json";
+import { LAYERS } from "@/layers/registry";
+import { BASEMAP_OWN_URL, type Basemap } from "./basemap";
+import { slotId, type Slot } from "@/layers/types";
 
 // Basemap: OpenFreeMap vector tiles (OpenMapTiles schema, no key).
 // Terrain: AWS Open Data Terrain Tiles (Terrarium encoding), for hillshade and 3D.
 
-export const TERRARIUM = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
+/** The one elevation tileset (lib/config ELEVATION_URL): hillshade, 3D terrain, the fly-in camera and the locator's sea floor all read it. */
+export const TERRARIUM = ELEVATION_URL;
 
 export const ATTRIBUTION = [
   '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>',
   '<a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a>',
   '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>',
 ].join(" ");
-const TERRAIN_ATTR =
-  'Terrain: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a> (USGS 3DEP, SRTM, GMTED, ETOPO1)';
+
+const ATTRIBUTION_OWN = [
+  '<a href="https://protomaps.com" target="_blank" rel="noopener">Protomaps</a>',
+  '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>',
+].join(" ");
 
 const C = {
   land: "#f4efe4",
@@ -80,14 +87,73 @@ function outsideVeil(mode: MaskMode): LayerSpecification {
   };
 }
 
-function frameLines(): LayerSpecification[] {
+const X = (e: unknown) => e as ExpressionSpecification;
+const KIND = ["get", "kind"];
+const DETAIL = ["get", "kind_detail"];
+const LINE = ["==", ["geometry-type"], "LineString"];
+const POLY = ["==", ["geometry-type"], "Polygon"];
+const POINT = ["==", ["geometry-type"], "Point"];
+const oneOf = (get: unknown, xs: string[]) => ["match", get, xs, true, false];
+/**
+ * The two tile schemas the style can be drawn from: where each thing lives and how it is told apart. Everything else
+ * (colors, widths, zoom ranges, order) is shared, so the two basemaps differ only in their data.
+ *  omt: OpenMapTiles (OpenFreeMap), the default.  own: Protomaps basemap v4 (a California extract).
+ */
+type Schema = {
+  road: { layer: string; major: unknown; minor: unknown; bridge: unknown };
+  waterway: { layer: string; all: unknown | null; river: unknown };
+  water: { layer: string; ocean: unknown; inland: unknown };
+  boundary: { layer: string; states: unknown };
+  urban: { layer: string; filter: unknown };
+  park: { layer: string; filter: unknown | null };
+  waterName: { layer: string; filter: unknown | null };
+  peak: { layer: string; filter: unknown };
+  place: { layer: string; minor: unknown; town: unknown; city: unknown; cityRank: unknown };
+  landcover: () => LayerSpecification[];
+};
+const landFill = (get: unknown, pairs: [string[], string][]) => X(["match", get, ...pairs.flatMap(([k, c]) => [k, c]), C.land]);
+const LANDCOVER_OPACITY = X(["interpolate", ["linear"], ["zoom"], 4, 0.7, 10, 0.9]);
+const OMT: Schema = {
+  road: { layer: "transportation", major: oneOf(["get", "class"], ["motorway", "trunk", "primary"]), minor: oneOf(["get", "class"], ["secondary", "tertiary", "minor", "service", "track"]), bridge: ["==", ["get", "brunnel"], "bridge"] },
+  waterway: { layer: "waterway", all: null, river: ["==", ["get", "class"], "river"] },
+  water: { layer: "water", ocean: ["==", ["get", "class"], "ocean"], inland: ["!=", ["get", "class"], "ocean"] },
+  boundary: { layer: "boundary", states: ["all", ["<=", ["coalesce", ["get", "admin_level"], 99], 4], ["!=", ["coalesce", ["get", "maritime"], 0], 1]] },
+  urban: { layer: "landuse", filter: oneOf(["get", "class"], ["residential", "suburb", "neighbourhood", "commercial", "industrial", "retail"]) },
+  park: { layer: "park", filter: null },
+  waterName: { layer: "water_name", filter: null },
+  peak: { layer: "mountain_peak", filter: ["has", "name"] },
+  place: { layer: "place", minor: oneOf(["get", "class"], ["village", "hamlet", "suburb", "neighbourhood"]), town: ["==", ["get", "class"], "town"], city: ["==", ["get", "class"], "city"], cityRank: ["coalesce", ["get", "rank"], 99] },
+  landcover: () => [
+    { id: "landcover", type: "fill", source: "omt", "source-layer": "landcover", paint: { "fill-color": landFill(["get", "class"], [[["wood", "forest"], C.wood], [["grass", "farmland"], C.grass], [["scrub"], C.scrub], [["sand"], C.sand], [["wetland"], C.wetland], [["ice"], C.ice]]), "fill-opacity": LANDCOVER_OPACITY } },
+  ],
+};
+const PM: Schema = {
+  road: { layer: "roads", major: oneOf(DETAIL, ["motorway", "motorway_link", "trunk", "trunk_link", "primary", "primary_link"]), minor: oneOf(DETAIL, ["secondary", "secondary_link", "tertiary", "tertiary_link", "residential", "unclassified", "service", "track"]), bridge: ["==", ["get", "is_bridge"], true] },
+  waterway: { layer: "water", all: LINE, river: ["all", LINE, ["==", DETAIL, "river"]] },
+  water: { layer: "water", ocean: ["all", POLY, ["==", KIND, "ocean"]], inland: ["all", POLY, ["!=", KIND, "ocean"]] },
+  boundary: { layer: "boundaries", states: oneOf(KIND, ["country", "region"]) },
+  urban: { layer: "landuse", filter: oneOf(KIND, ["residential", "commercial", "industrial"]) },
+  park: { layer: "landuse", filter: oneOf(KIND, ["national_park", "nature_reserve", "protected_area"]) },
+  waterName: { layer: "water", filter: POINT },
+  peak: { layer: "pois", filter: ["all", ["==", KIND, "peak"], ["has", "name"]] },
+  place: { layer: "places", minor: ["any", oneOf(DETAIL, ["village", "hamlet", "neighbourhood", "quarter"]), ["==", KIND, "neighbourhood"]], town: ["==", DETAIL, "town"], city: ["==", DETAIL, "city"], cityRank: ["-", 20, ["coalesce", ["get", "population_rank"], 0]] },
+  // Land cover is its own layer up to zoom 7; from there the same classes come from land use polygons.
+  landcover: () => [
+    { id: "landcover", type: "fill", source: "omt", "source-layer": "landcover", maxzoom: 8, paint: { "fill-color": landFill(KIND, [[["forest"], C.wood], [["grassland", "farmland"], C.grass], [["scrub"], C.scrub], [["barren"], C.sand], [["glacier"], C.ice]]), "fill-opacity": LANDCOVER_OPACITY } },
+    { id: "landcover-near", type: "fill", source: "omt", "source-layer": "landuse", minzoom: 8, filter: X(oneOf(KIND, ["forest", "wood", "grass", "meadow", "farmland", "orchard", "scrub", "sand", "beach", "bare_rock", "wetland", "glacier"])), paint: { "fill-color": landFill(KIND, [[["forest", "wood"], C.wood], [["grass", "meadow", "farmland", "orchard"], C.grass], [["scrub"], C.scrub], [["sand", "beach", "bare_rock"], C.sand], [["wetland"], C.wetland], [["glacier"], C.ice]]), "fill-opacity": LANDCOVER_OPACITY } },
+  ],
+};
+/** A filter, when the schema needs one. */
+const flt = (f: unknown | null) => (f ? { filter: X(f) } : {});
+
+function frameLines(S: Schema): LayerSpecification[] {
   return [
     {
       id: "outside-states",
       type: "line",
       source: "omt",
-      "source-layer": "boundary",
-      filter: ["all", ["<=", ["coalesce", ["get", "admin_level"], 99], 4], ["!=", ["coalesce", ["get", "maritime"], 0], 1]],
+      "source-layer": S.boundary.layer,
+      filter: X(S.boundary.states),
       paint: { "line-color": C.outsideLine, "line-width": 0.5, "line-opacity": 0.8 },
     },
     {
@@ -104,19 +170,17 @@ function frameLines(): LayerSpecification[] {
   ];
 }
 
-const ROAD_MAJOR = ["match", ["get", "class"], ["motorway", "trunk", "primary"], true, false] as unknown as ExpressionSpecification;
-const ROAD_MINOR = ["match", ["get", "class"], ["secondary", "tertiary", "minor", "service", "track"], true, false] as unknown as ExpressionSpecification;
-const BRIDGE = ["==", ["get", "brunnel"], "bridge"] as unknown as ExpressionSpecification;
-
-function roadLayers(bridges: boolean): LayerSpecification[] {
+function roadLayers(S: Schema, bridges: boolean): LayerSpecification[] {
   const id = (s: string) => (bridges ? `bridge-${s}` : `road-${s}`);
-  const f = (cls: ExpressionSpecification) => (bridges ? inCA(["all", cls, BRIDGE]) : cls);
+  const f = (cls: unknown) => (bridges ? inCA(["all", cls, S.road.bridge]) : X(cls));
+  const ROAD_MAJOR = S.road.major;
+  const ROAD_MINOR = S.road.minor;
   return [
     {
       id: id("major-case"),
       type: "line",
       source: "omt",
-      "source-layer": "transportation",
+      "source-layer": S.road.layer,
       minzoom: bridges ? 9 : 6,
       filter: f(ROAD_MAJOR),
       layout: { "line-cap": "round", "line-join": "round" },
@@ -126,7 +190,7 @@ function roadLayers(bridges: boolean): LayerSpecification[] {
       id: id("minor"),
       type: "line",
       source: "omt",
-      "source-layer": "transportation",
+      "source-layer": S.road.layer,
       minzoom: 10,
       filter: f(ROAD_MINOR),
       layout: { "line-cap": "round", "line-join": "round" },
@@ -136,7 +200,7 @@ function roadLayers(bridges: boolean): LayerSpecification[] {
       id: id("major"),
       type: "line",
       source: "omt",
-      "source-layer": "transportation",
+      "source-layer": S.road.layer,
       minzoom: bridges ? 9 : 6,
       filter: f(ROAD_MAJOR),
       layout: { "line-cap": "round", "line-join": "round" },
@@ -158,7 +222,7 @@ const SLIDE = [
  *   ~9+        villages, the basemap's river and lake names, peaks
  * Lease marks sit above the labels and block them (see MapView), so labels slide aside or drop.
  */
-function labelLayers(): LayerSpecification[] {
+function labelLayers(S: Schema): LayerSpecification[] {
   return [
     {
       id: "label-range",
@@ -189,9 +253,9 @@ function labelLayers(): LayerSpecification[] {
       id: "water-name-line",
       type: "symbol",
       source: "omt",
-      "source-layer": "waterway",
+      "source-layer": S.waterway.layer,
       minzoom: 9,
-      filter: inCA(["==", ["get", "class"], "river"]),
+      filter: inCA(S.waterway.river),
       layout: { "symbol-placement": "line", "text-field": NAME, "text-font": FONT_IT, "text-size": 11, "text-letter-spacing": 0.05 },
       paint: { "text-color": C.waterText, "text-halo-color": C.halo, "text-halo-width": 1.2 },
     },
@@ -213,9 +277,9 @@ function labelLayers(): LayerSpecification[] {
       id: "water-name",
       type: "symbol",
       source: "omt",
-      "source-layer": "water_name",
+      "source-layer": S.waterName.layer,
       minzoom: 9,
-      filter: inCA(["!", ["in", NAME, ["literal", CURATED_WATER]]]),
+      filter: inCA(S.waterName.filter ? ["all", S.waterName.filter, ["has", "name"], ["!", ["in", NAME, ["literal", CURATED_WATER]]]] : ["!", ["in", NAME, ["literal", CURATED_WATER]]]),
       layout: { "text-field": NAME, "text-font": FONT_IT, "text-size": ["interpolate", ["linear"], ["zoom"], 9, 11, 13, 13], "text-letter-spacing": 0.06, "text-max-width": 8 },
       paint: { "text-color": C.waterText, "text-halo-color": "rgba(247,243,234,0.7)", "text-halo-width": 1 },
     },
@@ -237,9 +301,9 @@ function labelLayers(): LayerSpecification[] {
       id: "peak",
       type: "symbol",
       source: "omt",
-      "source-layer": "mountain_peak",
+      "source-layer": S.peak.layer,
       minzoom: 10,
-      filter: inCA(["has", "name"]),
+      filter: inCA(S.peak.filter),
       layout: { "text-field": ["concat", "▲ ", ["get", "name"]], "text-font": FONT, "text-size": 10, "text-anchor": "top", "text-optional": true },
       paint: { "text-color": "#7c6f55", "text-halo-color": C.halo, "text-halo-width": 1 },
     },
@@ -247,9 +311,9 @@ function labelLayers(): LayerSpecification[] {
       id: "place-minor",
       type: "symbol",
       source: "omt",
-      "source-layer": "place",
+      "source-layer": S.place.layer,
       minzoom: 9.5,
-      filter: inCA(["match", ["get", "class"], ["village", "hamlet", "suburb", "neighbourhood"], true, false]),
+      filter: inCA(S.place.minor),
       layout: { "text-field": NAME, "text-font": FONT, "text-size": 11, "text-variable-anchor-offset": SLIDE },
       paint: { "text-color": C.text, "text-halo-color": C.halo, "text-halo-width": 1.2 },
     },
@@ -257,9 +321,9 @@ function labelLayers(): LayerSpecification[] {
       id: "place-town",
       type: "symbol",
       source: "omt",
-      "source-layer": "place",
+      "source-layer": S.place.layer,
       minzoom: 6.5,
-      filter: inCA(["==", ["get", "class"], "town"]),
+      filter: inCA(S.place.town),
       layout: { "text-field": NAME, "text-font": FONT, "text-size": ["interpolate", ["linear"], ["zoom"], 6.5, 10.5, 12, 13], "text-variable-anchor-offset": SLIDE },
       paint: { "text-color": C.text, "text-halo-color": C.halo, "text-halo-width": 1.3 },
     },
@@ -267,14 +331,14 @@ function labelLayers(): LayerSpecification[] {
       id: "place-city",
       type: "symbol",
       source: "omt",
-      "source-layer": "place",
+      "source-layer": S.place.layer,
       minzoom: 4,
-      filter: inCA(["==", ["get", "class"], "city"]),
+      filter: inCA(S.place.city),
       layout: {
         "text-field": NAME,
         "text-font": FONT_B,
         "text-size": ["interpolate", ["linear"], ["zoom"], 4, 10.5, 10, 15],
-        "symbol-sort-key": ["coalesce", ["get", "rank"], 99],
+        "symbol-sort-key": X(S.place.cityRank),
         "text-variable-anchor-offset": SLIDE,
       },
       paint: { "text-color": C.textStrong, "text-halo-color": C.halo, "text-halo-width": 1.5 },
@@ -282,38 +346,6 @@ function labelLayers(): LayerSpecification[] {
   ];
 }
 
-/**
- * County lines, on by default ("County lines" in the Reference tab): a fine dark line that reads at
- * statewide zoom over cream land and green public land alike, thin enough not to compete with either.
- * "County names" adds the names.
- */
-function countyLayers(): LayerSpecification[] {
-  return [
-    {
-      id: "county-line",
-      type: "line",
-      source: "caCounties",
-      layout: { "line-join": "round", "line-cap": "round" },
-      paint: { "line-color": C.county, "line-width": ["interpolate", ["linear"], ["zoom"], 5, 1, 8, 1.2, 12, 1.6], "line-opacity": ["interpolate", ["linear"], ["zoom"], 5, 0.78, 8, 0.82, 12, 0.85] },
-    },
-  ];
-}
-const countyLabel: LayerSpecification = {
-  id: "county-label",
-  type: "symbol",
-  source: "caCountyLabels",
-  layout: {
-    visibility: "none",
-    "text-field": ["concat", ["get", "name"], " County"],
-    "text-font": FONT,
-    "text-transform": "uppercase",
-    "text-size": ["interpolate", ["linear"], ["zoom"], 5, 8.5, 10, 11.5],
-    "text-letter-spacing": 0.14,
-    "text-max-width": 7,
-    "text-padding": 4,
-  },
-  paint: { "text-color": C.countyText, "text-halo-color": C.halo, "text-halo-width": 1.4 },
-};
 
 /**
  * The sea floor, from the same terrain tiles (their bathymetry: ETOPO1 and GMTED): the shelf keeps
@@ -344,28 +376,80 @@ function oceanDepth(): LayerSpecification {
 }
 
 /**
- * The 3D terrain's elevation source. Not in the base style: it is added when 3D is switched on and removed when it
- * goes off, so a flat map never loads a third copy of the elevation tiles.
+ * 3D terrain. It reads the same elevation source the hillshade already has (one set of elevation tiles for both), or
+ * adds one where the style has none. While 3D is on the hillshade is drawn stronger, so slopes read when seen from the
+ * side; it goes back to its calibrated strength when 3D goes off.
  */
 export const TERRAIN_SOURCE = "terrainDem";
-export function setTerrainOn(m: { getSource(id: string): unknown; addSource(id: string, s: any): unknown; removeSource(id: string): unknown; setTerrain(t: any): unknown; getTerrain(): unknown }, on: boolean, exaggeration = 1.35) {
+const HILLSHADE_3D = 1.7;
+type TerrainMap = {
+  getSource(id: string): unknown; addSource(id: string, s: any): unknown; removeSource(id: string): unknown; setTerrain(t: any): unknown; getTerrain(): unknown;
+  getStyle(): { sources: Record<string, { type: string }>; layers: { id: string; type: string; paint?: Record<string, unknown> }[] };
+  setPaintProperty(id: string, name: string, value: unknown): unknown;
+};
+const flat = new WeakMap<object, Map<string, unknown>>();
+export function setTerrainOn(m: TerrainMap, on: boolean, exaggeration = 1.35, relief = true) {
+  const style = m.getStyle();
+  const shared = Object.entries(style.sources).find(([id, x]) => x.type === "raster-dem" && id !== TERRAIN_SOURCE)?.[0];
+  const hills = style.layers.filter((l) => l.type === "hillshade");
   if (on) {
-    if (!m.getSource(TERRAIN_SOURCE)) m.addSource(TERRAIN_SOURCE, { type: "raster-dem", tiles: [TERRARIUM], encoding: "terrarium", tileSize: 256, maxzoom: 14 });
-    if (!m.getTerrain()) m.setTerrain({ source: TERRAIN_SOURCE, exaggeration });
+    if (m.getTerrain()) return;
+    if (!shared && !m.getSource(TERRAIN_SOURCE)) m.addSource(TERRAIN_SOURCE, { type: "raster-dem", tiles: [TERRARIUM], encoding: "terrarium", tileSize: 256, maxzoom: 14 });
+    m.setTerrain({ source: shared ?? TERRAIN_SOURCE, exaggeration });
+    const saved = new Map<string, unknown>();
+    for (const l of relief ? hills : []) {
+      const base = l.paint?.["hillshade-exaggeration"] ?? 0.5;
+      saved.set(l.id, base);
+      m.setPaintProperty(l.id, "hillshade-exaggeration", stronger(base));
+    }
+    flat.set(m, saved);
   } else {
     if (m.getTerrain()) m.setTerrain(null);
     if (m.getSource(TERRAIN_SOURCE)) m.removeSource(TERRAIN_SOURCE);
+    for (const [id, base] of flat.get(m) ?? []) m.setPaintProperty(id, "hillshade-exaggeration", base);
+    flat.delete(m);
   }
 }
+/** The hillshade's strength for 3D: every stop of a zoom curve (or the plain number) scaled, capped at 0.85. */
+function stronger(v: unknown): unknown {
+  if (typeof v === "number") return Math.min(0.85, +(v * HILLSHADE_3D).toFixed(3));
+  if (Array.isArray(v) && v[0] === "interpolate") return v.map((x, i) => (i >= 4 && i % 2 === 0 && typeof x === "number" ? Math.min(0.85, +(x * HILLSHADE_3D).toFixed(3)) : x));
+  return v;
+}
 
-export function baseStyle(opts: { mask?: MaskMode; seaFloor?: boolean } = {}): StyleSpecification {
+/**
+ * A band of the drawing order (layers/types.ts Slot): the registry's style layers that belong to the first style
+ * (`inBaseStyle`), then an empty, never-drawn marker layer. Layers added later go in right under their band's marker,
+ * so no layer has to name another.
+ */
+function band(s: Slot, staged: boolean): LayerSpecification[] {
+  const own = LAYERS.filter((l) => l.inBaseStyle).flatMap((l) =>
+    (l.styleLayers ?? []).filter((sl) => (sl.slot ?? l.slot) === s).map(({ slot: _slot, ...spec }) => {
+      // On the main map a layer staged "idle" (the hillshade) waits, hidden, for the map's first rest.
+      const hide = !l.defaultOn || (staged && l.stage === "idle");
+      return (hide ? { ...spec, layout: { ...(spec as { layout?: object }).layout, visibility: "none" } } : spec) as LayerSpecification;
+    }),
+  );
+  return [...own, { id: slotId(s), type: "background", layout: { visibility: "none" }, paint: { "background-opacity": 0 } }];
+}
+const bands = (staged: boolean, ...ss: Slot[]) => ss.flatMap((s) => band(s, staged));
+const token = (x: string) => (x === "{ELEVATION}" ? ELEVATION_URL : x.startsWith("{DATA}") ? v(x.replace("{DATA}", "/data")) : x);
+/** Sources of the registry's first-style layers. */
+const baseSources = () => Object.fromEntries(LAYERS.filter((l) => l.inBaseStyle).flatMap((l) => Object.entries(l.sources ?? {}).map(([id, src]) => [id, Object.fromEntries(Object.entries(src).map(([k, x]) => [k, typeof x === "string" ? token(x) : Array.isArray(x) ? x.map((y) => (typeof y === "string" ? token(y) : y)) : x]))]))) as StyleSpecification["sources"];
+
+export function baseStyle(opts: { mask?: MaskMode; seaFloor?: boolean; staged?: boolean; basemap?: Basemap } = {}): StyleSpecification {
   const mask = opts.mask ?? MASK_MODE;
+  const own = opts.basemap === "own" && !!BASEMAP_OWN_URL;
+  const S = own ? PM : OMT;
+  const staged = !!opts.staged;
   return {
     version: 8,
-    glyphs: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
+    // Self-hosted (public/fonts: the Latin, punctuation and symbol ranges the labels use); any other range is passed
+    // on to OpenFreeMap by a fallback rewrite (next.config.ts), so an unusual character still draws.
+    glyphs: `${typeof window === "undefined" ? "" : location.origin}/fonts/{fontstack}/{range}.pbf${DATA_V ? `?v=${DATA_V}` : ""}`,
     sources: {
-      omt: { type: "vector", url: "https://tiles.openfreemap.org/planet", attribution: ATTRIBUTION },
-      hillshadeDem: { type: "raster-dem", tiles: [TERRARIUM], encoding: "terrarium", tileSize: 256, maxzoom: 15, attribution: TERRAIN_ATTR },
+      // One source id for either basemap, so effects and layers that read the basemap's water find it under the same name.
+      omt: own ? { type: "vector", url: `pmtiles://${BASEMAP_OWN_URL.startsWith("/") && typeof window !== "undefined" ? location.origin : ""}${BASEMAP_OWN_URL}`, attribution: ATTRIBUTION_OWN } : { type: "vector", url: "https://tiles.openfreemap.org/planet", attribution: ATTRIBUTION },
       // The sea floor reads its own copy of the terrain tiles, never past zoom 8. Deeper tiles are built
       // from land surveys near the coast: most carry no bathymetry (the sea is flat zero), a few do, and
       // the depth shading showed that as lighter rectangles and dark seams from zoom 9. Zoom 8 tiles
@@ -374,100 +458,74 @@ export function baseStyle(opts: { mask?: MaskMode; seaFloor?: boolean } = {}): S
       ...(opts.seaFloor === false ? {} : { depthDem: { type: "raster-dem", tiles: [TERRARIUM], encoding: "terrarium", tileSize: 256, maxzoom: DEPTH_DEM_MAX_Z } }),
       caMask: { type: "geojson", data: v("/data/ca-mask.geojson") },
       caBorder: { type: "geojson", data: v("/data/ca-border.geojson") },
-      caCounties: { type: "geojson", data: v("/data/ca-county-lines.geojson") },
-      caCountyLabels: { type: "geojson", data: v("/data/ca-county-labels.geojson") },
       caLabels: { type: "geojson", data: v("/data/ca-labels.geojson") },
+      ...baseSources(),
     },
     layers: [
       { id: "bg", type: "background", paint: { "background-color": C.land } },
-      {
-        id: "landcover",
-        type: "fill",
-        source: "omt",
-        "source-layer": "landcover",
-        paint: {
-          "fill-color": [
-            "match", ["get", "class"],
-            "wood", C.wood, "forest", C.wood,
-            "grass", C.grass, "farmland", C.grass,
-            "scrub", C.scrub,
-            "sand", C.sand,
-            "wetland", C.wetland,
-            "ice", C.ice,
-            C.land,
-          ],
-          "fill-opacity": ["interpolate", ["linear"], ["zoom"], 4, 0.7, 10, 0.9],
-        },
-      },
+      ...S.landcover(),
       {
         id: "landuse-urban",
         type: "fill",
         source: "omt",
-        "source-layer": "landuse",
-        filter: ["match", ["get", "class"], ["residential", "suburb", "neighbourhood", "commercial", "industrial", "retail"], true, false],
+        "source-layer": S.urban.layer,
+        filter: X(S.urban.filter),
         paint: { "fill-color": C.urban, "fill-opacity": ["interpolate", ["linear"], ["zoom"], 6, 0.4, 12, 0.8] },
       },
-      { id: "park", type: "fill", source: "omt", "source-layer": "park", paint: { "fill-color": C.park, "fill-opacity": 0.55 } },
-      { id: "park-outline", type: "line", source: "omt", "source-layer": "park", minzoom: 8, paint: { "line-color": C.parkLine, "line-width": 0.7, "line-opacity": 0.8 } },
+      { id: "park", type: "fill", source: "omt", "source-layer": S.park.layer, ...flt(S.park.filter), paint: { "fill-color": C.park, "fill-opacity": 0.55 } },
+      { id: "park-outline", type: "line", source: "omt", "source-layer": S.park.layer, ...flt(S.park.filter), minzoom: 8, paint: { "line-color": C.parkLine, "line-width": 0.7, "line-opacity": 0.8 } },
       {
         id: "waterway",
         type: "line",
         source: "omt",
-        "source-layer": "waterway",
+        "source-layer": S.waterway.layer,
+        ...flt(S.waterway.all),
         paint: {
           "line-color": C.waterLine,
-          "line-width": ["interpolate", ["linear"], ["zoom"], 6, ["match", ["get", "class"], "river", 0.9, 0.3], 12, ["match", ["get", "class"], "river", 2.2, 0.9]],
+          "line-width": ["interpolate", ["linear"], ["zoom"], 6, X(["case", S.waterway.river, 0.9, 0.3]), 12, X(["case", S.waterway.river, 2.2, 0.9])],
         },
       },
       // Roads sit under the water (bridges are redrawn above) and under the outside mask.
-      ...roadLayers(false),
+      ...roadLayers(S, false),
       outsideBase(),
-      {
-        id: "hillshade",
-        type: "hillshade",
-        source: "hillshadeDem",
-        paint: {
-          "hillshade-shadow-color": "#5a523f",
-          "hillshade-highlight-color": "#fffaf0",
-          "hillshade-accent-color": "#7c6f55",
-          "hillshade-exaggeration": ["interpolate", ["linear"], ["zoom"], 4, 0.42, 10, 0.32, 14, 0.22],
-          "hillshade-illumination-direction": 315,
-        },
-      },
+      ...bands(staged, "hillshade"),
       // Major rivers again above the outside base, so they show (faintly) beyond the state line.
       {
         id: "waterway-river",
         type: "line",
         source: "omt",
-        "source-layer": "waterway",
-        filter: ["==", ["get", "class"], "river"],
+        "source-layer": S.waterway.layer,
+        filter: X(S.waterway.river),
         paint: { "line-color": C.waterLine, "line-width": ["interpolate", ["linear"], ["zoom"], 6, 0.9, 12, 2.2] },
       },
-      { id: "water", type: "fill", source: "omt", "source-layer": "water", filter: ["!=", ["get", "class"], "ocean"], paint: { "fill-color": C.water } },
+      { id: "water", type: "fill", source: "omt", "source-layer": S.water.layer, filter: X(S.water.inland), paint: { "fill-color": C.water } },
       outsideVeil(mask),
       // Lakes and major rivers once more, part-strength: unchanged inside California (water over
       // water), muted water outside. Off for "flat".
       ...(mask === "flat"
         ? []
         : ([
-            { id: "water-muted", type: "fill", source: "omt", "source-layer": "water", filter: ["!=", ["get", "class"], "ocean"], paint: { "fill-color": C.water, "fill-opacity": 0.55 } },
+            { id: "water-muted", type: "fill", source: "omt", "source-layer": S.water.layer, filter: X(S.water.inland), paint: { "fill-color": C.water, "fill-opacity": 0.55 } },
             {
               id: "waterway-river-muted",
               type: "line",
               source: "omt",
-              "source-layer": "waterway",
-              filter: ["==", ["get", "class"], "river"],
+              "source-layer": S.waterway.layer,
+              filter: X(S.waterway.river),
               paint: { "line-color": C.waterLine, "line-width": ["interpolate", ["linear"], ["zoom"], 6, 0.9, 12, 2.2], "line-opacity": 0.5 },
             },
           ] as LayerSpecification[])),
-      { id: "water-ocean", type: "fill", source: "omt", "source-layer": "water", filter: ["==", ["get", "class"], "ocean"], paint: { "fill-color": C.water } },
+      { id: "water-ocean", type: "fill", source: "omt", "source-layer": S.water.layer, filter: X(S.water.ocean), paint: { "fill-color": C.water } },
+      ...bands(staged, "sea"),
       // The main map draws the sea floor itself (lib/seafloor.ts: smooth, banded); small maps keep this plain wash.
       ...(opts.seaFloor === false ? [] : [oceanDepth()]),
-      ...countyLayers(),
-      ...roadLayers(true),
-      ...frameLines(),
-      ...labelLayers(),
-      countyLabel,
+      // County lines (layers/counties) sit in "lines"; clouds are kept right under them, land in the band below.
+      ...bands(staged, "land", "lines"),
+      ...roadLayers(S, true),
+      ...frameLines(S),
+      ...bands(staged, "labels"),
+      ...labelLayers(S),
+      ...bands(staged, "names", "under-marks", "marks", "above-marks", "ring", "top"),
     ],
   };
 }

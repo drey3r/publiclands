@@ -1,0 +1,46 @@
+{
+  "id": "waterlines",
+  "title": "High & low water lines",
+  "group": "reference",
+  "order": 30,
+  "defaultOn": false,
+  "builds": [
+    "public",
+    "private"
+  ],
+  "lazy": true,
+  "requires": "waterlines",
+  "slot": "land",
+  "swatch": {
+    "kind": "fill",
+    "color": "#3f6075",
+    "opacity": 0.7
+  },
+  "sources": {
+    "ov-waterlines": {
+      "type": "geojson",
+      "data": "{DATA}/layers/waterlines.geojson"
+    }
+  },
+  "styleLayers": [
+    {
+      "id": "waterlines-line",
+      "type": "line",
+      "source": "ov-waterlines",
+      "paint": {
+        "line-color": "#3f6075",
+        "line-width": 1.6,
+        "line-dasharray": [
+          4,
+          2
+        ],
+        "line-opacity": 0.85
+      }
+    }
+  ],
+  "precision": "Only portions of some waterways, each mapped at one point in time. These boundaries move.",
+  "catalog": [
+    "cslc-waterlines"
+  ],
+  "z": 130
+}

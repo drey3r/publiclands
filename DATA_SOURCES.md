@@ -223,6 +223,9 @@ Grant boundaries for Los Angeles, Long Beach, San Francisco and Oakland are not 
 ## Fonts
 
 - Inter and Source Serif 4 (SIL Open Font License), loaded with `next/font`.
+- Map labels: Noto Sans Regular, Italic and Bold (SIL Open Font License) as glyph ranges in `public/fonts`, copied
+  from OpenFreeMap's font files on 2026-12-09 (the nine ranges the labels use). Any other range is fetched from
+  OpenFreeMap when a place name needs it.
 
 ## Where attribution appears
 
