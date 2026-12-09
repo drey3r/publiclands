@@ -312,11 +312,16 @@ export default function Explorer() {
     });
   }, []);
   const onViewport = useCallback((b: Bounds) => {
-    startTransition(() => setBounds(b));
-    // Saved with the address it belongs to, so Back from a lease page restores this camera (lib/mapReturn.ts).
     const m = map.current;
-    if (m && restored.current !== "pending") {
-      setViewStr(away.current ? viewToParam(m) : null);
+    const keep = !!m && restored.current !== "pending";
+    // The list and the address's view= follow the map at low priority (never an urgent render after a move).
+    const view = keep && away.current ? viewToParam(m!) : null;
+    startTransition(() => {
+      setBounds(b);
+      if (keep) setViewStr(view);
+    });
+    // Saved with the address it belongs to, so Back from a lease page restores this camera (lib/mapReturn.ts).
+    if (m && keep) {
       const c = m.getCenter();
       saveView({ q: location.search, center: [c.lng, c.lat], zoom: m.getZoom(), pitch: m.getPitch(), bearing: m.getBearing() });
     }
