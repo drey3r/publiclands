@@ -2,7 +2,7 @@
 // and state, and sends every tap through the layers' hit groups in priority order. MapView owns one host.
 import type * as maplibregl from "maplibre-gl";
 import type { Map as MLMap, MapGeoJSONFeature, MapMouseEvent } from "maplibre-gl";
-import { TILES_URL, v } from "@/lib/config";
+import { ELEVATION_URL, TILES_URL, v } from "@/lib/config";
 import type { LayerManifest as DataManifest } from "@/lib/types";
 import { EAGER, LAZY } from "./registry.gen";
 import { LAYERS, fill } from "./registry";
@@ -17,6 +17,8 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 
 /** {DATA} = this deploy's /data (versioned); {TILES} = the tile host (lib/config TILES_URL; this deploy's /data unless set). */
 export function resolveUrl(u: string): string {
+  if (u === "{ELEVATION}") return ELEVATION_URL;
+  if (/^https?:/.test(u)) return u;
   if (u.startsWith("pmtiles://")) return `pmtiles://${resolveUrl(u.slice(10))}`;
   if (u.includes("{TILES}")) {
     const own = !TILES_URL;
@@ -110,8 +112,10 @@ export class LayerHost {
   }
 
   private want(l: Manifest, inp: HostInput) {
-    if (!(l.fixed || inp.on[l.id])) return false;
     if (l.stage === "idle" && !this.rested) return false;
+    // Already in the first style: taken over at once, so an off switch in the address hides it.
+    if (l.inBaseStyle) return true;
+    if (!(l.fixed || inp.on[l.id])) return false;
     if (l.requires && !inp.data?.[l.requires as keyof DataManifest]) return false;
     return true;
   }

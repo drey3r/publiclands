@@ -1,0 +1,31 @@
+{
+  "id": "cnames",
+  "title": "County names",
+  "group": "reference",
+  "order": 50,
+  "urlParam": { "name": "cnames", "on": "1", "off": null },
+  "defaultOn": false,
+  "builds": ["public", "private"],
+  "inBaseStyle": true,
+  "slot": "names",
+  "swatch": { "kind": "text", "color": "#7d7360", "text": "Aa" },
+  "sources": { "caCountyLabels": { "type": "geojson", "data": "{DATA}/ca-county-labels.geojson" } },
+  "styleLayers": [
+    {
+      "id": "county-label",
+      "type": "symbol",
+      "source": "caCountyLabels",
+      "layout": {
+        "text-field": ["concat", ["get", "name"], " County"],
+        "text-font": ["Noto Sans Regular"],
+        "text-transform": "uppercase",
+        "text-size": ["interpolate", ["linear"], ["zoom"], 5, 8.5, 10, 11.5],
+        "text-letter-spacing": 0.14,
+        "text-max-width": 7,
+        "text-padding": 4
+      },
+      "paint": { "text-color": "#7d7360", "text-halo-color": "#f7f3ea", "text-halo-width": 1.4 }
+    }
+  ],
+  "catalog": ["ca-counties"]
+}

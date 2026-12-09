@@ -1,0 +1,38 @@
+{
+  "id": "hillshade",
+  "title": "Hillshade",
+  "group": "base",
+  "order": 900,
+  "defaultOn": true,
+  "fixed": true,
+  "builds": ["public", "private"],
+  "inBaseStyle": true,
+  "stage": "idle",
+  "slot": "hillshade",
+  "note": "Relief from the elevation tiles. Switched on once the map has first rested, so the map's own shapes come first.",
+  "sources": {
+    "hillshadeDem": {
+      "type": "raster-dem",
+      "tiles": ["{ELEVATION}"],
+      "encoding": "terrarium",
+      "tileSize": 256,
+      "maxzoom": 15,
+      "attribution": "Terrain: <a href=\"https://registry.opendata.aws/terrain-tiles/\" target=\"_blank\" rel=\"noopener\">AWS Terrain Tiles</a> (USGS 3DEP, SRTM, GMTED, ETOPO1)"
+    }
+  },
+  "styleLayers": [
+    {
+      "id": "hillshade",
+      "type": "hillshade",
+      "source": "hillshadeDem",
+      "paint": {
+        "hillshade-shadow-color": "#5a523f",
+        "hillshade-highlight-color": "#fffaf0",
+        "hillshade-accent-color": "#7c6f55",
+        "hillshade-exaggeration": ["interpolate", ["linear"], ["zoom"], 4, 0.42, 10, 0.32, 14, 0.22],
+        "hillshade-illumination-direction": 315
+      }
+    }
+  ],
+  "catalog": ["terrain"]
+}

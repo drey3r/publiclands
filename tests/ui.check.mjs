@@ -407,7 +407,8 @@ await check("sea floor: one smooth depth picture drawn in soft bands by a shader
     return { type: m.getLayer("ocean-depth").type, after: ids[ids.indexOf("ocean-depth") - 1], dem: !!m.getSource("depthDem") && m.getStyle().layers.some((l) => l.source === "depthDem"), ok: res.ok, kb: Math.round((await res.blob()).size / 1024) };
   });
   assert(r.type === "custom", `ocean-depth is a ${r.type} layer`);
-  assert(r.after === "water-ocean" || r.after.startsWith("sov-"), `ocean-depth sits above ${r.after}`);
+  // The "sea" band's marker sits between the plain ocean and the sea floor (the sovereign-lands tint goes under it).
+  assert(r.after === "slot-sea", `ocean-depth sits above ${r.after}`);
   assert(!r.dem, "a layer still shades depth from the terrain tiles");
   assert(r.ok && r.kb < 600, `depth picture: ok ${r.ok}, ${r.kb} KB`);
 });

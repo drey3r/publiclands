@@ -1,0 +1,28 @@
+{
+  "id": "counties",
+  "title": "County lines",
+  "group": "reference",
+  "order": 40,
+  "urlParam": { "name": "counties", "on": null, "off": "0" },
+  "defaultOn": true,
+  "builds": ["public", "private"],
+  "inBaseStyle": true,
+  "slot": "lines",
+  "note": "A fine dark line that reads over cream land and green public land alike.",
+  "swatch": { "kind": "line", "color": "#4d4538" },
+  "sources": { "caCounties": { "type": "geojson", "data": "{DATA}/ca-county-lines.geojson" } },
+  "styleLayers": [
+    {
+      "id": "county-line",
+      "type": "line",
+      "source": "caCounties",
+      "layout": { "line-join": "round", "line-cap": "round" },
+      "paint": {
+        "line-color": "#4d4538",
+        "line-width": ["interpolate", ["linear"], ["zoom"], 5, 1, 8, 1.2, 12, 1.6],
+        "line-opacity": ["interpolate", ["linear"], ["zoom"], 5, 0.78, 8, 0.82, 12, 0.85]
+      }
+    }
+  ],
+  "catalog": ["ca-counties"]
+}

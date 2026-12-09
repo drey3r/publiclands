@@ -1,6 +1,6 @@
 import type { LayerSpecification, StyleSpecification } from "maplibre-gl";
 import type { ExpressionSpecification } from "maplibre-gl";
-import { MASK_MODE, v, type MaskMode } from "./config";
+import { ELEVATION_URL, MASK_MODE, v, type MaskMode } from "./config";
 import frame from "@/data/ref/ca-frame.json";
 import { LAYERS } from "@/layers/registry";
 import { slotId, type Slot } from "@/layers/types";
@@ -8,15 +8,14 @@ import { slotId, type Slot } from "@/layers/types";
 // Basemap: OpenFreeMap vector tiles (OpenMapTiles schema, no key).
 // Terrain: AWS Open Data Terrain Tiles (Terrarium encoding), for hillshade and 3D.
 
-export const TERRARIUM = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
+/** The one elevation tileset (lib/config ELEVATION_URL): hillshade, 3D terrain, the fly-in camera and the locator's sea floor all read it. */
+export const TERRARIUM = ELEVATION_URL;
 
 export const ATTRIBUTION = [
   '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>',
   '<a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a>',
   '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>',
 ].join(" ");
-const TERRAIN_ATTR =
-  'Terrain: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a> (USGS 3DEP, SRTM, GMTED, ETOPO1)';
 
 const C = {
   land: "#f4efe4",
@@ -284,38 +283,6 @@ function labelLayers(): LayerSpecification[] {
   ];
 }
 
-/**
- * County lines, on by default ("County lines" in the Reference tab): a fine dark line that reads at
- * statewide zoom over cream land and green public land alike, thin enough not to compete with either.
- * "County names" adds the names.
- */
-function countyLayers(): LayerSpecification[] {
-  return [
-    {
-      id: "county-line",
-      type: "line",
-      source: "caCounties",
-      layout: { "line-join": "round", "line-cap": "round" },
-      paint: { "line-color": C.county, "line-width": ["interpolate", ["linear"], ["zoom"], 5, 1, 8, 1.2, 12, 1.6], "line-opacity": ["interpolate", ["linear"], ["zoom"], 5, 0.78, 8, 0.82, 12, 0.85] },
-    },
-  ];
-}
-const countyLabel: LayerSpecification = {
-  id: "county-label",
-  type: "symbol",
-  source: "caCountyLabels",
-  layout: {
-    visibility: "none",
-    "text-field": ["concat", ["get", "name"], " County"],
-    "text-font": FONT,
-    "text-transform": "uppercase",
-    "text-size": ["interpolate", ["linear"], ["zoom"], 5, 8.5, 10, 11.5],
-    "text-letter-spacing": 0.14,
-    "text-max-width": 7,
-    "text-padding": 4,
-  },
-  paint: { "text-color": C.countyText, "text-halo-color": C.halo, "text-halo-width": 1.4 },
-};
 
 /**
  * The sea floor, from the same terrain tiles (their bathymetry: ETOPO1 and GMTED): the shelf keeps
@@ -376,8 +343,9 @@ function band(s: Slot, staged: boolean): LayerSpecification[] {
   return [...own, { id: slotId(s), type: "background", layout: { visibility: "none" }, paint: { "background-opacity": 0 } }];
 }
 const bands = (staged: boolean, ...ss: Slot[]) => ss.flatMap((s) => band(s, staged));
+const token = (x: string) => (x === "{ELEVATION}" ? ELEVATION_URL : x.startsWith("{DATA}") ? v(x.replace("{DATA}", "/data")) : x);
 /** Sources of the registry's first-style layers. */
-const baseSources = () => Object.fromEntries(LAYERS.filter((l) => l.inBaseStyle).flatMap((l) => Object.entries(l.sources ?? {}).map(([id, src]) => [id, Object.fromEntries(Object.entries(src).map(([k, x]) => [k, typeof x === "string" && x.startsWith("{DATA}") ? v(x.replace("{DATA}", "/data")) : x]))]))) as StyleSpecification["sources"];
+const baseSources = () => Object.fromEntries(LAYERS.filter((l) => l.inBaseStyle).flatMap((l) => Object.entries(l.sources ?? {}).map(([id, src]) => [id, Object.fromEntries(Object.entries(src).map(([k, x]) => [k, typeof x === "string" ? token(x) : Array.isArray(x) ? x.map((y) => (typeof y === "string" ? token(y) : y)) : x]))]))) as StyleSpecification["sources"];
 
 export function baseStyle(opts: { mask?: MaskMode; seaFloor?: boolean; staged?: boolean } = {}): StyleSpecification {
   const mask = opts.mask ?? MASK_MODE;
@@ -387,7 +355,6 @@ export function baseStyle(opts: { mask?: MaskMode; seaFloor?: boolean; staged?: 
     glyphs: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
     sources: {
       omt: { type: "vector", url: "https://tiles.openfreemap.org/planet", attribution: ATTRIBUTION },
-      hillshadeDem: { type: "raster-dem", tiles: [TERRARIUM], encoding: "terrarium", tileSize: 256, maxzoom: 15, attribution: TERRAIN_ATTR },
       // The sea floor reads its own copy of the terrain tiles, never past zoom 8. Deeper tiles are built
       // from land surveys near the coast: most carry no bathymetry (the sea is flat zero), a few do, and
       // the depth shading showed that as lighter rectangles and dark seams from zoom 9. Zoom 8 tiles
@@ -396,8 +363,6 @@ export function baseStyle(opts: { mask?: MaskMode; seaFloor?: boolean; staged?: 
       ...(opts.seaFloor === false ? {} : { depthDem: { type: "raster-dem", tiles: [TERRARIUM], encoding: "terrarium", tileSize: 256, maxzoom: DEPTH_DEM_MAX_Z } }),
       caMask: { type: "geojson", data: v("/data/ca-mask.geojson") },
       caBorder: { type: "geojson", data: v("/data/ca-border.geojson") },
-      caCounties: { type: "geojson", data: v("/data/ca-county-lines.geojson") },
-      caCountyLabels: { type: "geojson", data: v("/data/ca-county-labels.geojson") },
       caLabels: { type: "geojson", data: v("/data/ca-labels.geojson") },
       ...baseSources(),
     },
@@ -445,18 +410,7 @@ export function baseStyle(opts: { mask?: MaskMode; seaFloor?: boolean; staged?: 
       // Roads sit under the water (bridges are redrawn above) and under the outside mask.
       ...roadLayers(false),
       outsideBase(),
-      {
-        id: "hillshade",
-        type: "hillshade",
-        source: "hillshadeDem",
-        paint: {
-          "hillshade-shadow-color": "#5a523f",
-          "hillshade-highlight-color": "#fffaf0",
-          "hillshade-accent-color": "#7c6f55",
-          "hillshade-exaggeration": ["interpolate", ["linear"], ["zoom"], 4, 0.42, 10, 0.32, 14, 0.22],
-          "hillshade-illumination-direction": 315,
-        },
-      },
+      ...bands(staged, "hillshade"),
       // Major rivers again above the outside base, so they show (faintly) beyond the state line.
       {
         id: "waterway-river",
@@ -487,14 +441,12 @@ export function baseStyle(opts: { mask?: MaskMode; seaFloor?: boolean; staged?: 
       ...bands(staged, "sea"),
       // The main map draws the sea floor itself (lib/seafloor.ts: smooth, banded); small maps keep this plain wash.
       ...(opts.seaFloor === false ? [] : [oceanDepth()]),
-      ...bands(staged, "land"),
-      ...countyLayers(),
-      ...bands(staged, "lines"),
+      // County lines (layers/counties) sit in "lines"; clouds are kept right under them, land in the band below.
+      ...bands(staged, "land", "lines"),
       ...roadLayers(true),
       ...frameLines(),
       ...bands(staged, "labels"),
       ...labelLayers(),
-      countyLabel,
       ...bands(staged, "names", "under-marks", "marks", "above-marks", "ring", "top"),
     ],
   };

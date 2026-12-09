@@ -197,7 +197,7 @@ export default function MapView(props: Props) {
   const readInput = (): HostInput => {
     const p = cb.current;
     const prev = hostInput.current;
-    const on: Record<string, boolean> = { granted: p.layers.granted, school: p.layers.school, waterlines: p.layers.waterlines };
+    const on: Record<string, boolean> = { granted: p.layers.granted, school: p.layers.school, waterlines: p.layers.waterlines, counties: p.counties.lines, cnames: p.counties.names };
     const same = prev && prev.touch === !!p.touch && prev.data === p.manifest && Object.keys(on).every((k) => prev.on[k] === on[k]);
     if (!same) hostInput.current = { on, state: {}, touch: !!p.touch, data: p.manifest, quality: quality.current };
     return hostInput.current!;
@@ -242,7 +242,6 @@ export default function MapView(props: Props) {
     // Staged start: the hillshade (elevation tiles from another host) is switched on once the map has first gone
     // idle with its own shapes, marks and land; the ocean and clouds follow (see the load handler).
     const style = baseStyle({ mask: cb.current.mask, seaFloor: false, staged: true });
-    for (const l of style.layers) if (l.type === "hillshade") l.layout = { ...l.layout, visibility: "none" };
     const m = new maplibregl.Map({
       pixelRatio: pixelRatioFor(q),
       container: el.current,
@@ -566,7 +565,6 @@ export default function MapView(props: Props) {
       m.once("idle", () => later(() => {
       if (!map.current || map.current !== m) return;
       host.current?.rest();
-      for (const id of m.getLayersOrder()) if (m.getLayer(id)?.type === "hillshade") m.setLayoutProperty(id, "visibility", "visible");
       ambience.current = addAmbience(m, { clouds: cb.current.clouds, cloudsUrl: CLOUDS_URL, oceanUrl: OCEAN_URL, onClouds: (t) => cb.current.onCloudsTime?.(t), quality: q });
       // A slow first two seconds (under 40 frames a second) caps the pixel ratio too, unless ?quality= says otherwise.
       if (q === "high" && !forcedQuality() && (window.devicePixelRatio || 1) > LOW_PIXEL_RATIO) {
@@ -826,15 +824,6 @@ export default function MapView(props: Props) {
     setTerrainOn(m, on);
   }
 
-  function syncCounties() {
-    const m = map.current;
-    if (!m || !ready.current) return;
-    const { lines, names } = cb.current.counties;
-    // The line layer stays in the style when hidden: land layers and clouds are placed relative to it.
-    m.setLayoutProperty("county-line", "visibility", lines ? "visible" : "none");
-    m.setLayoutProperty("county-label", "visibility", names ? "visible" : "none");
-  }
-
   // ---- State oil & gas and State sovereign lands (added on first use)
   function syncOgLayers() {
     const m = map.current;
@@ -853,7 +842,6 @@ export default function MapView(props: Props) {
   }
 
   function syncAll() {
-    syncCounties();
     syncData();
     syncColor();
     syncTerrain();
@@ -873,10 +861,9 @@ export default function MapView(props: Props) {
   useEffect(syncUserOverlays, [props.overlays, props.overlayVis]);
   useEffect(syncTerrain, [props.terrain]);
   useEffect(() => ambience.current?.setClouds(props.clouds), [props.clouds]);
-  useEffect(syncCounties, [props.counties]);
   useEffect(syncOgLayers, [props.og]);
   useEffect(syncWatersLayer, [props.waters, props.manifest]);
-  useEffect(() => host.current?.update(), [props.layers, props.manifest, props.touch]);
+  useEffect(() => host.current?.update(), [props.layers, props.manifest, props.touch, props.counties]);
   useEffect(() => {
     ensureOverlays();
     syncLayers();
