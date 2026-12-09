@@ -1,15 +1,96 @@
 {
-  "about": "Vector layers that can be built as PMTiles with `npm run tiles`. key = the dataset's key in data/catalog.json (its edition names the file). The map still reads the files it read before; a layer switches to its tiles when its manifest's source is changed to pmtiles://{TILES}/tiles/<file>.",
+  "about": "Vector layers that can be built as PMTiles with `npm run tiles`. key = the dataset's key in data/catalog.json (its edition names the file). The map still reads the files it read before; a layer switches to its tiles when its manifest's source is changed to pmtiles://{TILES}/tiles/<file>. County lines (87 kB, a GeometryCollection tippecanoe does not read) and the hand-placed label files stay GeoJSON.",
   "tilesets": [
-    { "key": "cslc-leases", "source": "data/cslc/leases-2026-11-06.geojson", "layer": "leases", "args": ["-zg", "-r1", "--cluster-distance=0", "--no-feature-limit", "--no-tile-size-limit"] },
-    { "key": "cslc-granted", "source": "data/layers/granted.geojson", "layer": "granted", "args": ["-zg", "--coalesce-densest-as-needed", "--extend-zooms-if-still-dropping"] },
-    { "key": "cslc-school", "source": "data/layers/school.geojson", "layer": "school", "args": ["-zg", "--coalesce-densest-as-needed", "--extend-zooms-if-still-dropping"] },
-    { "key": "cslc-waterlines", "source": "data/layers/waterlines.geojson", "layer": "waterlines", "args": ["-zg", "--no-line-simplification"] },
-    { "key": "og-footprints", "source": "data/state-oil-gas/offshore-leases.geojson", "layer": "footprints", "args": ["-zg", "--no-feature-limit", "--no-tile-size-limit"] },
-    { "key": "og-wells", "source": "data/state-oil-gas/state-lease-wells.geojson", "layer": "wells", "args": ["-zg", "-r1", "--no-feature-limit", "--no-tile-size-limit"] },
-    { "key": "og-terminals", "source": "data/state-oil-gas/marine-oil-terminals.geojson", "layer": "terminals", "args": ["-zg", "-r1", "--no-feature-limit", "--no-tile-size-limit"] },
-    { "key": "sla", "source": "data/state-oil-gas/sla-boundary.geojson", "layer": "sla", "args": ["-zg", "--no-line-simplification"] },
-    { "key": "sovereign-waterbodies", "source": "data/state-oil-gas/sovereign-waterbodies.geojson", "layer": "waterbodies", "args": ["-zg", "--coalesce-densest-as-needed"] },
-    { "key": "ca-counties", "source": "data/ref/ca-county-lines.geojson", "layer": "counties", "args": ["-zg", "--no-line-simplification"] }
+    {
+      "key": "cslc-leases",
+      "source": "data/cslc/leases-2026-11-06.geojson",
+      "layer": "leases",
+      "args": [
+        "-zg",
+        "-r1",
+        "--cluster-distance=0",
+        "--no-feature-limit",
+        "--no-tile-size-limit"
+      ]
+    },
+    {
+      "key": "cslc-granted",
+      "source": "data/layers/granted.geojson",
+      "layer": "granted",
+      "args": [
+        "-zg",
+        "--coalesce-densest-as-needed",
+        "--extend-zooms-if-still-dropping"
+      ]
+    },
+    {
+      "key": "cslc-school",
+      "source": "data/layers/school.geojson",
+      "layer": "school",
+      "args": [
+        "-zg",
+        "--coalesce-densest-as-needed",
+        "--extend-zooms-if-still-dropping"
+      ]
+    },
+    {
+      "key": "cslc-waterlines",
+      "source": "data/layers/waterlines.geojson",
+      "layer": "waterlines",
+      "args": [
+        "-zg",
+        "--no-line-simplification"
+      ]
+    },
+    {
+      "key": "og-footprints",
+      "source": "data/state-oil-gas/offshore-leases.geojson",
+      "layer": "footprints",
+      "args": [
+        "-zg",
+        "--no-feature-limit",
+        "--no-tile-size-limit"
+      ]
+    },
+    {
+      "key": "og-wells",
+      "source": "data/state-oil-gas/state-lease-wells.geojson",
+      "layer": "wells",
+      "args": [
+        "-zg",
+        "-r1",
+        "--no-feature-limit",
+        "--no-tile-size-limit"
+      ]
+    },
+    {
+      "key": "og-terminals",
+      "source": "data/state-oil-gas/marine-oil-terminals.geojson",
+      "layer": "terminals",
+      "args": [
+        "-zg",
+        "-r1",
+        "--no-feature-limit",
+        "--no-tile-size-limit"
+      ]
+    },
+    {
+      "key": "sla",
+      "source": "data/state-oil-gas/sla-boundary.geojson",
+      "layer": "sla",
+      "args": [
+        "-zg",
+        "--no-line-simplification"
+      ]
+    },
+    {
+      "key": "sovereign-waterbodies",
+      "source": "data/state-oil-gas/sovereign-waterbodies.geojson",
+      "layer": "waterbodies",
+      "args": [
+        "-zg",
+        "--coalesce-densest-as-needed"
+      ]
+    }
   ]
 }
