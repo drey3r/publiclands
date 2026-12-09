@@ -20,6 +20,9 @@
     "fetch": "node scripts/fetch-cslc.ts && node scripts/fetch-layers.ts",
     "sync:lessees": "node scripts/sync/lessees.mjs",
     "check:ui": "node tests/ui.check.mjs",
+    "check:layers": "ONLY=registry node tests/ui.check.mjs",
+    "check:perf": "node tests/perf.check.mjs",
+    "check:shots": "node tests/shots.check.mjs",
     "images:webp": "node scripts/make-webp.mjs"
   },
   "dependencies": {
