@@ -599,6 +599,109 @@ for (const v of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
     assert(overflow <= 1, `the page scrolls sideways by ${overflow}px`);
   }, v);
 }
+// ---------------------------------------------------------------- platform: registry, search index, links, what is here
+await check("registry: every registered layer loads and draws without a console error", async (page) => {
+  const errs = [];
+  page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource|api\/clouds/.test(m.text())) errs.push(m.text().slice(0, 160)); });
+  page.on("console", (m) => { if (m.type() === "warning" && /\[layer |\[map\]/.test(m.text())) errs.push(m.text().slice(0, 160)); });
+  const dir = new URL("../layers/", import.meta.url);
+  const all = fs.readdirSync(dir).filter((n) => fs.existsSync(new URL(`${n}/manifest.json`, dir))).map((n) => JSON.parse(fs.readFileSync(new URL(`${n}/manifest.json`, dir), "utf8")));
+  assert(all.length >= 14, `only ${all.length} manifests found`);
+  const stack = all.filter((l) => l.group === "stack").map((l) => l.urlName ?? l.id);
+  const side = all.filter((l) => l.group !== "stack" && !l.fixed && !l.urlParam).map((l) => l.urlName ?? l.id);
+  await open(page, `/?layers=${stack.join(",")}&ref=${side.join(",")}&cnames=1`);
+  await jump(page, [-118.25, 33.75], 10);
+  await page.waitForTimeout(2500);
+  const have = await page.evaluate(() => window.__map.getLayersOrder());
+  for (const l of all) for (const sl of l.styleLayers ?? []) assert(have.includes(sl.id), `${l.id}: style layer ${sl.id} is not on the map`);
+  for (const id of ["lease-pt", "access-fill", "og-fp-fill", "sov-wb", "ocean-depth"]) assert(have.includes(id), `${id} is not on the map`);
+  // Bands: land under the county lines, marks above the labels, the ring above the marks.
+  const at = (id) => have.indexOf(id);
+  assert(at("sov-wb") < at("access-fill") && at("access-fill") < at("slot-land") && at("slot-land") < at("county-line"), "land band out of order");
+  assert(at("slot-under-marks") < at("cluster") && at("lease-icon") < at("slot-marks") && at("slot-above-marks") < at("hl-ring"), "mark bands out of order");
+  assert(!errs.length, `console: ${errs.join(" | ")}`);
+});
+
+await check("registry: a layer that is off by default adds nothing until it is switched on", async (page) => {
+  await open(page);
+  const before = await page.evaluate(() => ["og-fp-fill", "sov-wb", "granted-fill", "school-fill", "waterlines-line"].filter((id) => window.__map.getLayer(id)));
+  assert(!before.length, `present before any switch: ${before.join(", ")}`);
+  await page.getByRole("switch", { name: /State sovereign lands/ }).first().click();
+  await page.waitForFunction(() => window.__map.getLayer("sov-wb"), null, { timeout: 15000 });
+  assert(url(page).searchParams.get("layers").split(",").includes("waters"), "waters not in ?layers=");
+});
+
+await check("search: land units statewide, operators and the map's own places from the index, answered in under 100 ms", async (page) => {
+  await open(page);
+  const box = page.locator("header input[role=combobox]");
+  await box.click();
+  await box.fill("Anza-Borrego");
+  await page.waitForSelector("[role=listbox][data-index=ready]", { timeout: 15000 });
+  const opts = () => page.locator("[role=option]").allTextContents();
+  assert((await opts()).some((t) => /Visit\s*Anza-Borrego Desert State Park/.test(t)), `no statewide land unit: ${(await opts()).join(" | ")}`);
+  const ms = async () => Number(await page.locator("[role=listbox]").getAttribute("data-search-ms"));
+  assert((await ms()) < 100, `index query took ${await ms()} ms`);
+  await box.fill("Chevron");
+  await page.waitForTimeout(200);
+  assert((await opts()).some((t) => /^Operator\s*Chevron/.test(t)), `no operator row: ${(await opts()).join(" | ")}`);
+  assert((await ms()) < 100, `index query took ${await ms()} ms`);
+  await box.fill("Alameda County");
+  await page.waitForTimeout(200);
+  assert((await opts())[0].startsWith("Go to Alameda County"), `own place not first: ${(await opts())[0]}`);
+  // Picking a unit far from the view selects it and goes there.
+  await box.fill("Anza-Borrego Desert State Park");
+  await page.waitForTimeout(200);
+  await page.locator("[role=option]", { hasText: "Anza-Borrego Desert State Park" }).first().dispatchEvent("mousedown");
+  await page.waitForTimeout(2500);
+  await idle(page);
+  const c = await page.evaluate(() => window.__map.getCenter());
+  assert(c.lng > -117.2 && c.lng < -115.6 && c.lat > 32.5 && c.lat < 33.7, `did not go to Anza-Borrego: ${c.lng}, ${c.lat}`);
+  assert(url(page).searchParams.get("place"), "the selected unit is not in the link");
+});
+
+await check("links: a copied address reproduces the view, the layers and the selection", async (page) => {
+  await open(page, "/?layers=state,leases,local,waters&ref=granted");
+  assert(!url(page).searchParams.has("view"), "view= in the link while at Home");
+  await jump(page, [-120.09, 38.96], 11.5);
+  await page.waitForTimeout(700);
+  const pt = await toScreen(page, [-120.105, 38.955]);
+  await page.mouse.click(pt.x, pt.y);
+  await page.waitForTimeout(900);
+  const link = page.url();
+  const want = await page.evaluate(() => ({ c: window.__map.getCenter(), z: window.__map.getZoom(), sel: JSON.stringify(window.__map.getFilter("access-sel-line")) }));
+  const u = new URL(link);
+  assert(u.searchParams.get("view"), "no view= in the link");
+  assert(u.searchParams.get("place") || u.searchParams.get("prc"), `no selection in the link: ${link}`);
+  const pops = await page.locator(".sel-pop .pop-title").allTextContents();
+  assert(pops.length === 1, "no selection popup before copying the link");
+  // The same address opened afresh.
+  await page.goto("about:blank");
+  const p2 = page;
+  await open(p2, u.pathname + u.search);
+  await p2.waitForTimeout(2500);
+  const got = await p2.evaluate(() => ({ c: window.__map.getCenter(), z: window.__map.getZoom(), sel: JSON.stringify(window.__map.getFilter("access-sel-line")), granted: window.__map.getLayoutProperty("granted-fill", "visibility"), fed: window.__map.getFilter("access-fill") }));
+  const pops2 = await p2.locator(".sel-pop .pop-title").allTextContents();
+  assert(pops2[0] === pops[0], `selection popup differs: ${pops2[0]} vs ${pops[0]}`);
+  assert(Math.abs(got.c.lng - want.c.lng) < 0.001 && Math.abs(got.c.lat - want.c.lat) < 0.001 && Math.abs(got.z - want.z) < 0.02, `view differs: ${JSON.stringify(got.c)} z${got.z} vs ${JSON.stringify(want.c)} z${want.z}`);
+  assert(got.sel === want.sel, `selection differs: ${got.sel} vs ${want.sel}`);
+  assert(got.granted === "visible", "reference layer from ?ref= not on");
+  assert(JSON.stringify(got.fed).includes('["literal",["state","local"]]'), `land rows differ from the link: ${JSON.stringify(got.fed)}`);
+});
+
+await check("what is here: a tap lists what is under it from every layer that is on", async (page) => {
+  await open(page, "/?layers=state,leases,federal,local,waters&ref=granted");
+  await jump(page, [-122.3263, 37.8903], 13);
+  await page.waitForFunction(() => window.__map.getLayer("granted-fill") && window.__map.queryRenderedFeatures({ layers: ["granted-fill"] }).length > 0, null, { timeout: 15000 });
+  const pt = await toScreen(page, [-122.3263, 37.8903]);
+  await page.mouse.click(pt.x, pt.y);
+  await page.waitForSelector("#here-card", { timeout: 5000 });
+  const text = await page.locator("#here-card").innerText();
+  assert(/Granted lands: Albany/.test(text), `granted lands not listed: ${text}`);
+  assert(/CSLC granted lands/.test(text), "the layer's name is not shown");
+  await page.locator("#here-card button[aria-label=Close]").click();
+  assert((await page.locator("#here-card").count()) === 0, "card did not close");
+});
+
 await check("lease file: a lease with almost nothing on record still reads as a whole page", async (page) => {
   await page.goto(BASE + "/lease/4960", { waitUntil: "load", timeout: 90000 });
   await page.waitForTimeout(1200);

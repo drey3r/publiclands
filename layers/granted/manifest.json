@@ -57,5 +57,10 @@
   "catalog": [
     "cslc-granted"
   ],
-  "z": 110
+  "z": 110,
+  "searchable": {
+    "text": [
+      "grantee"
+    ]
+  }
 }

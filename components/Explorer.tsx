@@ -22,6 +22,7 @@ import { SearchBox, type Suggestion } from "./SearchBox";
 import { FixtureBadge, whatLabel } from "./ui";
 import { MobileSheet } from "./MobileSheet";
 import { noteLeaving, saveView, savedViewFor } from "@/lib/mapReturn";
+import { loadSearch, unitById } from "@/lib/search";
 import type { Bounds, ColorBy } from "./MapView";
 import type * as maplibregl from "maplibre-gl";
 import { AUTO_PITCH, AUTO_ZOOM, bearingWithin, type Camera, type CameraOverride } from "@/lib/camera";
@@ -69,6 +70,18 @@ function viewPanelRight() {
   return Math.round(w + 28);
 }
 
+/** The camera in the address: ?view=lat,lng,zoom[,bearing,pitch]. Written once the visitor has left Home. */
+const viewToParam = (m: MLMap) => {
+  const c = m.getCenter();
+  const r = (n: number, d: number) => String(+n.toFixed(d));
+  return [r(c.lat, 4), r(c.lng, 4), r(m.getZoom(), 2), r(m.getBearing(), 0), r(m.getPitch(), 0)].join(",");
+};
+const viewFromParam = (raw: string | null) => {
+  const n = (raw ?? "").split(",").map(Number);
+  if (n.length < 3 || n.some((x) => !Number.isFinite(x)) || Math.abs(n[0]) > 90 || Math.abs(n[1]) > 180) return null;
+  return { q: "", center: [n[1], n[0]] as [number, number], zoom: n[2], bearing: n[3] ?? 0, pitch: n[4] ?? 0 };
+};
+
 const reduceMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function bboxOf(geom: GeoJSON.Geometry): [number, number, number, number] {
@@ -109,7 +122,9 @@ export default function Explorer() {
   const [terrain, setTerrain] = useState(false);
   const [cloudsAt, setCloudsAt] = useState<string | null>(null);
   /** What a tap found under it, from every layer that is on ("what is here"). */
-  const [here, setHere] = useState<{ at: [number, number]; items: HereItem[] } | null>(null);
+  const [here, setHere] = useState<{ at: [number, number]; items: HereItem[]; taken: boolean } | null>(null);
+  /** The camera as written in the address (null at Home). */
+  const [viewStr, setViewStr] = useState<string | null>(null);
   /** Every switchable layer of the registry (layers/): the stack, the reference layers, the clouds. */
   const [show, setShow] = useState<OnState>(() => defaultsOn());
   /** "Parks only": public land CPAD marks Open Access. */
@@ -150,8 +165,15 @@ export default function Explorer() {
   useEffect(() => {
     initial.current = new URLSearchParams(window.location.search);
     initialSearch.current = window.location.search;
-    backView.current = savedViewFor(window.location.search);
+    // A return from a lease page (the saved camera), or a shared link that carries its view.
+    backView.current = savedViewFor(window.location.search) ?? viewFromParam(initial.current.get("view"));
     if (backView.current) restored.current = "pending";
+    if (initial.current.get("3d") === "1") setTerrain(true);
+    // A shared link's selected land unit (?place=<id>) or oil and gas item (?og=<kind>:<id>).
+    const place0 = initial.current.get("place");
+    if (place0) loadSearch().then((ix) => { const pl = ix && unitById(ix, place0); if (pl) selectPlaceRef.current(pl, { fit: !backView.current }); });
+    const og0 = initial.current.get("og")?.split(":");
+    if (og0?.length === 2 && ["well", "terminal", "footprint"].includes(og0[0])) setOgSel({ kind: og0[0] as OgSel["kind"], id: og0[1] });
     setFilters(fromQuery(initial.current));
     // ?layers= (the stack), ?ref= and each layer's own parameter. Clouds start off for readers who prefer reduced motion.
     const v0 = onFromQuery(initial.current, reduceMotion());
@@ -209,9 +231,13 @@ export default function Explorer() {
     if (selected) next.set("prc", selected);
     else keep.delete("prc");
     if (tab !== "leases") next.set("tab", tab);
+    if (selectedPlace) next.set("place", selectedPlace);
+    if (ogSel && show.oilgas) next.set("og", `${ogSel.kind}:${ogSel.id}`);
+    if (viewStr) next.set("view", viewStr);
+    if (terrain) next.set("3d", "1");
     const q = next.toString().replace(/%2C/gi, ","); // readable deep links: ?layers=state,leases,federal,local
     history.replaceState(null, "", `${location.pathname}${q ? `?${q}` : ""}`);
-  }, [filters, selected, show, openOnly, tab]);
+  }, [filters, selected, show, openOnly, tab, selectedPlace, ogSel, viewStr, terrain]);
 
   const all = data?.leases ?? [];
   const hasPlaces = !!manifest?.access;
@@ -290,6 +316,7 @@ export default function Explorer() {
     // Saved with the address it belongs to, so Back from a lease page restores this camera (lib/mapReturn.ts).
     const m = map.current;
     if (m && restored.current !== "pending") {
+      setViewStr(away.current ? viewToParam(m) : null);
       const c = m.getCenter();
       saveView({ q: location.search, center: [c.lng, c.lat], zoom: m.getZoom(), pitch: m.getPitch(), bearing: m.getBearing() });
     }
@@ -508,6 +535,9 @@ export default function Explorer() {
     [fitPlace, mobile],
   );
 
+  const selectPlaceRef = useRef(selectPlace);
+  selectPlaceRef.current = selectPlace;
+
   /** Map created (before tiles load): frame Home and set the limits right away. */
   const onCreate = useCallback(
     (m: MLMap) => {
@@ -601,6 +631,7 @@ export default function Explorer() {
       if (s.p.access !== "Open Access") setOpenOnly(false);
       selectPlace(s.p, { fit: true });
     } else if (s.kind === "geo") {
+      if (s.layer) setShow((v) => ({ ...v, [s.layer!]: true }));
       if (s.bbox) fit(s.bbox, 13);
       else map.current?.flyTo({ center: s.center, zoom: 11, padding: padding(), duration: reduceMotion() ? 0 : 1400 });
     }
@@ -637,7 +668,7 @@ export default function Explorer() {
     "land:fly": (pl: Place) => flyPlace(pl),
     "og:select": (x: OgSel | null) => (x ? selectOg(x) : setOgSel(null)),
     "clouds:time": (t: string | null) => setCloudsAt(t),
-    here: (h: { at: [number, number]; items: HereItem[] }) => setHere(h.items.length ? h : null),
+    here: (h: { at: [number, number]; items: HereItem[]; taken: boolean }) => setHere(h.items.length ? h : null),
   };
   const onLayerEvent = useCallback((_layer: string, type: string, payload?: unknown) => layerEvents.current[type]?.(payload as never), []);
   const zoomFootprint = (prc: string) => {
@@ -1020,6 +1051,26 @@ export default function Explorer() {
             >
               ← Back to previous view
             </button>
+          )}
+          {/* What is here: everything under the last tap, from every layer that is on. Shown when the tap found more
+              than the one thing it selected, or something no layer selects (a reference layer). */}
+          {here && (here.items.length > 1 || !here.taken) && (
+            <div id="here-card" role="region" aria-label="What is here" className={`absolute z-10 max-w-[300px] rounded-2xl border border-line bg-paper/95 p-2.5 shadow-[0_6px_24px_rgba(43,42,38,0.12)] backdrop-blur ${mobile ? "left-14 right-[108px] top-2.5" : "bottom-10 left-3"}`}>
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-[12.5px] font-semibold text-ink">What is here</h2>
+                <button type="button" onClick={() => setHere(null)} className="-mr-1 flex h-7 w-7 items-center justify-center rounded-full text-[13px] text-ink-faint hover:bg-sand hover:text-ink" aria-label="Close">✕</button>
+              </div>
+              <ul className="mt-1 space-y-1.5">
+                {here.items.slice(0, mobile ? 3 : 6).map((it) => (
+                  <li key={it.key} className="text-[12.5px] leading-snug" title={it.precision}>
+                    {it.page ? <a href={it.page} className="font-semibold text-ink underline underline-offset-2">{it.title}</a> : <span className="font-semibold text-ink">{it.title}</span>}
+                    {it.subtitle && <span className="text-ink-soft"> · {it.subtitle}</span>}
+                    <span className="block text-[11px] text-ink-faint">{it.layerTitle}</span>
+                  </li>
+                ))}
+              </ul>
+              {here.items.length > (mobile ? 3 : 6) && <p className="mt-1 text-[11px] text-ink-faint">and {here.items.length - (mobile ? 3 : 6)} more</p>}
+            </div>
           )}
           {/* View controls on the right of the map (over Nevada); content on the left. */}
           {!mobile && controls("panel")}

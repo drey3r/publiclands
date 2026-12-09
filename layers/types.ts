@@ -90,7 +90,7 @@ export type Manifest = {
   interactive?: { layers: string[]; priority: number; near?: boolean };
   describe?: Describe;
   /** Property names offered to the search index (scripts/build-search.mjs) with the describe block. */
-  searchable?: { file: string; text: string[] };
+  searchable?: { file?: string; text: string[] };
   precision?: string;
   /** Keys in data/catalog.json. */
   catalog?: string[];

@@ -53,6 +53,25 @@
    ]
   },
   {
+   "key": "cpad-units",
+   "title": "Land unit list for search (from the CPAD tiles)",
+   "publisher": "GreenInfo Network; served by the California Natural Resources Agency",
+   "url": "https://gis.cnra.ca.gov/arcgis/rest/services/Boundaries/CPAD_AgencyLevel/MapServer/1",
+   "licence": "© GreenInfo Network. Free to use and redistribute with citation: \"California Protected Areas Database (CPAD), www.calands.org\".",
+   "edition": "CPAD 2026a",
+   "lastChecked": "2026-11-06",
+   "file": "data/layers/access-units.json",
+   "sha256": "c4dd6beb43e820e8e886020aa65061d06189e77f4438e1b28c9f05c0196936d3",
+   "bytes": 2779329,
+   "rebuild": "node scripts/tiles/land-units.mjs",
+   "layers": [
+    "state",
+    "federal",
+    "local"
+   ],
+   "note": "Derived: one row per unit, read back from data/layers/access.pmtiles; the unit count is checked against the tileset's."
+  },
+  {
    "key": "cslc-granted",
    "title": "Granted public trust lands (CSLC)",
    "publisher": "California State Lands Commission",
