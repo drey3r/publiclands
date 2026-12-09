@@ -10,7 +10,7 @@ import {
 } from "@/lib/oilgas";
 import { MarkIcon } from "./KindIcon";
 import { DataLabel, QuietLabel } from "./ui";
-import { SOV } from "./ogLayers";
+import { SOV } from "@/layers/waters/style";
 
 const PAGE_NAME: Record<string, string> = {
   "https://www.slc.ca.gov/oil-gas/leases/lease-information/": "CSLC lease information page",

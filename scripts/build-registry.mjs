@@ -55,7 +55,7 @@ const lines = [
   ...found.filter((f) => f.code && !f.m.lazy).map(({ name }, i) => `import e${i} from "./${name}/index";`),
   "",
   `export const BUILD: Build = ${JSON.stringify(BUILD)};`,
-  `export const MANIFESTS = [${found.map((_, i) => v(i)).join(", ")}] as unknown as Manifest[];`,
+  `export const MANIFESTS = ([${found.map((f, i) => `{ ...${v(i)}, code: ${f.code} }`).join(", ")}] as unknown) as Manifest[];`,
   `export const EAGER: Record<string, LayerModule> = { ${found.filter((f) => f.code && !f.m.lazy).map(({ name }, i) => `${JSON.stringify(name)}: e${i}`).join(", ")} };`,
   `export const LAZY: Record<string, () => Promise<{ default: LayerModule }>> = { ${found.filter((f) => f.code && f.m.lazy).map(({ name }) => `${JSON.stringify(name)}: () => import("./${name}/index")`).join(", ")} };`,
   `export const PROVENANCE: Record<string, Provenance> = ${JSON.stringify(Object.fromEntries(catalog.map((d) => [d.key, { key: d.key, title: d.title, publisher: d.publisher ?? null, licence: d.licence ?? null, edition: d.edition ?? null, lastChecked: d.lastChecked ?? null, url: d.url ?? null }])))};`,

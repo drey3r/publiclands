@@ -10,12 +10,12 @@ import { CAT_COLOR, TYPE_COLOR } from "@/lib/legend";
 import { CATS, CAT_LABEL, ERAS, ERA_UNKNOWN, LAND, LAYER_INFO, LEASE_MARK, LEASE_TIER, NONPROFIT_COLOR, SCORE_BANDS, SCORE_UNKNOWN, TYPES, TYPE_LABEL, type LandKey } from "@/lib/legend";
 import type { KindKey, LayerManifest, LayerName, MiniLease, OverlayDef } from "@/lib/types";
 import type { Place as Space } from "./PlaceCard";
-import { OG_FILL_LAYERS, OG_POINT_LAYERS, addOg, addWaters, setOgSelPoint, syncOg, syncWaters, type OgData, type OgView } from "./ogLayers";
-import { LABEL, actionLabel, compLabel } from "@/lib/oilgas";
+import type { OgData, OgSel, OgView } from "@/layers/oilgas";
 import { addAmbience, type Ambience } from "@/lib/ambience";
 import { addSeaFloor } from "@/lib/seafloor";
 import { LOW_PIXEL_RATIO, forcedQuality, pickQuality, pixelRatioFor, type Quality } from "@/lib/quality";
 import { LayerHost, type HostInput } from "@/layers/host";
+import type { LandState } from "@/layers/_land/land";
 
 // Served by scripts/sync-data.mjs (webpack can't bundle the v6 module worker).
 maplibregl.setWorkerUrl(v("/maplibre/maplibre-gl-worker.mjs"));
@@ -74,7 +74,7 @@ type Props = {
 /** Half the tap box on phones (22 px square). */
 const TAP_SLOP = 11;
 
-export type OgSel = { kind: "well" | "terminal" | "footprint" | "former"; id: string; coords?: [number, number] };
+export type { OgSel };
 
 /** Map control: a California silhouette that returns to the whole state. */
 class HomeControl implements maplibregl.IControl {
@@ -194,12 +194,24 @@ export default function MapView(props: Props) {
   const quality = useRef<Quality>("high");
   const hostInput = useRef<HostInput | null>(null);
   /** What the registry's layers see: which are on, each one's state from the page, and the surroundings. */
+  /** A click the older handler below has taken (a lease or an oil and gas mark): the host leaves it alone. */
+  const took = useRef<unknown>(null);
+  const onLayerEvent = (_layer: string, type: string, payload?: unknown) => {
+    const p = cb.current;
+    if (type === "land:select") p.onSelectPlace(payload as Space | null);
+    else if (type === "land:spaces") p.onSpaces?.(payload as Space[]);
+    else if (type === "land:fly") p.onFlyPlace(payload as Space);
+    else if (type === "og:select") p.onSelectOg(payload as OgSel | null);
+  };
   const readInput = (): HostInput => {
     const p = cb.current;
     const prev = hostInput.current;
-    const on: Record<string, boolean> = { granted: p.layers.granted, school: p.layers.school, waterlines: p.layers.waterlines, counties: p.counties.lines, cnames: p.counties.names };
-    const same = prev && prev.touch === !!p.touch && prev.data === p.manifest && Object.keys(on).every((k) => prev.on[k] === on[k]);
-    if (!same) hostInput.current = { on, state: {}, touch: !!p.touch, data: p.manifest, quality: quality.current };
+    const g = p.layers.access ? p.land.groups : [];
+    const on: Record<string, boolean> = { granted: p.layers.granted, school: p.layers.school, waterlines: p.layers.waterlines, counties: p.counties.lines, cnames: p.counties.names, state: g.includes("state"), federal: g.includes("federal"), local: g.includes("local"), oilgas: p.og.on, waters: p.waters };
+    const pl = prev?.state.land as LandState | undefined;
+    const land: LandState = pl && pl.openOnly === p.land.openOnly && pl.selected === p.selectedPlace ? pl : { openOnly: p.land.openOnly, selected: p.selectedPlace };
+    const same = prev && prev.touch === !!p.touch && prev.data === p.manifest && prev.state.land === land && prev.state.oilgas === p.og && Object.keys(on).every((k) => prev.on[k] === on[k]);
+    if (!same) hostInput.current = { on, state: { land, oilgas: p.og }, touch: !!p.touch, data: p.manifest, quality: quality.current };
     return hostInput.current!;
   };
   const popup = useRef<maplibregl.Popup | null>(null);
@@ -211,29 +223,6 @@ export default function MapView(props: Props) {
   /** Where the selected lease or unit was clicked (its popup opens there). */
   const selPt = useRef<{ prc: string; at: [number, number] } | null>(null);
   const placePt = useRef<{ id: string; at: [number, number] } | null>(null);
-  /** A public-land feature's properties as a list item. */
-  const spaceOf = (f: { properties: Record<string, any> | null; id?: string | number; geometry: GeoJSON.Geometry }): Space | null => {
-    const p = f.properties ?? {};
-    const id = String(p.id ?? p.unitId ?? f.id ?? "");
-    if (!id) return null;
-    return { id, name: p.name ?? "Public land", manager: p.managingAgency ?? p.manager, access: p.access, kind: p.agencyLevel ?? p.kind, visit: p.visit, url: p.url, acres: typeof p.acres === "number" ? p.acres : null, fixture: !!p.fixture, bbox: bboxOf(f.geometry) };
-  };
-  /** A unit's extent over the loaded tiles (units are split across tiles). */
-  const unitExtent = (id: string): [number, number, number, number] | null => {
-    const m = map.current;
-    const def = cb.current.manifest?.access;
-    if (!m || !def || !m.getSource("ov-access")) return null;
-    let b: [number, number, number, number] | null = null;
-    for (const f of m.querySourceFeatures("ov-access", def.kind === "pmtiles" ? { sourceLayer: def.sourceLayer } : undefined)) {
-      const p = f.properties ?? {};
-      if (String(p.id ?? p.unitId ?? f.id ?? "") !== id) continue;
-      const x = bboxOf(f.geometry);
-      b = b ? [Math.min(b[0], x[0]), Math.min(b[1], x[1]), Math.max(b[2], x[2]), Math.max(b[3], x[3])] : x;
-    }
-    return b;
-  };
-  const spacesDirty = useRef(true);
-
   // ---- create map once
   useEffect(() => {
     if (!el.current) return;
@@ -407,7 +396,7 @@ export default function MapView(props: Props) {
       });
       m.on("click", async (e: maplibregl.MapMouseEvent) => {
         const hits = m.queryRenderedFeatures(e.point, { layers: ["lease-pt", "cluster"].filter((id) => m.getLayer(id)) });
-        if (hits.length) return;
+        if (hits.length) return void (took.current = e);
         // Phones: a finger is wide. Look in a 22 px box for the nearest lease or cluster before anything under it.
         const near = (layers: string[]) => {
           if (!cb.current.touch) return null;
@@ -426,6 +415,7 @@ export default function MapView(props: Props) {
         };
         const lease = near(["lease-pt", "cluster"]);
         if (lease) {
+          took.current = e;
           if (lease.layer.id === "cluster") {
             const z = await (m.getSource("leases") as GeoJSONSource).getClusterExpansionZoom(lease.properties.cluster_id);
             m.easeTo({ center: (lease.geometry as GeoJSON.Point).coordinates as [number, number], zoom: z + 0.2 });
@@ -435,70 +425,9 @@ export default function MapView(props: Props) {
           }
           return;
         }
-        // State oil & gas: points first (wells, terminals, former leases), then footprints.
-        const ogPt = cb.current.og.on ? (m.queryRenderedFeatures(e.point, { layers: OG_POINT_LAYERS.filter((id) => m.getLayer(id)) })[0] ?? near(OG_POINT_LAYERS)) : null;
-        const ogFp = cb.current.og.on && !ogPt ? m.queryRenderedFeatures(e.point, { layers: OG_FILL_LAYERS.filter((id) => m.getLayer(id)) })[0] : null;
-        if (ogPt?.layer.id === "og-well-cluster") {
-          const z = await (m.getSource("og-wells-c") as GeoJSONSource).getClusterExpansionZoom(ogPt.properties.cluster_id);
-          m.easeTo({ center: (ogPt.geometry as GeoJSON.Point).coordinates as [number, number], zoom: z + 0.2 });
-          return;
-        }
-        if (ogPt || ogFp) {
-          const f = (ogPt ?? ogFp)!;
-          const p = f.properties ?? {};
-          const coords = ogPt ? ((f.geometry as GeoJSON.Point).coordinates as [number, number]) : undefined;
-          const kind = f.layer.id.startsWith("og-well") ? "well" : f.layer.id.startsWith("og-term") ? "terminal" : f.layer.id.startsWith("og-former") ? "former" : "footprint";
-          cb.current.onSelectOg({ kind, id: String(kind === "well" ? p.api : kind === "terminal" ? p.berth : p.prc), coords });
-          return;
-        }
-        cb.current.onSelectOg(null);
-        // Public land: any green area selects its unit (outline, popup, card).
-        const place = m.getLayer("access-fill") && m.getLayoutProperty("access-fill", "visibility") !== "none" ? m.queryRenderedFeatures(e.point, { layers: ["access-fill"] })[0] : null;
-        if (place) {
-          const sp = spaceOf(place);
-          if (sp) {
-            sp.bbox = unitExtent(sp.id) ?? sp.bbox;
-            placePt.current = { id: sp.id, at: [e.lngLat.lng, e.lngLat.lat] };
-            cb.current.onSelectPlace(sp);
-            return;
-          }
-        }
-        // Clicked empty map: close the popup and clear the selection.
-        cb.current.onSelectPlace(null);
+        // Nothing of the leases: the host tries the registry's layers (oil and gas, public land) and clears the rest.
         cb.current.onSelect(null);
       });
-      // State oil & gas tooltips (plain HTML; full details in the card).
-      const ogTip = (e: MapLayerMouseEvent) => {
-        const f = e.features?.[0];
-        if (!f || cb.current.touch) return;
-        pointer(true);
-        const p = f.properties ?? {};
-        const id = f.layer.id;
-        const line = (t: string, label = "") => `<div style="color:#57534a">${t}${label}</div>`;
-        let html = "";
-        if (id === "og-well-cluster") html = `<div style="font-weight:600;color:#2b2a26">${p.point_count} wells</div>${line(`${p.idle} idle · click to zoom in`)}`;
-        else if (id.startsWith("og-well")) html = `<div style="font-weight:600;color:#2b2a26">Well ${esc(String(p.leaseName ?? ""))} ${esc(String(p.wellNumber ?? ""))}</div>${line(`API ${esc(String(p.api))} · ${esc(String(p.wellStatus ?? ""))}`)}${line(LABEL.wells)}`;
-        else if (id.startsWith("og-term")) html = `<div style="font-weight:600;color:#2b2a26">${esc(String(p.terminal ?? "Marine oil terminal"))}</div>${line(`Berth ${esc(String(p.berth))}`)}${line(LABEL.terminals)}`;
-        else if (id.startsWith("og-former")) html = `<div style="font-weight:600;color:#2b2a26">Former lease PRC ${esc(String(p.prc))}</div>${line(actionLabel(String(p.former)))}`;
-        else if (id === "og-fp-hatch") html = `<div style="font-weight:600;color:#2b2a26">PRC ${esc(String(p.prc))}</div>${line(esc(compLabel(String(p.prc))))}`;
-        else html = `<div style="font-weight:600;color:#2b2a26">Offshore lease PRC ${esc(String(p.prc))}</div>${line(`CSLC: ${esc(String(p.cslc_stated_status ?? ""))}`)}`;
-        popup.current ??= new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10, className: "lease-tip" });
-        popup.current.setLngLat(e.lngLat).setHTML(`<div style="font-size:12px;line-height:1.35;max-width:240px">${html}</div>`).addTo(m);
-      };
-      for (const id of [...OG_POINT_LAYERS, ...OG_FILL_LAYERS]) {
-        m.on("mousemove", id, ogTip);
-        m.on("mouseleave", id, () => { pointer(false); popup.current?.remove(); });
-      }
-      m.on("mousemove", "sov-wb", (e: MapLayerMouseEvent) => {
-        if (cb.current.touch) return;
-        const p = e.features?.[0]?.properties ?? {};
-        popup.current ??= new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10, className: "lease-tip" });
-        popup.current.setLngLat(e.lngLat).setHTML(`<div style="font-size:12px;line-height:1.35;max-width:240px"><div style="font-weight:600;color:#2b2a26">${esc(titleCase(String(p.name ?? "")))}</div><div style="color:#57534a">${esc(LABEL.waterbodies)}</div></div>`).addTo(m);
-      });
-      m.on("mouseleave", "sov-wb", () => popup.current?.remove());
-      m.on("mouseenter", "access-fill", () => pointer(true));
-      m.on("mouseleave", "access-fill", () => pointer(false));
-
       const emitNow = () => {
         const b = m.getBounds();
         cb.current.onViewport([b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]);
@@ -525,35 +454,8 @@ export default function MapView(props: Props) {
       };
       window.addEventListener("keydown", onKey);
       m.once("remove", () => window.removeEventListener("keydown", onKey));
-      // Public spaces list = features in the rendered tiles, merged by id (tiles split big parks).
-      const emitSpaces = () => {
-        const cbk = cb.current.onSpaces;
-        if (!cbk) return;
-        if (!m.getSource("ov-access") || !cb.current.layers.access) return cbk([]);
-        // Not loaded yet: wait for the next idle rather than reporting zero.
-        if (!m.isSourceLoaded("ov-access")) return void (spacesDirty.current = true);
-        const def = cb.current.manifest?.access;
-        const feats = m.querySourceFeatures("ov-access", def?.kind === "pmtiles" ? { sourceLayer: def.sourceLayer } : undefined);
-        const b = m.getBounds();
-        const view: [number, number, number, number] = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()];
-        const byId = new Map<string, Space>();
-        for (const f of feats) {
-          const p = f.properties ?? {};
-          const id = String(p.id ?? p.unitId ?? f.id ?? "");
-          if (!id) continue;
-          const bb = bboxOf(f.geometry);
-          if (bb[0] > view[2] || bb[2] < view[0] || bb[1] > view[3] || bb[3] < view[1]) continue;
-          const prev = byId.get(id);
-          if (prev) prev.bbox = [Math.min(prev.bbox[0], bb[0]), Math.min(prev.bbox[1], bb[1]), Math.max(prev.bbox[2], bb[2]), Math.max(prev.bbox[3], bb[3])];
-          else byId.set(id, { ...spaceOf(f)!, bbox: bb });
-        }
-        cbk([...byId.values()]);
-      };
-      m.on("idle", () => { if (spacesDirty.current) { spacesDirty.current = false; emitSpaces(); } });
-      m.on("moveend", () => (spacesDirty.current = true));
-      m.on("sourcedata", (e) => { if (e.sourceId === "ov-access" && e.isSourceLoaded) spacesDirty.current = true; });
       ready.current = true;
-      host.current = new LayerHost(m, maplibregl, readInput, () => {});
+      host.current = new LayerHost(m, maplibregl, readInput, onLayerEvent, (e) => took.current === e);
       host.current.start();
       emitNow();
       syncAll();
@@ -593,97 +495,11 @@ export default function MapView(props: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // ---- overlay layers from the manifest
-  // Overlay sources are added the first time a layer is switched on, so a
-  // visitor who never opens CPAD (10 MB) never downloads it.
-  const overlaysAdded = useRef(new Set<LayerName>());
-  const pmtilesReady = useRef<Promise<void> | null>(null);
-  async function ensureOverlays() {
-    const m = map.current;
-    const man = cb.current.manifest;
-    if (!m || !ready.current || !man) return;
-    const want = (["access"] as LayerName[]).filter((n) => man[n] && cb.current.layers[n] && !overlaysAdded.current.has(n));
-    if (!want.length) return syncLayers();
-    want.forEach((n) => overlaysAdded.current.add(n));
-    if (want.some((n) => man[n]!.kind === "pmtiles")) {
-      pmtilesReady.current ??= import("pmtiles").then(({ Protocol }) => maplibregl.addProtocol("pmtiles", new Protocol().tile));
-      await pmtilesReady.current;
-    }
-    // Land layers sit under county lines, bridges and every place name (labels must never be washed out).
-    const before = m.getLayer("county-line") ? "county-line" : "cluster";
-    for (const name of want) {
-      const def = man[name]!;
-      const src = `ov-${name}`;
-      const attribution = def.fixture ? "FIXTURE outlines" : def.source ?? undefined;
-      m.addSource(src, def.kind === "pmtiles" ? { type: "vector", url: `pmtiles://${location.origin}${v(def.url)}`, attribution } : { type: "geojson", data: v(def.url), attribution });
-      const sl = def.kind === "pmtiles" ? { "source-layer": def.sourceLayer } : {};
-      const color = LAYER_INFO[name].color;
-      // Public spaces are on by default: light statewide so leases read first, fuller up close.
-      const fillOpacity = (name === "access" ? ["interpolate", ["linear"], ["zoom"], 5, 0.62, 10, 0.55, 13, 0.45] : 0.22) as unknown as number;
-      m.addLayer(
-        {
-          id: `${name}-fill`,
-          type: "fill",
-          source: src,
-          ...sl,
-          layout: { visibility: "none" },
-          paint: {
-            "fill-color": name === "access" ? LAND_FILL : color,
-            "fill-opacity": fillOpacity,
-          },
-        },
-        before,
-      );
-      m.addLayer(
-        {
-          id: `${name}-line`,
-          type: "line",
-          source: src,
-          ...sl,
-          layout: { visibility: "none" },
-          paint:
-            name === "access"
-              ? { "line-color": "#3f5e3f", "line-width": 0.6, "line-opacity": ["interpolate", ["linear"], ["zoom"], 5, 0, 9, 0.35, 12, 0.6] }
-              : { "line-color": color, "line-width": 1, "line-opacity": 0.75 },
-        },
-        before,
-      );
-      if (name === "access") {
-        // The selected unit: its whole outline in dark gold, obvious at any zoom (above land, under the lease marks).
-        m.addLayer({ id: "access-sel-fill", type: "fill", source: src, ...sl, filter: SEL_NONE, paint: { "fill-color": SEL_GOLD, "fill-opacity": 0.16 } }, "cluster");
-        m.addLayer({ id: "access-sel-halo", type: "line", source: src, ...sl, filter: SEL_NONE, layout: { "line-join": "round" }, paint: { "line-color": "#faf7f0", "line-width": ["interpolate", ["linear"], ["zoom"], 5, 4, 12, 7], "line-opacity": 0.85 } }, "cluster");
-        m.addLayer({ id: "access-sel-line", type: "line", source: src, ...sl, filter: SEL_NONE, layout: { "line-join": "round" }, paint: { "line-color": SEL_GOLD, "line-width": ["interpolate", ["linear"], ["zoom"], 5, 2.2, 12, 3.6] } }, "cluster");
-      }
-      if (name === "access")
-        m.addLayer(
-          {
-            id: "access-label",
-            type: "symbol",
-            source: src,
-            ...sl,
-            minzoom: 10,
-            layout: { visibility: "none", "text-field": ["get", "name"], "text-font": ["Noto Sans Italic"], "text-size": 10.5, "text-max-width": 9, "text-padding": 6 },
-            paint: { "text-color": "#56664f", "text-halo-color": "#f7f3ea", "text-halo-width": 1.2 },
-          },
-          // Park names rank below California's place names (placed after them).
-          m.getLayer("label-range") ? "label-range" : "cluster",
-        );
-    }
-    syncLayers();
-    syncSelection();
-  }
-
   // ---- the selection's popup and outline (lease or public-land unit); map and list agree both ways
   function syncSelection() {
     const m = map.current;
     if (!m || !ready.current) return;
-    const { selected, selectedPlace: sp } = cb.current;
-    const f = sp ? (["==", ["to-string", ["coalesce", ["get", "id"], ["get", "unitId"], ""]], sp.id] as unknown as ExpressionSpecification) : SEL_NONE;
-    // Hidden while no unit is selected, so the three layers cost nothing per frame.
-    for (const id of ["access-sel-fill", "access-sel-halo", "access-sel-line"]) if (m.getLayer(id)) {
-      m.setFilter(id, f);
-      m.setLayoutProperty(id, "visibility", sp ? "visible" : "none");
-    }
+    const { selected } = cb.current;
     const l = selected ? byPrc.current.get(selected) : null;
     let at: [number, number] | null = null;
     let el: HTMLElement | null = null;
@@ -692,13 +508,6 @@ export default function MapView(props: Props) {
       el = document.createElement("div");
       el.className = "pop-body";
       el.innerHTML = `<a class="pop-link" href="/lease/${encodeURIComponent(l.p)}" aria-label="Open the lease page for PRC ${esc(l.p)}">${leaseHead(l)}<span class="pop-hint">Open lease page →</span></a>`;
-    } else if (sp) {
-      at = placePt.current?.id === sp.id ? placePt.current.at : [(sp.bbox[0] + sp.bbox[2]) / 2, (sp.bbox[1] + sp.bbox[3]) / 2];
-      el = document.createElement("div");
-      el.className = "pop-body";
-      el.innerHTML = `<button type="button" class="pop-link pop-card" aria-label="Show ${esc(sp.name)} in the list"><span class="pop-title">${esc(sp.name)}</span><span class="pop-sub">${esc(sp.manager ?? "Manager not recorded")}</span></button><button type="button" class="pop-fly">Fly in</button>`;
-      el.querySelector(".pop-card")!.addEventListener("click", () => cb.current.onSelectPlace(sp));
-      el.querySelector(".pop-fly")!.addEventListener("click", () => cb.current.onFlyPlace(sp));
     }
     // Phones show the selection in the sheet, not in a popup over the map.
     if (!at || !el || cb.current.touch) {
@@ -773,20 +582,6 @@ export default function MapView(props: Props) {
     for (const id of ["cluster", "cluster-count", "lease-flag", "lease-pt", "lease-icon", "hl-ring", "cluster-block", "lease-block"]) if (m.getLayer(id)) m.setLayoutProperty(id, "visibility", on ? "visible" : "none");
   }
 
-  function syncLayers() {
-    const m = map.current;
-    if (!m) return;
-    spacesDirty.current = true;
-    m.triggerRepaint();
-    const vis = cb.current.layers;
-    const set = (id: string, on: boolean) => m.getLayer(id) && m.setLayoutProperty(id, "visibility", on ? "visible" : "none");
-    for (const suffix of ["fill", "line", "label"]) set(`access-${suffix}`, vis.access);
-    // Public land: only the owner levels that are on (and only open land for "Parks only").
-    const { groups, openOnly } = cb.current.land;
-    const f = ["all", ["in", LAND_OF, ["literal", groups]], ...(openOnly ? [["==", ["get", "access"], "Open Access"]] : [])] as unknown as ExpressionSpecification;
-    for (const id of ["access-fill", "access-line", "access-label"]) if (m.getLayer(id)) m.setFilter(id, f);
-  }
-
   function syncData() {
     const m = map.current;
     if (!m || !ready.current) return;
@@ -824,33 +619,13 @@ export default function MapView(props: Props) {
     setTerrainOn(m, on);
   }
 
-  // ---- State oil & gas and State sovereign lands (added on first use)
-  function syncOgLayers() {
-    const m = map.current;
-    if (!m || !ready.current) return;
-    const { og } = cb.current;
-    if (og.on && og.data) addOg(m, og.data, "cluster");
-    syncOg(m, og.on, og.view);
-    const s = og.view.selected;
-    setOgSelPoint(m, s && s.kind !== "footprint" ? (s.coords ?? null) : null);
-  }
-  function syncWatersLayer() {
-    const m = map.current;
-    if (!m || !ready.current) return;
-    if (cb.current.waters) addWaters(m, cb.current.manifest?.granted?.kind === "geojson" ? cb.current.manifest.granted.url : null);
-    syncWaters(m, cb.current.waters);
-  }
-
   function syncAll() {
     syncData();
     syncColor();
     syncTerrain();
     syncHighlight();
     syncLeasesVisible();
-    ensureOverlays();
     syncUserOverlays();
-    syncOgLayers();
-    syncWatersLayer();
   }
 
   useEffect(syncData, [props.leases]);
@@ -861,14 +636,8 @@ export default function MapView(props: Props) {
   useEffect(syncUserOverlays, [props.overlays, props.overlayVis]);
   useEffect(syncTerrain, [props.terrain]);
   useEffect(() => ambience.current?.setClouds(props.clouds), [props.clouds]);
-  useEffect(syncOgLayers, [props.og]);
-  useEffect(syncWatersLayer, [props.waters, props.manifest]);
-  useEffect(() => host.current?.update(), [props.layers, props.manifest, props.touch, props.counties]);
-  useEffect(() => {
-    ensureOverlays();
-    syncLayers();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [props.layers, props.manifest, props.land]);
+  useEffect(() => host.current?.update(), [props.layers, props.manifest, props.touch, props.counties, props.land, props.selectedPlace, props.og, props.waters]);
+
 
   // Inline position: maplibre's .maplibregl-map class sets position:relative, which would collapse it.
   return <div ref={el} style={{ position: "absolute", inset: 0 }} role="region" aria-label="Interactive map" />;

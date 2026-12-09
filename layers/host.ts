@@ -52,7 +52,7 @@ function declarative(l: Manifest): LayerModule {
       }
       for (const sl of l.styleLayers ?? []) {
         const { slot, ...spec } = sl;
-        ctx.map.addLayer({ ...spec, layout: { ...(spec as { layout?: object }).layout, visibility: "none" } } as maplibregl.LayerSpecification, ctx.slot(slot ?? l.slot ?? "land"));
+        ctx.addLayer({ ...spec, layout: { ...(spec as { layout?: object }).layout, visibility: "none" } } as maplibregl.LayerSpecification, slot ?? l.slot ?? "land");
       }
       if (l.describe) for (const id of l.interactive?.layers ?? []) {
         ctx.map.on("mousemove", id, (e) => {
@@ -86,13 +86,15 @@ export class LayerHost {
   private dead = false;
   private pm: Promise<void> | null = null;
   private last: HostInput | null = null;
+  private placed: { id: string; slot: Slot; z: number }[] = [];
 
   constructor(
     private m: MLMap,
     private gl: typeof maplibregl,
     private input: () => HostInput,
     private emit: Emit,
-    /** Manifests this map leaves out (the small locator map takes none). */
+    /** While layers are still moving into the registry: a tap the older handler already took. */
+    private skip: (e: MapMouseEvent) => boolean = () => false,
     private layers: Manifest[] = LAYERS,
   ) {}
 
@@ -134,7 +136,7 @@ export class LayerHost {
       }
       const s = this.seen.get(l.id);
       const on = !!(l.fixed || inp.on[l.id]);
-      if (force || env || !s || s.on !== on || s.state !== inp.state[l.id]) this.sync(l.id);
+      if (force || env || !s || s.on !== on || s.state !== inp.state[l.family ?? l.id]) this.sync(l.id);
     }
   }
 
@@ -167,7 +169,7 @@ export class LayerHost {
   private sync(id: string) {
     const inp = this.input();
     const l = this.layers.find((x) => x.id === id)!;
-    this.seen.set(id, { on: !!(l.fixed || inp.on[id]), state: inp.state[id] });
+    this.seen.set(id, { on: !!(l.fixed || inp.on[id]), state: inp.state[l.family ?? id] });
     this.mods.get(id)?.sync?.(this.ctx(l));
   }
 
@@ -181,9 +183,17 @@ export class LayerHost {
       map: m,
       gl: this.gl,
       slot: (s: Slot) => (m.getLayer(slotId(s)) ? slotId(s) : undefined),
+      addLayer: (spec, s) => {
+        const z = l.z ?? l.order;
+        // Under the lowest layer of this band that ranks above this one; else at the top of the band.
+        const order = m.getLayersOrder();
+        const above = this.placed.filter((x) => x.slot === s && x.z > z && m.getLayer(x.id)).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))[0];
+        m.addLayer(spec, above?.id ?? (m.getLayer(slotId(s)) ? slotId(s) : undefined));
+        this.placed.push({ id: spec.id, slot: s, z });
+      },
       url: resolveUrl,
       on: (id = l.id) => { const x = this.layers.find((y) => y.id === id); return !!(x?.fixed || this.input().on[id]); },
-      state: <T,>(id = l.id) => this.input().state[id] as T | undefined,
+      state: <T,>(id = l.family ?? l.id) => this.input().state[id] as T | undefined,
       emit: (type, payload) => this.emit(l.id, type, payload),
       touch: () => this.input().touch,
       quality: () => this.input().quality,
@@ -215,7 +225,8 @@ export class LayerHost {
   private groups(): { l: Manifest; h: HitGroup }[] {
     const inp = this.input();
     const out: { l: Manifest; h: HitGroup }[] = [];
-    for (const l of this.layers) if (l.fixed || inp.on[l.id]) for (const h of this.mods.get(l.id)?.hits ?? []) out.push({ l, h });
+    const seen = new Set<HitGroup>(); // rows of one family share a module: its groups count once
+    for (const l of this.layers) if (l.fixed || inp.on[l.id]) for (const h of this.mods.get(l.id)?.hits ?? []) if (!seen.has(h)) { seen.add(h); out.push({ l, h }); }
     return out.sort((a, b) => b.h.priority - a.h.priority);
   }
   private shown(ids: string[]) {
@@ -242,6 +253,7 @@ export class LayerHost {
 
   private onClick = async (e: MapMouseEvent) => {
     const m = this.m;
+    if (this.skip(e)) return;
     const touch = this.input().touch;
     const items = this.here(e.point);
     let taken = false;
@@ -264,9 +276,15 @@ export class LayerHost {
       if ((await h.hit(this.ctx(l), f, e)) !== false) { taken = true; break; }
     }
     if (this.dead) return;
-    if (!taken) for (const [id, mod] of this.mods) mod.clear?.(this.ctx(this.layers.find((x) => x.id === id)!));
+    if (!taken) this.clear();
     this.emit("*", "here", { at: [e.lngLat.lng, e.lngLat.lat], items, taken });
   };
+
+  /** Nothing is selected any more (a tap on empty map, Esc). */
+  clear() {
+    const done = new Set<LayerModule>();
+    for (const [id, mod] of this.mods) if (!done.has(mod)) { done.add(mod); mod.clear?.(this.ctx(this.layers.find((x) => x.id === id)!)); }
+  }
 
   destroy() {
     this.dead = true;

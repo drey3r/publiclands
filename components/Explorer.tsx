@@ -21,7 +21,7 @@ import { AUTO_PITCH, AUTO_ZOOM, bearingWithin, type Camera, type CameraOverride 
 import { homeCamera, limitToHome, roomBeside } from "@/lib/home";
 import { GLYPH, MARK_GLYPH } from "@/lib/icons";
 import { LABEL, MARK, OG_BASE, OG_DEFAULT, OG_FRAME, WELL_GROUPS, footprintWatch, isWatchedLease, leaseWatch, wellWatch, type FormerLease, type Footprint, type OgPart, type OgRecord, type Terminal, type WatchKey, type Well, type WellGroup } from "@/lib/oilgas";
-import type { OgData } from "./ogLayers";
+import type { OgData } from "@/layers/oilgas";
 import type { OgSel } from "./MapView";
 import { MarkIcon } from "./KindIcon";
 import { FootprintCard, FormerTable, OgKey, TerminalCard, WatchSummary, WatersKey, WatersSwatch, WellCard, WellDot, recordsFor } from "./OgPanel";
@@ -699,7 +699,7 @@ export default function Explorer() {
   const atStatewide = !bounds || bounds[2] - bounds[0] > 6;
 
   const counts: Record<ShowKey, number> = { state: landCount.state, leases: inView.length, federal: landCount.federal, local: landCount.local, oilgas: ogCount, waters: 0 };
-  const landLoaded = spacesReady || !hasPlaces;
+  const landLoaded = spacesReady || !hasPlaces || !spacesOn;
   const loaded: Record<ShowKey, boolean> = { state: landLoaded, leases: !!data && !!bounds, federal: landLoaded, local: landLoaded, oilgas: !!og && !!bounds, waters: true };
   const countText = (k: ShowKey) => (k === "waters" ? "Reference" : loaded[k] ? `${counts[k].toLocaleString()} in view` : "Loading…");
   const toggle = (k: ShowKey) => setShow((v) => ({ ...v, [k]: !v[k] }));

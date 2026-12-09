@@ -56,5 +56,6 @@
   "precision": "School lands only. Not a legal boundary.",
   "catalog": [
     "cslc-school"
-  ]
+  ],
+  "z": 120
 }

@@ -45,6 +45,8 @@ export type Manifest = {
   group: Group;
   /** Position in its panel group (low first). */
   order: number;
+  /** Rank inside a drawing band (higher draws on top). Defaults to `order`. */
+  z?: number;
   /** Name in the address: ?layers= for the stack, ?ref= for the rest. Defaults to the id. */
   urlName?: string;
   /** Older names still accepted in ?layers= (e.g. "spaces" for all public land). */
@@ -70,8 +72,11 @@ export type Manifest = {
   stage?: "load" | "idle";
   /** Fetched and added the first time it is switched on. Default-on layers are bundled. */
   lazy?: boolean;
-  /** Has an index.ts. */
+  /** Has an index.ts (set by the generator). */
   code?: boolean;
+  /** Rows that share one drawing (public land: three rows, one tileset): the family's name and this row's part of it. */
+  family?: string;
+  member?: string;
   /** Only offered when the synced data manifest (public/data/layers/manifest.json) lists this file. */
   requires?: string;
   /** Style layers a tap or hover answers from, and the order taps are tried in (high first). */
@@ -94,8 +99,13 @@ export type Ctx<S = unknown> = {
   manifest: Manifest;
   map: MLMap;
   gl: typeof maplibregl;
-  /** The style layer id to insert before, for a band. */
+  /** The style layer id to insert before, for a band (its marker). Prefer addLayer. */
   slot(s: Slot): string | undefined;
+  /**
+   * Add a style layer in a band. Within a band, layers stack by their manifest's `z` (higher on top), whichever
+   * loaded first; equal `z` stacks in the order added.
+   */
+  addLayer(spec: maplibregl.AddLayerObject, s: Slot): void;
   /** Resolves {DATA} and {TILES} and adds the deploy's version to local files. */
   url(u: string): string;
   /** Is this layer (or another, by id) switched on. */

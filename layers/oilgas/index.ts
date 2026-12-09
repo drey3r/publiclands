@@ -1,9 +1,10 @@
-// Map layers for the State oil & gas family and State sovereign lands. Added on first use; all sit under
-// the lease marks (lease points and their icons stay on top, infrastructure strongest).
-import type { ExpressionSpecification, GeoJSONSource, Map as MLMap } from "maplibre-gl";
+// State oil & gas: offshore lease footprints, former leases, marine oil terminals (CSLC) and wells on state leases
+// (CalGEM). Fetched and added on first use; everything sits in the band under the lease marks.
+import type { AddLayerObject, ExpressionSpecification, GeoJSONSource, Map as MLMap, MapLayerMouseEvent } from "maplibre-gl";
 import { GLYPH, MARK_GLYPH, markImage } from "@/lib/icons";
-import { v } from "@/lib/config";
-import { FP, MARK, OG_BASE, WELL_BROWN, WELL_GROUPS, WELL_IDLE, type Footprint, type OgPart, type WellGroup } from "@/lib/oilgas";
+import { hatch } from "@/lib/hatch";
+import { FP, LABEL, MARK, WELL_BROWN, WELL_GROUPS, WELL_IDLE, actionLabel, compLabel, type Footprint, type OgPart, type WellGroup } from "@/lib/oilgas";
+import type { Ctx, LayerModule } from "../types";
 
 export const OG_ICON_Z = 11;
 const ICON_PX = 24;
@@ -31,16 +32,6 @@ export function formerPoints(fc: OgData["footprints"]): GeoJSON.FeatureCollectio
   return { type: "FeatureCollection", features };
 }
 
-function hatch(color: string, gap = 8): ImageData {
-  const S = gap * 2, c = document.createElement("canvas");
-  c.width = c.height = S;
-  const g = c.getContext("2d")!;
-  g.strokeStyle = color;
-  g.lineWidth = 1.5;
-  for (const o of [-S, 0, S]) { g.beginPath(); g.moveTo(o, S); g.lineTo(o + S, 0); g.stroke(); }
-  return g.getImageData(0, 0, S, S);
-}
-
 /** Wells from zoom 11 to 13 are grouped (count marks) so dense shores such as Huntington Beach stay readable. */
 export const WELL_CLUSTER_MAX = 13;
 export const OG_POINT_LAYERS = ["og-well-dot", "og-well-icon", "og-well-c-icon", "og-well-cluster", "og-term-dot", "og-term-icon", "og-former-dot", "og-former-icon"];
@@ -50,7 +41,8 @@ const OG_LAYERS = ["og-fp-fill", "og-fp-hatch", "og-fp-line", "og-fp-line-d", "o
 let wellsAll: GeoJSON.FeatureCollection<GeoJSON.Point> | null = null;
 let wellsKey = "";
 /** Add the family's sources, images and layers (once), under `before`. */
-export function addOg(m: MLMap, d: OgData, before: string) {
+function addOg(ctx: Ctx, d: OgData) {
+  const m = ctx.map;
   if (m.getSource("og-fp")) return;
   for (const [k, st] of Object.entries(MARK)) {
     const glyph = k === "terminal" ? MARK_GLYPH.terminal : k === "former" ? GLYPH.oilgas : MARK_GLYPH.well;
@@ -66,7 +58,7 @@ export function addOg(m: MLMap, d: OgData, before: string) {
   wellsKey = "";
   m.addSource("og-term", { type: "geojson", data: d.terminals });
   m.addSource("og-sel", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-  const add = (l: Parameters<MLMap["addLayer"]>[0]) => m.addLayer(l, before);
+  const add = (l: AddLayerObject) => ctx.addLayer(l, "under-marks");
   const prod = ["==", ["get", "group"], "production"];
   const lineW = ["interpolate", ["linear"], ["zoom"], 6, 0.7, 12, 1.6];
   // Footprints: outline with a light fill; dashed (and fainter fill) when quitclaimed, terminated or not producing.
@@ -108,7 +100,7 @@ export function addOg(m: MLMap, d: OgData, before: string) {
 }
 
 /** Show or hide the family's parts; apply Worth watching; mark the selection. */
-export function syncOg(m: MLMap, on: boolean, v: OgView) {
+function syncOg(m: MLMap, on: boolean, v: OgView) {
   if (!m.getSource("og-fp")) return;
   const vis = (id: string, show: boolean) => m.getLayer(id) && m.setLayoutProperty(id, "visibility", show ? "visible" : "none");
   const p = v.parts;
@@ -137,45 +129,88 @@ export function syncOg(m: MLMap, on: boolean, v: OgView) {
 }
 
 /** The selected well, terminal or former lease, ringed. */
-export function setOgSelPoint(m: MLMap, coords: [number, number] | null) {
+function setOgSelPoint(m: MLMap, coords: [number, number] | null) {
   (m.getSource("og-sel") as GeoJSONSource | undefined)?.setData({ type: "FeatureCollection", features: coords ? [{ type: "Feature", properties: {}, geometry: { type: "Point", coordinates: coords } }] : [] });
 }
 
-// ---------------------------------------------------------------- State sovereign lands (public trust)
-export const SOV = { tint: "#9cc0ad", tintLow: "#6fa387", line: "#2f6b3a", granted: "#3f6075" };
-const WATER = "#b4c7d2";
-export const WATERS_LAYERS = ["sov-ocean", "sov-outside", "sov-wb", "sov-wb-line", "sov-granted", "sov-granted-line", "sov-sla-low", "sov-sla"];
 
-/**
- * The basemap's own ocean (OpenStreetMap coastline via OpenFreeMap), tinted, with everything seaward of the
- * SLA line repainted in the water color; CSLC's sovereign lake and lagoon beds; granted lands hatched inside;
- * the SLA line. Stronger tint at low zoom so the 3-mile band reads at Home.
- */
-export function addWaters(m: MLMap, grantedUrl: string | null) {
-  if (m.getSource("sov-outside")) return;
-  m.addImage("sov|hatch", hatch(SOV.granted, 6), { pixelRatio: 2 });
-  m.addSource("sov-outside", { type: "geojson", data: v(`${OG_BASE}/sla-outside.geojson`) });
-  m.addSource("sov-wb", { type: "geojson", data: v(`${OG_BASE}/sovereign-waterbodies.geojson`), attribution: "Sovereign lands: California State Lands Commission; SLA boundary: BOEM" });
-  m.addSource("sov-sla", { type: "geojson", data: v(`${OG_BASE}/sla-boundary.geojson`) });
-  if (grantedUrl) m.addSource("sov-granted", { type: "geojson", data: v(grantedUrl) });
-  const before = m.getLayer("county-line") ? "county-line" : undefined;
-  // The tint and its seaward water sit under the sea-floor depth and wave marks (lib/ambience.ts), so the
-  // ocean reads the same with the tint on or off; the lake beds, granted hatch and SLA line stay above them.
-  const under = m.getLayer("ocean-depth") ? "ocean-depth" : before;
-  const add = (l: Parameters<MLMap["addLayer"]>[0], at = before) => m.addLayer({ ...l, layout: { ...(l as { layout?: object }).layout, visibility: "none" } } as Parameters<MLMap["addLayer"]>[0], at);
-  const tint = X(["interpolate", ["linear"], ["zoom"], 5, SOV.tintLow, 8, "#8db7a0", 10, SOV.tint]);
-  add({ id: "sov-ocean", type: "fill", source: "omt", "source-layer": "water", filter: ["==", ["get", "class"], "ocean"], paint: { "fill-color": tint } }, under);
-  add({ id: "sov-outside", type: "fill", source: "sov-outside", paint: { "fill-color": WATER, "fill-antialias": false } }, under);
-  add({ id: "sov-wb", type: "fill", source: "sov-wb", paint: { "fill-color": tint } });
-  add({ id: "sov-wb-line", type: "line", source: "sov-wb", minzoom: 7, paint: { "line-color": SOV.line, "line-width": 0.7, "line-opacity": 0.6 } });
-  if (grantedUrl) {
-    add({ id: "sov-granted", type: "fill", source: "sov-granted", paint: { "fill-pattern": "sov|hatch", "fill-opacity": 0.55 } });
-    add({ id: "sov-granted-line", type: "line", source: "sov-granted", minzoom: 9, paint: { "line-color": SOV.granted, "line-width": 0.8, "line-opacity": 0.7 } });
+/** The page's side: the family's data (fetched by the page, shared with its lists and cards) and what is shown. */
+export type OgState = { data: OgData | null; view: OgView };
+export type OgSel = { kind: "well" | "terminal" | "footprint" | "former"; id: string; coords?: [number, number] };
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+const kindOf = (layerId: string): OgSel["kind"] => (layerId.startsWith("og-well") ? "well" : layerId.startsWith("og-term") ? "terminal" : layerId.startsWith("og-former") ? "former" : "footprint");
+const selOf = (f: { layer: { id: string }; properties: Record<string, unknown> | null; geometry: GeoJSON.Geometry }, point: boolean): OgSel => {
+  const p = f.properties ?? {};
+  const kind = kindOf(f.layer.id);
+  return { kind, id: String(kind === "well" ? p.api : kind === "terminal" ? p.berth : p.prc), coords: point ? ((f.geometry as GeoJSON.Point).coordinates as [number, number]) : undefined };
+};
+/** One line of plain text for a feature (the hover tip's first line, and "what is here"). */
+function titleOf(id: string, p: Record<string, unknown>): { title: string; subtitle: string } {
+  if (id === "og-well-cluster") return { title: `${p.point_count} wells`, subtitle: `${p.idle} idle · click to zoom in` };
+  if (id.startsWith("og-well")) return { title: `Well ${String(p.leaseName ?? "")} ${String(p.wellNumber ?? "")}`, subtitle: `API ${String(p.api)} · ${String(p.wellStatus ?? "")}` };
+  if (id.startsWith("og-term")) return { title: String(p.terminal ?? "Marine oil terminal"), subtitle: `Berth ${String(p.berth)}` };
+  if (id.startsWith("og-former")) return { title: `Former lease PRC ${String(p.prc)}`, subtitle: actionLabel(String(p.former)) };
+  if (id === "og-fp-hatch") return { title: `PRC ${String(p.prc)}`, subtitle: compLabel(String(p.prc)) };
+  return { title: `Offshore lease PRC ${String(p.prc)}`, subtitle: `CSLC: ${String(p.cslc_stated_status ?? "")}` };
+}
+
+function bindTips(ctx: Ctx) {
+  const m = ctx.map;
+  // Plain HTML; full details are in the card.
+  const tip = (e: MapLayerMouseEvent) => {
+    const f = e.features?.[0];
+    if (!f || ctx.touch()) return;
+    ctx.pointer(true);
+    const id = f.layer.id;
+    const t = titleOf(id, f.properties ?? {});
+    const line = (x: string) => `<div style="color:#57534a">${esc(x)}</div>`;
+    const extra = id.startsWith("og-well") && id !== "og-well-cluster" ? line(LABEL.wells) : id.startsWith("og-term") ? line(LABEL.terminals) : "";
+    ctx.tip(e.lngLat, `<div style="font-size:12px;line-height:1.35;max-width:240px"><div style="font-weight:600;color:#2b2a26">${esc(t.title)}</div>${line(t.subtitle)}${extra}</div>`);
+  };
+  for (const id of [...OG_POINT_LAYERS, ...OG_FILL_LAYERS]) {
+    m.on("mousemove", id, tip);
+    m.on("mouseleave", id, () => { ctx.pointer(false); ctx.tip(null); });
   }
-  // The SLA line: a thin solid edge at statewide zoom (so the band reads), dashed closer in.
-  add({ id: "sov-sla-low", type: "line", source: "sov-sla", maxzoom: 8, paint: { "line-color": SOV.line, "line-width": X(["interpolate", ["linear"], ["zoom"], 5, 0.7, 8, 1]), "line-opacity": 0.75 } });
-  add({ id: "sov-sla", type: "line", source: "sov-sla", minzoom: 8, paint: { "line-color": SOV.line, "line-width": 1.2, "line-dasharray": [4, 2], "line-opacity": 0.8 } });
 }
-export function syncWaters(m: MLMap, on: boolean) {
-  for (const id of WATERS_LAYERS) if (m.getLayer(id)) m.setLayoutProperty(id, "visibility", on ? "visible" : "none");
-}
+
+const oilgas: LayerModule = {
+  // The data arrives from the page a moment after the switch; sync adds the layers when it is there.
+  add() {},
+  sync(ctx) {
+    const m = ctx.map;
+    const st = ctx.state<OgState>();
+    if (!st) return;
+    if (ctx.on() && st.data && !m.getSource("og-fp")) {
+      addOg(ctx, st.data);
+      bindTips(ctx);
+    }
+    syncOg(m, ctx.on(), st.view);
+    const s = st.view.selected;
+    setOgSelPoint(m, s && s.kind !== "footprint" ? (s.coords ?? null) : null);
+  },
+  hits: [
+    {
+      // Points first (wells, terminals, former leases), then footprints.
+      layers: OG_POINT_LAYERS,
+      priority: 40,
+      near: true,
+      async hit(ctx, f) {
+        if (f.layer.id === "og-well-cluster") {
+          const z = await (ctx.map.getSource("og-wells-c") as GeoJSONSource).getClusterExpansionZoom(f.properties.cluster_id);
+          ctx.map.easeTo({ center: (f.geometry as GeoJSON.Point).coordinates as [number, number], zoom: z + 0.2 });
+          return;
+        }
+        ctx.emit("og:select", selOf(f, true));
+      },
+      describe: (_c, f) => (f.layer.id === "og-well-cluster" ? null : { ...titleOf(f.layer.id, f.properties ?? {}), key: `og:${kindOf(f.layer.id)}:${selOf(f, true).id}` }),
+    },
+    {
+      layers: OG_FILL_LAYERS,
+      priority: 30,
+      hit: (ctx, f) => ctx.emit("og:select", selOf(f, false)),
+      describe: (_c, f) => ({ ...titleOf(f.layer.id, f.properties ?? {}), key: `og:footprint:${String(f.properties?.prc)}` }),
+    },
+  ],
+  clear: (ctx) => ctx.emit("og:select", null),
+};
+export default oilgas;

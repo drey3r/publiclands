@@ -1,0 +1,24 @@
+{
+  "id": "oilgas",
+  "title": "State oil & gas",
+  "group": "stack",
+  "order": 60,
+  "defaultOn": false,
+  "builds": [
+    "public",
+    "private"
+  ],
+  "lazy": true,
+  "note": "Offshore oil and gas lease footprints, former leases and marine oil terminals (CSLC); oil and gas wells on state leases (CalGEM)",
+  "swatch": {
+    "kind": "custom",
+    "name": "oilgas"
+  },
+  "precision": "Footprints and terminal locations are approximate.",
+  "catalog": [
+    "og-footprints",
+    "og-status-pages",
+    "og-terminals",
+    "og-wells"
+  ]
+}
