@@ -105,7 +105,10 @@ export class LayerHost {
   /** After the map has first rested: layers staged "idle". */
   rest() {
     this.rested = true;
-    this.update(true);
+    const told = new Set<LayerModule>();
+    for (const [id, mod] of this.mods) if (mod.rest && !told.has(mod)) { told.add(mod); mod.rest(this.ctx(this.layers.find((x) => x.id === id)!)); }
+    // Adds the staged layers; layers already in step are left alone (no second pass over lease marks and land).
+    this.update();
   }
   module(id: string) {
     return this.mods.get(id);
@@ -126,6 +129,8 @@ export class LayerHost {
     const inp = this.input();
     const env = !this.last || this.last.touch !== inp.touch || this.last.data !== inp.data || this.last.quality !== inp.quality;
     this.last = inp;
+    // Rows of one family share a module and its style layers: when any of them changed, the module syncs once.
+    const synced = new Set<LayerModule>();
     for (const l of this.layers) {
       const mod = this.mods.get(l.id);
       if (!mod) {
@@ -134,7 +139,10 @@ export class LayerHost {
       }
       const s = this.seen.get(l.id);
       const on = !!(l.fixed || inp.on[l.id]);
-      if (force || env || !s || s.on !== on || s.state !== inp.state[l.family ?? l.id]) this.sync(l.id);
+      const changed = force || env || !s || s.on !== on || s.state !== inp.state[l.family ?? l.id];
+      if (!changed) continue;
+      if (synced.has(mod)) this.seen.set(l.id, { on, state: inp.state[l.family ?? l.id] });
+      else { synced.add(mod); this.sync(l.id); }
     }
   }
 

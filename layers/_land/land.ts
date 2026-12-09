@@ -58,6 +58,7 @@ export function placeExtent(m: MLMap, id: string): [number, number, number, numb
 /** Where the selected unit was clicked (its popup opens there). */
 let clickedAt: { id: string; at: [number, number] } | null = null;
 let dirty = true;
+let lastShown = "";
 const anyOn = (ctx: Ctx) => members().some((l) => ctx.on(l.id));
 
 const land: LayerModule = {
@@ -106,6 +107,7 @@ const land: LayerModule = {
       ctx.emit("land:spaces", [...byId.values()]);
     };
     dirty = true;
+    lastShown = "";
     m.on("idle", () => { if (dirty) { dirty = false; emitSpaces(); } });
     m.on("moveend", () => (dirty = true));
     m.on("sourcedata", (e) => { if (e.sourceId === LAND_SOURCE && e.isSourceLoaded) dirty = true; });
@@ -114,10 +116,15 @@ const land: LayerModule = {
   sync(ctx) {
     const m = ctx.map;
     if (!m.getLayer("access-fill")) return;
-    dirty = true;
-    m.triggerRepaint();
     const groups = members().filter((l) => ctx.on(l.id)).map((l) => l.member);
     const st = ctx.state<LandState>(LAND_FAMILY) ?? { openOnly: false, selected: null };
+    // The list of units in view is re-read only when what is drawn changed (not for a selection).
+    const shown = `${groups.join(",")}|${st.openOnly}`;
+    if (shown !== lastShown) {
+      lastShown = shown;
+      dirty = true;
+      m.triggerRepaint();
+    }
     // Only the owner levels that are on (and only open land for "Parks only").
     const f = X(["all", ["in", LAND_OF, ["literal", groups]], ...(st.openOnly ? [["==", ["get", "access"], "Open Access"]] : [])]);
     for (const id of ["access-fill", "access-line", "access-label"]) {

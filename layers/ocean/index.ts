@@ -7,9 +7,7 @@ import type { LayerModule } from "../types";
 const ocean: LayerModule = {
   // The sea floor first: the sovereign-lands tint and the wave marks place themselves around it.
   add: (ctx) => void addSeaFloor(ctx.map),
-  sync(ctx) {
-    if (ctx.rested()) startAmbience(ctx);
-  },
+  rest: (ctx) => void startAmbience(ctx),
   destroy: (ctx) => stopAmbience(ctx.map),
 };
 export default ocean;

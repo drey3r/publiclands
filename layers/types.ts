@@ -155,6 +155,8 @@ export type LayerModule = {
   add(ctx: Ctx): void | Promise<void>;
   /** Apply on/off and the page's state. Called after add and on every change. */
   sync?(ctx: Ctx): void;
+  /** The map has first rested: start what was waiting for that (effects). Only layers already added are told. */
+  rest?(ctx: Ctx): void;
   hits?: HitGroup[];
   /** A tap on empty map (nothing hit anywhere). */
   clear?(ctx: Ctx): void;
