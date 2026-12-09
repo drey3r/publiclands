@@ -27,8 +27,9 @@ jobs:
       - name: Data catalog (every file matches its recorded hash)
         run: npm run catalog
       - name: Production build
-        run: npm run build
-      - name: Speed budgets (ci profile)
+        # The build fetches Google Fonts (next/font); that fetch sometimes fails on a runner, so it gets a second try.
+        run: npm run build || npm run build
+      - name: Budgets (ci profile: exact counts; timings only as a ceiling, runners draw WebGL in software)
         run: |
           npx next start -p 3100 > start.log 2>&1 &
           for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:3100/ && break; sleep 1; done
@@ -38,7 +39,7 @@ jobs:
         run: |
           git fetch --depth 1 origin "${{ github.base_ref }}"
           git worktree add ../base FETCH_HEAD
-          (cd ../base && npm ci && npm run build && (npx next start -p 3101 > ../base-start.log 2>&1 &))
+          (cd ../base && npm ci && (npm run build || npm run build) && (npx next start -p 3101 > ../base-start.log 2>&1 &))
           for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:3101/ && break; sleep 1; done
           node tests/shots.check.mjs --base http://localhost:3101 --head http://localhost:3100 --out shots --max 0.5
       - name: Functionality checks (dev server)
