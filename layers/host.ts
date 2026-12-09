@@ -93,8 +93,6 @@ export class LayerHost {
     private gl: typeof maplibregl,
     private input: () => HostInput,
     private emit: Emit,
-    /** While layers are still moving into the registry: a tap the older handler already took. */
-    private skip: (e: MapMouseEvent) => boolean = () => false,
     private layers: Manifest[] = LAYERS,
   ) {}
 
@@ -116,7 +114,7 @@ export class LayerHost {
   private want(l: Manifest, inp: HostInput) {
     if (l.stage === "idle" && !this.rested) return false;
     // Already in the first style: taken over at once, so an off switch in the address hides it.
-    if (l.inBaseStyle) return true;
+    if (l.inBaseStyle || l.preload) return true;
     if (!(l.fixed || inp.on[l.id])) return false;
     if (l.requires && !inp.data?.[l.requires as keyof DataManifest]) return false;
     return true;
@@ -197,11 +195,12 @@ export class LayerHost {
       emit: (type, payload) => this.emit(l.id, type, payload),
       touch: () => this.input().touch,
       quality: () => this.input().quality,
-      tip: (at, html) => {
+      tip: (at, html, offset = 10) => {
         if (!at || !html) return void this.hover?.remove();
-        this.hover ??= new this.gl.Popup({ closeButton: false, closeOnClick: false, offset: 10, className: "lease-tip" });
-        this.hover.setLngLat(at).setHTML(html).addTo(m);
+        this.hover ??= new this.gl.Popup({ closeButton: false, closeOnClick: false, offset, className: "lease-tip" });
+        this.hover.setOffset(offset).setLngLat(at).setHTML(html).addTo(m);
       },
+      rested: () => this.rested,
       pointer: (on) => void (m.getCanvas().style.cursor = on ? "pointer" : ""),
       pin: (at, el, onClose) => {
         this.hover?.remove();
@@ -253,7 +252,6 @@ export class LayerHost {
 
   private onClick = async (e: MapMouseEvent) => {
     const m = this.m;
-    if (this.skip(e)) return;
     const touch = this.input().touch;
     const items = this.here(e.point);
     let taken = false;

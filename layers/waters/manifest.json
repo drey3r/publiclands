@@ -19,5 +19,7 @@
     "sla",
     "sovereign-waterbodies",
     "cslc-granted"
-  ]
+  ],
+  "note": "State sovereign lands (public trust): tide and submerged lands. Managed by the State Lands Commission, or by local trustees where the state has granted them.",
+  "status": "Reference"
 }

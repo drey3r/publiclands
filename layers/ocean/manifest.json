@@ -1,0 +1,12 @@
+{
+  "id": "ocean",
+  "title": "Ocean",
+  "group": "base",
+  "order": 910,
+  "defaultOn": true,
+  "fixed": true,
+  "builds": ["public", "private"],
+  "note": "Sea-floor depth in soft bands; wave marks that follow live currents and swell; the surf line. Close in, the swell lines, bay ripple and glints are illustrative.",
+  "precision": "Depth bands are ETOPO1-coarse (one sample about every 1.9 km): the shape of canyons and basins, not a chart.",
+  "catalog": ["ocean-depth", "ocean-flow"]
+}

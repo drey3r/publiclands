@@ -72,13 +72,6 @@ export const STAGES: { key: StageKey; label: string }[] = [
   { key: "execute", label: "Execute" },
 ];
 
-export const LAYER_INFO = {
-  access: { label: "Public spaces", color: "#7f9a6a" },
-  granted: { label: "CSLC granted lands", color: "#5b7b8f" },
-  school: { label: "CSLC school lands", color: "#a8754f" },
-  waterlines: { label: "High & low water lines", color: "#3f6075" },
-} as const;
-
 /**
  * Public land, all green; the shade is the owner level (palette A, picked after Round 1).
  * Groups follow CPAD's AGNCY_LEV. "Local and nonprofit" also holds CPAD's small Joint,

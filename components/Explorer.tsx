@@ -6,9 +6,16 @@ import { startTransition, useCallback, useDeferredValue, useEffect, useMemo, use
 import type { Map as MLMap } from "maplibre-gl";
 import { ABOUT_URL, BACK_LABEL, BACK_URL, DISCLAIMER, REPO_URL, STORIES, maskFrom, v, type MaskMode } from "@/lib/config";
 import { EMPTY, activeCount, applyFilters, fromQuery, inBounds, kindCounts, kindOf, sortForList, toQuery, withKind, type Filters } from "@/lib/filters";
-import type { LayerManifest, LayerName, LeasesPayload, MiniLease, OverlayDef } from "@/lib/types";
+import type { LayerManifest, LeasesPayload, MiniLease, OverlayDef } from "@/lib/types";
 import { LeaseCard } from "./LeaseCard";
-import { LeaseSwatch, MapControls, type LayerToggle, type Preset } from "./MapControls";
+import { MapControls, type LayerToggle, type SideRow } from "./MapControls";
+import { Swatch } from "./Swatch";
+import { LAYERS, PROVENANCE, SIDE, STACK, defaultsOn, layerById, onFromQuery, onToQuery, type OnState } from "@/layers/registry";
+import { PRESETS, presetOn } from "@/layers/presets";
+import type { LeasesState } from "@/layers/leases";
+import { LAND_FAMILY, placeExtent as landExtent, type LandState } from "@/layers/_land/land";
+import type { OgState } from "@/layers/oilgas";
+import type { HereItem } from "@/layers/types";
 import { LAND, NONPROFIT_COLOR, landOf, type LandKey } from "@/lib/legend";
 import { PlaceCard, type Place } from "./PlaceCard";
 import { SearchBox, type Suggestion } from "./SearchBox";
@@ -29,36 +36,8 @@ import { FootprintCard, FormerTable, OgKey, TerminalCard, WatchSummary, WatersKe
 const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: () => <div className="absolute inset-0 animate-pulse bg-sand" /> });
 
 const PAGE = 40;
-/**
- * The layer stack, in panel order; also the ?layers= deep link (plus "open": only land open
- * to the public). Old links: "spaces" means all three kinds of public land.
- */
-type ShowKey = "state" | "leases" | "federal" | "local" | "oilgas" | "waters";
-const SHOW_KEYS: ShowKey[] = ["state", "leases", "federal", "local", "oilgas", "waters"];
-const SHOW_LABEL: Record<ShowKey, string> = { state: "State lands", leases: "Lease sites", federal: "Federal lands", local: "Local and nonprofit", oilgas: "State oil & gas", waters: "State sovereign lands" };
+/** Public land's three rows of the layer stack (layers/state, federal, local). */
 const LAND_KEYS: LandKey[] = ["state", "federal", "local"];
-type View = { show: Record<ShowKey, boolean>; openOnly: boolean };
-/** The default view. State oil & gas and State sovereign lands start off. */
-const ALL_ON: Record<ShowKey, boolean> = { state: true, leases: true, federal: true, local: true, oilgas: false, waters: false };
-function viewFromQuery(sp: URLSearchParams): View {
-  const raw = sp.get("layers");
-  if (!raw) return { show: { ...ALL_ON }, openOnly: false };
-  const on = new Set(raw.split(",").map((x) => x.trim()));
-  const land = (k: string) => on.has(k) || on.has("spaces");
-  return { show: { state: land("state"), leases: on.has("leases"), federal: land("federal"), local: land("local"), oilgas: on.has("oilgas"), waters: on.has("waters") }, openOnly: on.has("open") };
-}
-/** One-click views. */
-const OFF = { oilgas: false, waters: false };
-const PRESETS: (Preset & View)[] = [
-  { key: "default", label: "Lands and leases", show: { ...ALL_ON }, openOnly: false },
-  { key: "leases", label: "Leases only", show: { state: false, leases: true, federal: false, local: false, ...OFF }, openOnly: false },
-  { key: "public", label: "Public lands only", show: { state: true, leases: false, federal: true, local: true, ...OFF }, openOnly: false },
-  { key: "parks", label: "Parks only", show: { state: true, leases: false, federal: true, local: true, ...OFF }, openOnly: true },
-  { key: "state", label: "State lands only", show: { state: true, leases: false, federal: false, local: false, ...OFF }, openOnly: false },
-  // Turns the family on and frames the coast (Point Conception to Huntington Beach).
-  { key: "oilgas", label: "Oil & gas", show: { state: false, leases: true, federal: false, local: false, oilgas: true, waters: true }, openOnly: false },
-  { key: "everything", label: "Everything", show: { state: true, leases: true, federal: true, local: true, oilgas: true, waters: true }, openOnly: false },
-];
 type Sheet = "peek" | "half" | "full";
 /** Left panel: one list at a time (?tab=). Oil & gas appears while that family is on. */
 type ListTab = "leases" | "lands" | "oilgas";
@@ -127,16 +106,12 @@ export default function Explorer() {
   /** Public spaces arrive from map tiles; until the first batch, counts read "Loading". */
   const [spacesReady, setSpacesReady] = useState(false);
   const [colorBy, setColorBy] = useState<ColorBy>("lease");
-  // Public land (access) follows the State / Federal / Local rows; the reference layers start off.
-  const [layers, setLayers] = useState<Record<LayerName, boolean>>({ access: true, granted: false, school: false, waterlines: false });
   const [terrain, setTerrain] = useState(false);
-  const [clouds, setClouds] = useState(false);
   const [cloudsAt, setCloudsAt] = useState<string | null>(null);
-  /** Reference tab: county lines (on by default; ?counties=0 in the link when off) and county names (?cnames=1). */
-  const [countyLines, setCountyLines] = useState(true);
-  const [countyNames, setCountyNames] = useState(false);
-  const countiesView = useMemo(() => ({ lines: countyLines, names: countyNames }), [countyLines, countyNames]);
-  const [show, setShow] = useState<Record<ShowKey, boolean>>({ ...ALL_ON });
+  /** What a tap found under it, from every layer that is on ("what is here"). */
+  const [here, setHere] = useState<{ at: [number, number]; items: HereItem[] } | null>(null);
+  /** Every switchable layer of the registry (layers/): the stack, the reference layers, the clouds. */
+  const [show, setShow] = useState<OnState>(() => defaultsOn());
   /** "Parks only": public land CPAD marks Open Access. */
   const [openOnly, setOpenOnly] = useState(false);
   // ?panelw=520 tries another left-panel width (for choosing one).
@@ -178,14 +153,11 @@ export default function Explorer() {
     backView.current = savedViewFor(window.location.search);
     if (backView.current) restored.current = "pending";
     setFilters(fromQuery(initial.current));
-    const v0 = viewFromQuery(initial.current);
-    setShow(v0.show);
-    setOpenOnly(v0.openOnly);
+    // ?layers= (the stack), ?ref= and each layer's own parameter. Clouds start off for readers who prefer reduced motion.
+    const v0 = onFromQuery(initial.current, reduceMotion());
+    setShow(v0.on);
+    setOpenOnly(v0.flags.has("open"));
     setFindParam(initial.current.get("find"));
-    // Clouds: on by default (phones draw one light, still layer); a switch only for readers who prefer reduced motion.
-    setClouds(!reduceMotion());
-    setCountyLines(initial.current.get("counties") !== "0");
-    setCountyNames(initial.current.get("cnames") === "1");
     const t0 = initial.current.get("tab") as ListTab | null;
     if (t0 && LIST_TABS.includes(t0)) setTab(t0);
     fetch(v("/data/cameras.json"))
@@ -232,16 +204,14 @@ export default function Explorer() {
     const qs = toQuery(filters);
     const keep = new URLSearchParams(window.location.search);
     const next = new URLSearchParams(qs);
-    next.set("layers", [...SHOW_KEYS.filter((k) => show[k]), ...(openOnly ? ["open"] : [])].join(",") || "none");
-    for (const k of ["mask", "panelw", "debug"]) if (keep.has(k)) next.set(k, keep.get(k) ?? "");
+    onToQuery(next, show, openOnly ? ["open"] : [], reduceMotion());
+    for (const k of ["mask", "panelw", "debug", "quality", "basemap"]) if (keep.has(k)) next.set(k, keep.get(k) ?? "");
     if (selected) next.set("prc", selected);
     else keep.delete("prc");
     if (tab !== "leases") next.set("tab", tab);
-    if (!countyLines) next.set("counties", "0");
-    if (countyNames) next.set("cnames", "1");
     const q = next.toString().replace(/%2C/gi, ","); // readable deep links: ?layers=state,leases,federal,local
     history.replaceState(null, "", `${location.pathname}${q ? `?${q}` : ""}`);
-  }, [filters, selected, show, openOnly, tab, countyLines, countyNames]);
+  }, [filters, selected, show, openOnly, tab]);
 
   const all = data?.leases ?? [];
   const hasPlaces = !!manifest?.access;
@@ -270,7 +240,7 @@ export default function Explorer() {
   /** Items Worth watching flags: leases (one in two groups counts once), plus flagged footprints and idle wells when the family is on. */
   const watchLeases = useMemo(() => all.filter(isWatchedLease).length, [all]);
   const ogView = useMemo(() => ({ parts: ogParts, watch: filters.watch, watchFp, selected: ogSel }), [ogParts, filters.watch, watchFp, ogSel]);
-  const ogMap = useMemo(() => ({ on: show.oilgas, data: og?.data ?? null, view: ogView }), [show.oilgas, og, ogView]);
+  const ogState = useMemo<OgState>(() => ({ data: og?.data ?? null, view: ogView }), [og, ogView]);
   /** Wells, footprints and terminals shown in view (what the State oil & gas row counts). */
   const ogInView = useMemo(() => {
     if (!og || !bounds) return { wells: [] as typeof wells, fps: [] as typeof fps, terminals: 0 };
@@ -309,9 +279,6 @@ export default function Explorer() {
     return selPlace ? [selPlace, ...ls.filter((p) => p.id !== selPlace.id)] : ls;
   }, [openPlaces, show, selPlace]);
   const spacesOn = LAND_KEYS.some((k) => show[k]);
-  // One object per real change: MapView's layer effect depends on it, and a fresh object on every render
-  // made that effect repaint the map, whose `idle` then set state here again (an endless ~13 redraws a second).
-  const mapLayers = useMemo(() => ({ ...layers, access: spacesOn }), [layers, spacesOn]);
   const onSpaces = useCallback((sp: Place[]) => {
     startTransition(() => {
       setPlaces(sp);
@@ -327,7 +294,12 @@ export default function Explorer() {
       saveView({ q: location.search, center: [c.lng, c.lat], zoom: m.getZoom(), pitch: m.getPitch(), bearing: m.getBearing() });
     }
   }, []);
-  const land = useMemo(() => ({ groups: LAND_KEYS.filter((k) => show[k]), openOnly }), [show, openOnly]);
+  // Each layer's state for the map: one object per real change. The map's layer effect depends on them, and a fresh
+  // object on every render made it repaint the map, whose `idle` then set state here again (an endless ~13 redraws
+  // a second).
+  const leasesState = useMemo<LeasesState>(() => ({ leases: filtered, colorBy, hover, selected }), [filtered, colorBy, hover, selected]);
+  const landState = useMemo<LandState>(() => ({ openOnly, selected: selPlace }), [openOnly, selPlace]);
+  const layerState = useMemo(() => ({ leases: leasesState, [LAND_FAMILY]: landState, oilgas: ogState }), [leasesState, landState, ogState]);
   const counties = useMemo(() => [...new Set(all.map((l) => l.c).filter(Boolean) as string[])].sort(), [all]);
   const waterbodies = useMemo(() => {
     const n = new Map<string, number>();
@@ -499,19 +471,8 @@ export default function Explorer() {
    * outside the view aren't loaded, so the extent is re-read after each move until it stops growing).
    */
   const placeExtent = useCallback((id: string): [number, number, number, number] | null => {
-    const m = map.current;
-    const def = manifest?.access;
-    if (!m || !def || !m.getSource("ov-access")) return null;
-    const feats = m.querySourceFeatures("ov-access", def.kind === "pmtiles" ? { sourceLayer: def.sourceLayer } : undefined);
-    let b: [number, number, number, number] | null = null;
-    for (const f of feats) {
-      const p = f.properties ?? {};
-      if (String(p.id ?? p.unitId ?? f.id ?? "") !== id) continue;
-      const x = bboxOf(f.geometry);
-      b = b ? [Math.min(b[0], x[0]), Math.min(b[1], x[1]), Math.max(b[2], x[2]), Math.max(b[3], x[3])] : x;
-    }
-    return b;
-  }, [manifest]);
+    return map.current ? landExtent(map.current, id) : null;
+  }, []);
   const fitPlace = useCallback((pl: Place) => {
     const m = map.current;
     if (!m) return;
@@ -665,6 +626,20 @@ export default function Explorer() {
       requestAnimationFrame(() => document.getElementById("list-scroll")?.scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" }));
     }
   };
+  // What the map's layers report (layers/*: "lease:select", "land:spaces", ...). One stable function; the handlers
+  // it calls are this render's.
+  const layerEvents = useRef<Record<string, (payload: never) => void>>({});
+  layerEvents.current = {
+    "lease:hover": (p: string | null) => setHover(p),
+    "lease:select": (p: string | null) => select(p),
+    "land:select": (pl: Place | null) => selectPlace(pl),
+    "land:spaces": (sp: Place[]) => onSpaces(sp),
+    "land:fly": (pl: Place) => flyPlace(pl),
+    "og:select": (x: OgSel | null) => (x ? selectOg(x) : setOgSel(null)),
+    "clouds:time": (t: string | null) => setCloudsAt(t),
+    here: (h: { at: [number, number]; items: HereItem[] }) => setHere(h.items.length ? h : null),
+  };
+  const onLayerEvent = useCallback((_layer: string, type: string, payload?: unknown) => layerEvents.current[type]?.(payload as never), []);
   const zoomFootprint = (prc: string) => {
     const key = fps.find((f) => f.properties.prc === prc)?.properties.recordsKey;
     const b = fps.filter((f) => f.properties.recordsKey === key).map((f) => bboxOf(f.geometry));
@@ -698,55 +673,59 @@ export default function Explorer() {
   const nActive = activeCount(filters);
   const atStatewide = !bounds || bounds[2] - bounds[0] > 6;
 
-  const counts: Record<ShowKey, number> = { state: landCount.state, leases: inView.length, federal: landCount.federal, local: landCount.local, oilgas: ogCount, waters: 0 };
+  const counts: Record<string, number> = { state: landCount.state, leases: inView.length, federal: landCount.federal, local: landCount.local, oilgas: ogCount };
   const landLoaded = spacesReady || !hasPlaces || !spacesOn;
-  const loaded: Record<ShowKey, boolean> = { state: landLoaded, leases: !!data && !!bounds, federal: landLoaded, local: landLoaded, oilgas: !!og && !!bounds, waters: true };
-  const countText = (k: ShowKey) => (k === "waters" ? "Reference" : loaded[k] ? `${counts[k].toLocaleString()} in view` : "Loading…");
-  const toggle = (k: ShowKey) => setShow((v) => ({ ...v, [k]: !v[k] }));
-  const landSwatch = (k: LandKey) => {
-    const c = LAND.find((x) => x.key === k)!.color;
-    return k === "local" ? (
-      <span className="flex h-3.5 w-4 overflow-hidden rounded-[3px] border border-[#3f5e3f]/60"><span className="flex-1" style={{ background: c }} /><span className="flex-1" style={{ background: NONPROFIT_COLOR }} /></span>
-    ) : (
-      <span className="h-3.5 w-4 rounded-[3px] border border-[#3f5e3f]/60" style={{ background: c }} />
-    );
+  const loaded: Record<string, boolean> = { state: landLoaded, leases: !!data && !!bounds, federal: landLoaded, local: landLoaded, oilgas: !!og && !!bounds };
+  /** A row's right-hand text: the manifest's own word ("Reference"), this page's count for the layers it lists, else "On". */
+  const countText = (id: string) => layerById(id)?.status ?? (id in counts ? (loaded[id] ? `${counts[id].toLocaleString()} in view` : "Loading…") : "On");
+  const toggle = (k: string) => setShow((v) => ({ ...v, [k]: !v[k] }));
+  /** "CPAD 2026a · checked 2026-11-06", from the data catalog. */
+  const editionOf = (keys: string[] = []) => keys.map((k) => PROVENANCE[k]).filter(Boolean).map((d) => `${d.title}: ${d.edition ? `edition ${d.edition}` : "no edition date published"}${d.lastChecked ? ` · checked ${d.lastChecked}` : ""}`);
+  // Drawings and keys a manifest names rather than describes.
+  const customSwatch: Record<string, React.ReactNode> = { oilgas: <MarkIcon glyph={GLYPH.oilgas} st={MARK.terminal} size={16} />, waters: <WatersSwatch /> };
+  const keys: Record<string, React.ReactNode> = {
+    oilgas: (
+      <OgKey
+        parts={ogParts}
+        setPart={(part, on) => setOgParts((v) => ({ ...v, [part]: on }))}
+        counts={{
+          footprints: fps.filter((f) => f.properties.group === "production").length,
+          comp: fps.filter((f) => f.properties.group === "compensatory").length,
+          former: fps.filter((f) => f.properties.former).length,
+          formerAll: og?.former.length ?? 0,
+          terminals: terminals.length,
+          wells: wellCounts,
+        }}
+      />
+    ),
+    waters: <WatersKey />,
   };
-
-  const toggles: LayerToggle[] = SHOW_KEYS.map((k) => ({
-    key: k,
-    label: SHOW_LABEL[k],
-    on: show[k],
-    status: countText(k),
-    onToggle: () => toggle(k),
-    title:
-      k === "leases" ? "State Lands Commission lease sites (source data: one point per lease, approximate)"
-      : k === "oilgas" ? "Offshore oil and gas lease footprints, former leases and marine oil terminals (CSLC); oil and gas wells on state leases (CalGEM)"
-      : k === "waters" ? LABEL.waters
-      : `${LAND.find((x) => x.key === k)?.note}. Source data: CPAD's owner level (AGNCY_LEV).`,
-    swatch: k === "leases" ? <LeaseSwatch /> : k === "oilgas" ? <MarkIcon glyph={GLYPH.oilgas} st={MARK.terminal} size={16} /> : k === "waters" ? <WatersSwatch /> : landSwatch(k as LandKey),
-    legend:
-      k === "oilgas" ? (
-        <OgKey
-          parts={ogParts}
-          setPart={(part, on) => setOgParts((v) => ({ ...v, [part]: on }))}
-          counts={{
-            footprints: fps.filter((f) => f.properties.group === "production").length,
-            comp: fps.filter((f) => f.properties.group === "compensatory").length,
-            former: fps.filter((f) => f.properties.former).length,
-            formerAll: og?.former.length ?? 0,
-            terminals: terminals.length,
-            wells: wellCounts,
-          }}
-        />
-      ) : k === "waters" ? <WatersKey /> : undefined,
+  // The layer stack: one row per registry layer in the "stack" group.
+  const toggles: LayerToggle[] = STACK.filter((l) => !l.requires || !manifest || manifest[l.requires as keyof LayerManifest]).map((l) => ({
+    key: l.id,
+    label: l.title,
+    on: !!show[l.id],
+    status: countText(l.id),
+    onToggle: () => toggle(l.id),
+    title: [l.note, ...editionOf(l.catalog)].filter(Boolean).join("\n"),
+    swatch: <Swatch spec={l.swatch} custom={customSwatch} />,
+    legend: keys[l.id] ?? (l.legend ? (
+      <ul className="space-y-1 text-[12px] text-ink-soft">{l.legend.map((x) => <li key={x.label} className="flex items-center gap-2"><Swatch spec={x.swatch} size="ref" custom={customSwatch} />{x.label}</li>)}</ul>
+    ) : undefined),
   }));
-  const preset = PRESETS.find((x) => x.openOnly === openOnly && SHOW_KEYS.every((k) => x.show[k] === show[k]))?.key ?? "";
+  // The other switchable layers: Reference checkboxes and the switches beside 3D.
+  const side: SideRow[] = SIDE.filter((l) => !l.requires || manifest?.[l.requires as keyof LayerManifest]).map((l) => {
+    const def = l.requires ? manifest?.[l.requires as keyof LayerManifest] : null;
+    return { id: l.id, title: l.title, group: l.group, on: !!show[l.id], swatch: l.swatch, note: [l.note, ...editionOf(l.catalog)].filter(Boolean).join("\n") || undefined, fixture: def?.fixture ? def.source ?? "Fixture" : null };
+  });
+  const editions = [...new Set(LAYERS.flatMap((l) => l.catalog ?? []))].flatMap((k) => editionOf([k]));
+  const preset = PRESETS.find((x) => !!x.openOnly === openOnly && STACK.every((l) => presetOn(x)[l.id] === !!show[l.id]))?.key ?? "";
   const onPreset = (key: string) => {
     const x = PRESETS.find((y) => y.key === key);
     if (!x) return;
-    setShow({ ...x.show });
-    setOpenOnly(x.openOnly);
-    if (key === "oilgas") fit(OG_FRAME, 10);
+    setShow((v) => ({ ...v, ...presetOn(x) }));
+    setOpenOnly(!!x.openOnly);
+    if (x.frame) fit(x.frame, 10);
   };
   const stackNote = openOnly ? (
     <p className="text-[11.5px] text-ink-soft">
@@ -768,16 +747,15 @@ export default function Explorer() {
       colorBy={colorBy}
       setColorBy={setColorBy}
       leasesOn={show.leases}
-      layers={layers}
-      setLayers={setLayers}
-      manifest={manifest}
+      side={side}
+      onToggleLayer={toggle}
+      editions={editions}
       overlays={overlays}
       overlayVis={overlayVis}
       setOverlayVis={setOverlayVis}
       terrain={terrain}
       setTerrain={setTerrain3D}
-      clouds={clouds}
-      setClouds={setClouds}
+      clouds={!!show.clouds}
       cloudsAt={cloudsAt}
       filterCount={nActive}
       presets={PRESETS}
@@ -785,10 +763,6 @@ export default function Explorer() {
       onPreset={onPreset}
       stackNote={stackNote}
       maxHeight={variant === "panel" ? panelMaxH : null}
-      counties={countyLines}
-      setCounties={setCountyLines}
-      countyNames={countyNames}
-      setCountyNames={setCountyNames}
       datasets={meta?.datasets ?? []}
       kinds={{ counts: nKinds, active: kindOf(filters), onPick: (k) => setFilters((f) => withKind(f, k)) }}
       watch={{ on: filters.watch, set: (on) => setFilters((f) => ({ ...f, watch: on })), total: watchLeases + (show.oilgas ? watchFp.length + watchCounts.idle : 0) }}
@@ -881,7 +855,7 @@ export default function Explorer() {
           <section aria-label="Public lands in view">
             {!spacesOn ? offCard("Public lands", () => setShow((v) => ({ ...v, state: true, federal: true, local: true }))) : (
               <>
-                {listNote(`${LAND_KEYS.filter((k) => show[k]).map((k) => SHOW_LABEL[k].replace(" lands", "")).join(", ")} land in view${openOnly ? ", open to the public" : ""} (CPAD), largest first. Click any green area on the map to select it.`)}
+                {listNote(`${LAND_KEYS.filter((k) => show[k]).map((k) => (layerById(k)?.title ?? k).replace(" lands", "")).join(", ")} land in view${openOnly ? ", open to the public" : ""} (CPAD), largest first. Click any green area on the map to select it.`)}
                 {!landLoaded && <ListSkeleton />}
                 {landLoaded && placesInView.length === 0 && <div className="card p-3 text-[13px] text-ink-soft">None in this view yet. Pan or zoom the map.</div>}
                 <ul className="space-y-2">
@@ -1023,41 +997,20 @@ export default function Explorer() {
         {/* Map */}
         <div className="relative min-w-0 flex-1">
           <MapView
-            leases={filtered}
-            colorBy={colorBy}
-            layers={mapLayers}
-            land={land}
-            showLeases={show.leases}
-            onSpaces={onSpaces}
+            on={show}
+            layerState={layerState}
+            onLayerEvent={onLayerEvent}
             manifest={manifest}
             terrain={terrain}
-            clouds={clouds}
-            onCloudsTime={setCloudsAt}
-            counties={countiesView}
             overlays={overlays}
             overlayVis={overlayVis}
-            hover={hover}
-            selected={selected}
             attribution={`${meta?.fixture ? "FIXTURE · " : ""}Leases: <a href="https://www.slc.ca.gov/">California State Lands Commission</a> · Not legal or survey data`}
-            onHover={setHover}
-            onSelect={(p) => select(p)}
-            selectedPlace={selPlace}
-            onSelectPlace={(pl) => selectPlace(pl)}
-            onFlyPlace={(pl) => {
-              selectPlace(pl);
-              const [w, so, e, n] = pl.bbox;
-              flyTo3D(`place:${pl.id}`, [[w, so], [e, n]], { label: pl.name });
-            }}
-            onFlyLease={flyIn}
             onViewport={onViewport}
             touch={mobile}
             onCreate={onCreate}
             onReady={onReady}
             mask={mask}
             onHome={goHome}
-            og={ogMap}
-            waters={show.waters}
-            onSelectOg={(x) => (x ? selectOg(x) : setOgSel(null))}
           />
           {flown && (
             <button

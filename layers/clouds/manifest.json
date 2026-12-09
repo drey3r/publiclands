@@ -1,0 +1,12 @@
+{
+  "id": "clouds",
+  "title": "Clouds",
+  "group": "ambient",
+  "order": 10,
+  "defaultOn": true,
+  "builds": ["public", "private"],
+  "stage": "idle",
+  "note": "Current cloud cover (Open-Meteo: NOAA HRRR and GFS models), refreshed every three hours, blended with an illustrative marine layer along the coast and a few light patches over land; high, mid and low cloud, passed in turn as you zoom in",
+  "precision": "The marine layer, the patches over land and the high wisps are illustrative, not data.",
+  "catalog": ["clouds"]
+}

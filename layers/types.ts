@@ -56,9 +56,13 @@ export type Manifest = {
   defaultOn: boolean;
   /** No control: always on (hillshade, the ocean). */
   fixed?: boolean;
+  /** Added with the map even while switched off (hidden), so switching on is instant. */
+  preload?: boolean;
   builds: Build[];
   /** Tooltip on the panel row. */
   note?: string;
+  /** Shown in place of a count on the panel row ("Reference"). */
+  status?: string;
   swatch?: Swatch;
   legend?: { swatch: Swatch; label: string }[];
   /** Sources by id. URLs may use {DATA} (this deploy's /data, versioned) and {TILES} (the tile host setting). */
@@ -117,7 +121,9 @@ export type Ctx<S = unknown> = {
   touch(): boolean;
   quality(): "high" | "low";
   /** The shared hover tip; null removes it. */
-  tip(at: maplibregl.LngLatLike | null, html?: string): void;
+  tip(at: maplibregl.LngLatLike | null, html?: string, offset?: number): void;
+  /** The map has rested once since it loaded (effects may start). */
+  rested(): boolean;
   pointer(on: boolean): void;
   /** The selection's popup (one at a time, owned by the layer that opened it). */
   pin(at: [number, number], el: HTMLElement, onClose: () => void): void;
