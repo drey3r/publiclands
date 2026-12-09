@@ -13,3 +13,4 @@ public/maplibre/
 data/cache/
 .venv/
 layers/registry.gen.ts
+layers/code.gen.ts

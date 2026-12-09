@@ -4,7 +4,7 @@ import type * as maplibregl from "maplibre-gl";
 import type { Map as MLMap, MapGeoJSONFeature, MapMouseEvent } from "maplibre-gl";
 import { ELEVATION_URL, TILES_URL, v } from "@/lib/config";
 import type { LayerManifest as DataManifest } from "@/lib/types";
-import { EAGER, LAZY } from "./registry.gen";
+import { EAGER, LAZY } from "./code.gen";
 import { LAYERS, fill } from "./registry";
 import { slotId, type Ctx, type HereItem, type HitGroup, type LayerModule, type Manifest, type Slot } from "./types";
 
