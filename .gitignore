@@ -14,3 +14,4 @@ data/cache/
 .venv/
 layers/registry.gen.ts
 layers/code.gen.ts
+data/tiles/

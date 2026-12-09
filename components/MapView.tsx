@@ -8,6 +8,7 @@ import { CA_BOUNDS, CA_PATH, v, type MaskMode } from "@/lib/config";
 import type { LayerManifest, OverlayDef } from "@/lib/types";
 import { LOW_PIXEL_RATIO, forcedQuality, pickQuality, pixelRatioFor, type Quality } from "@/lib/quality";
 import { LayerHost, type HostInput } from "@/layers/host";
+import { basemap, type Basemap } from "@/lib/basemap";
 
 // Served by scripts/sync-data.mjs (webpack can't bundle the v6 module worker).
 maplibregl.setWorkerUrl(v("/maplibre/maplibre-gl-worker.mjs"));
@@ -86,11 +87,25 @@ export default function MapView(props: Props) {
   // ---- create map once
   useEffect(() => {
     if (!el.current) return;
+    let dispose: (() => void) | undefined;
+    let gone = false;
+    // ?basemap=own (only where a build has the California extract): the same style over our own tiles, to compare.
+    // Its tiles are one PMTiles file, so the protocol must be there before the style loads.
+    const base = basemap();
+    const go = () => { if (!gone) dispose = create(base); };
+    if (base === "own") import("pmtiles").then(({ Protocol }) => { maplibregl.addProtocol("pmtiles", new Protocol().tile); go(); });
+    else go();
+    return () => { gone = true; dispose?.(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  function create(base: Basemap) {
+    if (!el.current) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const q = (quality.current = pickQuality());
     // Staged start: layers the registry stages "idle" (the hillshade's elevation tiles from another host, the moving
     // water, the clouds) come once the map has first gone idle with its own shapes, marks and land.
-    const style = baseStyle({ mask: cb.current.mask, seaFloor: false, staged: true });
+    const style = baseStyle({ mask: cb.current.mask, seaFloor: false, staged: true, basemap: base });
     const m = new maplibregl.Map({
       pixelRatio: pixelRatioFor(q),
       container: el.current,
@@ -178,8 +193,7 @@ export default function MapView(props: Props) {
       m.remove();
       map.current = null;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }
 
   // ---- your own overlays (OVERLAYS_DIR): drawn above everything, added on first use
   const userAdded = useRef(new Set<string>());

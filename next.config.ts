@@ -1,4 +1,6 @@
 import type { NextConfig } from "next";
+import fs from "node:fs";
+import path from "node:path";
 
 /**
  * A version for the files under public/data and public/maplibre: they are fetched with ?v=<this>, and such requests
@@ -8,10 +10,19 @@ import type { NextConfig } from "next";
 const DATA_V = (process.env.VERCEL_GIT_COMMIT_SHA ?? "").slice(0, 10) || Date.now().toString(36);
 const IMMUTABLE = [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }];
 
+// The own basemap (a California extract, scripts/tiles/basemap-extract.sh) is offered at ?basemap=own only where a
+// build can reach it: an address given by hand, or the file the sync step copied into public/data/basemap.
+const BASEMAP = process.env.NEXT_PUBLIC_BASEMAP_URL || (fs.existsSync(path.join(__dirname, "public/data/basemap/ca.pmtiles")) ? "/data/basemap/ca.pmtiles" : "");
+
 const nextConfig: NextConfig = {
-  env: { NEXT_PUBLIC_DATA_V: DATA_V },
+  env: { NEXT_PUBLIC_DATA_V: DATA_V, NEXT_PUBLIC_BASEMAP_URL: BASEMAP },
   async headers() {
-    return ["/data/:path*", "/maplibre/:path*"].map((source) => ({ source, has: [{ type: "query" as const, key: "v" }], headers: IMMUTABLE }));
+    return ["/data/:path*", "/maplibre/:path*", "/fonts/:path*"].map((source) => ({ source, has: [{ type: "query" as const, key: "v" }], headers: IMMUTABLE }));
+  },
+  // Label fonts are served from public/fonts (the ranges the map uses). A range that is not there (a rare script in a
+  // place name) is fetched from OpenFreeMap instead, after the file system has been checked.
+  async rewrites() {
+    return { beforeFiles: [], afterFiles: [], fallback: [{ source: "/fonts/:stack/:range", destination: "https://tiles.openfreemap.org/fonts/:stack/:range" }] };
   },
   // This folder is its own project; don't infer a workspace root from a parent lockfile.
   outputFileTracingRoot: __dirname,

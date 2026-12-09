@@ -1,5 +1,6 @@
 // State sovereign lands (public trust). Fetched and added on first use.
 import type { AddLayerObject, ExpressionSpecification, MapLayerMouseEvent } from "maplibre-gl";
+import { oceanFilter } from "@/lib/basemap";
 import { hatch } from "@/lib/hatch";
 import { LABEL, OG_BASE } from "@/lib/oilgas";
 import type { Ctx, LayerModule, Slot } from "../types";
@@ -28,7 +29,7 @@ function addWaters(ctx: Ctx, grantedUrl: string | null) {
   // public-land fill (this layer's z is lower than land's).
   const add = (l: AddLayerObject, s: Slot = "land") => ctx.addLayer({ ...l, layout: { ...(l as { layout?: object }).layout, visibility: "none" } } as AddLayerObject, s);
   const tint = X(["interpolate", ["linear"], ["zoom"], 5, SOV.tintLow, 8, "#8db7a0", 10, SOV.tint]);
-  add({ id: "sov-ocean", type: "fill", source: "omt", "source-layer": "water", filter: ["==", ["get", "class"], "ocean"], paint: { "fill-color": tint } }, "sea");
+  add({ id: "sov-ocean", type: "fill", source: "omt", "source-layer": "water", filter: oceanFilter(), paint: { "fill-color": tint } }, "sea");
   add({ id: "sov-outside", type: "fill", source: "sov-outside", paint: { "fill-color": WATER, "fill-antialias": false } }, "sea");
   add({ id: "sov-wb", type: "fill", source: "sov-wb", paint: { "fill-color": tint } });
   add({ id: "sov-wb-line", type: "line", source: "sov-wb", minzoom: 7, paint: { "line-color": SOV.line, "line-width": 0.7, "line-opacity": 0.6 } });
