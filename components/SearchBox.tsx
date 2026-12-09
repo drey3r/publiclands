@@ -149,12 +149,16 @@ export function SearchBox({ leases, places, applied, onPick, onClear, autoFind }
     if (geo[0] && q.trim() === t) return pick(best(geo));
     setSearching(true);
     try {
-      const g = t.length >= 2 ? await geocode(t, new AbortController().signal).catch(() => [] as Suggestion[]) : [];
+      // The place-search service gets two seconds; past that the map's own index answers (its place names, then parks).
+      const ac = new AbortController();
+      const limit = setTimeout(() => ac.abort(), 2000);
+      const g = t.length >= 2 ? await geocode(t, ac.signal).catch(() => [] as Suggestion[]) : [];
+      clearTimeout(limit);
       if (g[0]) return pick(best(g));
       const tl = t.toLowerCase();
-      const mine = local.find((s) => s.kind === "geo");
-      if (mine) return pick(mine);
-      const park = places.find((p) => p.name.toLowerCase().includes(tl)) ?? (await loadSearch().then((x) => (x ? searchIndex(x, t, 1).units[0] : undefined)));
+      const own = await loadSearch().then((x) => (x ? searchIndex(x, t, 1) : null));
+      if (own?.places[0]) return pick({ kind: "geo", own: true, ...own.places[0] });
+      const park = places.find((p) => p.name.toLowerCase().includes(tl)) ?? own?.units[0];
       if (park) return pick({ kind: "place", p: park });
       const ls = leases.filter((l) => matchesQuery(l, t));
       if (ls.length > 1) return pick({ kind: "filter", q: t, n: ls.length });
