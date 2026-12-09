@@ -30,7 +30,7 @@ export default function MiniMap({ points, t, pitch = 50, approximate = false }: 
     m.on("load", () => {
       // Start the compact attribution collapsed (still one tap away via the ⓘ button).
       el.current?.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
-      setTerrainOn(m, true, 1.3);
+      setTerrainOn(m, true, 1.3, false);
       m.setSky({ "sky-color": "#dfe5e0", "horizon-color": "#f4efe4", "fog-color": "#f4efe4", "atmosphere-blend": 0 });
       m.addSource("pts", { type: "geojson", data: { type: "FeatureCollection", features: points.map((c) => ({ type: "Feature", geometry: { type: "Point", coordinates: c }, properties: {} })) } });
       if (approximate) {

@@ -376,18 +376,45 @@ function oceanDepth(): LayerSpecification {
 }
 
 /**
- * The 3D terrain's elevation source. Not in the base style: it is added when 3D is switched on and removed when it
- * goes off, so a flat map never loads a third copy of the elevation tiles.
+ * 3D terrain. It reads the same elevation source the hillshade already has (one set of elevation tiles for both), or
+ * adds one where the style has none. While 3D is on the hillshade is drawn stronger, so slopes read when seen from the
+ * side; it goes back to its calibrated strength when 3D goes off.
  */
 export const TERRAIN_SOURCE = "terrainDem";
-export function setTerrainOn(m: { getSource(id: string): unknown; addSource(id: string, s: any): unknown; removeSource(id: string): unknown; setTerrain(t: any): unknown; getTerrain(): unknown }, on: boolean, exaggeration = 1.35) {
+const HILLSHADE_3D = 1.7;
+type TerrainMap = {
+  getSource(id: string): unknown; addSource(id: string, s: any): unknown; removeSource(id: string): unknown; setTerrain(t: any): unknown; getTerrain(): unknown;
+  getStyle(): { sources: Record<string, { type: string }>; layers: { id: string; type: string; paint?: Record<string, unknown> }[] };
+  setPaintProperty(id: string, name: string, value: unknown): unknown;
+};
+const flat = new WeakMap<object, Map<string, unknown>>();
+export function setTerrainOn(m: TerrainMap, on: boolean, exaggeration = 1.35, relief = true) {
+  const style = m.getStyle();
+  const shared = Object.entries(style.sources).find(([id, x]) => x.type === "raster-dem" && id !== TERRAIN_SOURCE)?.[0];
+  const hills = style.layers.filter((l) => l.type === "hillshade");
   if (on) {
-    if (!m.getSource(TERRAIN_SOURCE)) m.addSource(TERRAIN_SOURCE, { type: "raster-dem", tiles: [TERRARIUM], encoding: "terrarium", tileSize: 256, maxzoom: 14 });
-    if (!m.getTerrain()) m.setTerrain({ source: TERRAIN_SOURCE, exaggeration });
+    if (m.getTerrain()) return;
+    if (!shared && !m.getSource(TERRAIN_SOURCE)) m.addSource(TERRAIN_SOURCE, { type: "raster-dem", tiles: [TERRARIUM], encoding: "terrarium", tileSize: 256, maxzoom: 14 });
+    m.setTerrain({ source: shared ?? TERRAIN_SOURCE, exaggeration });
+    const saved = new Map<string, unknown>();
+    for (const l of relief ? hills : []) {
+      const base = l.paint?.["hillshade-exaggeration"] ?? 0.5;
+      saved.set(l.id, base);
+      m.setPaintProperty(l.id, "hillshade-exaggeration", stronger(base));
+    }
+    flat.set(m, saved);
   } else {
     if (m.getTerrain()) m.setTerrain(null);
     if (m.getSource(TERRAIN_SOURCE)) m.removeSource(TERRAIN_SOURCE);
+    for (const [id, base] of flat.get(m) ?? []) m.setPaintProperty(id, "hillshade-exaggeration", base);
+    flat.delete(m);
   }
+}
+/** The hillshade's strength for 3D: every stop of a zoom curve (or the plain number) scaled, capped at 0.85. */
+function stronger(v: unknown): unknown {
+  if (typeof v === "number") return Math.min(0.85, +(v * HILLSHADE_3D).toFixed(3));
+  if (Array.isArray(v) && v[0] === "interpolate") return v.map((x, i) => (i >= 4 && i % 2 === 0 && typeof x === "number" ? Math.min(0.85, +(x * HILLSHADE_3D).toFixed(3)) : x));
+  return v;
 }
 
 /**
