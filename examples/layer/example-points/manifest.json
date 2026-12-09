@@ -1,0 +1,51 @@
+{
+  "id": "example-points",
+  "title": "Example points",
+  "group": "stack",
+  "order": 99,
+  "urlName": "example",
+  "defaultOn": false,
+  "builds": [
+    "public",
+    "private"
+  ],
+  "lazy": true,
+  "slot": "above-marks",
+  "swatch": {
+    "kind": "dot",
+    "color": "#b8452c",
+    "line": "#2b2a26"
+  },
+  "sources": {
+    "example-points": {
+      "type": "geojson",
+      "data": "{LAYER}/points.geojson"
+    }
+  },
+  "styleLayers": [
+    {
+      "id": "example-points-pt",
+      "type": "circle",
+      "source": "example-points",
+      "paint": {
+        "circle-color": "#b8452c",
+        "circle-radius": 7,
+        "circle-stroke-color": "#2b2a26",
+        "circle-stroke-width": 1.5
+      }
+    }
+  ],
+  "interactive": {
+    "layers": [
+      "example-points-pt"
+    ],
+    "priority": 60
+  },
+  "describe": {
+    "title": "{name}",
+    "subtitle": "{note}"
+  },
+  "catalog": [
+    "example-points"
+  ]
+}

@@ -65,7 +65,10 @@ export type Manifest = {
   status?: string;
   swatch?: Swatch;
   legend?: { swatch: Swatch; label: string }[];
-  /** Sources by id. URLs may use {DATA} (this deploy's /data, versioned) and {TILES} (the tile host setting). */
+  /**
+   * Sources by id. URLs may use {LAYER} (this layer's own data/ folder), {DATA} (this deploy's /data, versioned),
+   * {TILES} (the tile host setting) and {ELEVATION} (the elevation tiles).
+   */
   sources?: Record<string, Record<string, unknown>>;
   styleLayers?: (LayerSpecification & { slot?: Slot })[];
   /** Band the style layers go in (a style layer may name its own). */

@@ -61,6 +61,14 @@ const lines = [
   `export const PROVENANCE: Record<string, Provenance> = ${JSON.stringify(Object.fromEntries(catalog.map((d) => [d.key, { key: d.key, title: d.title, publisher: d.publisher ?? null, licence: d.licence ?? null, edition: d.edition ?? null, lastChecked: d.lastChecked ?? null, url: d.url ?? null }])))};`,
   "",
 ];
+// A layer's own files (layers/<id>/data/*) are served at /data/reg/<id>/ ({LAYER} in its manifest).
+const reg = path.join(root, "public/data/reg");
+fs.rmSync(reg, { recursive: true, force: true });
+for (const { name } of found) {
+  const src = path.join(dir, name, "data");
+  if (fs.existsSync(src)) fs.cpSync(src, path.join(reg, name), { recursive: true });
+}
+
 const out = path.join(dir, "registry.gen.ts");
 const text = lines.join("\n");
 if (!fs.existsSync(out) || fs.readFileSync(out, "utf8") !== text) fs.writeFileSync(out, text);

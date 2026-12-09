@@ -189,7 +189,7 @@ export class LayerHost {
         m.addLayer(spec, above?.id ?? (m.getLayer(slotId(s)) ? slotId(s) : undefined));
         this.placed.push({ id: spec.id, slot: s, z });
       },
-      url: resolveUrl,
+      url: (u) => resolveUrl(u.replace("{LAYER}", `{DATA}/reg/${l.id}`)),
       on: (id = l.id) => { const x = this.layers.find((y) => y.id === id); return !!(x?.fixed || this.input().on[id]); },
       state: <T,>(id = l.family ?? l.id) => this.input().state[id] as T | undefined,
       emit: (type, payload) => this.emit(l.id, type, payload),
