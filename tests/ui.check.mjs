@@ -9,6 +9,10 @@ import { chromium } from "playwright-core";
 import fs from "node:fs";
 
 const BASE = process.env.BASE ?? "http://localhost:3100";
+// Against a production build (CI): DEBUG_HOOK=1 opens pages with ?debug so window.__map exists there too, and SLOW=<n>
+// multiplies the waits for a machine that draws WebGL in software.
+const DEBUG_HOOK = process.env.DEBUG_HOOK === "1";
+const SLOW = Number(process.env.SLOW ?? 1);
 const CANDIDATES = [
   process.env.CHROME,
   `${process.env.HOME}/Library/Caches/ms-playwright/chromium-1228/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`,
@@ -31,7 +35,7 @@ async function check(name, fn, view = { width: 1440, height: 900 }, opts = {}) {
   // The sea's currents and swell are answered here for every check (a check may route it again): never Open-Meteo.
   await page.route("**/api/ocean", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify(OCEAN_FLOW) }));
   try {
-    await Promise.race([fn(page), new Promise((_, no) => setTimeout(() => no(new Error("timed out after 150 s")), 150000))]);
+    await Promise.race([fn(page), new Promise((_, no) => setTimeout(() => no(new Error(`timed out after ${150 * SLOW} s`)), 150000 * SLOW))]);
     if (errors.length) throw new Error(`page errors: ${errors.join(" | ")}`);
     results.push(`ok    ${name}`);
     console.log(`ok    ${name} (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
@@ -46,8 +50,8 @@ async function check(name, fn, view = { width: 1440, height: 900 }, opts = {}) {
 const OCEAN_FLOW = { time: "2026-11-11T18:00Z", lat0: 31, lon0: -128, step: 1, nx: 12, ny: 13, u: Array(156).fill(0.1), v: Array(156).fill(-0.2), swell: { from: 290, period: 10, height: 2 }, source: "test" };
 const assert = (c, msg) => { if (!c) throw new Error(msg); };
 async function open(page, path = "/") {
-  await page.goto(BASE + path, { waitUntil: "load", timeout: 90000 });
-  await page.waitForFunction(() => window.__map && window.__map.loaded() && window.__map.getLayer("lease-pt"), null, { timeout: 60000 });
+  await page.goto(BASE + path + (DEBUG_HOOK ? `${path.includes("?") ? "&" : "?"}debug=1` : ""), { waitUntil: "load", timeout: 90000 * SLOW });
+  await page.waitForFunction(() => window.__map && window.__map.loaded() && window.__map.getLayer("lease-pt"), null, { timeout: 60000 * SLOW });
   await idle(page);
 }
 async function idle(page) {

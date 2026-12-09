@@ -44,9 +44,17 @@ stays flat and California-first at every zoom (no globe).
 
 ## Guardrails
 
-`npm run check:ui` (35 checks, including one that loads every registered layer and fails on a console error),
-`npm run check:perf` (budgets in `tests/budgets.json`), `npm run check:shots` (a base build against a head build),
-and `.github/workflows/checks.yml`, which runs them on every change.
+- `npm run check:ui`: 35 functionality checks on the dev server, including one that loads every registered layer
+  and fails on a console error.
+- `npm run check:perf`: the speed budgets in `tests/budgets.json`, on a production build.
+- `npm run check:shots`: screenshots of a base build against a head build.
+- `.github/workflows/checks.yml` runs, on every change: typecheck, the data catalog's hash check, a production build,
+  the count budgets (DOM elements, style layers, elevation sources, console errors), the registry test, and on pull
+  requests the screenshots against the base branch.
+
+GitHub's runners draw WebGL in software (the map takes about 24 s to settle there), so the timing budgets and the
+full functionality suite are run on a developer machine before a change ships; CI enforces what does not depend on
+the machine.
 
 ## Still by hand
 

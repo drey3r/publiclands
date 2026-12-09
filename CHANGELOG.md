@@ -19,7 +19,8 @@ edition, last-checked date and file hash. How it works: [docs/platform.md](docs/
 - **Sources tab:** "Editions and last checked" lists each dataset's edition and the day it was last checked.
 - **Underneath:** every layer is a folder under `layers/` ([docs/adding-a-layer.md](docs/adding-a-layer.md)); MapLibre
   6.21; label fonts served from this site; tile builds and an own-basemap comparison prepared but not switched on
-  (`scripts/tiles/README.md`); speed budgets, screenshot comparison and a load-every-layer test run on every change.
+  (`scripts/tiles/README.md`); count budgets, screenshot comparison and a load-every-layer test run on every change (the timing budgets and the
+  full functionality suite run on a developer machine: `npm run check:perf`, `npm run check:ui`).
 - **Not changed:** the basemap, where tiles are hosted, every existing layer's look and the `?layers=` names.
 
 ## 2026-12-07 · Faster, and made for phones
