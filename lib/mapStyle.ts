@@ -2,6 +2,8 @@ import type { LayerSpecification, StyleSpecification } from "maplibre-gl";
 import type { ExpressionSpecification } from "maplibre-gl";
 import { MASK_MODE, v, type MaskMode } from "./config";
 import frame from "@/data/ref/ca-frame.json";
+import { LAYERS } from "@/layers/registry";
+import { slotId, type Slot } from "@/layers/types";
 
 // Basemap: OpenFreeMap vector tiles (OpenMapTiles schema, no key).
 // Terrain: AWS Open Data Terrain Tiles (Terrarium encoding), for hillshade and 3D.
@@ -358,8 +360,28 @@ export function setTerrainOn(m: { getSource(id: string): unknown; addSource(id: 
   }
 }
 
-export function baseStyle(opts: { mask?: MaskMode; seaFloor?: boolean } = {}): StyleSpecification {
+/**
+ * A band of the drawing order (layers/types.ts Slot): the registry's style layers that belong to the first style
+ * (`inBaseStyle`), then an empty, never-drawn marker layer. Layers added later go in right under their band's marker,
+ * so no layer has to name another.
+ */
+function band(s: Slot, staged: boolean): LayerSpecification[] {
+  const own = LAYERS.filter((l) => l.inBaseStyle).flatMap((l) =>
+    (l.styleLayers ?? []).filter((sl) => (sl.slot ?? l.slot) === s).map(({ slot: _slot, ...spec }) => {
+      // On the main map a layer staged "idle" (the hillshade) waits, hidden, for the map's first rest.
+      const hide = !l.defaultOn || (staged && l.stage === "idle");
+      return (hide ? { ...spec, layout: { ...(spec as { layout?: object }).layout, visibility: "none" } } : spec) as LayerSpecification;
+    }),
+  );
+  return [...own, { id: slotId(s), type: "background", layout: { visibility: "none" }, paint: { "background-opacity": 0 } }];
+}
+const bands = (staged: boolean, ...ss: Slot[]) => ss.flatMap((s) => band(s, staged));
+/** Sources of the registry's first-style layers. */
+const baseSources = () => Object.fromEntries(LAYERS.filter((l) => l.inBaseStyle).flatMap((l) => Object.entries(l.sources ?? {}).map(([id, src]) => [id, Object.fromEntries(Object.entries(src).map(([k, x]) => [k, typeof x === "string" && x.startsWith("{DATA}") ? v(x.replace("{DATA}", "/data")) : x]))]))) as StyleSpecification["sources"];
+
+export function baseStyle(opts: { mask?: MaskMode; seaFloor?: boolean; staged?: boolean } = {}): StyleSpecification {
   const mask = opts.mask ?? MASK_MODE;
+  const staged = !!opts.staged;
   return {
     version: 8,
     glyphs: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
@@ -377,6 +399,7 @@ export function baseStyle(opts: { mask?: MaskMode; seaFloor?: boolean } = {}): S
       caCounties: { type: "geojson", data: v("/data/ca-county-lines.geojson") },
       caCountyLabels: { type: "geojson", data: v("/data/ca-county-labels.geojson") },
       caLabels: { type: "geojson", data: v("/data/ca-labels.geojson") },
+      ...baseSources(),
     },
     layers: [
       { id: "bg", type: "background", paint: { "background-color": C.land } },
@@ -461,13 +484,18 @@ export function baseStyle(opts: { mask?: MaskMode; seaFloor?: boolean } = {}): S
             },
           ] as LayerSpecification[])),
       { id: "water-ocean", type: "fill", source: "omt", "source-layer": "water", filter: ["==", ["get", "class"], "ocean"], paint: { "fill-color": C.water } },
+      ...bands(staged, "sea"),
       // The main map draws the sea floor itself (lib/seafloor.ts: smooth, banded); small maps keep this plain wash.
       ...(opts.seaFloor === false ? [] : [oceanDepth()]),
+      ...bands(staged, "land"),
       ...countyLayers(),
+      ...bands(staged, "lines"),
       ...roadLayers(true),
       ...frameLines(),
+      ...bands(staged, "labels"),
       ...labelLayers(),
       countyLabel,
+      ...bands(staged, "names", "under-marks", "marks", "above-marks", "ring", "top"),
     ],
   };
 }

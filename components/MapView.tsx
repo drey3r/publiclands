@@ -14,7 +14,8 @@ import { OG_FILL_LAYERS, OG_POINT_LAYERS, addOg, addWaters, setOgSelPoint, syncO
 import { LABEL, actionLabel, compLabel } from "@/lib/oilgas";
 import { addAmbience, type Ambience } from "@/lib/ambience";
 import { addSeaFloor } from "@/lib/seafloor";
-import { LOW_PIXEL_RATIO, forcedQuality, pickQuality, pixelRatioFor } from "@/lib/quality";
+import { LOW_PIXEL_RATIO, forcedQuality, pickQuality, pixelRatioFor, type Quality } from "@/lib/quality";
+import { LayerHost, type HostInput } from "@/layers/host";
 
 // Served by scripts/sync-data.mjs (webpack can't bundle the v6 module worker).
 maplibregl.setWorkerUrl(v("/maplibre/maplibre-gl-worker.mjs"));
@@ -188,6 +189,19 @@ export default function MapView(props: Props) {
   const map = useRef<MLMap | null>(null);
   const ready = useRef(false);
   const ambience = useRef<Ambience | null>(null);
+  /** The layer registry's side of the map (layers/host.ts). */
+  const host = useRef<LayerHost | null>(null);
+  const quality = useRef<Quality>("high");
+  const hostInput = useRef<HostInput | null>(null);
+  /** What the registry's layers see: which are on, each one's state from the page, and the surroundings. */
+  const readInput = (): HostInput => {
+    const p = cb.current;
+    const prev = hostInput.current;
+    const on: Record<string, boolean> = { granted: p.layers.granted, school: p.layers.school, waterlines: p.layers.waterlines };
+    const same = prev && prev.touch === !!p.touch && prev.data === p.manifest && Object.keys(on).every((k) => prev.on[k] === on[k]);
+    if (!same) hostInput.current = { on, state: {}, touch: !!p.touch, data: p.manifest, quality: quality.current };
+    return hostInput.current!;
+  };
   const popup = useRef<maplibregl.Popup | null>(null);
   const cb = useRef(props);
   cb.current = props;
@@ -224,13 +238,13 @@ export default function MapView(props: Props) {
   useEffect(() => {
     if (!el.current) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const quality = pickQuality();
+    const q = (quality.current = pickQuality());
     // Staged start: the hillshade (elevation tiles from another host) is switched on once the map has first gone
     // idle with its own shapes, marks and land; the ocean and clouds follow (see the load handler).
-    const style = baseStyle({ mask: cb.current.mask, seaFloor: false });
+    const style = baseStyle({ mask: cb.current.mask, seaFloor: false, staged: true });
     for (const l of style.layers) if (l.type === "hillshade") l.layout = { ...l.layout, visibility: "none" };
     const m = new maplibregl.Map({
-      pixelRatio: pixelRatioFor(quality),
+      pixelRatio: pixelRatioFor(q),
       container: el.current,
       style,
       bounds: CA_BOUNDS,
@@ -540,6 +554,8 @@ export default function MapView(props: Props) {
       m.on("moveend", () => (spacesDirty.current = true));
       m.on("sourcedata", (e) => { if (e.sourceId === "ov-access" && e.isSourceLoaded) spacesDirty.current = true; });
       ready.current = true;
+      host.current = new LayerHost(m, maplibregl, readInput, () => {});
+      host.current.start();
       emitNow();
       syncAll();
       syncSelection();
@@ -549,10 +565,11 @@ export default function MapView(props: Props) {
       const later = (fn: () => void) => ("requestIdleCallback" in window ? window.requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 200));
       m.once("idle", () => later(() => {
       if (!map.current || map.current !== m) return;
+      host.current?.rest();
       for (const id of m.getLayersOrder()) if (m.getLayer(id)?.type === "hillshade") m.setLayoutProperty(id, "visibility", "visible");
-      ambience.current = addAmbience(m, { clouds: cb.current.clouds, cloudsUrl: CLOUDS_URL, oceanUrl: OCEAN_URL, onClouds: (t) => cb.current.onCloudsTime?.(t), quality });
+      ambience.current = addAmbience(m, { clouds: cb.current.clouds, cloudsUrl: CLOUDS_URL, oceanUrl: OCEAN_URL, onClouds: (t) => cb.current.onCloudsTime?.(t), quality: q });
       // A slow first two seconds (under 40 frames a second) caps the pixel ratio too, unless ?quality= says otherwise.
-      if (quality === "high" && !forcedQuality() && (window.devicePixelRatio || 1) > LOW_PIXEL_RATIO) {
+      if (q === "high" && !forcedQuality() && (window.devicePixelRatio || 1) > LOW_PIXEL_RATIO) {
         let frames = 0;
         const t0 = performance.now();
         const count = () => {
@@ -568,6 +585,8 @@ export default function MapView(props: Props) {
 
     return () => {
       ready.current = false;
+      host.current?.destroy();
+      host.current = null;
       ambience.current?.destroy();
       ambience.current = null;
       m.remove();
@@ -585,7 +604,7 @@ export default function MapView(props: Props) {
     const m = map.current;
     const man = cb.current.manifest;
     if (!m || !ready.current || !man) return;
-    const want = (Object.keys(LAYER_INFO) as LayerName[]).filter((n) => man[n] && cb.current.layers[n] && !overlaysAdded.current.has(n));
+    const want = (["access"] as LayerName[]).filter((n) => man[n] && cb.current.layers[n] && !overlaysAdded.current.has(n));
     if (!want.length) return syncLayers();
     want.forEach((n) => overlaysAdded.current.add(n));
     if (want.some((n) => man[n]!.kind === "pmtiles")) {
@@ -601,10 +620,6 @@ export default function MapView(props: Props) {
       m.addSource(src, def.kind === "pmtiles" ? { type: "vector", url: `pmtiles://${location.origin}${v(def.url)}`, attribution } : { type: "geojson", data: v(def.url), attribution });
       const sl = def.kind === "pmtiles" ? { "source-layer": def.sourceLayer } : {};
       const color = LAYER_INFO[name].color;
-      if (name === "waterlines") {
-        m.addLayer({ id: "waterlines-line", type: "line", source: src, ...sl, layout: { visibility: "none" }, paint: { "line-color": color, "line-width": 1.6, "line-dasharray": [4, 2], "line-opacity": 0.85 } }, before);
-        continue;
-      }
       // Public spaces are on by default: light statewide so leases read first, fuller up close.
       const fillOpacity = (name === "access" ? ["interpolate", ["linear"], ["zoom"], 5, 0.62, 10, 0.55, 13, 0.45] : 0.22) as unknown as number;
       m.addLayer(
@@ -767,9 +782,7 @@ export default function MapView(props: Props) {
     m.triggerRepaint();
     const vis = cb.current.layers;
     const set = (id: string, on: boolean) => m.getLayer(id) && m.setLayoutProperty(id, "visibility", on ? "visible" : "none");
-    for (const name of Object.keys(LAYER_INFO) as LayerName[]) {
-      for (const suffix of ["fill", "line", "label"]) set(`${name}-${suffix}`, vis[name]);
-    }
+    for (const suffix of ["fill", "line", "label"]) set(`access-${suffix}`, vis.access);
     // Public land: only the owner levels that are on (and only open land for "Parks only").
     const { groups, openOnly } = cb.current.land;
     const f = ["all", ["in", LAND_OF, ["literal", groups]], ...(openOnly ? [["==", ["get", "access"], "Open Access"]] : [])] as unknown as ExpressionSpecification;
@@ -863,6 +876,7 @@ export default function MapView(props: Props) {
   useEffect(syncCounties, [props.counties]);
   useEffect(syncOgLayers, [props.og]);
   useEffect(syncWatersLayer, [props.waters, props.manifest]);
+  useEffect(() => host.current?.update(), [props.layers, props.manifest, props.touch]);
   useEffect(() => {
     ensureOverlays();
     syncLayers();

@@ -12,3 +12,4 @@ public/maplibre/
 .vercel
 data/cache/
 .venv/
+layers/registry.gen.ts

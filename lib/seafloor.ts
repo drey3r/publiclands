@@ -195,6 +195,7 @@ export function addSeaFloor(m: MLMap, url?: string): SeaFloorLayer | null {
   if (m.getLayer(SEAFLOOR_LAYER) || !m.getLayer("water-ocean")) return null;
   const ids = m.getLayersOrder();
   const layer = new SeaFloorLayer(url);
-  m.addLayer(layer, ids[ids.indexOf("water-ocean") + 1]);
+  // Above the "sea" band (the sovereign-lands tint goes in that band, under the sea floor).
+  m.addLayer(layer, ids[ids.indexOf(m.getLayer("slot-sea") ? "slot-sea" : "water-ocean") + 1]);
   return layer;
 }
