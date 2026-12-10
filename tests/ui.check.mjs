@@ -856,7 +856,7 @@ await check("search: wells and oil terminals are found (the index), and picking 
 });
 
 await check("phone: the list's intro is one line with More, so the half-open sheet shows a whole card; the compass shows only while the map is turned; at full height a pull down from the top of the list drags the sheet", async (page) => {
-  await open(page);
+  await open(page, "/?tab=leases");
   const sheet = page.locator('[aria-label="Results"]');
   // Half open: the first card is wholly on screen.
   await sheet.locator("button").first().click();
