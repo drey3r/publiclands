@@ -752,6 +752,9 @@ export default function Explorer() {
   const toggle = (k: string) => setShow((v) => ({ ...v, [k]: !v[k] }));
   /** "CPAD 2026a · checked 2026-11-06", from the data catalog. */
   const editionOf = (keys: string[] = []) => keys.map((k) => PROVENANCE[k]).filter(Boolean).map((d) => `${d.title}: ${d.edition ? `edition ${d.edition}` : "no edition date published"}${d.lastChecked ? ` · checked ${d.lastChecked}` : ""}`);
+  // Everything the Layers panel shows is worked out only when the panel is drawn: on a phone that is when the Layers
+  // sheet opens, not on every render of the page while it loads.
+  const controls = (variant: "panel" | "sheet") => {
   // Drawings and keys a manifest names rather than describes.
   const customSwatch: Record<string, React.ReactNode> = { oilgas: <MarkIcon glyph={GLYPH.oilgas} st={MARK.terminal} size={16} />, waters: <WatersSwatch /> };
   const keys: Record<string, React.ReactNode> = {
@@ -828,7 +831,7 @@ export default function Explorer() {
     if (!t && map.current) map.current.easeTo({ pitch: 0, bearing: 0, duration: reduceMotion() ? 0 : 600 });
   };
 
-  const controls = (variant: "panel" | "sheet") => (
+  return (
     <MapControls
       variant={variant}
       toggles={toggles}
@@ -860,6 +863,7 @@ export default function Explorer() {
       onClearFilters={() => setFilters((f) => ({ ...EMPTY, q: f.q }))}
     />
   );
+  };
 
   // ---- left panel: one list at a time, in tabs (shared by desktop sidebar and mobile sheet)
   const tabs: { key: ListTab; label: string; count: number | null; on: boolean }[] = [
