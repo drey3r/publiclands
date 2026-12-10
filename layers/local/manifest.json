@@ -2,6 +2,7 @@
   "id": "local",
   "title": "Local and nonprofit",
   "group": "stack",
+  "panel": "lands",
   "order": 50,
   "urlAliases": [
     "spaces"

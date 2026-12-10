@@ -2,6 +2,7 @@
   "id": "school",
   "title": "CSLC school lands",
   "group": "reference",
+  "panel": "lands",
   "order": 20,
   "defaultOn": false,
   "builds": [

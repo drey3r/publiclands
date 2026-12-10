@@ -2,6 +2,7 @@
   "id": "federal",
   "title": "Federal lands",
   "group": "stack",
+  "panel": "lands",
   "order": 40,
   "urlAliases": [
     "spaces"

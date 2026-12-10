@@ -2,6 +2,7 @@
   "id": "state",
   "title": "State lands",
   "group": "stack",
+  "panel": "lands",
   "order": 20,
   "urlAliases": [
     "spaces"

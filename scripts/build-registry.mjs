@@ -6,6 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { checkStandards } from "./check-standards.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dir = path.join(root, "layers");
@@ -41,6 +42,8 @@ for (const { name, m } of found) for (const l of m.styleLayers ?? []) {
   if (layerIds.has(l.id)) problems.push(`${name}: style layer id "${l.id}" is already used by ${layerIds.get(l.id)}`);
   layerIds.set(l.id, name);
 }
+// docs/layer-standards.md: drawing language, labels, budgets, laziness (scripts/check-standards.mjs).
+problems.push(...(await checkStandards(found.map((f) => f.m))));
 if (problems.length) {
   console.error("layer registry:\n  " + problems.join("\n  "));
   process.exit(1);
@@ -57,7 +60,7 @@ const manifests = [
   "",
   `export const BUILD: Build = ${JSON.stringify(BUILD)};`,
   `export const MANIFESTS = ([${found.map((f, i) => `{ ...${v(i)}, code: ${f.code} }`).join(", ")}] as unknown) as Manifest[];`,
-  `export const PROVENANCE: Record<string, Provenance> = ${JSON.stringify(Object.fromEntries(catalog.map((d) => [d.key, { key: d.key, title: d.title, publisher: d.publisher ?? null, licence: d.licence ?? null, edition: d.edition ?? null, lastChecked: d.lastChecked ?? null, url: d.url ?? null }])))};`,
+  `export const PROVENANCE: Record<string, Provenance> = ${JSON.stringify(Object.fromEntries(catalog.map((d) => [d.key, { key: d.key, title: d.title, publisher: d.publisher ?? null, licence: d.licence ?? null, edition: d.edition ?? null, lastChecked: d.lastChecked ?? null, url: d.url ?? null, file: d.file ?? null }])))};`,
   "",
 ].join("\n");
 const code = [

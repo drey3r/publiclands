@@ -2,6 +2,7 @@
   "id": "oilgas",
   "title": "State oil & gas",
   "group": "stack",
+  "panel": "leases",
   "order": 60,
   "defaultOn": false,
   "builds": [

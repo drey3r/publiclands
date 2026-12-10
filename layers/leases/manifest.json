@@ -2,6 +2,7 @@
   "id": "leases",
   "title": "Lease sites",
   "group": "stack",
+  "panel": "leases",
   "order": 30,
   "defaultOn": true,
   "builds": [
