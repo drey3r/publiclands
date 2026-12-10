@@ -1107,6 +1107,8 @@ export default function Explorer() {
             mask={mask}
             onHome={goHome}
           />
+          {/* The OpenStreetMap credit, always on the map (the full credits open from the ⓘ beside it). */}
+          <a id="osm-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className={`absolute z-[5] rounded bg-paper/80 px-1 text-[10px] leading-4 text-ink-soft hover:text-ink ${mobile ? "right-2.5 top-[60px]" : "bottom-[5px] right-9"}`}>© OpenStreetMap</a>
           {flown && (
             <button
               type="button"

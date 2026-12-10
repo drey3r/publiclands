@@ -14,8 +14,13 @@ const IMMUTABLE = [{ key: "Cache-Control", value: "public, max-age=31536000, imm
 // build can reach it: an address given by hand, or the file the sync step copied into public/data/basemap.
 const BASEMAP = process.env.NEXT_PUBLIC_BASEMAP_URL || (fs.existsSync(path.join(__dirname, "public/data/basemap/ca.pmtiles")) ? "/data/basemap/ca.pmtiles" : "");
 
+// The extract's build date (the day of the Protomaps build it was cut from), shown in the Layers panel: set by hand
+// with the address, or read from the note the extract script leaves beside the file.
+const buildNote = path.join(__dirname, "public/data/basemap/build.json");
+const BASEMAP_DATE = process.env.NEXT_PUBLIC_BASEMAP_DATE || (BASEMAP && fs.existsSync(buildNote) ? JSON.parse(fs.readFileSync(buildNote, "utf8")).build : "");
+
 const nextConfig: NextConfig = {
-  env: { NEXT_PUBLIC_DATA_V: DATA_V, NEXT_PUBLIC_BASEMAP_URL: BASEMAP },
+  env: { NEXT_PUBLIC_DATA_V: DATA_V, NEXT_PUBLIC_BASEMAP_URL: BASEMAP, NEXT_PUBLIC_BASEMAP_DATE: BASEMAP_DATE },
   async headers() {
     return ["/data/:path*", "/maplibre/:path*", "/fonts/:path*"].map((source) => ({ source, has: [{ type: "query" as const, key: "v" }], headers: IMMUTABLE }));
   },

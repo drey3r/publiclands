@@ -6,6 +6,8 @@ import type { ExpressionSpecification } from "maplibre-gl";
 
 export type Basemap = "default" | "own";
 export const BASEMAP_OWN_URL = process.env.NEXT_PUBLIC_BASEMAP_URL || "";
+/** The day of the Protomaps build the extract was cut from (yyyy-mm-dd), when known. */
+export const BASEMAP_OWN_DATE = process.env.NEXT_PUBLIC_BASEMAP_DATE || "";
 export function basemap(): Basemap {
   if (typeof window === "undefined" || !BASEMAP_OWN_URL) return "default";
   return new URLSearchParams(window.location.search).get("basemap") === "own" ? "own" : "default";

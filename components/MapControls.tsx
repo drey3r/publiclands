@@ -12,6 +12,7 @@ import { DataLabel } from "./ui";
 import { EraFilter, MoreFilters, QuickFilters, StatusFilter, WhatFilter, type FilterProps } from "./FilterPanel";
 import type { Dataset, KindKey } from "@/lib/types";
 import type { ExploreKind } from "@/lib/filters";
+import { BASEMAP_OWN_DATE, basemap } from "@/lib/basemap";
 
 /** Key rows with an icon: the four infrastructure kinds, then roads and bridges and shoreline protection. */
 export const KIND_ROWS: { key: KindKey; label: string }[] = [
@@ -548,6 +549,11 @@ export function MapControls(p: Props) {
             <ul className="mt-1 space-y-0.5 leading-snug">{p.editions.map((e) => <li key={e}>{e}</li>)}</ul>
           </details>
         )}
+        <p id="basemap-build" className="mt-2 text-[12px] leading-snug text-ink-faint">
+          {basemap() === "own"
+            ? `Background map: our own tiles, cut from the Protomaps build of ${BASEMAP_OWN_DATE || "an unrecorded date"} (OpenStreetMap data, re-cut monthly).`
+            : "Background map: OpenFreeMap, a live service (OpenStreetMap data)."}
+        </p>
         <p id="sources-ambience" className="mt-2 text-[12px] leading-snug text-ink-faint">
           Clouds blend live cloud cover (Open-Meteo) with an illustrative marine layer along the coast, fuller in the morning and lighter in the afternoon, and a few light patches and high wisps over land; the marine layer, the patches and the wisps are not data. Sea drift follows live currents and swell (Open-Meteo Marine). Close in, the swell lines along the coast, the ripple in the bays and the glints on lakes and rivers are illustrative; only the swell's direction and period are live.
         </p>
