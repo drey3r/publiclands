@@ -4,7 +4,48 @@ The map is a set of layers in a registry. A layer is a folder under `layers/`. N
 the Layers panel (desktop and phone), the legend, the address (`?layers=`), taps and the search index all read the
 folders. Adding a dataset means adding a folder and one entry in the data catalog.
 
-## Ten minutes, from a GeoJSON file
+## Ten minutes: `npm run layer:new`
+
+Given a GeoJSON file or the address of a public feature service, one command does the whole job:
+
+```
+npm run layer:new -- --id my-layer --title "My layer" \
+  --from https://services.arcgis.com/…/FeatureServer/0 \
+  --kind jurisdiction \
+  --publisher "The agency that publishes it" --licence "Its terms, in its words" \
+  --agency-name "{NAME}" --agency-role "What it regulates or permits, in one line" --agency-url https://agency.example/
+```
+
+`--from` may be a file (`./boundaries.geojson`). `--kind` is `jurisdiction` (an agency's area of authority),
+`designation` (a protected or special area) or `plain`; the first two are **context layers**: they answer "what
+applies here" for a tap, a lease and a land unit whether or not they are switched on. It then:
+
+1. saves a raw copy, as served: `data/raw/<id>/<edition>.geojson.gz` (kept in the repo);
+2. builds tiles within the budgets: `layers/<id>/data/<id>.pmtiles`;
+3. for a context layer, writes the simplified shapes the answers read (`context.geojson`) and the smoothed lines
+   names follow (`label-lines.geojson`);
+4. writes `layers/<id>/manifest.json` (off by default, lazy, with a line style no other boundary uses);
+5. saves the recipe as `layers/<id>/source.json`, so `npm run layer:new -- --spec layers/<id>/source.json --refresh`
+   rebuilds it from the source;
+6. writes the catalog entry: publisher, licence, edition, last checked, hash, rebuild command;
+7. adds a view to `tests/layer-views.json`: `npm run check:layers` switches the layer on there, requires that it
+   draws, and saves a picture to `shots/layers/<id>.png`.
+
+Then, for a context layer: `npm run context:units` (land units are joined on a developer machine; leases are
+joined in every build). `git status` should show `layers/<id>/`, `data/raw/<id>/`, `data/catalog.json`,
+`tests/layer-views.json` and, for a context layer, `data/context/units.json`.
+
+More that a recipe (`source.json`) can say: `label` (the name drawn, a `{property}` template), `agency.urlBy` and
+`agency.nameBy` (a website or name per feature, by a property's value), `contextFrom` (a second service whose shapes
+answer better than the ones drawn), `style` (`color`, `dash`, `tint`, `width`), `zoom`, `tolerance`, `expect` (the
+feature count; the build stops if it differs), `view` (the screenshot view). A manifest edited by hand is kept on a
+rebuild unless `--restyle` is passed.
+
+The rules a layer must keep (drawing language, labels, budgets, laziness) are in `docs/layer-standards.md`;
+`npm run check:standards` checks them. `npm run data:check` reports which sources have changed upstream, and changes
+nothing.
+
+## By hand, from a GeoJSON file
 
 1. **Make the folder.** Copy `examples/layer/example-points/` to `layers/<id>/`. The folder name is the layer's id
    (lower case, hyphens).
@@ -50,7 +91,9 @@ folders. Adding a dataset means adding a folder and one entry in the data catalo
    | `describe` | The "what is here" line and hover tip: `{property}` templates for `title`, `subtitle` and an optional `page` link. |
    | `precision` | One sentence on how exact the geometry is; shown with "what is here". |
    | `searchable` | `{ "text": ["name"] }`: properties whose values the search box finds (GeoJSON sources; built by `scripts/build-search.mjs`). |
-   | `catalog` | Keys in `data/catalog.json`. The build fails if one is missing. |
+   | `catalog` | Keys in `data/catalog.json`. The build fails if one is missing. The panel shows each one's publisher, licence, edition and a link to the data. |
+   | `panel` | The fold of the Layers panel: `lands`, `leases`, `agencies`, `designations`, `species`, `water`, `reference`. |
+   | `kind`, `agency`, `context`, `zoom`, `budget`, `hatch` | For jurisdictions, designations and species: see `docs/layer-standards.md`. `layer:new` writes them. |
 
 4. **Add the dataset to `data/catalog.json`**: `key`, `title`, `publisher`, `url`, `licence`, `edition` (the
    publisher's release or last-edit date), `lastChecked`, `file`, `rebuild` (the command that makes the file). Then

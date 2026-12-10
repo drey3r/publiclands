@@ -8,9 +8,9 @@
     "catalog": "node scripts/catalog.mjs",
     "tiles": "node scripts/tiles/build-vector.mjs",
     "tiles:units": "node scripts/tiles/land-units.mjs",
-    "predev": "node scripts/build-registry.mjs && node scripts/sync-data.mjs && node scripts/build-search.mjs",
+    "predev": "node scripts/build-registry.mjs && node scripts/sync-data.mjs && node scripts/build-context.mjs && node scripts/build-search.mjs",
     "dev": "next dev -p 3100",
-    "prebuild": "node scripts/build-registry.mjs && node scripts/catalog.mjs && node scripts/sync-data.mjs && node scripts/build-search.mjs",
+    "prebuild": "node scripts/build-registry.mjs && node scripts/catalog.mjs && node scripts/sync-data.mjs && node scripts/build-context.mjs && node scripts/build-search.mjs",
     "build": "next build",
     "start": "next start -p 3100",
     "typecheck": "node scripts/build-registry.mjs && tsc --noEmit",
@@ -23,7 +23,12 @@
     "check:layers": "ONLY=registry node tests/ui.check.mjs",
     "check:perf": "node tests/perf.check.mjs",
     "check:shots": "node tests/shots.check.mjs",
-    "images:webp": "node scripts/make-webp.mjs"
+    "images:webp": "node scripts/make-webp.mjs",
+    "layer:new": "node scripts/layer-new.mjs",
+    "data:check": "node scripts/data-check.mjs",
+    "check:standards": "node scripts/check-standards.mjs",
+    "context": "node scripts/build-context.mjs",
+    "context:units": "node scripts/context-units.mjs"
   },
   "dependencies": {
     "earcut": "^3.2.4",

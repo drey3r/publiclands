@@ -1,0 +1,10 @@
+export type Rel = "in" | "edge";
+export type Hit = { i: number; rel: Rel; props: Record<string, unknown> };
+export type ContextIndex = { at(x: number, y: number, edgeM?: number): Hit[]; count: number };
+export function makeIndex(features: { geometry: unknown; properties?: Record<string, unknown> | null }[], cell?: number): ContextIndex;
+export function relateMany(index: ContextIndex, pts: [number, number][], edgeM: number): Hit[];
+export function simplifyRing(ring: number[][], tolM: number, closed?: boolean): number[][];
+export function simplifyGeometry(g: unknown, tolM: number, decimals?: number): { type: "Polygon" | "MultiPolygon"; coordinates: unknown };
+export function polygonsOf(g: unknown): number[][][][];
+export const metresToDeg: (m: number) => number;
+export function sameName(hits: Hit[]): Hit[];
