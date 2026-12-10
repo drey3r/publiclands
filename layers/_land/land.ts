@@ -61,6 +61,15 @@ let dirty = true;
 let lastShown = "";
 const anyOn = (ctx: Ctx) => members().some((l) => ctx.on(l.id));
 
+/** The selected unit: its whole outline in dark gold, obvious at any zoom (above land, under the lease marks). */
+function addSel(ctx: Ctx) {
+  const sl = sourceLayer ? { "source-layer": sourceLayer } : {};
+  const src = LAND_SOURCE;
+  ctx.addLayer({ id: "access-sel-fill", type: "fill", source: src, ...sl, filter: SEL_NONE, paint: { "fill-color": SEL_GOLD, "fill-opacity": 0.16 } }, "under-marks");
+  ctx.addLayer({ id: "access-sel-halo", type: "line", source: src, ...sl, filter: SEL_NONE, layout: { "line-join": "round" }, paint: { "line-color": "#faf7f0", "line-width": ["interpolate", ["linear"], ["zoom"], 5, 4, 12, 7], "line-opacity": 0.85 } }, "under-marks");
+  ctx.addLayer({ id: "access-sel-line", type: "line", source: src, ...sl, filter: SEL_NONE, layout: { "line-join": "round" }, paint: { "line-color": SEL_GOLD, "line-width": ["interpolate", ["linear"], ["zoom"], 5, 2.2, 12, 3.6] } }, "under-marks");
+}
+
 const land: LayerModule = {
   async add(ctx) {
     const m = ctx.map;
@@ -78,10 +87,6 @@ const land: LayerModule = {
     // On by default: light statewide so leases read first, fuller up close.
     ctx.addLayer({ id: "access-fill", type: "fill", source: src, ...sl, layout: { visibility: "none" }, paint: { "fill-color": LAND_FILL, "fill-opacity": X(["interpolate", ["linear"], ["zoom"], 5, 0.62, 10, 0.55, 13, 0.45]) as unknown as number } }, "land");
     ctx.addLayer({ id: "access-line", type: "line", source: src, ...sl, layout: { visibility: "none" }, paint: { "line-color": "#3f5e3f", "line-width": 0.6, "line-opacity": ["interpolate", ["linear"], ["zoom"], 5, 0, 9, 0.35, 12, 0.6] } }, "land");
-    // The selected unit: its whole outline in dark gold, obvious at any zoom (above land, under the lease marks).
-    ctx.addLayer({ id: "access-sel-fill", type: "fill", source: src, ...sl, filter: SEL_NONE, paint: { "fill-color": SEL_GOLD, "fill-opacity": 0.16 } }, "under-marks");
-    ctx.addLayer({ id: "access-sel-halo", type: "line", source: src, ...sl, filter: SEL_NONE, layout: { "line-join": "round" }, paint: { "line-color": "#faf7f0", "line-width": ["interpolate", ["linear"], ["zoom"], 5, 4, 12, 7], "line-opacity": 0.85 } }, "under-marks");
-    ctx.addLayer({ id: "access-sel-line", type: "line", source: src, ...sl, filter: SEL_NONE, layout: { "line-join": "round" }, paint: { "line-color": SEL_GOLD, "line-width": ["interpolate", ["linear"], ["zoom"], 5, 2.2, 12, 3.6] } }, "under-marks");
     // Park names rank below California's place names (placed after them).
     ctx.addLayer({ id: "access-label", type: "symbol", source: src, ...sl, minzoom: 10, layout: { visibility: "none", "text-field": ["get", "name"], "text-font": ["Noto Sans Italic"], "text-size": 10.5, "text-max-width": 9, "text-padding": 6 }, paint: { "text-color": "#56664f", "text-halo-color": "#f7f3ea", "text-halo-width": 1.2 } }, "labels");
     m.on("mouseenter", "access-fill", () => ctx.pointer(true));
@@ -134,7 +139,9 @@ const land: LayerModule = {
     // The selection: outline (hidden while no unit is selected, so the three layers cost nothing per frame) and popup.
     const sp = st.selected;
     const sel = sp ? X(["==", ["to-string", ["coalesce", ["get", "id"], ["get", "unitId"], ""]], sp.id]) : SEL_NONE;
-    for (const id of SEL_LAYERS) {
+    // The three outline layers are added the first time a unit is selected (three fewer layers in the style until then).
+    if (sp && !m.getLayer(SEL_LAYERS[0])) addSel(ctx);
+    for (const id of SEL_LAYERS) if (m.getLayer(id)) {
       m.setFilter(id, sel);
       m.setLayoutProperty(id, "visibility", sp ? "visible" : "none");
     }

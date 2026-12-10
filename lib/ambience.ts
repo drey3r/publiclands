@@ -421,6 +421,8 @@ class CloudLayer implements CustomLayerInterface {
   on = true;
   /** No drift: readers who prefer reduced motion, and phones. */
   still = false;
+  /** The low drawing tier (phones, four cores or fewer): the clouds hold their place while the map is moving. */
+  holdMoving = false;
   /** One light layer instead of three (phones). Set before the layer is added. */
   lite = false;
   private map: MLMap | null = null;
@@ -588,7 +590,7 @@ class CloudLayer implements CustomLayerInterface {
     const t = performance.now() / 1000;
     const dt = this.last ? Math.min(0.25, t - this.last) : 0;
     this.last = t;
-    if (!this.still && dt > 0) {
+    if (!this.still && dt > 0 && !(this.holdMoving && m.isMoving())) {
       const perPx = k / (512 * 2 ** z); // noise units per screen pixel
       [L.low.drift, L.mid.drift, L.high.drift].forEach((pxPerS, i) => (this.slid[i] = (this.slid[i] + pxPerS * perPx * dt) % 64));
       // The sheets change shape as slowly as they drift: about 2 screen pixels a second of difference, at any zoom.
@@ -683,13 +685,15 @@ export function addAmbience(
     // getLayersOrder, not getStyle: a custom layer (the sea floor) is not part of the serialized style.
     const ids = m.getLayersOrder();
     m.addLayer(ocean, ids[ids.indexOf(m.getLayer("ocean-depth") ? "ocean-depth" : "water-ocean") + 1]);
-    // Credits ride on empty sources, shown by a layer that is visible only while they apply.
-    for (const [id, attribution] of [["ocean-flow", OCEAN_CREDIT], ["ocean-sketch", OCEAN_SKETCH_CREDIT]] as const) {
-      m.addSource(id, { type: "geojson", data: { type: "FeatureCollection", features: [] }, attribution });
-      m.addLayer({ id: `${id}-credit`, type: "line", source: id, layout: { visibility: "none" } }, OCEAN_LAYER);
-    }
   }
+  // Credits ride on empty sources, shown by a layer that is visible only while they apply. Each is added the first
+  // time it applies (the sketch's credit never, on a visit where the live grid loads).
+  const CREDITS = { "ocean-flow": OCEAN_CREDIT, "ocean-sketch": OCEAN_SKETCH_CREDIT } as const;
   const oceanCredit = (which: "ocean-flow" | "ocean-sketch" | null) => {
+    if (which && !m.getLayer(`${which}-credit`) && m.getLayer(OCEAN_LAYER)) {
+      m.addSource(which, { type: "geojson", data: { type: "FeatureCollection", features: [] }, attribution: CREDITS[which] });
+      m.addLayer({ id: `${which}-credit`, type: "line", source: which }, OCEAN_LAYER);
+    }
     for (const id of ["ocean-flow", "ocean-sketch"]) if (m.getLayer(`${id}-credit`)) m.setLayoutProperty(`${id}-credit`, "visibility", id === which ? "visible" : "none");
   };
   let flowKind: "live" | "sketch" | "none" = "none";
@@ -826,6 +830,7 @@ export function addAmbience(
         layer.on = cloudsOn;
         layer.still = reduce();
         layer.lite = small.matches;
+        layer.holdMoving = opts.quality === "low";
         m.addLayer(layer, m.getLayer(CLOUDS_BELOW) ? CLOUDS_BELOW : undefined);
         // A custom layer has no source to carry a credit: an empty source with Open-Meteo's attribution,
         // used by a layer that is visible only while the clouds are, puts it in the attribution control.
