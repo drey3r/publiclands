@@ -1,0 +1,136 @@
+{
+  "id": "agency-counties",
+  "title": "Counties",
+  "group": "stack",
+  "panel": "agencies",
+  "kind": "jurisdiction",
+  "order": 200,
+  "urlName": "countygov",
+  "defaultOn": false,
+  "builds": [
+    "public",
+    "private"
+  ],
+  "lazy": true,
+  "zoom": [
+    4,
+    22
+  ],
+  "note": "Land use, zoning and building permits outside city limits; environmental health; on the coast, coastal permits where its local coastal program is certified.",
+  "swatch": {
+    "kind": "line",
+    "color": "#5a4a3a",
+    "dashed": true
+  },
+  "agency": {
+    "name": "{CDTFA_COUNTY}",
+    "role": "Land use, zoning and building permits outside city limits; environmental health; on the coast, coastal permits where its local coastal program is certified.",
+    "url": "https://www.counties.org/",
+    "boundary": "CDTFA county boundaries, as published by the California Department of Technology"
+  },
+  "context": {
+    "group": "agencies",
+    "file": "context.geojson",
+    "edge": 400
+  },
+  "sources": {
+    "agency-counties": {
+      "type": "vector",
+      "url": "pmtiles://{TILES}/reg/agency-counties/agency-counties.pmtiles",
+      "attribution": "California Department of Tax and Fee Administration and California Department of Technology"
+    },
+    "agency-counties-names": {
+      "type": "geojson",
+      "data": "{LAYER}/label-lines.geojson"
+    }
+  },
+  "styleLayers": [
+    {
+      "id": "agency-counties-line",
+      "type": "line",
+      "source": "agency-counties",
+      "source-layer": "agency-counties",
+      "minzoom": 4,
+      "slot": "lines",
+      "layout": {
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#5a4a3a",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          5,
+          2.6,
+          9,
+          3.4,
+          13,
+          4.2
+        ],
+        "line-opacity": 0.5,
+        "line-dasharray": [
+          3,
+          1.5
+        ]
+      }
+    },
+    {
+      "id": "agency-counties-name",
+      "type": "symbol",
+      "source": "agency-counties-names",
+      "minzoom": 6,
+      "slot": "labels",
+      "layout": {
+        "symbol-placement": "line",
+        "symbol-spacing": 400,
+        "text-field": [
+          "get",
+          "n"
+        ],
+        "text-font": [
+          "Noto Sans Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          6,
+          10,
+          12,
+          12
+        ],
+        "text-letter-spacing": 0.06,
+        "text-offset": [
+          0,
+          0.9
+        ],
+        "text-max-angle": 45,
+        "text-padding": 4
+      },
+      "paint": {
+        "text-color": "#5a4a3a",
+        "text-halo-color": "#f7f3ea",
+        "text-halo-width": 1.5,
+        "text-opacity": 0.95
+      }
+    }
+  ],
+  "precision": "County boundaries from the State’s tax agency (CDTFA). The lines are drawn without each county’s offshore waters; the answers for a place include them. Inside a city, the city usually issues land-use permits, not the county. Not a legal boundary.",
+  "budget": {
+    "tileBytes": 200000,
+    "bytes": 2500000,
+    "drawMs": 2
+  },
+  "catalog": [
+    "agency-counties"
+  ]
+}

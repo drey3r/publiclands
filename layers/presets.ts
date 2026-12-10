@@ -3,9 +3,11 @@
 import { OG_FRAME } from "@/lib/oilgas";
 import { STACK, type OnState } from "./registry";
 
-export type PresetDef = { key: string; label: string; on: string[] | "default" | "all"; openOnly?: boolean; frame?: [number, number, number, number] };
+export type PresetDef = { key: string; label: string; on: string[] | "default" | "all" | "permitting"; openOnly?: boolean; frame?: [number, number, number, number] };
 export const PRESETS: PresetDef[] = [
   { key: "default", label: "Lands and leases", on: "default" },
+  // Today's default plus every agency and designation: who has a say, drawn.
+  { key: "permitting", label: "Permitting", on: "permitting" },
   { key: "leases", label: "Leases only", on: ["leases"] },
   { key: "public", label: "Public lands only", on: ["state", "federal", "local"] },
   { key: "parks", label: "Parks only", on: ["state", "federal", "local"], openOnly: true },
@@ -14,5 +16,7 @@ export const PRESETS: PresetDef[] = [
   { key: "oilgas", label: "Oil & gas", on: ["leases", "oilgas", "waters"], frame: OG_FRAME },
   { key: "everything", label: "Everything", on: "all" },
 ];
+/** A saved view by its name in the address (?preset=permitting). */
+export const presetByKey = (k: string | null) => PRESETS.find((p) => p.key === k) ?? null;
 /** The stack a preset shows. */
-export const presetOn = (p: PresetDef): OnState => Object.fromEntries(STACK.map((l) => [l.id, p.on === "all" ? true : p.on === "default" ? l.defaultOn : p.on.includes(l.id)]));
+export const presetOn = (p: PresetDef): OnState => Object.fromEntries(STACK.map((l) => [l.id, p.on === "all" ? true : p.on === "default" ? l.defaultOn : p.on === "permitting" ? l.defaultOn || l.kind === "jurisdiction" || l.kind === "designation" : p.on.includes(l.id)]));

@@ -1,7 +1,7 @@
 // What the app reads about layers: the list, the panel groups, and the address (?layers=, ?ref= and a layer's own
 // parameter). The list itself is generated from the folders (registry.gen.ts).
 import { MANIFESTS } from "./registry.gen";
-import type { Group, Manifest } from "./types";
+import { PANELS, type ContextGroup, type Group, type Manifest, type Panel } from "./types";
 
 export { BUILD, PROVENANCE } from "./registry.gen";
 export const LAYERS: Manifest[] = [...MANIFESTS].sort((a, b) => a.order - b.order);
@@ -12,6 +12,13 @@ export const STACK = inGroup("stack");
 /** Layers with a control that is not a stack row. */
 export const SIDE = LAYERS.filter((l) => l.group !== "stack" && !l.fixed);
 export const urlName = (l: Manifest) => l.urlName ?? l.id;
+/** The fold of the Layers panel a layer is listed in. */
+export const panelOf = (l: Manifest): Panel => l.panel ?? (l.group === "stack" ? "lands" : "reference");
+/** Every layer with a control, fold by fold (empty folds are left out). */
+export const BY_PANEL: { panel: Panel; layers: Manifest[] }[] = PANELS.map((panel) => ({ panel, layers: LAYERS.filter((l) => !l.fixed && l.group !== "ambient" && l.group !== "base" && panelOf(l) === panel).sort((a, b) => Number(a.group !== "stack") - Number(b.group !== "stack") || a.order - b.order) })).filter((g) => g.layers.length);
+/** Layers that answer "what applies here" whether or not they are on. */
+export const CONTEXT_LAYERS = LAYERS.filter((l) => l.context);
+export const contextGroupOf = (l: Manifest): ContextGroup => l.context?.group ?? "agencies";
 
 export type OnState = Record<string, boolean>;
 /** The default view. `reduceMotion`: layers that move (clouds) start off for readers who prefer reduced motion. */

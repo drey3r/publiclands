@@ -2,6 +2,7 @@
   "id": "federal",
   "title": "Federal lands",
   "group": "stack",
+  "panel": "lands",
   "order": 40,
   "urlAliases": [
     "spaces"
@@ -35,5 +36,9 @@
   "catalog": [
     "cpad"
   ],
-  "z": 10
+  "z": 10,
+  "list": {
+    "tab": "lands",
+    "label": "Public lands"
+  }
 }

@@ -314,6 +314,133 @@
    "layers": [
     "ocean"
    ]
+  },
+  {
+   "key": "agency-counties",
+   "title": "Counties",
+   "publisher": "California Department of Tax and Fee Administration and California Department of Technology",
+   "url": "https://services3.arcgis.com/uknczv4rpevve42E/arcgis/rest/services/California_County_Boundaries_and_Identifiers_Blue_Version_view/FeatureServer/1",
+   "licence": "Public domain (publisher’s statement). Boundary accuracy is not guaranteed; not a survey.",
+   "edition": "2026-12-01",
+   "lastChecked": "2026-12-10",
+   "file": "data/raw/agency-counties/2026-12-01.geojson.gz",
+   "sha256": "45e1414a34abe81e745a6b1d1fac697f6602f19216ff64336f144837e362db4f",
+   "bytes": 4486449,
+   "rebuild": "npm run layer:new -- --spec layers/agency-counties/source.json --refresh",
+   "layers": [
+    "agency-counties"
+   ],
+   "features": 58,
+   "upstream": {
+    "service": "California County Boundaries and Identifiers",
+    "count": 58,
+    "lastEdit": "2026-12-01"
+   },
+   "contextSource": {
+    "url": "https://services3.arcgis.com/uknczv4rpevve42E/arcgis/rest/services/California_County_Boundaries_and_Identifiers_with_Coastal_Buffers/FeatureServer/1",
+    "file": "data/raw/agency-counties/2026-12-01.context.geojson.gz",
+    "sha256": "147c98b63f6f392769e6ed621892c02c86c62cc1a95b720ba395fb67c9ab7122",
+    "features": 81,
+    "upstream": {
+     "service": "California County Boundaries and Identifiers",
+     "count": 81,
+     "lastEdit": "2026-12-01"
+    }
+   },
+   "built": {
+    "tiles": "layers/agency-counties/data/agency-counties.pmtiles",
+    "tilesSha256": "6909da05ed37c0b3d5002e1c6c0324d2728630d2433f81c1c8e54c2bbd308069",
+    "tilesBytes": 734110,
+    "context": "layers/agency-counties/data/context.geojson",
+    "contextBytes": 508236
+   }
+  },
+  {
+   "key": "agency-waterboards",
+   "title": "Regional Water Boards",
+   "publisher": "California State Water Resources Control Board",
+   "url": "https://gispublic.waterboards.ca.gov/portalserver/rest/services/Hosted/Regional_Board_Boundary_Features/FeatureServer/1",
+   "licence": "No licence stated; published for general mapping purposes only. Not a legal survey document (publisher’s statement).",
+   "edition": null,
+   "lastChecked": "2026-12-10",
+   "file": "data/raw/agency-waterboards/2026-12-10.geojson.gz",
+   "sha256": "ab3214f8f5fa664d600e9b826f1822db1f4c2121598e063eb4431698bc7a8993",
+   "bytes": 1442644,
+   "rebuild": "npm run layer:new -- --spec layers/agency-waterboards/source.json --refresh",
+   "layers": [
+    "agency-waterboards"
+   ],
+   "features": 9,
+   "upstream": {
+    "service": "Regional_Board_Boundaries",
+    "count": 9,
+    "lastEdit": null
+   },
+   "built": {
+    "tiles": "layers/agency-waterboards/data/agency-waterboards.pmtiles",
+    "tilesSha256": "b0bb57bc0234586b583bbda7372a5386c21e9fae14034c90f2e61b0e754d00f0",
+    "tilesBytes": 600501,
+    "context": "layers/agency-waterboards/data/context.geojson",
+    "contextBytes": 403092
+   }
+  },
+  {
+   "key": "agency-coastal",
+   "title": "Coastal zone",
+   "publisher": "California Coastal Commission, GIS/Mapping Unit",
+   "url": "https://services9.arcgis.com/wwVnNW92ZHUIr0V0/arcgis/rest/services/Coastal_Zone_Boundary_Offshore_Polygon/FeatureServer/0",
+   "licence": "No licence stated. The digital boundary has not been adopted by the Commission and does not supersede the official maps; not survey accuracy (publisher’s statement).",
+   "edition": "2025-01-23",
+   "lastChecked": "2026-12-10",
+   "file": "data/raw/agency-coastal/2025-01-23.geojson.gz",
+   "sha256": "32c16b0bb61613f48f1364ade3206303c6bd90e0991e6333c300a7ce06c9cc8c",
+   "bytes": 1352723,
+   "rebuild": "npm run layer:new -- --spec layers/agency-coastal/source.json --refresh",
+   "layers": [
+    "agency-coastal"
+   ],
+   "features": 1,
+   "upstream": {
+    "service": "Coastal Zone Boundary Offshore Polygon",
+    "count": 1,
+    "lastEdit": "2025-01-23"
+   },
+   "built": {
+    "tiles": "layers/agency-coastal/data/agency-coastal.pmtiles",
+    "tilesSha256": "b1b2d87ca9fcc6c57ac38c7bdf2b987d31491810a82d79b45f4e9943ae4cd36c",
+    "tilesBytes": 291114,
+    "context": "layers/agency-coastal/data/context.geojson",
+    "contextBytes": 233438
+   }
+  },
+  {
+   "key": "agency-trpa",
+   "title": "Tahoe Regional Planning Agency",
+   "publisher": "Tahoe Regional Planning Agency",
+   "url": "https://maps.trpa.org/server/rest/services/Boundaries/MapServer/4",
+   "licence": "CC BY-NC (publisher’s statement): credit TRPA; non-commercial use.",
+   "edition": null,
+   "lastChecked": "2026-12-10",
+   "file": "data/raw/agency-trpa/2026-12-10.geojson.gz",
+   "sha256": "316ea24583992bbaa273ea449cfd50d9fb27f1d006c495220e7e486695a65fba",
+   "bytes": 23401,
+   "rebuild": "npm run layer:new -- --spec layers/agency-trpa/source.json --refresh",
+   "layers": [
+    "agency-trpa"
+   ],
+   "features": 1,
+   "upstream": {
+    "service": "TRPA Boundary",
+    "count": 1,
+    "lastEdit": null
+   },
+   "built": {
+    "tiles": "layers/agency-trpa/data/agency-trpa.pmtiles",
+    "tilesSha256": "3381242ee4282785a347950aab985a06569def59873f45f60d706d22f9c42f50",
+    "tilesBytes": 20805,
+    "context": "layers/agency-trpa/data/context.geojson",
+    "contextBytes": 17313
+   }
   }
  ]
 }

@@ -2,6 +2,7 @@
   "id": "leases",
   "title": "Lease sites",
   "group": "stack",
+  "panel": "leases",
   "order": 30,
   "defaultOn": true,
   "builds": [
@@ -31,5 +32,9 @@
     "cslc-leases",
     "cslc-lessees"
   ],
-  "preload": true
+  "preload": true,
+  "list": {
+    "tab": "leases",
+    "label": "Leases"
+  }
 }

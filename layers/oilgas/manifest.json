@@ -2,6 +2,7 @@
   "id": "oilgas",
   "title": "State oil & gas",
   "group": "stack",
+  "panel": "leases",
   "order": 60,
   "defaultOn": false,
   "builds": [
@@ -20,5 +21,9 @@
     "og-status-pages",
     "og-terminals",
     "og-wells"
-  ]
+  ],
+  "list": {
+    "tab": "oilgas",
+    "label": "Oil & gas"
+  }
 }

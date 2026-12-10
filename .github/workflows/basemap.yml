@@ -1,0 +1,31 @@
+# Once a month: re-cut the California basemap extract from the newest Protomaps daily build (OpenStreetMap data), so
+# the map's own background map does not go stale. The file is kept as a build artifact for 60 days; if the repository
+# has a TILES_UPLOAD secret (a command that takes the file's path), it is also sent to the tile host. Nothing on the
+# live site changes until NEXT_PUBLIC_BASEMAP_URL points at a hosted copy.
+name: basemap
+on:
+  schedule:
+    - cron: "0 14 1 * *" # 06:00 Pacific on the 1st of each month
+  workflow_dispatch:
+jobs:
+  recut:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: The pmtiles tool (official release)
+        run: |
+          mkdir -p tools
+          curl -sL https://github.com/protomaps/go-pmtiles/releases/download/v1.31.2/go-pmtiles_1.31.2_Linux_x86_64.tar.gz | tar -xz -C tools pmtiles
+          tools/pmtiles version
+      - name: Re-cut
+        env:
+          TILES_UPLOAD: ${{ secrets.TILES_UPLOAD }}
+        run: scripts/tiles/basemap-recut.sh 12
+      - uses: actions/upload-artifact@v4
+        with:
+          name: basemap-ca
+          path: |
+            data/tiles/basemap-ca.*.pmtiles
+            data/tiles/basemap-ca.json
+          retention-days: 60

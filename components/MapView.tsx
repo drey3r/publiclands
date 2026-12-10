@@ -130,6 +130,11 @@ export default function MapView(props: Props) {
     m.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-left");
     m.addControl(new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: false }, trackUserLocation: false }), "top-left");
     m.addControl(new maplibregl.ScaleControl({ unit: "imperial", maxWidth: 90 }), "bottom-left");
+    // North-up and flat: a class the phone layout uses to put the compass away (globals.css).
+    const northUp = () => el.current?.classList.toggle("north-up", Math.abs(m.getBearing()) < 0.5 && m.getPitch() < 0.5);
+    m.on("rotate", northUp);
+    m.on("pitch", northUp);
+    northUp();
     m.getCanvas().setAttribute("aria-label", "Map of California public lands and State Lands Commission lease sites");
 
     m.on("load", () => {

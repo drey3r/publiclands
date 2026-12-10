@@ -1,0 +1,41 @@
+{
+  "id": "agency-trpa",
+  "title": "Tahoe Regional Planning Agency",
+  "kind": "jurisdiction",
+  "urlName": "trpa",
+  "order": 230,
+  "from": "https://maps.trpa.org/server/rest/services/Boundaries/MapServer/4",
+  "publisher": "Tahoe Regional Planning Agency",
+  "licence": "CC BY-NC (publisher’s statement): credit TRPA; non-commercial use.",
+  "expect": 1,
+  "label": "Tahoe Region (TRPA)",
+  "agency": {
+    "name": "Tahoe Regional Planning Agency",
+    "role": "Bi-state regional plan for the Tahoe Basin: permits for development, shorezone structures such as piers and buoys, land coverage and tree removal.",
+    "url": "https://www.trpa.gov/",
+    "boundary": "TRPA, the agency’s official boundary"
+  },
+  "precision": "The Tahoe Region covers the California and Nevada sides of the basin; this map covers the California side. Not a legal boundary.",
+  "style": {
+    "color": "#7b4fa3",
+    "dash": [
+      3,
+      2
+    ],
+    "tint": 0.05
+  },
+  "zoom": [
+    5,
+    12
+  ],
+  "tolerance": 20,
+  "view": {
+    "center": [
+      -120.08,
+      39.02
+    ],
+    "zoom": 9.4
+  },
+  "edge": 100,
+  "rawFile": "data/raw/agency-trpa/2026-12-10.geojson.gz"
+}

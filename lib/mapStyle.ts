@@ -129,14 +129,17 @@ const OMT: Schema = {
 };
 const PM: Schema = {
   road: { layer: "roads", major: oneOf(DETAIL, ["motorway", "motorway_link", "trunk", "trunk_link", "primary", "primary_link"]), minor: oneOf(DETAIL, ["secondary", "secondary_link", "tertiary", "tertiary_link", "residential", "unclassified", "service", "track"]), bridge: ["==", ["get", "is_bridge"], true] },
-  waterway: { layer: "water", all: LINE, river: ["all", LINE, ["==", DETAIL, "river"]] },
+  // Seen against the extract: a river line's kind is "river" itself (kind_detail is for water polygons).
+  waterway: { layer: "water", all: LINE, river: ["all", LINE, ["==", KIND, "river"]] },
   water: { layer: "water", ocean: ["all", POLY, ["==", KIND, "ocean"]], inland: ["all", POLY, ["!=", KIND, "ocean"]] },
   boundary: { layer: "boundaries", states: oneOf(KIND, ["country", "region"]) },
   urban: { layer: "landuse", filter: oneOf(KIND, ["residential", "commercial", "industrial"]) },
   park: { layer: "landuse", filter: oneOf(KIND, ["national_park", "nature_reserve", "protected_area"]) },
   waterName: { layer: "water", filter: POINT },
   peak: { layer: "pois", filter: ["all", ["==", KIND, "peak"], ["has", "name"]] },
-  place: { layer: "places", minor: ["any", oneOf(DETAIL, ["village", "hamlet", "neighbourhood", "quarter"]), ["==", KIND, "neighbourhood"]], town: ["==", DETAIL, "town"], city: ["==", DETAIL, "city"], cityRank: ["-", 20, ["coalesce", ["get", "population_rank"], 0]] },
+  // Tuned against the default, side by side: the extract carries every neighbourhood and town at every zoom, where the
+  // default's tiles thin them by rank. Neighbourhoods wait for zoom 13; towns show by population rank as the map closes in.
+  place: { layer: "places", minor: ["any", oneOf(DETAIL, ["village", "hamlet"]), ["all", ["any", oneOf(DETAIL, ["neighbourhood", "quarter"]), ["==", KIND, "neighbourhood"]], [">=", ["zoom"], 13]]], town: ["all", ["==", DETAIL, "town"], [">=", ["coalesce", ["get", "population_rank"], 0], ["step", ["zoom"], 7, 9, 5, 10.5, 0]]], city: ["==", DETAIL, "city"], cityRank: ["-", 20, ["coalesce", ["get", "population_rank"], 0]] },
   // Land cover is its own layer up to zoom 7; from there the same classes come from land use polygons.
   landcover: () => [
     { id: "landcover", type: "fill", source: "omt", "source-layer": "landcover", maxzoom: 8, paint: { "fill-color": landFill(KIND, [[["forest"], C.wood], [["grassland", "farmland"], C.grass], [["scrub"], C.scrub], [["barren"], C.sand], [["glacier"], C.ice]]), "fill-opacity": LANDCOVER_OPACITY } },

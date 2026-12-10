@@ -2,6 +2,7 @@
   "id": "waters",
   "title": "State sovereign lands",
   "group": "stack",
+  "panel": "lands",
   "order": 70,
   "z": 5,
   "defaultOn": false,

@@ -1,0 +1,41 @@
+{
+ "about": "One view per layer added with `npm run layer:new`: npm run check:layers switches the layer on there, requires that it draws, and saves a picture to shots/layers/.",
+ "views": [
+  {
+   "id": "agency-counties",
+   "urlName": "countygov",
+   "center": [
+    -119.6,
+    37.2
+   ],
+   "zoom": 6
+  },
+  {
+   "id": "agency-waterboards",
+   "urlName": "waterboards",
+   "center": [
+    -119.6,
+    37.2
+   ],
+   "zoom": 5.6
+  },
+  {
+   "id": "agency-coastal",
+   "urlName": "coastalzone",
+   "center": [
+    -121.95,
+    36.6
+   ],
+   "zoom": 8.6
+  },
+  {
+   "id": "agency-trpa",
+   "urlName": "trpa",
+   "center": [
+    -120.08,
+    39.02
+   ],
+   "zoom": 9.4
+  }
+ ]
+}

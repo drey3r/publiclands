@@ -26,6 +26,7 @@ export type Swatch =
   | { kind: "fill"; color: string; color2?: string; line?: string; opacity?: number }
   | { kind: "dot"; color: string; line?: string }
   | { kind: "line"; color: string; dashed?: boolean }
+  | { kind: "hatch"; color: string }
   | { kind: "text"; color: string; text: string }
   | { kind: "custom"; name: string };
 
@@ -37,14 +38,52 @@ export type Describe = {
   page?: string;
 };
 
-export type Provenance = { key: string; title: string; publisher: string | null; licence: string | null; edition: string | null; lastChecked: string | null; url: string | null };
+export type Provenance = { key: string; title: string; publisher: string | null; licence: string | null; edition: string | null; lastChecked: string | null; url: string | null; file: string | null };
+
+/** The folds of the Layers panel, in order. A layer names its fold with `panel`. */
+export const PANELS = ["lands", "leases", "agencies", "designations", "species", "water", "reference"] as const;
+export type Panel = (typeof PANELS)[number];
+export const PANEL_TITLE: Record<Panel, string> = { lands: "Lands", leases: "Leases", agencies: "Agencies", designations: "Designations", species: "Species", water: "Water", reference: "Reference" };
+/**
+ * What a layer is. "jurisdiction": an agency's area of authority. "designation": a protected or special area.
+ * "species": a listed species' range or occurrence (the slot is here; the layers come with the species build).
+ * "plain" (or left out): anything else. docs/layer-standards.md says how each kind is drawn.
+ */
+export type Kind = "jurisdiction" | "designation" | "species" | "plain";
+/** The groups a context answer is listed under ("what applies here"). */
+export const CONTEXT_GROUPS = ["agencies", "designations", "species"] as const;
+export type ContextGroup = (typeof CONTEXT_GROUPS)[number];
+export const CONTEXT_TITLE: Record<ContextGroup, string> = { agencies: "Agencies", designations: "Designations", species: "Species" };
+/** Shown wherever context is shown. */
+export const CONTEXT_NOTE = "Agencies that may have a role here, from published boundaries. Not a legal determination.";
+/** Who an area of authority belongs to. `name` and `url` may be "{property}" templates filled per feature when the layer is built. */
+export type Agency = { name: string; role: string; url: string; boundary: string };
+/** One line of a context answer. */
+export type ContextItem = { layer: string; layerTitle: string; group: ContextGroup; name: string; role?: string; url?: string | null; rel: "in" | "edge"; boundary?: string };
 
 export type Manifest = {
   id: string;
   title: string;
   group: Group;
+  /** The fold of the Layers panel it is listed in. Defaults by group: stack rows under Lands, the rest under Reference. */
+  panel?: Panel;
+  kind?: Kind;
   /** Position in its panel group (low first). */
   order: number;
+  /** The zooms it draws at, [from, to]. Required for jurisdictions, designations and species. */
+  zoom?: [number, number];
+  /** A jurisdiction's agency: name, a one-line plain description of what it regulates or permits, website, boundary source. */
+  agency?: Agency;
+  /**
+   * Marks a polygon layer as context: it answers "what applies here" for a tap, a lease, a land unit, whether or not
+   * it is switched on. `file` is the simplified shapes in the layer's data/ folder (written by `npm run layer:new`);
+   * `edge` is how near the line, in metres, a place is said to be "at the edge of" rather than in or out.
+   */
+  context?: { group: ContextGroup; file: string; edge: number };
+  /** Limits the registry test holds the layer to: bytes per tile, bytes in all, milliseconds added to a frame. */
+  budget?: { tileBytes: number; bytes: number; drawMs: number };
+  /** A light diagonal hatch, available to this layer's fills as the pattern "hatch:<id>" (designations). */
+  hatch?: { color: string; gap?: number };
   /** Rank inside a drawing band (higher draws on top). Defaults to `order`. */
   z?: number;
   /** Name in the address: ?layers= for the stack, ?ref= for the rest. Defaults to the id. */
@@ -84,6 +123,8 @@ export type Manifest = {
   /** Rows that share one drawing (public land: three rows, one tileset): the family's name and this row's part of it. */
   family?: string;
   member?: string;
+  /** The left-hand list this layer feeds, and that list's tab name. */
+  list?: { tab: string; label: string };
   /** Only offered when the synced data manifest (public/data/layers/manifest.json) lists this file. */
   requires?: string;
   /** Style layers a tap or hover answers from, and the order taps are tried in (high first). */

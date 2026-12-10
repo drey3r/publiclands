@@ -42,7 +42,7 @@ export function MobileSheet({
   const root = useRef<HTMLDivElement>(null);
   const [hostH, setHostH] = useState(0);
   const [safe, setSafe] = useState(0);
-  const drag = useRef<{ y0: number; off0: number; moved: boolean; pts: { y: number; t: number }[]; id: number } | null>(null);
+  const drag = useRef<{ y0: number; off0: number; moved: boolean; pts: { y: number; t: number }[]; id: number; pull?: boolean } | null>(null);
   const [dragOff, setDragOff] = useState<number | null>(null);
 
   // The host (the map area) sets the full height; the safe-area inset is read once from a probe.
@@ -72,6 +72,19 @@ export function MobileSheet({
     if (hostH && !hidden) onVisible?.(fullH - off);
   }, [off, fullH, hostH, onVisible, hidden]);
 
+  // A pull from the top of the list at full height: the browser must not take the touch as a scroll (it would cancel
+  // the pointer), so the first downward touchmove is claimed here. Anything else scrolls as usual.
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const onTouchMove = (e: TouchEvent) => {
+      const d = drag.current;
+      if (d?.pull && e.cancelable && e.touches[0] && e.touches[0].clientY - d.y0 > 0) e.preventDefault();
+    };
+    el.addEventListener("touchmove", onTouchMove, { passive: false });
+    return () => el.removeEventListener("touchmove", onTouchMove);
+  }, []);
+
   const nearest = (o: number): SheetPos => {
     let best: SheetPos = "peek";
     for (const p of ORDER) if (Math.abs(offsetFor(p) - o) < Math.abs(offsetFor(best) - o)) best = p;
@@ -81,15 +94,19 @@ export function MobileSheet({
   const onDown = (e: React.PointerEvent) => {
     if (e.button !== 0) return;
     const inList = (e.target as HTMLElement).closest("[data-sheet-scroll]");
-    // At full the list scrolls: everything but the list (handle, header, tabs) drags.
-    if (inList && pos === "full") return;
-    drag.current = { y0: e.clientY, off0: off, moved: false, pts: [{ y: e.clientY, t: e.timeStamp }], id: e.pointerId };
+    // At full the list scrolls: everything but the list (handle, header, tabs) drags. The list itself drags the sheet
+    // only from its very top, and only downward (a pull): see onMove and the touchmove listener below.
+    const pull = !!inList && pos === "full";
+    if (pull && (inList as HTMLElement).scrollTop > 0) return;
+    drag.current = { y0: e.clientY, off0: off, moved: false, pts: [{ y: e.clientY, t: e.timeStamp }], id: e.pointerId, pull };
   };
   const onMove = (e: React.PointerEvent) => {
     const d = drag.current;
     if (!d || d.id !== e.pointerId) return;
     const dy = e.clientY - d.y0;
     if (!d.moved && Math.abs(dy) < 6) return;
+    // From the top of the list: an upward move is a scroll, not a drag.
+    if (!d.moved && d.pull && dy < 0) { drag.current = null; return; }
     if (!d.moved) {
       d.moved = true;
       (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);

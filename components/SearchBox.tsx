@@ -9,7 +9,7 @@ import { loadSearch, searchIndex, type SearchIndex } from "@/lib/search";
 export type Suggestion =
   | { kind: "lease"; l: MiniLease }
   | { kind: "place"; p: Place }
-  | { kind: "geo"; name: string; detail: string; center: [number, number]; bbox?: [number, number, number, number]; /** From the map's own index (not the place-search service). */ own?: boolean; /** A registry layer to switch on with it. */ layer?: string }
+  | { kind: "geo"; name: string; detail: string; center: [number, number]; bbox?: [number, number, number, number]; /** From the map's own index (not the place-search service). */ own?: boolean; /** A registry layer to switch on with it. */ layer?: string; /** A well or terminal berth of State oil & gas to select there. */ og?: { kind: "well" | "terminal"; id: string } }
   | { kind: "filter"; q: string; n: number; /** An operator's name: its leases. */ operator?: boolean };
 
 type Props = {
@@ -32,7 +32,8 @@ async function geocode(q: string, signal: AbortSignal): Promise<Suggestion[]> {
   if (!r.ok) return [];
   const j = await r.json();
   return (j.features ?? [])
-    .filter((f: { properties: { state?: string } }) => !f.properties.state || f.properties.state === "California")
+    // A result with no name (a bare street number) cannot be shown as a place.
+    .filter((f: { properties: { state?: string; name?: string } }) => !!f.properties.name && (!f.properties.state || f.properties.state === "California"))
     .map((f: { geometry: { coordinates: [number, number] }; properties: { name: string; county?: string; city?: string; osm_value?: string; extent?: [number, number, number, number] } }) => ({
       kind: "geo" as const,
       name: f.properties.name,
@@ -73,7 +74,7 @@ export function SearchBox({ leases, places, applied, onPick, onClear, autoFind }
     const t0 = performance.now();
     const hits = ix ? searchIndex(ix, t) : null;
     took.current = performance.now() - t0;
-    const inView = places.filter((p) => p.name.toLowerCase().includes(t.toLowerCase())).slice(0, 3);
+    const inView = places.filter((p) => (p.name ?? "").toLowerCase().includes(t.toLowerCase())).slice(0, 3);
     const ps = [...inView, ...(hits?.units ?? []).filter((u) => !inView.some((p) => p.id === u.id))].slice(0, 4);
     const out: Suggestion[] = top.map((l) => ({ kind: "lease", l }));
     if (ls.length > 1) out.push({ kind: "filter", q: t, n: ls.length });
@@ -82,7 +83,8 @@ export function SearchBox({ leases, places, applied, onPick, onClear, autoFind }
       ...(hits?.extra ?? []).map((x) => ({ kind: "geo" as const, own: true, name: x.title, detail: [x.subtitle, x.layerTitle].filter(Boolean).join(" · "), center: x.center, bbox: x.bbox, layer: x.layer })),
     ];
     const operators: Suggestion[] = (hits?.operators ?? []).filter((o) => o.name.toLowerCase() !== t.toLowerCase() || o.leases !== ls.length).map((o) => ({ kind: "filter" as const, q: o.name, n: o.leases, operator: true }));
-    return [...own, ...out, ...operators, ...ps.map((p) => ({ kind: "place" as const, p }))];
+    const og: Suggestion[] = (hits?.og ?? []).map((x) => ({ kind: "geo" as const, own: true, name: x.title, detail: x.subtitle, center: x.center, layer: "oilgas", og: { kind: x.kind, id: x.id } }));
+    return [...own, ...out, ...operators, ...ps.map((p) => ({ kind: "place" as const, p })), ...og];
   }, [q, leases, places, ix]);
 
   useEffect(() => {
@@ -109,10 +111,11 @@ export function SearchBox({ leases, places, applied, onPick, onClear, autoFind }
   // A place name lists places first; a PRC number lists leases first.
   const prcLike = looksLikePrc(q);
   // The map's own names, then the place search (without names the map already listed), parks, operators, leases.
+  const isOg = (s: Suggestion) => s.kind === "geo" && !!s.og;
   const ownNames = new Set(local.filter((s) => s.kind === "geo").map((s) => (s.kind === "geo" ? s.name.toLowerCase() : "")));
   const geoNew = geo.filter((s) => s.kind !== "geo" || !ownNames.has(s.name.toLowerCase()));
-  const placeFirst = (xs: Suggestion[]) => [...xs.filter((s) => s.kind === "geo"), ...geoNew, ...xs.filter((s) => s.kind === "place"), ...xs.filter((s) => s.kind === "filter" && s.operator), ...xs.filter((s) => s.kind === "lease" || (s.kind === "filter" && !s.operator))];
-  const items = prcLike ? [...local.filter((s) => s.kind !== "geo"), ...geo] : placeFirst(local);
+  const placeFirst = (xs: Suggestion[]) => [...xs.filter((s) => s.kind === "geo" && !isOg(s)), ...geoNew, ...xs.filter((s) => s.kind === "place"), ...xs.filter((s) => s.kind === "filter" && s.operator), ...xs.filter((s) => s.kind === "lease" || (s.kind === "filter" && !s.operator)), ...xs.filter(isOg)];
+  const items = prcLike ? [...local.filter((s) => s.kind !== "geo" || isOg(s)), ...geo] : placeFirst(local);
   useEffect(() => {
     setActive(0);
     moved.current = false;
@@ -158,7 +161,7 @@ export function SearchBox({ leases, places, applied, onPick, onClear, autoFind }
       const tl = t.toLowerCase();
       const own = await loadSearch().then((x) => (x ? searchIndex(x, t, 1) : null));
       if (own?.places[0]) return pick({ kind: "geo", own: true, ...own.places[0] });
-      const park = places.find((p) => p.name.toLowerCase().includes(tl)) ?? own?.units[0];
+      const park = places.find((p) => (p.name ?? "").toLowerCase().includes(tl)) ?? own?.units[0];
       if (park) return pick({ kind: "place", p: park });
       const ls = leases.filter((l) => matchesQuery(l, t));
       if (ls.length > 1) return pick({ kind: "filter", q: t, n: ls.length });
@@ -234,7 +237,7 @@ export function SearchBox({ leases, places, applied, onPick, onClear, autoFind }
               {s.kind === "filter" && !s.operator && <span className="text-ink-soft">Show all <b className="text-ink">{s.n}</b> lease sites matching “{s.q}”</span>}
               {s.kind === "filter" && s.operator && (<><span className="text-[11px] font-semibold uppercase tracking-wide text-ink-faint">Operator</span> <span className="text-ink">{s.q}</span> <span className="text-ink-faint">{s.n} lease {s.n === 1 ? "site" : "sites"}</span></>)}
               {s.kind === "place" && (<><span className="text-[11px] font-semibold uppercase tracking-wide text-sage-deep">Visit</span> <span className="text-ink">{s.p.name}</span></>)}
-              {s.kind === "geo" && (<><span className="text-[11px] font-semibold uppercase tracking-wide text-water">Go to</span> <span className="text-ink">{s.name}</span> <span className="text-ink-faint">{s.detail}</span></>)}
+              {s.kind === "geo" && (<><span className="text-[11px] font-semibold uppercase tracking-wide text-water">{s.og ? (s.og.kind === "well" ? "Oil & gas well" : "Oil terminal") : "Go to"}</span> <span className="text-ink">{s.name}</span> <span className="text-ink-faint">{s.detail}</span></>)}
             </li>
           ))}
           {geo.length > 0 && <li className="px-3 pb-1 pt-1.5 text-[10px] text-ink-faint">Place search: Photon · © OpenStreetMap contributors</li>}

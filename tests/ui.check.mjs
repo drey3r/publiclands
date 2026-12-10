@@ -7,6 +7,7 @@
 // Uses playwright-core with an installed Chrome or Chromium (no browser download).
 import { chromium } from "playwright-core";
 import fs from "node:fs";
+import { fileURLToPath } from "node:url";
 
 const BASE = process.env.BASE ?? "http://localhost:3100";
 // Against a production build (CI): DEBUG_HOOK=1 opens pages with ?debug so window.__map exists there too, and SLOW=<n>
@@ -112,6 +113,8 @@ await check("click a green area: outline, popup, Public lands tab with that card
   await page.waitForTimeout(800);
   const f = await page.evaluate(() => JSON.stringify(window.__map.getFilter("access-sel-line")));
   assert(!/literal/.test(f), "no outline filter set");
+  const ord = await page.evaluate(() => window.__map.getLayersOrder());
+  assert(ord.indexOf("access-sel-fill") > ord.indexOf("clouds") && ord.indexOf("access-sel-line") > ord.indexOf("county-line") && ord.indexOf("access-sel-line") < ord.indexOf("cluster"), "the selection outline is not above the clouds and lines, under the lease marks");
   assert(await page.locator(".sel-pop").isVisible(), "no popup");
   assert(await page.locator(".sel-pop .pop-fly").isVisible(), "no Fly in in the popup");
   assert((await selectedTab(page, "Lists")).startsWith("Public lands"), "panel did not switch to Public lands");
@@ -283,8 +286,9 @@ await check("clouds: on by default (one request, Open-Meteo credit); above land 
   const below = ["access-fill", "access-line", "outside-base", "outside-veil", "water-ocean", "ocean-depth", "ocean-waves", "surf-line", "hillshade", ...ids.filter((id) => id.startsWith("sov-"))];
   assert(ids.some((id) => id.startsWith("sov-")), "sovereign-lands tint not loaded for the order check");
   for (const id of below) assert(at(id) < c, `${id} is drawn over the clouds`);
-  const above = ["county-line", "ca-outline", "label-range", "label-water", "place-town", "place-city", "cluster", "cluster-count", "lease-flag", "lease-pt", "lease-icon", "hl-ring", "access-sel-fill", "access-sel-line", "access-label"];
+  const above = ["county-line", "ca-outline", "label-range", "label-water", "place-town", "place-city", "cluster", "cluster-count", "lease-flag", "lease-pt", "lease-icon", "hl-ring", "access-label"];
   for (const id of above) assert(at(id) > c, `clouds are drawn over ${id}`);
+  // (The selected unit's outline layers are added on the first selection; "click a green area" checks their place.)
   assert(/illustrative marine layer/.test(await attribution(page)), "the credit does not say the marine layer is illustrative");
   // Descending: all three layers whole at Home; the high layer is passed first, then the mid, then the low,
   // which lingers, thinning, to about zoom 9.5 (before lease detail), while the water keeps moving.
@@ -672,7 +676,7 @@ await check("links: a copied address reproduces the view, the layers and the sel
   await page.mouse.click(pt.x, pt.y);
   await page.waitForTimeout(900);
   const link = page.url();
-  const want = await page.evaluate(() => ({ c: window.__map.getCenter(), z: window.__map.getZoom(), sel: JSON.stringify(window.__map.getFilter("access-sel-line")) }));
+  const want = await page.evaluate(() => ({ c: window.__map.getCenter(), z: window.__map.getZoom(), sel: window.__map.getLayer("access-sel-line") ? JSON.stringify(window.__map.getFilter("access-sel-line")) : "none" }));
   const u = new URL(link);
   assert(u.searchParams.get("view"), "no view= in the link");
   assert(u.searchParams.get("place") || u.searchParams.get("prc"), `no selection in the link: ${link}`);
@@ -683,7 +687,7 @@ await check("links: a copied address reproduces the view, the layers and the sel
   const p2 = page;
   await open(p2, u.pathname + u.search);
   await p2.waitForTimeout(2500);
-  const got = await p2.evaluate(() => ({ c: window.__map.getCenter(), z: window.__map.getZoom(), sel: JSON.stringify(window.__map.getFilter("access-sel-line")), granted: window.__map.getLayoutProperty("granted-fill", "visibility"), fed: window.__map.getFilter("access-fill") }));
+  const got = await p2.evaluate(() => ({ c: window.__map.getCenter(), z: window.__map.getZoom(), sel: window.__map.getLayer("access-sel-line") ? JSON.stringify(window.__map.getFilter("access-sel-line")) : "none", granted: window.__map.getLayoutProperty("granted-fill", "visibility"), fed: window.__map.getFilter("access-fill") }));
   const pops2 = await p2.locator(".sel-pop .pop-title").allTextContents();
   assert(pops2[0] === pops[0], `selection popup differs: ${pops2[0]} vs ${pops[0]}`);
   assert(Math.abs(got.c.lng - want.c.lng) < 0.001 && Math.abs(got.c.lat - want.c.lat) < 0.001 && Math.abs(got.z - want.z) < 0.02, `view differs: ${JSON.stringify(got.c)} z${got.z} vs ${JSON.stringify(want.c)} z${want.z}`);
@@ -714,6 +718,196 @@ await check("lease file: a lease with almost nothing on record still reads as a 
   assert(await page.locator("#facts").evaluate((d) => d.open), "the facts are not open on a thin file");
   assert((await page.locator(".lf-axis").evaluate((e) => e.getBoundingClientRect().height)) < 130, "the timeline is tall for one event");
 });
+
+// ---------------------------------------------------------------- foundation: context, folds, saved views, new layers
+const NOTE = "Agencies that may have a role here, from published boundaries. Not a legal determination.";
+await check("context: a tap lists the agencies for that point with every agency layer off, grouped, with the required wording, answered off the main thread in under 100 ms", async (page) => {
+  await open(page);
+  assert(!(await page.evaluate(() => window.__map.getLayersOrder().some((id) => id.startsWith("agency-")))), "an agency layer is on the map in the default view");
+  await jump(page, [-120.08, 38.95], 10);
+  // Open water in Lake Tahoe (nothing to select): El Dorado County, Lahontan, TRPA.
+  const pt = await toScreen(page, [-120.06, 38.99]);
+  await page.mouse.click(pt.x, pt.y);
+  await page.waitForSelector("#here-card [data-context]", { timeout: 15000 });
+  let text = await page.locator("#here-card").innerText();
+  for (const want of [/AGENCIES/i, /El Dorado County|Placer County/, /Lahontan Regional Water Quality Control Board/, /Tahoe Regional Planning Agency/]) assert(want.test(text), `missing ${want}: ${text}`);
+  assert(text.includes(NOTE), "the required wording is not shown");
+  assert((await page.locator("#here-card a[href^='https://www.trpa.gov']").count()) === 1, "the agency's website is not linked");
+  // Once the shapes are loaded: the lookup itself and the whole round trip.
+  const pt2 = await toScreen(page, [-120.1, 38.93]);
+  await page.mouse.click(pt2.x, pt2.y);
+  await page.waitForTimeout(600);
+  const ms = Number(await page.locator("#here-card").getAttribute("data-context-ms"));
+  const wait = Number(await page.locator("#here-card").getAttribute("data-context-wait"));
+  assert(ms < 20 && wait < 100, `lookup ${ms} ms, round trip ${wait} ms`);
+  // The coast: the coastal zone answers in state waters, not in downtown Los Angeles.
+  await jump(page, [-118.6, 33.98], 10);
+  const sea = await toScreen(page, [-118.56, 33.99]);
+  await page.mouse.click(sea.x, sea.y);
+  await page.waitForFunction(() => /California Coastal Commission/.test(document.querySelector("#here-card")?.textContent ?? ""), null, { timeout: 8000 });
+  await jump(page, [-118.25, 34.05], 11);
+  const la = await toScreen(page, [-118.2437, 34.0522]);
+  await page.mouse.click(la.x, la.y);
+  await page.waitForFunction(() => /Los Angeles County/.test(document.querySelector("#here-card")?.textContent ?? ""), null, { timeout: 8000 });
+  text = await page.locator("#here-card").innerText();
+  assert(!/Coastal Commission/.test(text) && /Los Angeles Regional Water Quality Control Board/.test(text), `downtown Los Angeles: ${text}`);
+  // Still no agency layer drawn, and nothing but the worker fetched their shapes.
+  assert(!(await page.evaluate(() => window.__map.getLayersOrder().some((id) => id.startsWith("agency-")))), "asking for context switched a layer on");
+});
+
+await check("context: a place near a boundary says 'at the edge of', not a hard yes or no", async (page) => {
+  await open(page);
+  // The Sacramento River at Rio Vista: the county line runs in the river.
+  await jump(page, [-121.69, 38.155], 13);
+  const pt = await toScreen(page, [-121.6895, 38.1555]);
+  await page.mouse.click(pt.x, pt.y);
+  await page.waitForSelector("#here-card [data-context]", { timeout: 15000 });
+  const text = await page.locator("#here-card").innerText();
+  assert(/at the edge of its boundary/.test(text), `no edge wording: ${text}`);
+});
+
+await check("context on pages and cards: the lease page's 'Who has a say here', and land unit cards in compact form", async (page) => {
+  await page.goto(BASE + "/lease/944", { waitUntil: "load", timeout: 90000 });
+  const sec = page.locator("#say-here");
+  assert(await sec.count(), "no 'Who has a say here' section");
+  const text = await sec.innerText();
+  for (const want of [/Who has a say here/, /El Dorado County/, /Lahontan Regional Water Quality Control Board/, /Tahoe Regional Planning Agency/, /Water quality: permits/]) assert(want.test(text), `lease page missing ${want}`);
+  assert(text.includes(NOTE), "the required wording is not on the lease page");
+  assert((await sec.locator("a[href^='https://www.waterboards.ca.gov/lahontan']").count()) === 1, "no link to the agency");
+  await open(page, "/?tab=lands");
+  await jump(page, [-117.0, 36.4], 7);
+  await page.waitForSelector("#list-scroll li[id^=place-] [data-say]", { timeout: 15000 });
+  const card = await page.locator("#list-scroll li[id^=place-]", { hasText: "Death Valley National Park" }).first().innerText();
+  assert(/Who has a say: .*Inyo County.*Lahontan Regional Water Quality Control Board/.test(card), `land card: ${card}`);
+  assert((await page.locator("#list-scroll").innerText()).includes(NOTE), "the required wording is not above the land cards");
+});
+
+await check("layers panel: folds that collapse and count what is on, a search box, saved views in the link, a legend of only what is on, source and licence per layer", async (page) => {
+  await open(page);
+  const folds = await page.locator("#layer-folds section[data-fold]").evaluateAll((els) => els.map((e) => e.getAttribute("data-fold")));
+  for (const f of ["lands", "leases", "agencies", "reference"]) assert(folds.includes(f), `no ${f} fold (${folds})`);
+  assert(/3 of \d+ on/.test(await page.locator("[data-fold=lands] > button").innerText()), "Lands does not count its layers that are on");
+  assert((await page.locator("[data-fold=agencies] > button").getAttribute("aria-expanded")) === "false", "Agencies is open in the default view");
+  assert((await page.locator("[data-fold=agencies] [role=switch]").count()) === 0, "a closed fold still renders its rows");
+  let legend = await page.locator("#map-legend").innerText();
+  assert(/State lands/.test(legend) && /Lease sites/.test(legend) && !/Coastal zone|oil/i.test(legend), `legend: ${legend}`);
+  // Search opens what matches, wherever it is.
+  await page.locator("#layer-folds input[type=search]").fill("water qual");
+  await page.waitForTimeout(200);
+  const found = await page.locator("#layer-folds [role=switch]").allInnerTexts();
+  assert(found.length === 1 && /Regional Water Boards/.test(found[0]), `search found: ${found}`);
+  await page.locator("#layer-folds [role=switch]").first().click();
+  await page.waitForFunction(() => window.__map.getLayer("agency-waterboards-line"), null, { timeout: 15000 });
+  assert(url(page).searchParams.get("layers").split(",").includes("waterboards"), "waterboards not in ?layers=");
+  await page.locator("#layer-folds input[type=search]").fill("");
+  legend = await page.locator("#map-legend").innerText();
+  assert(/Regional Water Boards/.test(legend), "the legend did not gain the layer that was switched on");
+  // Source, licence and download, from the catalog.
+  await page.locator("[data-fold=agencies] button[aria-label*='source, licence']").first().click();
+  const info = await page.locator("[data-layer-info]").first().innerText();
+  assert(/Licence:/.test(info) && /Get the data/.test(info), `layer info: ${info}`);
+  // Saved views: Permitting from the menu and from the link.
+  await page.locator("#view-panel select").selectOption("permitting");
+  await page.waitForFunction(() => ["agency-counties-line", "agency-waterboards-line", "agency-coastal-line", "agency-trpa-line"].every((id) => window.__map.getLayer(id)), null, { timeout: 20000 });
+  const on = url(page).searchParams.get("layers").split(",");
+  for (const n of ["state", "leases", "federal", "local", "countygov", "waterboards", "coastalzone", "trpa"]) assert(on.includes(n), `Permitting lacks ${n}`);
+  await open(page, "/?preset=permitting");
+  assert((await page.locator("#view-panel select").inputValue()) === "permitting", "?preset=permitting did not select the saved view");
+  assert(await page.evaluate(() => !!window.__map.getLayer("agency-coastal-line")), "?preset=permitting did not draw the agencies");
+  await open(page);
+  assert((await page.locator("#view-panel select").inputValue()) === "default", "the default view is not 'Lands and leases'");
+});
+
+await check("layers panel on a phone: the Layers sheet has the same folds, search and saved views", async (page) => {
+  await open(page);
+  await page.getByRole("button", { name: /^Layers and filters/ }).click();
+  await page.waitForTimeout(500);
+  const sheet = page.locator("[aria-label=Layers][role=region]");
+  assert((await sheet.locator("section[data-fold]").count()) >= 4, "no folds in the Layers sheet");
+  assert(await sheet.locator("input[type=search]").count(), "no search box in the Layers sheet");
+  await sheet.getByRole("button", { name: /^Layers: expand/ }).click();
+  await page.waitForTimeout(400);
+  await sheet.locator("[data-fold=agencies] > button").click();
+  await sheet.getByRole("switch", { name: /Coastal zone/ }).click();
+  await page.waitForFunction(() => window.__map.getLayer("agency-coastal-line"), null, { timeout: 15000 });
+}, { width: 390, height: 780 });
+
+await check("search: wells and oil terminals are found (the index), and picking one switches State oil & gas on and selects it", async (page) => {
+  await open(page);
+  const box = page.locator("header input[role=combobox]");
+  await box.click();
+  await box.fill("Martinez Refining");
+  await page.waitForSelector("[role=listbox][data-index=ready]", { timeout: 15000 });
+  const opts = () => page.locator("[role=option]").allTextContents();
+  assert((await opts()).some((t) => /^Oil terminal\s*Martinez Refining Company LLC, berth/.test(t)), `no terminal row: ${(await opts()).join(" | ")}`);
+  await box.fill("0428300047");
+  await page.waitForTimeout(250);
+  assert((await opts()).some((t) => /^Oil & gas well\s*Well State 2793 1/.test(t)), `no well row by API number: ${(await opts()).join(" | ")}`);
+  await page.locator("[role=option]", { hasText: "Well State 2793 1" }).first().dispatchEvent("mousedown");
+  await page.waitForFunction(() => window.__map.getLayer("og-fp-fill"), null, { timeout: 20000 });
+  await page.waitForTimeout(2500);
+  assert(url(page).searchParams.get("og") === "well:0428300047", `the well is not selected in the link: ${page.url()}`);
+  assert(url(page).searchParams.get("layers").split(",").includes("oilgas"), "State oil & gas was not switched on");
+  const c = await page.evaluate(() => window.__map.getCenter());
+  assert(Math.abs(c.lng + 120.273) < 0.1 && Math.abs(c.lat - 34.445) < 0.1, `did not go to the well: ${c.lng}, ${c.lat}`);
+  // The index is half what it was: under 450 kB compressed would be a regression signal on its own; here, the raw size.
+  const bytes = await page.evaluate(async () => (await (await fetch("/data/search.json")).text()).length);
+  assert(bytes < 1500000, `search index is ${bytes} bytes`);
+});
+
+await check("phone: the list's intro is one line with More, so the half-open sheet shows a whole card; the compass shows only while the map is turned; at full height a pull down from the top of the list drags the sheet", async (page) => {
+  await open(page);
+  const sheet = page.locator('[aria-label="Results"]');
+  // Half open: the first card is wholly on screen.
+  await sheet.locator("button").first().click();
+  await page.waitForTimeout(500);
+  const intro = page.locator("#list-scroll [data-intro]").first();
+  assert((await intro.boundingBox()).height < 26, "the intro is more than one line");
+  const card = await page.locator("#list-scroll li[id^=card-]").first().boundingBox();
+  assert(card && card.y + card.height <= 780, `the first card is cut off at half (${Math.round(card.y)}+${Math.round(card.height)})`);
+  await intro.getByRole("button", { name: "More" }).click();
+  assert((await intro.boundingBox()).height > 26, "More did not open the intro");
+  // Compass: hidden north-up, shown when turned, hidden again.
+  const compass = page.locator(".maplibregl-ctrl-compass");
+  assert(!(await compass.isVisible()), "the compass shows while the map is north-up");
+  await page.evaluate(() => { window.__map.setBearing(40); });
+  await page.waitForTimeout(300);
+  assert(await compass.isVisible(), "no compass while the map is turned");
+  await page.evaluate(() => { window.__map.setBearing(0); });
+  await page.waitForTimeout(300);
+  assert(!(await compass.isVisible()), "the compass stayed after returning north-up");
+  // Full height: pulling down from the top of the list brings the sheet down; scrolled, the list scrolls instead.
+  await sheet.locator("button").first().click();
+  await page.waitForTimeout(500);
+  const shown = async () => 780 - (await sheet.boundingBox()).y;
+  const full = await shown();
+  const list = await page.locator("#list-scroll").boundingBox();
+  await page.mouse.move(list.x + 150, list.y + 60);
+  await page.mouse.down();
+  await page.mouse.move(list.x + 150, list.y + 180, { steps: 6 });
+  await page.mouse.move(list.x + 150, list.y + 330, { steps: 6 });
+  await page.mouse.up();
+  await page.waitForTimeout(500);
+  assert((await shown()) < full - 150, `the sheet did not come down (${await shown()} of ${full})`);
+}, { width: 390, height: 780 });
+
+{
+  const views = JSON.parse(fs.readFileSync(new URL("./layer-views.json", import.meta.url), "utf8")).views;
+  await check("layer views: every layer added with layer:new draws in its own view (pictures in shots/layers/), and adds nothing before it is switched on", async (page) => {
+    const errs = [];
+    page.on("console", (m) => { if (m.type() === "warning" && /\[layer |\[map\]/.test(m.text())) errs.push(m.text().slice(0, 160)); });
+    fs.mkdirSync(new URL("../shots/layers/", import.meta.url), { recursive: true });
+    for (const v of views) {
+      await open(page, `/?layers=state,leases,federal,local,${v.urlName}&view=${v.center[1]},${v.center[0]},${v.zoom},0,0`);
+      await page.waitForFunction((id) => window.__map.getLayersOrder().some((x) => x.startsWith(`${id}-`)), v.id, { timeout: 20000 });
+      await idle(page);
+      const n = await page.evaluate((id) => window.__map.queryRenderedFeatures({ layers: window.__map.getLayersOrder().filter((x) => x.startsWith(`${id}-`) && window.__map.getLayer(x).type !== "symbol") }).length, v.id);
+      assert(n > 0, `${v.id} draws nothing at its view`);
+      await page.screenshot({ path: fileURLToPath(new URL(`../shots/layers/${v.id}.png`, import.meta.url)) });
+    }
+    assert(!errs.length, `console: ${errs.join(" | ")}`);
+  });
+}
 
 await browser.close();
 console.log(failed ? `\n${failed} failed` : `\nall ${results.length} passed`);

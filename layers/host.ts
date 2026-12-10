@@ -4,7 +4,7 @@ import type * as maplibregl from "maplibre-gl";
 import type { Map as MLMap, MapGeoJSONFeature, MapMouseEvent } from "maplibre-gl";
 import { ELEVATION_URL, TILES_URL, v } from "@/lib/config";
 import type { LayerManifest as DataManifest } from "@/lib/types";
-import { EAGER, LAZY } from "./code.gen";
+import { EAGER, LAZY, SPECS } from "./code.gen";
 import { LAYERS, fill } from "./registry";
 import { slotId, type Ctx, type HereItem, type HitGroup, type LayerModule, type Manifest, type Slot } from "./types";
 
@@ -49,6 +49,11 @@ function declarative(l: Manifest): LayerModule {
         if (def) s.attribution = def.fixture ? "FIXTURE outlines" : def.source ?? undefined;
         if (typeof s.url === "string" && s.url.startsWith("pmtiles://")) await ctx.pmtiles();
         ctx.map.addSource(sid, s as unknown as maplibregl.SourceSpecification);
+      }
+      // A designation's light hatch, as the pattern "hatch:<id>" (lib/hatch.ts).
+      if (l.hatch && !ctx.map.hasImage(`hatch:${l.id}`)) {
+        const { hatch } = await import("@/lib/hatch");
+        ctx.map.addImage(`hatch:${l.id}`, hatch(l.hatch.color, l.hatch.gap ?? 7), { pixelRatio: 2 });
       }
       for (const sl of l.styleLayers ?? []) {
         const { slot, ...spec } = sl;
@@ -166,7 +171,10 @@ export class LayerHost {
       }
     };
     this.pending.add(l.id);
-    if (!l.code) done(declarative(l));
+    const fail = (e: unknown) => { this.pending.delete(l.id); console.warn(`[layer ${l.id}]`, e); };
+    // A lazy manifest-only layer: its sources and style layers are fetched now (they are not in the page's script).
+    if (!l.code && SPECS[l.id]) SPECS[l.id]().then((x) => { const full = x.default as Manifest; done(declarative({ ...l, sources: full.sources, styleLayers: full.styleLayers })); }, fail);
+    else if (!l.code) done(declarative(l));
     else if (EAGER[l.id]) done(EAGER[l.id]);
     else if (LAZY[l.id]) LAZY[l.id]().then((x) => done(x.default), (e) => { this.pending.delete(l.id); console.warn(`[layer ${l.id}]`, e); });
     else this.pending.delete(l.id);

@@ -1,5 +1,5 @@
 {
-  "about": "Speed budgets for tests/perf.check.mjs. 'local': the speed build's acceptance bars (docs/speed-and-mobile.md), for a production build measured on a developer machine. 'ci': shared CI runners draw WebGL in software (a first run took 24 s to settle at desktop size), so timings there are only a ceiling that says the map loads at all; the counts (DOM, layers, elevation sources, console errors) are exact in both.",
+  "about": "Speed budgets for tests/perf.check.mjs. 'local': the speed build's acceptance bars (docs/speed-and-mobile.md), for a production build measured on a developer machine. 'ci': shared CI runners draw WebGL in software (a first run took 24 s to settle at desktop size), so timings there are only a ceiling that says the map loads at all; the counts (DOM, layers, elevation sources, console errors) are exact in both. 'views': counts that differ by saved view (the Permitting view and ten layers on draw more layers and list more rows); every timing bar is the same for every view.",
   "local": {
     "desktop": {
       "marks": 1500,
@@ -38,6 +38,26 @@
       "layers": 56,
       "dem": 1,
       "errors": 0
+    }
+  },
+  "views": {
+    "permitting": {
+      "desktop": {
+        "layers": 66,
+        "dom": 1600
+      },
+      "mobile": {
+        "layers": 66
+      }
+    },
+    "ten": {
+      "desktop": {
+        "layers": 90,
+        "dom": 1620
+      },
+      "mobile": {
+        "layers": 90
+      }
     }
   }
 }

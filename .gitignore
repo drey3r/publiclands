@@ -16,3 +16,4 @@ layers/registry.gen.ts
 layers/code.gen.ts
 data/tiles/
 shots/
+tools/

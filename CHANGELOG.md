@@ -3,6 +3,36 @@
 Changes to the California Public Lands Map, newest first. Data snapshots and
 counts are unchanged unless an entry says otherwise.
 
+## 2026-12-10 · Who has a say here; a Layers panel made for many layers; four agency layers
+
+**Data:** lease and land counts unchanged (4,206 leases, 17,930 public-land units). Four new boundary datasets, each
+from the agency itself, with the raw download kept in `data/raw/`: Counties (California Department of Tax and Fee
+Administration, via the Department of Technology; 58), Regional Water Quality Control Boards (State Water Resources
+Control Board; 9), the Coastal zone (California Coastal Commission; one statewide zone) and the Tahoe Regional
+Planning Agency's boundary (TRPA; CC BY-NC). New derived files: who has a say for every lease (built with the site)
+and for every land unit (`data/context/units.json`). The rules a layer keeps: [docs/layer-standards.md](docs/layer-standards.md).
+
+- **Who has a say here:** tap anywhere and the "what is here" card lists the agencies whose published boundaries
+  contain that point (county, Regional Water Board, Coastal Commission, TRPA), whether or not those layers are
+  switched on. A place near a line is listed as "at the edge of" it. Every lease page has a "Who has a say here"
+  section with each agency's role and a link; land cards carry a one-line version. Always with: "Agencies that may
+  have a role here, from published boundaries. Not a legal determination."
+- **Layers panel:** layers sit in folds that collapse (Lands, Leases, Agencies, Water, Reference), each counting
+  what is on; a search box finds a layer by name, agency or role; "On the map now" is a legend of only what is on;
+  each layer's "i" shows its publisher, licence, edition and a link to the data. Saved views: "Lands and leases"
+  (the default) and "Permitting" (agencies on), also as `?preset=permitting`.
+- **Four agency layers,** off by default: boundaries as lines with their own styles, names running along them.
+- **Search:** wells on state leases (by API number, lease name or operator) and marine oil terminal berths are
+  found; the search index is half the size (374 kB compressed, was 781 kB) with the same results.
+- **Phones:** the list's intro is one line with "More", so the half-open sheet shows a whole card; the compass shows
+  only while the map is turned; at full height a pull down from the top of the list brings the sheet down.
+- **Credit:** "© OpenStreetMap" is always on the map.
+- **Underneath:** `npm run layer:new` adds a layer from a GeoJSON file or a feature service address in one command
+  ([docs/adding-a-layer.md](docs/adding-a-layer.md)); `npm run data:check` reports which sources changed upstream;
+  the default view draws 48 style layers (was 52); the own-basemap comparison (`?basemap=own`) was seen against real
+  tiles and tuned, with a monthly re-cut job. Not switched on.
+- **Not changed:** the default view, the basemap, every existing layer's look, the `?layers=` names.
+
 ## 2026-12-09 · Layers as a registry; search finds every park; links carry the view
 
 **Data:** counts unchanged (4,206 leases, 17,930 public-land units; no lease or land data was touched). New derived

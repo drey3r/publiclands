@@ -1,0 +1,76 @@
+{
+  "id": "agency-counties",
+  "title": "Counties",
+  "kind": "jurisdiction",
+  "urlName": "countygov",
+  "order": 200,
+  "from": "https://services3.arcgis.com/uknczv4rpevve42E/arcgis/rest/services/California_County_Boundaries_and_Identifiers_Blue_Version_view/FeatureServer/1",
+  "publisher": "California Department of Tax and Fee Administration and California Department of Technology",
+  "licence": "Public domain (publisher’s statement). Boundary accuracy is not guaranteed; not a survey.",
+  "expect": 58,
+  "label": "{CDTFA_COUNTY}",
+  "agency": {
+    "name": "{CDTFA_COUNTY}",
+    "role": "Land use, zoning and building permits outside city limits; environmental health; on the coast, coastal permits where its local coastal program is certified.",
+    "url": "https://www.counties.org/",
+    "urlBy": {
+      "prop": "CDTFA_COUNTY",
+      "map": {
+        "Amador County": "https://www.amadorcounty.gov/",
+        "Calaveras County": "https://www.calaverascounty.gov/",
+        "Colusa County": "https://www.countyofcolusaca.gov/",
+        "El Dorado County": "https://www.eldoradocounty.ca.gov/",
+        "Fresno County": "https://www.fresnocountyca.gov/",
+        "Lassen County": "https://www.lassencounty.gov/",
+        "Mariposa County": "https://www.mariposacounty.gov/",
+        "Mendocino County": "https://www.mendocinocounty.gov/",
+        "Modoc County": "https://www.countyofmodoc.gov/",
+        "Mono County": "https://www.monocounty.ca.gov/",
+        "Monterey County": "https://www.countyofmonterey.gov/",
+        "San Diego County": "https://www.sandiegocounty.gov/",
+        "Santa Barbara County": "https://www.santabarbaracounty.gov/",
+        "Santa Cruz County": "https://www.santacruzcountyca.gov/",
+        "Sierra County": "https://www.sierracounty.ca.gov/",
+        "Siskiyou County": "https://www.siskiyoucounty.gov/",
+        "Solano County": "https://www.solanocounty.gov/",
+        "Sonoma County": "https://sonomacounty.gov/",
+        "Sutter County": "https://www.sutter.gov/",
+        "Tehama County": "https://www.tehama.gov/",
+        "Trinity County": "https://www.trinitycounty.ca.gov/",
+        "Ventura County": "https://venturacounty.gov/",
+        "Yolo County": "https://www.yolocounty.gov/"
+      }
+    },
+    "boundary": "CDTFA county boundaries, as published by the California Department of Technology"
+  },
+  "precision": "County boundaries from the State’s tax agency (CDTFA). The lines are drawn without each county’s offshore waters; the answers for a place include them. Inside a city, the city usually issues land-use permits, not the county. Not a legal boundary.",
+  "style": {
+    "color": "#5a4a3a",
+    "dash": [
+      3,
+      1.5
+    ],
+    "width": [
+      2.6,
+      3.4,
+      4.2
+    ],
+    "opacity": 0.5
+  },
+  "zoom": [
+    4,
+    11
+  ],
+  "tolerance": 100,
+  "view": {
+    "center": [
+      -119.6,
+      37.2
+    ],
+    "zoom": 6
+  },
+  "contextFrom": "https://services3.arcgis.com/uknczv4rpevve42E/arcgis/rest/services/California_County_Boundaries_and_Identifiers_with_Coastal_Buffers/FeatureServer/1",
+  "edition": "2026-12-01",
+  "edge": 400,
+  "rawFile": "data/raw/agency-counties/2026-12-01.geojson.gz"
+}

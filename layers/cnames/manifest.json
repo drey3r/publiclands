@@ -2,6 +2,7 @@
   "id": "cnames",
   "title": "County names",
   "group": "reference",
+  "panel": "reference",
   "order": 50,
   "urlParam": { "name": "cnames", "on": "1", "off": null },
   "defaultOn": false,

@@ -2,6 +2,7 @@
   "id": "waterlines",
   "title": "High & low water lines",
   "group": "reference",
+  "panel": "water",
   "order": 30,
   "defaultOn": false,
   "builds": [
