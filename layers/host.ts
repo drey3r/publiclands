@@ -4,7 +4,7 @@ import type * as maplibregl from "maplibre-gl";
 import type { Map as MLMap, MapGeoJSONFeature, MapMouseEvent } from "maplibre-gl";
 import { ELEVATION_URL, TILES_URL, v } from "@/lib/config";
 import type { LayerManifest as DataManifest } from "@/lib/types";
-import { EAGER, LAZY } from "./code.gen";
+import { EAGER, LAZY, SPECS } from "./code.gen";
 import { LAYERS, fill } from "./registry";
 import { slotId, type Ctx, type HereItem, type HitGroup, type LayerModule, type Manifest, type Slot } from "./types";
 
@@ -171,7 +171,10 @@ export class LayerHost {
       }
     };
     this.pending.add(l.id);
-    if (!l.code) done(declarative(l));
+    const fail = (e: unknown) => { this.pending.delete(l.id); console.warn(`[layer ${l.id}]`, e); };
+    // A lazy manifest-only layer: its sources and style layers are fetched now (they are not in the page's script).
+    if (!l.code && SPECS[l.id]) SPECS[l.id]().then((x) => { const full = x.default as Manifest; done(declarative({ ...l, sources: full.sources, styleLayers: full.styleLayers })); }, fail);
+    else if (!l.code) done(declarative(l));
     else if (EAGER[l.id]) done(EAGER[l.id]);
     else if (LAZY[l.id]) LAZY[l.id]().then((x) => done(x.default), (e) => { this.pending.delete(l.id); console.warn(`[layer ${l.id}]`, e); });
     else this.pending.delete(l.id);

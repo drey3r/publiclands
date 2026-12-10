@@ -49,8 +49,9 @@ type Sheet = "peek" | "half" | "full";
 type ListTab = "leases" | "lands" | "oilgas";
 const LIST_TABS: ListTab[] = ["leases", "lands", "oilgas"];
 
-function useIsMobile() {
-  const [m, setM] = useState(false);
+/** Is the screen phone-sized; null until the page has mounted and can tell. */
+function useIsMobileKnown() {
+  const [m, setM] = useState<boolean | null>(null);
   useEffect(() => {
     const q = window.matchMedia("(max-width: 767px)");
     const on = () => setM(q.matches);
@@ -155,7 +156,8 @@ export default function Explorer() {
   const [layersPos, setLayersPos] = useState<Sheet>("half");
   const sheetVisible = useRef(PEEK);
   const onSheetVisible = useCallback((px: number) => (sheetVisible.current = px), []);
-  const mobile = useIsMobile();
+  const mobileKnown = useIsMobileKnown();
+  const mobile = mobileKnown === true;
   const [findParam, setFindParam] = useState<string | null>(null);
   // Read before the map mounts: ?mask=fade|blank|outline compares outside-California treatments.
   const [mask] = useState<MaskMode>(() => (typeof window === "undefined" ? maskFrom(null) : maskFrom(new URLSearchParams(window.location.search).get("mask"))));
@@ -1164,7 +1166,8 @@ export default function Explorer() {
             </div>
           )}
           {/* View controls on the right of the map (over Nevada); content on the left. */}
-          {!mobile && controls("panel")}
+          {/* Drawn once the page knows it is not a phone: a phone never builds the desktop panel, even for one render. */}
+          {mobileKnown === false && controls("panel")}
         </div>
 
         {/* Phones: Layers button on the map, the list sheet, and the Layers sheet */}
