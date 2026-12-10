@@ -9,6 +9,7 @@ import { STAGES } from "@/lib/legend";
 import { BackToMap } from "./BackToMap";
 import { FileNav } from "./FileNav";
 import { Mark, Quotes } from "./parts";
+import { SayHere } from "./SayHere";
 import { Timeline, type TimelineEvent } from "./Timeline";
 import { SECTION_ORDER, fmtDate, mergeEvents, type Badge, type LeaseFile } from "./model";
 
@@ -156,6 +157,7 @@ export function FileShell({ file }: { file: LeaseFile }) {
                 <div className="lf-fold-body">{bodies[i]}</div>
               </details>
             ))}
+            <SayHere prc={file.prc} />
             {file.after}
           </div>
         </div>

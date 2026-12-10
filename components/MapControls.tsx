@@ -42,7 +42,16 @@ export type LayerToggle = {
   title?: string;
   /** A key for this layer, shown as its own fold ("<label> key") while the layer is on. */
   legend?: React.ReactNode;
+  /** Kept among the chips even while off (the default view's layers). */
+  pinned?: boolean;
 };
+
+/** A source of a layer, from the data catalog: who publishes it, under what terms, and where to get it. */
+export type RowSource = { title: string; publisher: string | null; url: string | null; licence: string | null; edition: string | null; lastChecked: string | null };
+/** A layer in the Layers panel's folds (stack rows and reference layers alike). */
+export type PanelRow = { id: string; label: string; on: boolean; status: string; swatch: React.ReactNode; onToggle: () => void; title?: string; /** Lower-cased text the panel's search box matches. */ search: string; sources: RowSource[] };
+/** A fold of the Layers panel: Lands, Leases, Agencies, Designations, Species, Water, Reference. */
+export type PanelGroup = { key: string; title: string; rows: PanelRow[] };
 
 /** A switchable layer outside the stack: a Reference checkbox, or a switch beside 3D (group "ambient"). */
 export type SideRow = { id: string; title: string; group: Group; on: boolean; swatch?: SwatchSpec; note?: string; fixture?: string | null };
@@ -52,6 +61,8 @@ export type Preset = { key: string; label: string };
 
 type Props = {
   toggles: LayerToggle[];
+  /** Every layer with a control, fold by fold. */
+  groups: PanelGroup[];
   presets: Preset[];
   /** Key of the preset the current layers match, or "" (custom). */
   preset: string;
@@ -141,6 +152,11 @@ export function MapControls(p: Props) {
   const [open, setOpen] = useState(!sheet);
   const [tab, setTab] = useState<PanelTab>("views");
   const [more, setMore] = useState(false);
+  /** Folds opened or closed by hand; until then a fold is open while any of its layers is on. */
+  const [folds, setFolds] = useState<Record<string, boolean>>({});
+  const [find, setFind] = useState("");
+  /** The row whose source, licence and download link are shown. */
+  const [info, setInfo] = useState<string | null>(null);
   const [above, setAbove] = useState(false);
   /** A very small map (a phone held sideways): collapsed to its header alone, no chips over the map. */
   const [tiny, setTiny] = useState(false);
@@ -252,32 +268,83 @@ export function MapControls(p: Props) {
     </label>
   );
 
-  // The layer stack: one row per layer (swatch, name, count, switch). Rows are 40px tall.
-  const stack = (
-    <ul className="space-y-1.5" role="group" aria-label="Layers on the map">
-      {p.toggles.map((t) => (
-        <li key={t.key}>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={t.on}
-            onClick={t.onToggle}
-            title={t.title}
-            className={`flex ${sheet ? "min-h-12" : "min-h-10"} w-full items-center gap-2.5 rounded-xl border px-2.5 py-1 text-left transition-colors ${t.on ? "border-ink/70 bg-white text-ink" : "border-line bg-paper/60 text-ink-faint hover:border-ink-soft"}`}
-          >
-            <span aria-hidden className={`flex h-5 w-5 shrink-0 items-center justify-center ${t.on ? "" : "opacity-40 grayscale"}`}>{t.swatch}</span>
-            <span className={`min-w-0 flex-1 font-semibold leading-tight ${sheet ? "text-[15px]" : "text-[13.5px]"}`}>{t.label}</span>
-            <span className={`shrink-0 tabular-nums ${sheet ? "text-[13px]" : "text-[11.5px]"} ${t.on ? "text-ink-soft" : "text-ink-faint"}`}>{t.on ? t.status.replace(/ in view$/, "") : "Off"}</span>
-            <SwitchMark on={t.on} />
-          </button>
-        </li>
-      ))}
-    </ul>
+  // Every layer, in folds that collapse, with a search box: built for fifty layers. A fold's header counts what is on.
+  const q = find.trim().toLowerCase();
+  const rowBtn = (t: PanelRow) => (
+    <li key={t.id}>
+      <div className="flex items-stretch gap-1">
+        <button
+          type="button"
+          role="switch"
+          aria-checked={t.on}
+          onClick={t.onToggle}
+          title={t.title}
+          className={`flex ${sheet ? "min-h-12" : "min-h-9"} min-w-0 flex-1 items-center gap-2.5 rounded-xl border px-2.5 py-1 text-left transition-colors ${t.on ? "border-ink/70 bg-white text-ink" : "border-line bg-paper/60 text-ink-faint hover:border-ink-soft"}`}
+        >
+          <span aria-hidden className={`flex h-5 w-5 shrink-0 items-center justify-center ${t.on ? "" : "opacity-40 grayscale"}`}>{t.swatch}</span>
+          <span className={`min-w-0 flex-1 font-semibold leading-tight ${sheet ? "text-[15px]" : "text-[13px]"}`}>{t.label}</span>
+          <span className={`shrink-0 tabular-nums ${sheet ? "text-[13px]" : "text-[11.5px]"} ${t.on ? "text-ink-soft" : "text-ink-faint"}`}>{t.on ? t.status.replace(/ in view$/, "") : "Off"}</span>
+          <SwitchMark on={t.on} />
+        </button>
+        {t.sources.length > 0 && (
+          <button type="button" onClick={() => setInfo(info === t.id ? null : t.id)} aria-expanded={info === t.id} aria-label={`${t.label}: source, licence and download`} title="Source, licence and download" className={`flex ${sheet ? "w-11" : "w-7"} shrink-0 items-center justify-center rounded-lg text-[12px] font-semibold ${info === t.id ? "bg-ink text-paper" : "text-ink-faint hover:bg-sand hover:text-ink"}`}>i</button>
+        )}
+      </div>
+      {info === t.id && (
+        <div data-layer-info={t.id} className="mx-1 mt-1 space-y-1.5 rounded-lg bg-sand/70 p-2 text-[11.5px] leading-snug text-ink-soft">
+          {t.sources.map((d) => (
+            <p key={d.title}>
+              <b className="font-semibold text-ink">{d.title}</b>{d.publisher ? `. ${d.publisher}` : ""}. {d.edition ? `Edition ${d.edition}` : "No edition date published"}{d.lastChecked ? `, checked ${d.lastChecked}` : ""}. Licence: {d.licence ?? "not stated"}{" "}
+              {d.url && <a href={d.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-ink underline underline-offset-2">Get the data ↗</a>}
+            </p>
+          ))}
+        </div>
+      )}
+    </li>
   );
-  // The same layers as chips: one click away on every other tab.
+  const onRows = p.groups.flatMap((g) => g.rows.filter((r) => r.on));
+  const layerList = (
+    <div className="space-y-2" id="layer-folds">
+      <input
+        type="search"
+        value={find}
+        onChange={(e) => setFind(e.target.value)}
+        placeholder="Find a layer"
+        aria-label="Find a layer"
+        className={`w-full rounded-lg border border-line bg-paper px-2.5 ${sheet ? "min-h-11 text-[16px]" : "min-h-8 text-[13px]"} text-ink placeholder:text-ink-faint hover:border-ink-soft`}
+      />
+      {p.groups.map((g) => {
+        const rows = q ? g.rows.filter((r) => r.search.includes(q)) : g.rows;
+        if (q && !rows.length) return null;
+        const nOn = g.rows.filter((r) => r.on).length;
+        const open = q ? true : folds[g.key] ?? nOn > 0;
+        return (
+          <section key={g.key} data-fold={g.key} aria-label={g.title}>
+            <button type="button" onClick={() => setFolds((f) => ({ ...f, [g.key]: !open }))} aria-expanded={open} className={`flex ${sheet ? "min-h-11" : "min-h-8"} w-full items-center gap-2 rounded-lg px-1 text-left text-[12.5px] font-semibold text-ink hover:bg-sand`}>
+              <span aria-hidden className="w-3 text-ink-faint">{open ? "▾" : "▸"}</span>
+              <span className="flex-1">{g.title}</span>
+              <span className="text-[11px] font-medium tabular-nums text-ink-faint">{nOn ? `${nOn} of ${g.rows.length} on` : `${g.rows.length}`}</span>
+            </button>
+            {open && <ul className="mt-1 space-y-1.5" role="group" aria-label={`${g.title} layers`}>{rows.map(rowBtn)}</ul>}
+          </section>
+        );
+      })}
+      {q && !p.groups.some((g) => g.rows.some((r) => r.search.includes(q))) && <p className="px-1 text-[12px] text-ink-faint">No layer matches “{find.trim()}”.</p>}
+      {/* The legend: only what is on. */}
+      {!q && onRows.length > 0 && (
+        <div id="map-legend" aria-label="Legend: layers on the map">
+          <p className="px-1 text-[11px] font-semibold uppercase tracking-wide text-ink-faint">On the map now</p>
+          <p className="mt-0.5 flex flex-wrap gap-x-2.5 gap-y-1 px-1 text-[12px] text-ink-soft">
+            {onRows.map((r) => <span key={r.id} className="inline-flex items-center gap-1.5">{r.swatch}{r.label}</span>)}
+          </p>
+        </div>
+      )}
+    </div>
+  );
+  // The layers that are on, as chips: one click away on every other tab (and the legend there).
   const chips = (
     <div className="flex flex-wrap gap-1.5" role="group" aria-label="Layers on the map">
-      {p.toggles.map((t) => (
+      {p.toggles.filter((t) => t.on || t.pinned).map((t) => (
         <button
           key={t.key}
           type="button"
@@ -425,7 +492,7 @@ export function MapControls(p: Props) {
     views: (
       <div className="space-y-3">
         {presetSelect}
-        {!sheet && stack}
+        {!sheet && layerList}
         {p.stackNote}
         <div className="flex justify-end gap-1">{ambientSwitches}{terrainSwitch}</div>
         {cloudsAsOf}
@@ -517,7 +584,7 @@ export function MapControls(p: Props) {
   if (sheet) {
     return (
       <div className="space-y-3 px-4 pb-6 pt-1">
-        {stack}
+        {layerList}
         {tabBar}
         <div id="view-panel-body" role="tabpanel" aria-labelledby={`vp-tab-${tab}`}>{body[tab]}</div>
       </div>

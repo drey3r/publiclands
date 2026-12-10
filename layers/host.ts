@@ -50,6 +50,11 @@ function declarative(l: Manifest): LayerModule {
         if (typeof s.url === "string" && s.url.startsWith("pmtiles://")) await ctx.pmtiles();
         ctx.map.addSource(sid, s as unknown as maplibregl.SourceSpecification);
       }
+      // A designation's light hatch, as the pattern "hatch:<id>" (lib/hatch.ts).
+      if (l.hatch && !ctx.map.hasImage(`hatch:${l.id}`)) {
+        const { hatch } = await import("@/lib/hatch");
+        ctx.map.addImage(`hatch:${l.id}`, hatch(l.hatch.color, l.hatch.gap ?? 7), { pixelRatio: 2 });
+      }
       for (const sl of l.styleLayers ?? []) {
         const { slot, ...spec } = sl;
         ctx.addLayer({ ...spec, layout: { ...(spec as { layout?: object }).layout, visibility: "none" } } as maplibregl.LayerSpecification, slot ?? l.slot ?? "land");

@@ -8,14 +8,17 @@ import { ABOUT_URL, BACK_LABEL, BACK_URL, DISCLAIMER, REPO_URL, STORIES, maskFro
 import { EMPTY, activeCount, applyFilters, fromQuery, inBounds, kindCounts, kindOf, sortForList, toQuery, withKind, type Filters } from "@/lib/filters";
 import type { LayerManifest, LeasesPayload, MiniLease, OverlayDef } from "@/lib/types";
 import { LeaseCard } from "./LeaseCard";
-import { MapControls, type LayerToggle, type SideRow } from "./MapControls";
+import { MapControls, type LayerToggle, type PanelGroup, type SideRow } from "./MapControls";
+import { ContextList } from "./ContextList";
+import { contextAt, loadSites, warmContext } from "@/lib/context";
+import { oneLine, resolveSite, type SiteFile } from "@/lib/context-shared";
 import { Swatch } from "./Swatch";
-import { LAYERS, PROVENANCE, SIDE, STACK, defaultsOn, layerById, onFromQuery, onToQuery, type OnState } from "@/layers/registry";
-import { PRESETS, presetOn } from "@/layers/presets";
+import { BY_PANEL, LAYERS, PROVENANCE, SIDE, STACK, defaultsOn, layerById, onFromQuery, onToQuery, type OnState } from "@/layers/registry";
+import { PRESETS, presetByKey, presetOn } from "@/layers/presets";
 import type { LeasesState } from "@/layers/leases";
 import { LAND_FAMILY, placeExtent as landExtent, type LandState } from "@/layers/_land/land";
 import type { OgState } from "@/layers/oilgas";
-import type { HereItem } from "@/layers/types";
+import { CONTEXT_NOTE, PANEL_TITLE, type ContextItem, type HereItem } from "@/layers/types";
 import { LAND, NONPROFIT_COLOR, landOf, type LandKey } from "@/lib/legend";
 import { PlaceCard, type Place } from "./PlaceCard";
 import { SearchBox, type Suggestion } from "./SearchBox";
@@ -123,6 +126,11 @@ export default function Explorer() {
   const [cloudsAt, setCloudsAt] = useState<string | null>(null);
   /** What a tap found under it, from every layer that is on ("what is here"). */
   const [here, setHere] = useState<{ at: [number, number]; items: HereItem[]; taken: boolean } | null>(null);
+  /** Who has a say at that tap (agencies, designations, species), from the context layers, on or off. */
+  const [hereCtx, setHereCtx] = useState<{ items: ContextItem[]; ms: number; wait: number } | null>(null);
+  const hereKey = useRef("");
+  /** Land units' context (public/data/context/units.json), fetched when the Public lands list is first shown. */
+  const [unitsCtx, setUnitsCtx] = useState<SiteFile | null>(null);
   /** The camera as written in the address (null at Home). */
   const [viewStr, setViewStr] = useState<string | null>(null);
   /** Every switchable layer of the registry (layers/): the stack, the reference layers, the clouds. */
@@ -177,8 +185,11 @@ export default function Explorer() {
     setFilters(fromQuery(initial.current));
     // ?layers= (the stack), ?ref= and each layer's own parameter. Clouds start off for readers who prefer reduced motion.
     const v0 = onFromQuery(initial.current, reduceMotion());
+    // A saved view by name (?preset=permitting), unless the address lists its layers itself.
+    const pr = presetByKey(initial.current.get("preset"));
+    if (pr && !initial.current.get("layers")) Object.assign(v0.on, presetOn(pr));
     setShow(v0.on);
-    setOpenOnly(v0.flags.has("open"));
+    setOpenOnly(v0.flags.has("open") || (!!pr?.openOnly && !initial.current.get("layers")));
     setFindParam(initial.current.get("find"));
     const t0 = initial.current.get("tab") as ListTab | null;
     if (t0 && LIST_TABS.includes(t0)) setTab(t0);
@@ -340,6 +351,10 @@ export default function Explorer() {
   }, [all]);
 
   useEffect(() => setLimit(PAGE), [filters, bounds, tab]);
+  // Who has a say, per land unit: one small file, fetched the first time the Public lands list is shown.
+  useEffect(() => {
+    if (tab === "lands" && !unitsCtx) loadSites("units").then((f) => f && setUnitsCtx(f));
+  }, [tab, unitsCtx]);
 
   // ---- camera helpers
   /**
@@ -673,7 +688,13 @@ export default function Explorer() {
     "land:fly": (pl: Place) => flyPlace(pl),
     "og:select": (x: OgSel | null) => (x ? selectOg(x) : setOgSel(null)),
     "clouds:time": (t: string | null) => setCloudsAt(t),
-    here: (h: { at: [number, number]; items: HereItem[]; taken: boolean }) => setHere(h.items.length ? h : null),
+    here: (h: { at: [number, number]; items: HereItem[]; taken: boolean }) => {
+      setHere(h);
+      setHereCtx(null);
+      // Asked of a worker: the tap's own work (selection, popup) is not held up, and panning is never blocked.
+      const key = (hereKey.current = h.at.join(","));
+      contextAt(h.at[0], h.at[1]).then((a) => { if (hereKey.current === key) setHereCtx(a); });
+    },
   };
   const onLayerEvent = useCallback((_layer: string, type: string, payload?: unknown) => layerEvents.current[type]?.(payload as never), []);
   const zoomFootprint = (prc: string) => {
@@ -745,6 +766,7 @@ export default function Explorer() {
     onToggle: () => toggle(l.id),
     title: [l.note, ...editionOf(l.catalog)].filter(Boolean).join("\n"),
     swatch: <Swatch spec={l.swatch} custom={customSwatch} />,
+    pinned: l.defaultOn,
     legend: keys[l.id] ?? (l.legend ? (
       <ul className="space-y-1 text-[12px] text-ink-soft">{l.legend.map((x) => <li key={x.label} className="flex items-center gap-2"><Swatch spec={x.swatch} size="ref" custom={customSwatch} />{x.label}</li>)}</ul>
     ) : undefined),
@@ -755,6 +777,22 @@ export default function Explorer() {
     return { id: l.id, title: l.title, group: l.group, on: !!show[l.id], swatch: l.swatch, note: [l.note, ...editionOf(l.catalog)].filter(Boolean).join("\n") || undefined, fixture: def?.fixture ? def.source ?? "Fixture" : null };
   });
   const editions = [...new Set(LAYERS.flatMap((l) => l.catalog ?? []))].flatMap((k) => editionOf([k]));
+  // The panel's folds (Lands, Leases, Agencies, ...): every layer with a control, whichever kind of switch it had.
+  const toggleBy = new Map(toggles.map((t) => [t.key, t]));
+  const sideBy = new Map(side.map((r) => [r.id, r]));
+  const groups: PanelGroup[] = BY_PANEL.map((g) => ({
+    key: g.panel,
+    title: PANEL_TITLE[g.panel],
+    rows: g.layers.flatMap((l) => {
+      const t = toggleBy.get(l.id), r = sideBy.get(l.id);
+      if (!t && !r) return [];
+      const sources = (l.catalog ?? []).map((k) => PROVENANCE[k]).filter(Boolean).map((d) => ({ title: d.title, publisher: d.publisher, url: d.url, licence: d.licence, edition: d.edition, lastChecked: d.lastChecked }));
+      const search = [l.title, l.note, l.agency?.name, l.agency?.role, PANEL_TITLE[g.panel], ...sources.map((d) => d.publisher)].filter(Boolean).join(" ").toLowerCase();
+      return [t
+        ? { id: l.id, label: t.label, on: t.on, status: t.status, swatch: t.swatch, onToggle: t.onToggle, title: t.title, search, sources }
+        : { id: l.id, label: r!.title, on: r!.on, status: "On", swatch: <Swatch spec={r!.swatch} size="ref" />, onToggle: () => toggle(l.id), title: r!.note, search, sources }];
+    }),
+  })).filter((g) => g.rows.length);
   const preset = PRESETS.find((x) => !!x.openOnly === openOnly && STACK.every((l) => presetOn(x)[l.id] === !!show[l.id]))?.key ?? "";
   const onPreset = (key: string) => {
     const x = PRESETS.find((y) => y.key === key);
@@ -780,6 +818,7 @@ export default function Explorer() {
     <MapControls
       variant={variant}
       toggles={toggles}
+      groups={groups}
       colorBy={colorBy}
       setColorBy={setColorBy}
       leasesOn={show.leases}
@@ -892,6 +931,7 @@ export default function Explorer() {
             {!spacesOn ? offCard("Public lands", () => setShow((v) => ({ ...v, state: true, federal: true, local: true }))) : (
               <>
                 {listNote(`${LAND_KEYS.filter((k) => show[k]).map((k) => (layerById(k)?.title ?? k).replace(" lands", "")).join(", ")} land in view${openOnly ? ", open to the public" : ""} (CPAD), largest first. Click any green area on the map to select it.`)}
+                {unitsCtx && <p className="mb-2.5 text-[11.5px] leading-snug text-ink-faint">{CONTEXT_NOTE}</p>}
                 {!landLoaded && <ListSkeleton />}
                 {landLoaded && placesInView.length === 0 && <div className="card p-3 text-[13px] text-ink-soft">None in this view yet. Pan or zoom the map.</div>}
                 <ul className="space-y-2">
@@ -902,6 +942,7 @@ export default function Explorer() {
                       selected={selectedPlace === p.id}
                       onSelect={selectPlaceFit}
                       onFly={flyPlace}
+                      say={unitsCtx ? oneLine(resolveSite(unitsCtx, p.id)) || undefined : undefined}
                     />
                   ))}
                 </ul>
@@ -1031,7 +1072,7 @@ export default function Explorer() {
         )}
 
         {/* Map */}
-        <div className="relative min-w-0 flex-1">
+        <div className="relative min-w-0 flex-1" onPointerDown={warmContext}>
           <MapView
             on={show}
             layerState={layerState}
@@ -1059,22 +1100,26 @@ export default function Explorer() {
           )}
           {/* What is here: everything under the last tap, from every layer that is on. Shown when the tap found more
               than the one thing it selected, or something no layer selects (a reference layer). */}
-          {here && (here.items.length > 1 || !here.taken) && (
-            <div id="here-card" role="region" aria-label="What is here" className={`absolute z-10 max-w-[300px] rounded-2xl border border-line bg-paper/95 p-2.5 shadow-[0_6px_24px_rgba(43,42,38,0.12)] backdrop-blur ${mobile ? "left-14 right-[108px] top-2.5" : "bottom-10 left-3"}`}>
+          {here && ((here.items.length > 0 && (here.items.length > 1 || !here.taken)) || (hereCtx?.items.length ?? 0) > 0) && (
+            <div id="here-card" data-context-ms={hereCtx ? hereCtx.ms.toFixed(2) : undefined} data-context-wait={hereCtx ? Math.round(hereCtx.wait) : undefined} role="region" aria-label="What is here" className={`absolute z-10 overflow-y-auto overscroll-contain rounded-2xl border border-line bg-paper/95 p-2.5 shadow-[0_6px_24px_rgba(43,42,38,0.12)] backdrop-blur ${mobile ? "left-14 right-[108px] top-2.5 max-h-[38%]" : "bottom-10 left-3 max-h-[70%] w-[300px]"}`}>
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-[12.5px] font-semibold text-ink">What is here</h2>
                 <button type="button" onClick={() => setHere(null)} className="-mr-1 flex h-7 w-7 items-center justify-center rounded-full text-[13px] text-ink-faint hover:bg-sand hover:text-ink" aria-label="Close">✕</button>
               </div>
-              <ul className="mt-1 space-y-1.5">
-                {here.items.slice(0, mobile ? 3 : 6).map((it) => (
-                  <li key={it.key} className="text-[12.5px] leading-snug" title={it.precision}>
-                    {it.page ? <a href={it.page} className="font-semibold text-ink underline underline-offset-2">{it.title}</a> : <span className="font-semibold text-ink">{it.title}</span>}
-                    {it.subtitle && <span className="text-ink-soft"> · {it.subtitle}</span>}
-                    <span className="block text-[11px] text-ink-faint">{it.layerTitle}</span>
-                  </li>
-                ))}
-              </ul>
+              {here.items.length > 0 && (
+                <ul className="mt-1 space-y-1.5">
+                  {here.items.slice(0, mobile ? 3 : 6).map((it) => (
+                    <li key={it.key} className="text-[12.5px] leading-snug" title={it.precision}>
+                      {it.page ? <a href={it.page} className="font-semibold text-ink underline underline-offset-2">{it.title}</a> : <span className="font-semibold text-ink">{it.title}</span>}
+                      {it.subtitle && <span className="text-ink-soft"> · {it.subtitle}</span>}
+                      <span className="block text-[11px] text-ink-faint">{it.layerTitle}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
               {here.items.length > (mobile ? 3 : 6) && <p className="mt-1 text-[11px] text-ink-faint">and {here.items.length - (mobile ? 3 : 6)} more</p>}
+              {/* Who has a say at this point: the same answer whether or not those layers are switched on. */}
+              {hereCtx && hereCtx.items.length > 0 && <div className={here.items.length ? "mt-2 border-t border-line pt-2" : "mt-1"}><ContextList items={hereCtx.items} variant={mobile ? "compact" : "full"} /></div>}
             </div>
           )}
           {/* View controls on the right of the map (over Nevada); content on the left. */}
