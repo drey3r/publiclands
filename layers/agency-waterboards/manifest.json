@@ -1,0 +1,138 @@
+{
+  "id": "agency-waterboards",
+  "title": "Regional Water Boards",
+  "group": "stack",
+  "panel": "agencies",
+  "kind": "jurisdiction",
+  "order": 210,
+  "urlName": "waterboards",
+  "defaultOn": false,
+  "builds": [
+    "public",
+    "private"
+  ],
+  "lazy": true,
+  "zoom": [
+    4,
+    22
+  ],
+  "note": "Water quality: permits for discharges to surface water and groundwater, fill of wetlands and streambeds (401 certification), stormwater, and cleanup orders.",
+  "swatch": {
+    "kind": "line",
+    "color": "#2a6f97",
+    "dashed": true
+  },
+  "agency": {
+    "name": "{rb_name} Regional Water Quality Control Board",
+    "role": "Water quality: permits for discharges to surface water and groundwater, fill of wetlands and streambeds (401 certification), stormwater, and cleanup orders.",
+    "url": "https://www.waterboards.ca.gov/",
+    "boundary": "State Water Board, from the California Interagency Watershed Map (Calwater 2.2.1), generally 1:24,000"
+  },
+  "context": {
+    "group": "agencies",
+    "file": "context.geojson",
+    "edge": 300
+  },
+  "sources": {
+    "agency-waterboards": {
+      "type": "vector",
+      "url": "pmtiles://{TILES}/reg/agency-waterboards/agency-waterboards.pmtiles",
+      "attribution": "California State Water Resources Control Board"
+    },
+    "agency-waterboards-names": {
+      "type": "geojson",
+      "data": "{LAYER}/label-lines.geojson"
+    }
+  },
+  "styleLayers": [
+    {
+      "id": "agency-waterboards-line",
+      "type": "line",
+      "source": "agency-waterboards",
+      "source-layer": "agency-waterboards",
+      "minzoom": 4,
+      "slot": "lines",
+      "layout": {
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#2a6f97",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          5,
+          1.3,
+          9,
+          1.8,
+          13,
+          2.4
+        ],
+        "line-opacity": 0.9,
+        "line-dasharray": [
+          5,
+          2,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "agency-waterboards-name",
+      "type": "symbol",
+      "source": "agency-waterboards-names",
+      "minzoom": 6,
+      "slot": "labels",
+      "layout": {
+        "symbol-placement": "line",
+        "symbol-spacing": 400,
+        "text-field": [
+          "get",
+          "n"
+        ],
+        "text-font": [
+          "Noto Sans Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          6,
+          10,
+          12,
+          12
+        ],
+        "text-letter-spacing": 0.06,
+        "text-offset": [
+          0,
+          0.9
+        ],
+        "text-max-angle": 45,
+        "text-padding": 4
+      },
+      "paint": {
+        "text-color": "#2a6f97",
+        "text-halo-color": "#f7f3ea",
+        "text-halo-width": 1.5,
+        "text-opacity": 0.95
+      }
+    }
+  ],
+  "precision": "The nine regions follow watersheds (Calwater 2.2.1, about 1:24,000). The State Water Board, not shown, also acts statewide (water rights, statewide permits). Not a legal boundary.",
+  "budget": {
+    "tileBytes": 200000,
+    "bytes": 2500000,
+    "drawMs": 2
+  },
+  "catalog": [
+    "agency-waterboards"
+  ]
+}

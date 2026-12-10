@@ -1,0 +1,39 @@
+{
+  "id": "agency-coastal",
+  "title": "Coastal zone",
+  "kind": "jurisdiction",
+  "urlName": "coastalzone",
+  "order": 220,
+  "from": "https://services9.arcgis.com/wwVnNW92ZHUIr0V0/arcgis/rest/services/Coastal_Zone_Boundary_Offshore_Polygon/FeatureServer/0",
+  "publisher": "California Coastal Commission, GIS/Mapping Unit",
+  "licence": "No licence stated. The digital boundary has not been adopted by the Commission and does not supersede the official maps; not survey accuracy (publisher’s statement).",
+  "expect": 1,
+  "label": "Coastal zone",
+  "agency": {
+    "name": "California Coastal Commission",
+    "role": "Coastal Act: coastal development permits and appeals, and review of federal projects for consistency with the coastal program.",
+    "url": "https://www.coastal.ca.gov/",
+    "boundary": "Coastal Commission, digitized from the adopted 1:24,000 Coastal Zone Boundary maps"
+  },
+  "precision": "The coastal zone is where the Coastal Act applies. It is not the same as where a coastal permit is required, or who issues it: most cities and counties issue permits under certified local programs, and the Commission keeps tidelands, submerged lands and appeals. San Francisco Bay is outside the zone. A formal boundary determination may still be needed.",
+  "style": {
+    "color": "#1f8a84",
+    "dash": null,
+    "tint": 0.06
+  },
+  "zoom": [
+    4,
+    12
+  ],
+  "tolerance": 25,
+  "view": {
+    "center": [
+      -121.95,
+      36.6
+    ],
+    "zoom": 8.6
+  },
+  "edition": "2025-01-23",
+  "edge": 100,
+  "rawFile": "data/raw/agency-coastal/2025-01-23.geojson.gz"
+}
