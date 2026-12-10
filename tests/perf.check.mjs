@@ -23,7 +23,8 @@ const HEADED = args.includes("--headed");
 const VIEW = opt("view", "default");
 const TEN = "state,leases,federal,local,oilgas,waters,countygov,waterboards,coastalzone,trpa";
 const QUERY = VIEW === "permitting" ? "&preset=permitting" : VIEW === "ten" ? `&layers=${TEN}` : "";
-const budgets = JSON.parse(fs.readFileSync(new URL("./budgets.json", import.meta.url), "utf8"))[PROFILE];
+const allBudgets = JSON.parse(fs.readFileSync(new URL("./budgets.json", import.meta.url), "utf8"));
+const budgets = allBudgets[PROFILE];
 if (!budgets) { console.error(`no "${PROFILE}" profile in tests/budgets.json`); process.exit(2); }
 const CANDIDATES = [process.env.CHROME, process.env.PW_CHROME, `${process.env.HOME}/Library/Caches/ms-playwright/chromium-1228/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`, "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"].filter(Boolean);
 const executablePath = CANDIDATES.find((p) => fs.existsSync(p));
@@ -172,7 +173,7 @@ for (const mode of MODES) {
   out[mode] = m;
   console.log(`\n${mode} · ${VIEW} view · ${HEADED ? "visible browser" : "headless"} (${PROFILE} budgets, median of ${RUNS})`);
   for (const [k, label] of Object.entries(LABEL)) {
-    const b = budgets[mode]?.[k];
+    const b = allBudgets.views?.[VIEW]?.[mode]?.[k] ?? budgets[mode]?.[k];
     const bad = b != null && (m[k] == null || m[k] > b);
     if (bad) over++;
     console.log(`  ${bad ? "OVER" : "ok  "}  ${label.padEnd(34)} ${String(m[k]).padStart(6)}${b != null ? `   budget ${b}` : ""}`);

@@ -32,5 +32,9 @@
     "cslc-leases",
     "cslc-lessees"
   ],
-  "preload": true
+  "preload": true,
+  "list": {
+    "tab": "leases",
+    "label": "Leases"
+  }
 }

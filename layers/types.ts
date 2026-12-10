@@ -123,6 +123,8 @@ export type Manifest = {
   /** Rows that share one drawing (public land: three rows, one tileset): the family's name and this row's part of it. */
   family?: string;
   member?: string;
+  /** The left-hand list this layer feeds, and that list's tab name. */
+  list?: { tab: string; label: string };
   /** Only offered when the synced data manifest (public/data/layers/manifest.json) lists this file. */
   requires?: string;
   /** Style layers a tap or hover answers from, and the order taps are tried in (high first). */

@@ -113,6 +113,8 @@ await check("click a green area: outline, popup, Public lands tab with that card
   await page.waitForTimeout(800);
   const f = await page.evaluate(() => JSON.stringify(window.__map.getFilter("access-sel-line")));
   assert(!/literal/.test(f), "no outline filter set");
+  const ord = await page.evaluate(() => window.__map.getLayersOrder());
+  assert(ord.indexOf("access-sel-fill") > ord.indexOf("clouds") && ord.indexOf("access-sel-line") > ord.indexOf("county-line") && ord.indexOf("access-sel-line") < ord.indexOf("cluster"), "the selection outline is not above the clouds and lines, under the lease marks");
   assert(await page.locator(".sel-pop").isVisible(), "no popup");
   assert(await page.locator(".sel-pop .pop-fly").isVisible(), "no Fly in in the popup");
   assert((await selectedTab(page, "Lists")).startsWith("Public lands"), "panel did not switch to Public lands");
@@ -284,8 +286,9 @@ await check("clouds: on by default (one request, Open-Meteo credit); above land 
   const below = ["access-fill", "access-line", "outside-base", "outside-veil", "water-ocean", "ocean-depth", "ocean-waves", "surf-line", "hillshade", ...ids.filter((id) => id.startsWith("sov-"))];
   assert(ids.some((id) => id.startsWith("sov-")), "sovereign-lands tint not loaded for the order check");
   for (const id of below) assert(at(id) < c, `${id} is drawn over the clouds`);
-  const above = ["county-line", "ca-outline", "label-range", "label-water", "place-town", "place-city", "cluster", "cluster-count", "lease-flag", "lease-pt", "lease-icon", "hl-ring", "access-sel-fill", "access-sel-line", "access-label"];
+  const above = ["county-line", "ca-outline", "label-range", "label-water", "place-town", "place-city", "cluster", "cluster-count", "lease-flag", "lease-pt", "lease-icon", "hl-ring", "access-label"];
   for (const id of above) assert(at(id) > c, `clouds are drawn over ${id}`);
+  // (The selected unit's outline layers are added on the first selection; "click a green area" checks their place.)
   assert(/illustrative marine layer/.test(await attribution(page)), "the credit does not say the marine layer is illustrative");
   // Descending: all three layers whole at Home; the high layer is passed first, then the mid, then the low,
   // which lingers, thinning, to about zoom 9.5 (before lease detail), while the water keeps moving.
@@ -673,7 +676,7 @@ await check("links: a copied address reproduces the view, the layers and the sel
   await page.mouse.click(pt.x, pt.y);
   await page.waitForTimeout(900);
   const link = page.url();
-  const want = await page.evaluate(() => ({ c: window.__map.getCenter(), z: window.__map.getZoom(), sel: JSON.stringify(window.__map.getFilter("access-sel-line")) }));
+  const want = await page.evaluate(() => ({ c: window.__map.getCenter(), z: window.__map.getZoom(), sel: window.__map.getLayer("access-sel-line") ? JSON.stringify(window.__map.getFilter("access-sel-line")) : "none" }));
   const u = new URL(link);
   assert(u.searchParams.get("view"), "no view= in the link");
   assert(u.searchParams.get("place") || u.searchParams.get("prc"), `no selection in the link: ${link}`);
@@ -684,7 +687,7 @@ await check("links: a copied address reproduces the view, the layers and the sel
   const p2 = page;
   await open(p2, u.pathname + u.search);
   await p2.waitForTimeout(2500);
-  const got = await p2.evaluate(() => ({ c: window.__map.getCenter(), z: window.__map.getZoom(), sel: JSON.stringify(window.__map.getFilter("access-sel-line")), granted: window.__map.getLayoutProperty("granted-fill", "visibility"), fed: window.__map.getFilter("access-fill") }));
+  const got = await p2.evaluate(() => ({ c: window.__map.getCenter(), z: window.__map.getZoom(), sel: window.__map.getLayer("access-sel-line") ? JSON.stringify(window.__map.getFilter("access-sel-line")) : "none", granted: window.__map.getLayoutProperty("granted-fill", "visibility"), fed: window.__map.getFilter("access-fill") }));
   const pops2 = await p2.locator(".sel-pop .pop-title").allTextContents();
   assert(pops2[0] === pops[0], `selection popup differs: ${pops2[0]} vs ${pops[0]}`);
   assert(Math.abs(got.c.lng - want.c.lng) < 0.001 && Math.abs(got.c.lat - want.c.lat) < 0.001 && Math.abs(got.z - want.z) < 0.02, `view differs: ${JSON.stringify(got.c)} z${got.z} vs ${JSON.stringify(want.c)} z${want.z}`);
@@ -827,6 +830,65 @@ await check("layers panel on a phone: the Layers sheet has the same folds, searc
   await sheet.locator("[data-fold=agencies] > button").click();
   await sheet.getByRole("switch", { name: /Coastal zone/ }).click();
   await page.waitForFunction(() => window.__map.getLayer("agency-coastal-line"), null, { timeout: 15000 });
+}, { width: 390, height: 780 });
+
+await check("search: wells and oil terminals are found (the index), and picking one switches State oil & gas on and selects it", async (page) => {
+  await open(page);
+  const box = page.locator("header input[role=combobox]");
+  await box.click();
+  await box.fill("Martinez Refining");
+  await page.waitForSelector("[role=listbox][data-index=ready]", { timeout: 15000 });
+  const opts = () => page.locator("[role=option]").allTextContents();
+  assert((await opts()).some((t) => /^Oil terminal\s*Martinez Refining Company LLC, berth/.test(t)), `no terminal row: ${(await opts()).join(" | ")}`);
+  await box.fill("0428300047");
+  await page.waitForTimeout(250);
+  assert((await opts()).some((t) => /^Oil & gas well\s*Well State 2793 1/.test(t)), `no well row by API number: ${(await opts()).join(" | ")}`);
+  await page.locator("[role=option]", { hasText: "Well State 2793 1" }).first().dispatchEvent("mousedown");
+  await page.waitForFunction(() => window.__map.getLayer("og-fp-fill"), null, { timeout: 20000 });
+  await page.waitForTimeout(2500);
+  assert(url(page).searchParams.get("og") === "well:0428300047", `the well is not selected in the link: ${page.url()}`);
+  assert(url(page).searchParams.get("layers").split(",").includes("oilgas"), "State oil & gas was not switched on");
+  const c = await page.evaluate(() => window.__map.getCenter());
+  assert(Math.abs(c.lng + 120.273) < 0.1 && Math.abs(c.lat - 34.445) < 0.1, `did not go to the well: ${c.lng}, ${c.lat}`);
+  // The index is half what it was: under 450 kB compressed would be a regression signal on its own; here, the raw size.
+  const bytes = await page.evaluate(async () => (await (await fetch("/data/search.json")).text()).length);
+  assert(bytes < 1500000, `search index is ${bytes} bytes`);
+});
+
+await check("phone: the list's intro is one line with More, so the half-open sheet shows a whole card; the compass shows only while the map is turned; at full height a pull down from the top of the list drags the sheet", async (page) => {
+  await open(page);
+  const sheet = page.locator('[aria-label="Results"]');
+  // Half open: the first card is wholly on screen.
+  await sheet.locator("button").first().click();
+  await page.waitForTimeout(500);
+  const intro = page.locator("#list-scroll [data-intro]").first();
+  assert((await intro.boundingBox()).height < 26, "the intro is more than one line");
+  const card = await page.locator("#list-scroll li[id^=card-]").first().boundingBox();
+  assert(card && card.y + card.height <= 780, `the first card is cut off at half (${Math.round(card.y)}+${Math.round(card.height)})`);
+  await intro.getByRole("button", { name: "More" }).click();
+  assert((await intro.boundingBox()).height > 26, "More did not open the intro");
+  // Compass: hidden north-up, shown when turned, hidden again.
+  const compass = page.locator(".maplibregl-ctrl-compass");
+  assert(!(await compass.isVisible()), "the compass shows while the map is north-up");
+  await page.evaluate(() => { window.__map.setBearing(40); });
+  await page.waitForTimeout(300);
+  assert(await compass.isVisible(), "no compass while the map is turned");
+  await page.evaluate(() => { window.__map.setBearing(0); });
+  await page.waitForTimeout(300);
+  assert(!(await compass.isVisible()), "the compass stayed after returning north-up");
+  // Full height: pulling down from the top of the list brings the sheet down; scrolled, the list scrolls instead.
+  await sheet.locator("button").first().click();
+  await page.waitForTimeout(500);
+  const shown = async () => 780 - (await sheet.boundingBox()).y;
+  const full = await shown();
+  const list = await page.locator("#list-scroll").boundingBox();
+  await page.mouse.move(list.x + 150, list.y + 60);
+  await page.mouse.down();
+  await page.mouse.move(list.x + 150, list.y + 180, { steps: 6 });
+  await page.mouse.move(list.x + 150, list.y + 330, { steps: 6 });
+  await page.mouse.up();
+  await page.waitForTimeout(500);
+  assert((await shown()) < full - 150, `the sheet did not come down (${await shown()} of ${full})`);
 }, { width: 390, height: 780 });
 
 {

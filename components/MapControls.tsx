@@ -271,8 +271,7 @@ export function MapControls(p: Props) {
   // Every layer, in folds that collapse, with a search box: built for fifty layers. A fold's header counts what is on.
   const q = find.trim().toLowerCase();
   const rowBtn = (t: PanelRow) => (
-    <li key={t.id}>
-      <div className="flex items-stretch gap-1">
+    <li key={t.id} className="flex flex-wrap items-stretch gap-1">
         <button
           type="button"
           role="switch"
@@ -289,9 +288,8 @@ export function MapControls(p: Props) {
         {t.sources.length > 0 && (
           <button type="button" onClick={() => setInfo(info === t.id ? null : t.id)} aria-expanded={info === t.id} aria-label={`${t.label}: source, licence and download`} title="Source, licence and download" className={`flex ${sheet ? "w-11" : "w-7"} shrink-0 items-center justify-center rounded-lg text-[12px] font-semibold ${info === t.id ? "bg-ink text-paper" : "text-ink-faint hover:bg-sand hover:text-ink"}`}>i</button>
         )}
-      </div>
       {info === t.id && (
-        <div data-layer-info={t.id} className="mx-1 mt-1 space-y-1.5 rounded-lg bg-sand/70 p-2 text-[11.5px] leading-snug text-ink-soft">
+        <div data-layer-info={t.id} className="mx-1 w-full space-y-1.5 rounded-lg bg-sand/70 p-2 text-[11.5px] leading-snug text-ink-soft">
           {t.sources.map((d) => (
             <p key={d.title}>
               <b className="font-semibold text-ink">{d.title}</b>{d.publisher ? `. ${d.publisher}` : ""}. {d.edition ? `Edition ${d.edition}` : "No edition date published"}{d.lastChecked ? `, checked ${d.lastChecked}` : ""}. Licence: {d.licence ?? "not stated"}{" "}
@@ -321,8 +319,7 @@ export function MapControls(p: Props) {
         return (
           <section key={g.key} data-fold={g.key} aria-label={g.title}>
             <button type="button" onClick={() => setFolds((f) => ({ ...f, [g.key]: !open }))} aria-expanded={open} className={`flex ${sheet ? "min-h-11" : "min-h-8"} w-full items-center gap-2 rounded-lg px-1 text-left text-[12.5px] font-semibold text-ink hover:bg-sand`}>
-              <span aria-hidden className="w-3 text-ink-faint">{open ? "▾" : "▸"}</span>
-              <span className="flex-1">{g.title}</span>
+              <span className="flex-1">{open ? "▾" : "▸"}  {g.title}</span>
               <span className="text-[11px] font-medium tabular-nums text-ink-faint">{nOn ? `${nOn} of ${g.rows.length} on` : `${g.rows.length}`}</span>
             </button>
             {open && <ul className="mt-1 space-y-1.5" role="group" aria-label={`${g.title} layers`}>{rows.map(rowBtn)}</ul>}

@@ -37,5 +37,9 @@
   "catalog": [
     "cpad"
   ],
-  "z": 10
+  "z": 10,
+  "list": {
+    "tab": "lands",
+    "label": "Public lands"
+  }
 }

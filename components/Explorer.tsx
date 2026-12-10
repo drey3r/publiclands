@@ -25,7 +25,7 @@ import { SearchBox, type Suggestion } from "./SearchBox";
 import { FixtureBadge, whatLabel } from "./ui";
 import { MobileSheet } from "./MobileSheet";
 import { noteLeaving, saveView, savedViewFor } from "@/lib/mapReturn";
-import { loadSearch, unitById } from "@/lib/search";
+import { loadSearch, unitById, unitLink } from "@/lib/search";
 import type { Bounds, ColorBy } from "./MapView";
 import type * as maplibregl from "maplibre-gl";
 import { AUTO_PITCH, AUTO_ZOOM, bearingWithin, type Camera, type CameraOverride } from "@/lib/camera";
@@ -41,7 +41,9 @@ const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: () => 
 
 const PAGE = 40;
 /** Public land's three rows of the layer stack (layers/state, federal, local). */
-const LAND_KEYS: LandKey[] = ["state", "federal", "local"];
+const LAND_KEYS = LAYERS.filter((l) => l.family === LAND_FAMILY).map((l) => l.id as LandKey);
+/** A list tab's name, from the manifest of a layer that feeds it (its "list" block). */
+const listLabel = (tab: string, fallback: string) => LAYERS.find((l) => l.list?.tab === tab)?.list?.label ?? fallback;
 type Sheet = "peek" | "half" | "full";
 /** Left panel: one list at a time (?tab=). Oil & gas appears while that family is on. */
 type ListTab = "leases" | "lands" | "oilgas";
@@ -144,6 +146,7 @@ export default function Explorer() {
     return n >= 280 && n <= 800 ? n : null;
   });
   const [limit, setLimit] = useState(PAGE);
+  const [introOpen, setIntroOpen] = useState(false);
   const [sheet, setSheet] = useState<Sheet>("peek");
   const sheetRef = useRef<Sheet>("peek");
   sheetRef.current = sheet;
@@ -545,6 +548,8 @@ export default function Explorer() {
       setSelPlace(pl);
       setSelectedPlace(pl?.id ?? null);
       if (!pl) return;
+      // A unit found by search: its visitor link is in a file of its own.
+      if (pl.fromIndex && !pl.url) unitLink(pl.id).then((u) => u && setSelPlace((cur) => (cur && cur.id === pl.id ? { ...cur, url: u } : cur)));
       setSelected(null);
       setPinned(null);
       setOgSel(null);
@@ -652,6 +657,13 @@ export default function Explorer() {
       selectPlace(s.p, { fit: true });
     } else if (s.kind === "geo") {
       if (s.layer) setShow((v) => ({ ...v, [s.layer!]: true }));
+      // A well or terminal berth: every part of the family that could hide it is switched on, and it is selected.
+      if (s.og) {
+        setOgParts((v) => ({ ...v, terminals: true, "well-active": true, "well-idle": true, "well-plugged": true, "well-other": true } as typeof v));
+        selectOg({ kind: s.og.kind, id: s.og.id, coords: s.center } as OgSel);
+        map.current?.flyTo({ center: s.center, zoom: 13, padding: padding(), duration: reduceMotion() ? 0 : 1400 });
+        return;
+      }
       if (s.bbox) fit(s.bbox, 13);
       else map.current?.flyTo({ center: s.center, zoom: 11, padding: padding(), duration: reduceMotion() ? 0 : 1400 });
     }
@@ -849,9 +861,9 @@ export default function Explorer() {
 
   // ---- left panel: one list at a time, in tabs (shared by desktop sidebar and mobile sheet)
   const tabs: { key: ListTab; label: string; count: number | null; on: boolean }[] = [
-    { key: "leases", label: "Leases", count: loaded.leases ? inView.length : null, on: show.leases },
-    { key: "lands", label: "Public lands", count: landLoaded ? placesInView.length : null, on: spacesOn },
-    ...(show.oilgas ? [{ key: "oilgas" as ListTab, label: "Oil & gas", count: loaded.oilgas ? ogCount : null, on: true }] : []),
+    { key: "leases", label: listLabel("leases", "Leases"), count: loaded.leases ? inView.length : null, on: show.leases },
+    { key: "lands", label: listLabel("lands", "Public lands"), count: landLoaded ? placesInView.length : null, on: spacesOn },
+    ...(show.oilgas ? [{ key: "oilgas" as ListTab, label: listLabel("oilgas", "Oil & gas"), count: loaded.oilgas ? ogCount : null, on: true }] : []),
   ];
   const curTab: ListTab = tab === "oilgas" && !show.oilgas ? "leases" : tab;
   const tabBar = (
@@ -879,7 +891,13 @@ export default function Explorer() {
       <button type="button" onClick={turnOn} className="font-semibold text-ink underline underline-offset-2">Turn on</button>
     </div>
   );
-  const listNote = (t: string) => <p className="mb-2.5 text-[12px] text-ink-faint">{t}</p>;
+  // Phones: the intro is one line with "More", so the half-open sheet shows a whole card under it.
+  const listNote = (t: string) => mobile ? (
+    <p className="mb-2 flex items-baseline gap-2 text-[12px] text-ink-faint" data-intro>
+      <span className={introOpen ? "" : "min-w-0 flex-1 truncate"}>{t}</span>
+      <button type="button" onClick={() => setIntroOpen((v) => !v)} aria-expanded={introOpen} className="shrink-0 font-semibold text-ink-soft underline underline-offset-2">{introOpen ? "Less" : "More"}</button>
+    </p>
+  ) : <p className="mb-2.5 text-[12px] text-ink-faint">{t}</p>;
   const panel = (
     <div className="flex h-full flex-col">
       {/* Phones: the map controls live in their own Layers sheet; this sheet is tabs and cards only. */}
@@ -901,7 +919,7 @@ export default function Explorer() {
 
         {curTab === "leases" && (
           <section aria-label="Lease sites in view">
-            {!show.leases ? offCard("Lease sites", () => setShow((v) => ({ ...v, leases: true }))) : (
+            {!show.leases ? offCard(layerById("leases")?.title ?? "Lease sites", () => setShow((v) => ({ ...v, leases: true }))) : (
               <>
                 {listNote(`State Lands Commission lease sites in view${filtered.length !== all.length ? ` · ${filtered.length.toLocaleString()} of ${all.length.toLocaleString()} match filters` : ""}. Highest screen score first.`)}
                 {!loaded.leases && !error && <ListSkeleton />}
@@ -928,7 +946,7 @@ export default function Explorer() {
 
         {curTab === "lands" && (
           <section aria-label="Public lands in view">
-            {!spacesOn ? offCard("Public lands", () => setShow((v) => ({ ...v, state: true, federal: true, local: true }))) : (
+            {!spacesOn ? offCard(listLabel("lands", "Public lands"), () => setShow((v) => ({ ...v, ...Object.fromEntries(LAND_KEYS.map((k) => [k, true])) }))) : (
               <>
                 {listNote(`${LAND_KEYS.filter((k) => show[k]).map((k) => (layerById(k)?.title ?? k).replace(" lands", "")).join(", ")} land in view${openOnly ? ", open to the public" : ""} (CPAD), largest first. Click any green area on the map to select it.`)}
                 {unitsCtx && <p className="mb-2.5 text-[11.5px] leading-snug text-ink-faint">{CONTEXT_NOTE}</p>}
