@@ -13,6 +13,8 @@ export type Place = {
   acres?: number | null;
   url?: string;
   fixture?: boolean;
+  /** Found by search (the index has no visitor link; it is fetched when the unit is selected). */
+  fromIndex?: boolean;
   bbox: [number, number, number, number];
 };
 
