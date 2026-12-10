@@ -195,6 +195,25 @@ Grant boundaries for Los Angeles, Long Beach, San Francisco and Oakland are not 
 - **No longer used:** `data/ref/water-shimmer.geojson` (lake cells and river runs for the earlier glints and river
   dashes) is not loaded by the map any more.
 
+## Agency boundaries ("Who has a say here")
+
+Four layers of agency authority, each from the agency itself or the State's open data, off by default. They also
+answer, for any tap, lease or land unit, which agencies' published boundaries contain it. Wherever that answer is
+shown it carries: "Agencies that may have a role here, from published boundaries. Not a legal determination."
+A place within a few hundred metres of a line is listed as "at the edge of" it. The raw downloads are in `data/raw/`;
+`npm run data:check` reports when a source has changed.
+
+| Layer | Publisher | Source | Licence | Edition | Features | Know this |
+|---|---|---|---|---|---|---|
+| Counties | California Department of Tax and Fee Administration and California Department of Technology | https://services3.arcgis.com/uknczv4rpevve42E/arcgis/rest/services/California_County_Boundaries_and_Identifiers_Blue_Version_view/FeatureServer/1 | Public domain (publisher’s statement). Boundary accuracy is not guaranteed; not a survey. | 2026-12-01 | 58 | Drawn without each county's offshore waters; a place's answer uses the State's companion layer that includes them (81 parts for the 58 counties). Inside a city, the city usually issues land-use permits, not the county. |
+| Regional Water Boards | California State Water Resources Control Board | https://gispublic.waterboards.ca.gov/portalserver/rest/services/Hosted/Regional_Board_Boundary_Features/FeatureServer/1 | No licence stated; published for general mapping purposes only. Not a legal survey document (publisher’s statement). | none published (pulled 2026-12-10) | 9 | Nine regions, following watersheds (Calwater 2.2.1, about 1:24,000). The State Water Board also acts statewide and is not a layer. |
+| Coastal zone | California Coastal Commission, GIS/Mapping Unit | https://services9.arcgis.com/wwVnNW92ZHUIr0V0/arcgis/rest/services/Coastal_Zone_Boundary_Offshore_Polygon/FeatureServer/0 | No licence stated. The digital boundary has not been adopted by the Commission and does not supersede the official maps; not survey accuracy (publisher’s statement). | 2025-01-23 | 1 | The coastal zone is where the Coastal Act applies. It is not the same as where a coastal permit is required or who issues it. The digital boundary is not the adopted one; a formal boundary determination may still be needed. San Francisco Bay is outside the zone. |
+| Tahoe Regional Planning Agency | Tahoe Regional Planning Agency | https://maps.trpa.org/server/rest/services/Boundaries/MapServer/4 | CC BY-NC (publisher’s statement): credit TRPA; non-commercial use. | none published (pulled 2026-12-10) | 1 | The Tahoe Region in both states; this map covers the California side. Non-commercial licence. |
+
+Agency roles on the map are this project's one-line summaries, not the agencies' own words. County website links
+are given only where the county's `.gov` address was confirmed (23 of 58); the rest link to the California State
+Association of Counties.
+
 ## County boundaries
 
 - `data/ref/ca-counties.geojson`: California county boundaries derived from US Census Bureau data (public domain), via
