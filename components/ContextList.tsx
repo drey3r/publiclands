@@ -20,7 +20,7 @@ export function ContextList({ items, variant = "full", note = true }: { items: C
         <div key={g.group} className={variant === "full" ? "mt-2 first:mt-0" : "mt-1 first:mt-0"}>
           <h3 className="text-[11px] font-semibold uppercase tracking-wide text-ink-faint">{CONTEXT_TITLE[g.group]}</h3>
           {variant === "compact" ? (
-            <p className="text-[12.5px] leading-snug">{g.items.map((i, n) => <span key={i.layer + i.name}>{n > 0 && " · "}{name(i)}</span>)}</p>
+            <p className="line-clamp-2 text-[12.5px] leading-snug">{g.items.map((i, n) => <span key={i.layer + i.name}>{n > 0 && " · "}{name(i)}</span>)}</p>
           ) : (
             <ul className="mt-0.5 space-y-1.5">
               {g.items.map((i) => (

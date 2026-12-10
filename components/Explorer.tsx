@@ -578,6 +578,8 @@ export default function Explorer() {
         away.current = false;
       };
       m.on("movestart", () => { if (!quiet) away.current = true; });
+      // Phones: the "what is here" card sits over the map, so it leaves as soon as the reader drags the map.
+      m.on("dragstart", () => { if (window.innerWidth < 768) setHere(null); });
       jumpHome();
       // Resizes are handled here (trackResize is off): lift the limits so the old ones can't pin the
       // view, resize, then re-frame Home if the visitor hasn't moved, else just reset the limits.
@@ -1108,7 +1110,9 @@ export default function Explorer() {
             onHome={goHome}
           />
           {/* The OpenStreetMap credit, always on the map (the full credits open from the ⓘ beside it). */}
-          <a id="osm-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className={`absolute z-[5] rounded bg-paper/80 px-1 text-[10px] leading-4 text-ink-soft hover:text-ink ${mobile ? "right-2.5 top-[60px]" : "bottom-[5px] right-9"}`}>© OpenStreetMap</a>
+          {mobile
+            ? <span id="osm-credit" className="pointer-events-none absolute right-2.5 top-[60px] z-[5] rounded bg-paper/80 px-1 text-[10px] leading-4 text-ink-soft">© OpenStreetMap</span>
+            : <a id="osm-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="absolute bottom-[5px] right-9 z-[5] rounded bg-paper/80 px-1 text-[10px] leading-4 text-ink-soft hover:text-ink">© OpenStreetMap</a>}
           {flown && (
             <button
               type="button"
@@ -1121,25 +1125,38 @@ export default function Explorer() {
           {/* What is here: everything under the last tap, from every layer that is on. Shown when the tap found more
               than the one thing it selected, or something no layer selects (a reference layer). */}
           {here && ((here.items.length > 0 && (here.items.length > 1 || !here.taken)) || (hereCtx?.items.length ?? 0) > 0) && (
-            <div id="here-card" data-context-ms={hereCtx ? hereCtx.ms.toFixed(2) : undefined} data-context-wait={hereCtx ? Math.round(hereCtx.wait) : undefined} role="region" aria-label="What is here" className={`absolute z-10 overflow-y-auto overscroll-contain rounded-2xl border border-line bg-paper/95 p-2.5 shadow-[0_6px_24px_rgba(43,42,38,0.12)] backdrop-blur ${mobile ? "left-14 right-[108px] top-2.5 max-h-[38%]" : "bottom-10 left-3 max-h-[70%] w-[300px]"}`}>
+            <div id="here-card" data-context-ms={hereCtx ? hereCtx.ms.toFixed(2) : undefined} data-context-wait={hereCtx ? Math.round(hereCtx.wait) : undefined} role="region" aria-label="What is here" className={`absolute z-10 ${mobile ? "" : "overflow-y-auto overscroll-contain"} rounded-2xl border border-line bg-paper/95 p-2.5 shadow-[0_6px_24px_rgba(43,42,38,0.12)] backdrop-blur ${mobile ? "pointer-events-none left-14 right-[108px] top-2.5 [&_a]:pointer-events-auto [&_button]:pointer-events-auto" : "bottom-10 left-3 max-h-[70%] w-[300px]"}`}>
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-[12.5px] font-semibold text-ink">What is here</h2>
                 <button type="button" onClick={() => setHere(null)} className="-mr-1 flex h-7 w-7 items-center justify-center rounded-full text-[13px] text-ink-faint hover:bg-sand hover:text-ink" aria-label="Close">✕</button>
               </div>
-              {here.items.length > 0 && (
-                <ul className="mt-1 space-y-1.5">
-                  {here.items.slice(0, mobile ? 3 : 6).map((it) => (
-                    <li key={it.key} className="text-[12.5px] leading-snug" title={it.precision}>
-                      {it.page ? <a href={it.page} className="font-semibold text-ink underline underline-offset-2">{it.title}</a> : <span className="font-semibold text-ink">{it.title}</span>}
-                      {it.subtitle && <span className="text-ink-soft"> · {it.subtitle}</span>}
-                      <span className="block text-[11px] text-ink-faint">{it.layerTitle}</span>
-                    </li>
-                  ))}
-                </ul>
+              {/* Phones: one compact block that never needs scrolling (drags pass through it to the map): who has a
+                  say first, then what else is under the tap in one line. */}
+              {mobile ? (
+                <>
+                  {hereCtx && hereCtx.items.length > 0 && <div className="mt-0.5"><ContextList items={hereCtx.items} variant="compact" /></div>}
+                  {here.items.length > 0 && !(here.taken && here.items.length === 1) && (
+                    <p className="mt-1 line-clamp-2 text-[12px] leading-snug text-ink-soft"><span className="font-semibold text-ink-faint">Under this tap: </span>{here.items.map((it) => it.title).join(" · ")}</p>
+                  )}
+                </>
+              ) : (
+                <>
+                  {here.items.length > 0 && (
+                    <ul className="mt-1 space-y-1.5">
+                      {here.items.slice(0, 6).map((it) => (
+                        <li key={it.key} className="text-[12.5px] leading-snug" title={it.precision}>
+                          {it.page ? <a href={it.page} className="font-semibold text-ink underline underline-offset-2">{it.title}</a> : <span className="font-semibold text-ink">{it.title}</span>}
+                          {it.subtitle && <span className="text-ink-soft"> · {it.subtitle}</span>}
+                          <span className="block text-[11px] text-ink-faint">{it.layerTitle}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {here.items.length > 6 && <p className="mt-1 text-[11px] text-ink-faint">and {here.items.length - 6} more</p>}
+                  {/* Who has a say at this point: the same answer whether or not those layers are switched on. */}
+                  {hereCtx && hereCtx.items.length > 0 && <div className={here.items.length ? "mt-2 border-t border-line pt-2" : "mt-1"}><ContextList items={hereCtx.items} variant="full" /></div>}
+                </>
               )}
-              {here.items.length > (mobile ? 3 : 6) && <p className="mt-1 text-[11px] text-ink-faint">and {here.items.length - (mobile ? 3 : 6)} more</p>}
-              {/* Who has a say at this point: the same answer whether or not those layers are switched on. */}
-              {hereCtx && hereCtx.items.length > 0 && <div className={here.items.length ? "mt-2 border-t border-line pt-2" : "mt-1"}><ContextList items={hereCtx.items} variant={mobile ? "compact" : "full"} /></div>}
             </div>
           )}
           {/* View controls on the right of the map (over Nevada); content on the left. */}
