@@ -143,8 +143,9 @@ const PM: Schema = {
   // Land cover is its own layer up to zoom 7; from there the same classes come from land use polygons.
   landcover: () => [
     // "barren" (most of the desert at these zooms) is left the plain land colour, as on the default, which has no such
-    // class statewide: tinted as sand it made the whole south-east read warmer than the default.
-    { id: "landcover", type: "fill", source: "omt", "source-layer": "landcover", maxzoom: 8, paint: { "fill-color": landFill(KIND, [[["forest"], C.wood], [["grassland", "farmland"], C.grass], [["scrub"], C.scrub], [["glacier"], C.ice]]), "fill-opacity": LANDCOVER_OPACITY } },
+    // class statewide: tinted as sand it made the whole south-east read warmer than the default. Farmland likewise:
+    // the default's statewide tiles carry none, so the Central Valley stays the plain land colour until zoom 8.
+    { id: "landcover", type: "fill", source: "omt", "source-layer": "landcover", maxzoom: 8, paint: { "fill-color": landFill(KIND, [[["forest"], C.wood], [["grassland"], C.grass], [["scrub"], C.scrub], [["glacier"], C.ice]]), "fill-opacity": LANDCOVER_OPACITY } },
     { id: "landcover-near", type: "fill", source: "omt", "source-layer": "landuse", minzoom: 8, filter: X(oneOf(KIND, ["forest", "wood", "grass", "meadow", "farmland", "orchard", "scrub", "sand", "beach", "bare_rock", "wetland", "glacier"])), paint: { "fill-color": landFill(KIND, [[["forest", "wood"], C.wood], [["grass", "meadow", "farmland", "orchard"], C.grass], [["scrub"], C.scrub], [["sand", "beach", "bare_rock"], C.sand], [["wetland"], C.wetland], [["glacier"], C.ice]]), "fill-opacity": LANDCOVER_OPACITY } },
   ],
 };
