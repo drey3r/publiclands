@@ -264,7 +264,7 @@ fs.writeFileSync(path.join(root, "public/data/ca-mask.geojson"), JSON.stringify(
 fs.writeFileSync(path.join(root, "public/data/ca-border.geojson"), JSON.stringify(border));
 // County lines (shared borders only) and county name points, from data/ref/ca-counties.geojson;
 // curated California place names (ranges, rivers, lakes, bays, passes).
-for (const f of ["ca-county-lines.geojson", "ca-county-labels.geojson", "ca-labels.geojson"])
+for (const f of ["ca-county-lines.geojson", "ca-county-labels.geojson", "ca-labels.geojson", "own-basemap-extra.geojson"])
   fs.copyFileSync(path.join(root, "data/ref", f), path.join(root, "public/data", f));
 // Moving water (scripts/make-water.mjs, from the basemap's tiles): where the sea is, for the wave marks;
 // the big lakes, the Delta and the major rivers in cells, for their shimmer.
