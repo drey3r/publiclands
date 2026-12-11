@@ -32,7 +32,7 @@ async function check(name, fn, view = { width: 1440, height: 900 }, opts = {}) {
   const t0 = Date.now();
   const page = await browser.newPage({ viewport: view, isMobile: view.width < 600, hasTouch: view.width < 600, ...opts });
   const errors = [];
-  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("pageerror", (e) => { errors.push(e.message); if (process.env.STACK) console.log(String(e.stack).split("\n").slice(0, 6).join(" || ").slice(0, 900)); });
   // The sea's currents and swell are answered here for every check (a check may route it again): never Open-Meteo.
   await page.route("**/api/ocean", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify(OCEAN_FLOW) }));
   try {
