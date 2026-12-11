@@ -9,16 +9,16 @@ import { EMPTY, activeCount, applyFilters, fromQuery, inBounds, kindCounts, kind
 import type { LayerManifest, LeasesPayload, MiniLease, OverlayDef } from "@/lib/types";
 import { LeaseCard } from "./LeaseCard";
 import { MapControls, type LayerToggle, type PanelGroup, type SideRow } from "./MapControls";
-import { ContextList } from "./ContextList";
-import { contextAt, loadSites, warmContext } from "@/lib/context";
-import { oneLine, resolveSite, type SiteFile } from "@/lib/context-shared";
+import { ContextList, PlusRow } from "./ContextList";
+import { contextAt, loadSites, siteContext, warmContext } from "@/lib/context";
+import { resolveSite, type SiteFile } from "@/lib/context-shared";
 import { Swatch } from "./Swatch";
 import { BY_PANEL, LAYERS, PROVENANCE, SIDE, STACK, defaultsOn, layerById, onFromQuery, onToQuery, type OnState } from "@/layers/registry";
 import { PRESETS, presetByKey, presetOn } from "@/layers/presets";
 import type { LeasesState } from "@/layers/leases";
 import { LAND_FAMILY, placeExtent as landExtent, type LandState } from "@/layers/_land/land";
 import type { OgState } from "@/layers/oilgas";
-import { CONTEXT_NOTE, PANEL_TITLE, type ContextItem, type HereItem } from "@/layers/types";
+import { PANEL_TITLE, type ContextItem, type HereItem } from "@/layers/types";
 import { LAND, NONPROFIT_COLOR, landOf, type LandKey } from "@/lib/legend";
 import { PlaceCard, type Place } from "./PlaceCard";
 import { SearchBox, type Suggestion } from "./SearchBox";
@@ -67,6 +67,10 @@ const VIEW_W = 312;
 /** Bottom-sheet height at peek on phones (handle and one summary line), plus room for a card when one is selected. */
 const PEEK = 72;
 const PEEK_CARD = 132;
+/** Phones: the peek after a tap on empty map (the place and who has a say, in two lines). */
+const PEEK_HERE = 92;
+/** A tap on the map: where, what the layers that are on found under it, whether one of them took it as a selection, and the nearest named place. */
+type Here = { at: [number, number]; items: HereItem[]; taken: boolean; near?: string | null };
 function viewPanelRight() {
   const el = document.getElementById("view-panel");
   const host = el?.parentElement;
@@ -128,7 +132,7 @@ export default function Explorer() {
   const [terrain, setTerrain] = useState(false);
   const [cloudsAt, setCloudsAt] = useState<string | null>(null);
   /** What a tap found under it, from every layer that is on ("what is here"). */
-  const [here, setHere] = useState<{ at: [number, number]; items: HereItem[]; taken: boolean } | null>(null);
+  const [here, setHere] = useState<Here | null>(null);
   /** Who has a say at that tap (agencies, designations, species), from the context layers, on or off. */
   const [hereCtx, setHereCtx] = useState<{ items: ContextItem[]; ms: number; wait: number } | null>(null);
   const hereKey = useRef("");
@@ -356,6 +360,16 @@ export default function Explorer() {
   }, [all]);
 
   useEffect(() => setLimit(PAGE), [filters, bounds, tab]);
+  // Phones: who has a say for the selected lease or land unit (its own joined answer), shown in the sheet under its card.
+  const [selSay, setSelSay] = useState<{ key: string; items: ContextItem[] } | null>(null);
+  const selKey = selected ? `leases:${selected}` : selectedPlace ? `units:${selectedPlace}` : "";
+  useEffect(() => {
+    if (!mobile || !selKey) return void setSelSay(null);
+    let live = true;
+    const [kind, ...rest] = selKey.split(":");
+    siteContext(kind, rest.join(":")).then((items) => { if (live) setSelSay({ key: selKey, items }); });
+    return () => { live = false; };
+  }, [mobile, selKey]);
   // Who has a say, per land unit: one small file, fetched the first time the Public lands list is shown.
   useEffect(() => {
     if (tab === "lands" && !unitsCtx) loadSites("units").then((f) => f && setUnitsCtx(f));
@@ -580,8 +594,6 @@ export default function Explorer() {
         away.current = false;
       };
       m.on("movestart", () => { if (!quiet) away.current = true; });
-      // Phones: the "what is here" card sits over the map, so it leaves as soon as the reader drags the map.
-      m.on("dragstart", () => { if (window.innerWidth < 768) setHere(null); });
       jumpHome();
       // Resizes are handled here (trackResize is off): lift the limits so the old ones can't pin the
       // view, resize, then re-frame Home if the visitor hasn't moved, else just reset the limits.
@@ -704,7 +716,7 @@ export default function Explorer() {
     "land:fly": (pl: Place) => flyPlace(pl),
     "og:select": (x: OgSel | null) => (x ? selectOg(x) : setOgSel(null)),
     "clouds:time": (t: string | null) => setCloudsAt(t),
-    here: (h: { at: [number, number]; items: HereItem[]; taken: boolean }) => {
+    here: (h: Here) => {
       setHere(h);
       setHereCtx(null);
       // Asked of a worker: the tap's own work (selection, popup) is not held up, and panning is never blocked.
@@ -957,7 +969,6 @@ export default function Explorer() {
             {!spacesOn ? offCard(listLabel("lands", "Public lands"), () => setShow((v) => ({ ...v, ...Object.fromEntries(LAND_KEYS.map((k) => [k, true])) }))) : (
               <>
                 {listNote(`${LAND_KEYS.filter((k) => show[k]).map((k) => (layerById(k)?.title ?? k).replace(" lands", "")).join(", ")} land in view${openOnly ? ", open to the public" : ""} (CPAD), largest first. Click any green area on the map to select it.`)}
-                {unitsCtx && <p className="mb-2.5 text-[11.5px] leading-snug text-ink-faint">{CONTEXT_NOTE}</p>}
                 {!landLoaded && <ListSkeleton />}
                 {landLoaded && placesInView.length === 0 && <div className="card p-3 text-[13px] text-ink-soft">None in this view yet. Pan or zoom the map.</div>}
                 <ul className="space-y-2">
@@ -968,7 +979,7 @@ export default function Explorer() {
                       selected={selectedPlace === p.id}
                       onSelect={selectPlaceFit}
                       onFly={flyPlace}
-                      say={unitsCtx ? oneLine(resolveSite(unitsCtx, p.id)) || undefined : undefined}
+                      say={unitsCtx ? resolveSite(unitsCtx, p.id) : undefined}
                     />
                   ))}
                 </ul>
@@ -1047,6 +1058,27 @@ export default function Explorer() {
     selectPlace(null);
     setOgSel(null);
   };
+  /** The rows of "what is here": what reference layers have under the tap, then who has a say; the note once. */
+  const hereRows = (tall: boolean) => here && (
+    <>
+      {here.items.length > 0 && (
+        <ul data-here-items className="divide-y divide-line/60">
+          {here.items.slice(0, 6).map((it) => <PlusRow key={it.key} name={it.title} text={it.subtitle} sub={it.layerTitle} href={it.page} link="Open" tall={tall} />)}
+        </ul>
+      )}
+      {hereCtx && hereCtx.items.length > 0 && <div className={here.items.length ? "border-t border-line/60" : ""}><ContextList items={hereCtx.items} variant="rows" tall={tall} /></div>}
+    </>
+  );
+  // Phones: who has a say, in the sheet under the selected item's card (its own joined answer; for a well or a
+  // terminal, the answer at the tap), or on its own after a tap on empty map.
+  const sheetSay: ContextItem[] = !mobile ? [] : selKey ? (selSay?.key === selKey ? selSay.items : []) : ogSel ? (here?.taken ? hereCtx?.items ?? [] : []) : [];
+  const sayUnder = sheetSay.length > 0 && (
+    <div id="sheet-say" className="border-t border-line/70 px-4 pb-2 pt-1.5">
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-faint">Who has a say here</p>
+      <ContextList items={sheetSay} variant="rows" tall />
+    </div>
+  );
+  const hereOnly = mobile && here && !here.taken && (here.items.length > 0 || (hereCtx?.items.length ?? 0) > 0);
   const peekCard = !mobile ? null : sel ? (
     <PeekCard title={sel.n} sub={`PRC ${sel.p} · ${whatLabel(sel.t, sel.k, sel.og)}`} onClose={clearSel}>
       <Link href={`/lease/${encodeURIComponent(sel.p)}`} prefetch={false} className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-ink text-[14px] font-semibold text-paper">Open file</Link>
@@ -1115,10 +1147,9 @@ export default function Explorer() {
             mask={mask}
             onHome={goHome}
           />
-          {/* The OpenStreetMap credit, always on the map (the full credits open from the ⓘ beside it). */}
-          {mobile
-            ? <span id="osm-credit" className="pointer-events-none absolute right-2.5 top-[60px] z-[5] rounded bg-paper/80 px-1 text-[10px] leading-4 text-ink-soft">© OpenStreetMap</span>
-            : <a id="osm-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="absolute bottom-[5px] right-9 z-[5] rounded bg-paper/80 px-1 text-[10px] leading-4 text-ink-soft hover:text-ink">© OpenStreetMap</a>}
+          {/* The OpenStreetMap credit. Desktop: small quiet text in the bottom corner. Phones: inside the credits that
+              the ⓘ button opens (the basemap source's own attribution), not on the map. */}
+          {mobileKnown === false && <a id="osm-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="absolute bottom-[7px] right-9 z-[5] text-[10px] leading-none text-ink-soft [text-shadow:0_0_2px_#f7f3ea,0_0_2px_#f7f3ea,0_0_3px_#f7f3ea] hover:text-ink">© OpenStreetMap</a>}
           {flown && (
             <button
               type="button"
@@ -1128,41 +1159,16 @@ export default function Explorer() {
               ← Back to previous view
             </button>
           )}
-          {/* What is here: everything under the last tap, from every layer that is on. Shown when the tap found more
-              than the one thing it selected, or something no layer selects (a reference layer). */}
-          {here && ((here.items.length > 0 && (here.items.length > 1 || !here.taken)) || (hereCtx?.items.length ?? 0) > 0) && (
-            <div id="here-card" data-context-ms={hereCtx ? hereCtx.ms.toFixed(2) : undefined} data-context-wait={hereCtx ? Math.round(hereCtx.wait) : undefined} role="region" aria-label="What is here" className={`absolute z-10 ${mobile ? "" : "overflow-y-auto overscroll-contain"} rounded-2xl border border-line bg-paper/95 p-2.5 shadow-[0_6px_24px_rgba(43,42,38,0.12)] backdrop-blur ${mobile ? "pointer-events-none left-14 right-[108px] top-2.5 [&_a]:pointer-events-auto [&_button]:pointer-events-auto" : "bottom-10 left-3 max-h-[70%] w-[300px]"}`}>
+          {/* What is here: only after a tap on empty map (a tap that selects a lease, a land unit or a well shows that
+              item's own card instead). Names only: the place, anything a reference layer has under the tap, then each
+              agency or designation; a + opens a row in place. Phones show the same in the bottom sheet. */}
+          {!mobile && here && !here.taken && (here.items.length > 0 || (hereCtx?.items.length ?? 0) > 0) && (
+            <div id="here-card" data-map-cover data-context-ms={hereCtx ? hereCtx.ms.toFixed(2) : undefined} data-context-wait={hereCtx ? Math.round(hereCtx.wait) : undefined} role="region" aria-label="What is here" className="absolute bottom-10 left-3 z-10 max-h-[70%] w-[264px] overflow-y-auto overscroll-contain rounded-2xl border border-line bg-paper/95 px-3 pb-2 pt-1.5 shadow-[0_6px_24px_rgba(43,42,38,0.12)] backdrop-blur">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-[12.5px] font-semibold text-ink">What is here</h2>
-                <button type="button" onClick={() => setHere(null)} className="-mr-1 flex h-7 w-7 items-center justify-center rounded-full text-[13px] text-ink-faint hover:bg-sand hover:text-ink" aria-label="Close">✕</button>
+                <h2 className="min-w-0 truncate text-[11px] font-semibold uppercase tracking-wide text-ink-faint">What is here{here.near ? <span className="normal-case tracking-normal text-ink-soft"> · {here.near}</span> : null}</h2>
+                <button type="button" onClick={() => setHere(null)} className="-mr-1.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[13px] text-ink-faint hover:bg-sand hover:text-ink" aria-label="Close">✕</button>
               </div>
-              {/* Phones: one compact block that never needs scrolling (drags pass through it to the map): who has a
-                  say first, then what else is under the tap in one line. */}
-              {mobile ? (
-                <>
-                  {hereCtx && hereCtx.items.length > 0 && <div className="mt-0.5"><ContextList items={hereCtx.items} variant="compact" /></div>}
-                  {here.items.length > 0 && !(here.taken && here.items.length === 1) && (
-                    <p className="mt-1 line-clamp-2 text-[12px] leading-snug text-ink-soft"><span className="font-semibold text-ink-faint">Under this tap: </span>{here.items.map((it) => it.title).join(" · ")}</p>
-                  )}
-                </>
-              ) : (
-                <>
-                  {here.items.length > 0 && (
-                    <ul className="mt-1 space-y-1.5">
-                      {here.items.slice(0, 6).map((it) => (
-                        <li key={it.key} className="text-[12.5px] leading-snug" title={it.precision}>
-                          {it.page ? <a href={it.page} className="font-semibold text-ink underline underline-offset-2">{it.title}</a> : <span className="font-semibold text-ink">{it.title}</span>}
-                          {it.subtitle && <span className="text-ink-soft"> · {it.subtitle}</span>}
-                          <span className="block text-[11px] text-ink-faint">{it.layerTitle}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {here.items.length > 6 && <p className="mt-1 text-[11px] text-ink-faint">and {here.items.length - 6} more</p>}
-                  {/* Who has a say at this point: the same answer whether or not those layers are switched on. */}
-                  {hereCtx && hereCtx.items.length > 0 && <div className={here.items.length ? "mt-2 border-t border-line pt-2" : "mt-1"}><ContextList items={hereCtx.items} variant="full" /></div>}
-                </>
-              )}
+              {hereRows(false)}
             </div>
           )}
           {/* View controls on the right of the map (over Nevada); content on the left. */}
@@ -1183,7 +1189,18 @@ export default function Explorer() {
           </button>
         )}
         {mobile && (
-          <MobileSheet pos={sheet} setPos={setSheet} peekPx={peekCard ? PEEK_CARD : PEEK} label="Results" onVisible={onSheetVisible} hidden={layersOpen} header={peekCard ?? (
+          <MobileSheet pos={sheet} setPos={setSheet} peekPx={peekCard ? PEEK_CARD : hereOnly ? PEEK_HERE : PEEK} label="Results" onVisible={onSheetVisible} hidden={layersOpen} header={peekCard ? <>{peekCard}{sayUnder}</> : hereOnly && here ? (
+            <div id="here-card" data-context-ms={hereCtx ? hereCtx.ms.toFixed(2) : undefined} data-context-wait={hereCtx ? Math.round(hereCtx.wait) : undefined} role="region" aria-label="What is here">
+              <div className="flex items-start gap-2 px-4 pb-2">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[15px] font-semibold leading-snug text-ink">{here.near ?? "What is here"}</p>
+                  <p className="truncate text-[13px] text-ink-soft">{[...here.items.map((i) => i.title), ...(hereCtx?.items ?? []).map((i) => i.name)].join(" · ") || "…"}</p>
+                </div>
+                <button type="button" onClick={() => setHere(null)} className="-mr-2 -mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[17px] text-ink-soft" aria-label="Close">✕</button>
+              </div>
+              <div className="border-t border-line/70 px-4 pb-2 pt-1">{hereRows(true)}</div>
+            </div>
+          ) : (
             <p className="truncate px-4 pb-3 text-center text-[14px] font-semibold text-ink" aria-live="polite">{sheetTitle}</p>
           )}>{panel}</MobileSheet>
         )}

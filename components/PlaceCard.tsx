@@ -2,6 +2,8 @@
 import { memo } from "react";
 import { placeSetting } from "@/lib/settings";
 import { SettingBand } from "./SettingBand";
+import { ContextList } from "./ContextList";
+import type { ContextItem } from "@/layers/types";
 
 export type Place = {
   id: string;
@@ -24,7 +26,7 @@ const ACCESS_BUBBLE: Record<string, { cls: string; title: string }> = {
   "No Public Access": { cls: "bg-clay/15 text-clay", title: "CPAD: not open to the public" },
 };
 
-export const PlaceCard = memo(function PlaceCard({ p, selected, onSelect, onFly, say }: { p: Place; selected: boolean; onSelect: (p: Place) => void; onFly?: (p: Place) => void; /** Who has a say here, in one line (lib/context-shared oneLine). */ say?: string }) {
+export const PlaceCard = memo(function PlaceCard({ p, selected, onSelect, onFly, say }: { p: Place; selected: boolean; onSelect: (p: Place) => void; onFly?: (p: Place) => void; /** Who has a say here: names, each opening to its role and website. */ say?: ContextItem[] }) {
   const bubble = ACCESS_BUBBLE[p.access ?? ""];
   return (
     <li
@@ -46,7 +48,12 @@ export const PlaceCard = memo(function PlaceCard({ p, selected, onSelect, onFly,
         </p>
       )}
       {p.visit && <p className="relative z-[1] mt-1.5 text-[12px] text-ink-soft">{p.visit}</p>}
-      {say && <p data-say className="relative z-[1] mt-1.5 text-[12px] leading-snug text-ink-soft"><span className="font-semibold text-ink-faint">Who has a say: </span>{say}</p>}
+      {say && say.length > 0 && (
+        <div data-say className="relative z-10 mt-2 border-t border-line/70 pt-1.5">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-faint">Who has a say</p>
+          <ContextList items={say} variant="rows" note={false} />
+        </div>
+      )}
       {(p.url || onFly) && (
         <div className="relative z-10 mt-2 flex items-center gap-3">
           {onFly && (

@@ -46,16 +46,13 @@
   "precision": "County boundaries from the State’s tax agency (CDTFA). The lines are drawn without each county’s offshore waters; the answers for a place include them. Inside a city, the city usually issues land-use permits, not the county. Not a legal boundary.",
   "style": {
     "color": "#5a4a3a",
-    "dash": [
-      3,
-      1.5
-    ],
+    "dash": null,
     "width": [
-      2.6,
-      3.4,
-      4.2
+      3.5,
+      5.5,
+      8
     ],
-    "opacity": 0.5
+    "opacity": 0.3
   },
   "zoom": [
     4,
@@ -72,5 +69,7 @@
   "contextFrom": "https://services3.arcgis.com/uknczv4rpevve42E/arcgis/rest/services/California_County_Boundaries_and_Identifiers_with_Coastal_Buffers/FeatureServer/1",
   "edition": "2026-12-01",
   "edge": 400,
+  "labelFar": "{CDT_NAME_SHORT} Co.",
+  "labelNear": "{CDTFA_COUNTY}",
   "rawFile": "data/raw/agency-counties/2026-12-01.geojson.gz"
 }

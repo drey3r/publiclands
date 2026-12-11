@@ -80,6 +80,12 @@ export type Manifest = {
    * `edge` is how near the line, in metres, a place is said to be "at the edge of" rather than in or out.
    */
   context?: { group: ContextGroup; file: string; edge: number };
+  /**
+   * A boundary's names: `lines` is the smoothed copy of the boundary the names follow (two levels of detail), `source`
+   * and `layer` the empty source and the symbol layer the placed names are drawn through, `from` the first zoom with
+   * names, `every` the pixels of line per name (lib/boundary-names.ts).
+   */
+  names?: { lines: string; source: string; layer: string; from: number; every?: number };
   /** Limits the registry test holds the layer to: bytes per tile, bytes in all, milliseconds added to a frame. */
   budget?: { tileBytes: number; bytes: number; drawMs: number };
   /** A light diagonal hatch, available to this layer's fills as the pattern "hatch:<id>" (designations). */
