@@ -697,7 +697,8 @@ await check("links: a copied address reproduces the view, the layers and the sel
 });
 
 await check("what is here: a tap lists what is under it from every layer that is on", async (page) => {
-  await open(page, "/?layers=state,leases,federal,local,waters&ref=granted");
+  // Land layers off: a tap that selects a land unit shows that unit's own card, not this one.
+  await open(page, "/?layers=leases,waters&ref=granted");
   await jump(page, [-122.3263, 37.8903], 13);
   await page.waitForFunction(() => window.__map.getLayer("granted-fill") && window.__map.queryRenderedFeatures({ layers: ["granted-fill"] }).length > 0, null, { timeout: 15000 });
   const pt = await toScreen(page, [-122.3263, 37.8903]);
@@ -705,7 +706,10 @@ await check("what is here: a tap lists what is under it from every layer that is
   await page.waitForSelector("#here-card", { timeout: 5000 });
   const text = await page.locator("#here-card").innerText();
   assert(/Granted lands: Albany/.test(text), `granted lands not listed: ${text}`);
-  assert(/CSLC granted lands/.test(text), "the layer's name is not shown");
+  // Names only until a row is opened; the + shows which layer it is from.
+  assert(!/CSLC granted lands/.test(text), "the row is open before its + is pressed");
+  await page.locator("#here-card [data-here-items] summary").first().click();
+  assert(/CSLC granted lands/.test(await page.locator("#here-card").innerText()), "the layer's name is not shown when the row is opened");
   await page.locator("#here-card button[aria-label=Close]").click();
   assert((await page.locator("#here-card").count()) === 0, "card did not close");
 });
@@ -730,11 +734,19 @@ await check("context: a tap lists the agencies for that point with every agency 
   await page.mouse.click(pt.x, pt.y);
   await page.waitForSelector("#here-card [data-context]", { timeout: 15000 });
   let text = await page.locator("#here-card").innerText();
-  for (const want of [/AGENCIES/i, /El Dorado County|Placer County/, /Lahontan Regional Water Quality Control Board/, /Tahoe Regional Planning Agency/]) assert(want.test(text), `missing ${want}: ${text}`);
-  assert(text.includes(NOTE), "the required wording is not shown");
-  assert((await page.locator("#here-card a[href^='https://www.trpa.gov']").count()) === 1, "the agency's website is not linked");
+  for (const want of [/El Dorado County|Placer County/, /Lahontan Regional Water Quality Control Board/, /Tahoe Regional Planning Agency/]) assert(want.test(text), `missing ${want}: ${text}`);
+  assert(text.includes(NOTE) && text.trim().endsWith(NOTE), "the required wording is not shown once, at the bottom");
+  // Short by default: names only, no descriptions, no headings. A + opens one row in place and closes it again.
+  assert(!/^AGENCIES$|Water quality: permits|Bi-state regional plan|Website/m.test(text), `the card is not names only: ${text}`);
+  assert((await page.locator("#here-card").evaluate((e) => e.getBoundingClientRect().height)) < 260, "the closed card is tall");
+  const row = page.locator("#here-card [data-row]", { hasText: "Tahoe Regional Planning Agency" });
+  await row.locator("summary").click();
+  assert(/Bi-state regional plan/.test(await row.innerText()), "the + did not open the row's one-line role");
+  assert(await row.locator("a[href^='https://www.trpa.gov']").isVisible(), "the agency's website is not linked in the open row");
+  await row.locator("summary").click();
+  assert(!/Bi-state regional plan/.test(await row.innerText()), "the row did not close again");
   // Once the shapes are loaded: the lookup itself and the whole round trip.
-  const pt2 = await toScreen(page, [-120.1, 38.93]);
+  const pt2 = await toScreen(page, [-120.03, 39.05]);
   await page.mouse.click(pt2.x, pt2.y);
   await page.waitForTimeout(600);
   const ms = Number(await page.locator("#here-card").getAttribute("data-context-ms"));
@@ -756,14 +768,14 @@ await check("context: a tap lists the agencies for that point with every agency 
 });
 
 await check("context: a place near a boundary says 'at the edge of', not a hard yes or no", async (page) => {
-  await open(page);
-  // The Sacramento River at Rio Vista: the county line runs in the river.
-  await jump(page, [-121.69, 38.155], 13);
-  const pt = await toScreen(page, [-121.6895, 38.1555]);
+  await open(page, "/?layers=leases");
+  // On the straight line between Inyo and San Bernardino counties, in open desert (no lease to select).
+  await jump(page, [-116.5, 35.795], 11);
+  const pt = await toScreen(page, [-116.5, 35.795]);
   await page.mouse.click(pt.x, pt.y);
   await page.waitForSelector("#here-card [data-context]", { timeout: 15000 });
   const text = await page.locator("#here-card").innerText();
-  assert(/at the edge of its boundary/.test(text), `no edge wording: ${text}`);
+  assert(/\(at the edge\)/.test(text), `no edge wording: ${text}`);
 });
 
 await check("context on pages and cards: the lease page's 'Who has a say here', and land unit cards in compact form", async (page) => {
@@ -778,8 +790,76 @@ await check("context on pages and cards: the lease page's 'Who has a say here', 
   await jump(page, [-117.0, 36.4], 7);
   await page.waitForSelector("#list-scroll li[id^=place-] [data-say]", { timeout: 15000 });
   const card = await page.locator("#list-scroll li[id^=place-]", { hasText: "Death Valley National Park" }).first().innerText();
-  assert(/Who has a say: .*Inyo County.*Lahontan Regional Water Quality Control Board/.test(card), `land card: ${card}`);
+  assert(/Who has a say[\s\S]*Inyo County[\s\S]*Lahontan Regional Water Quality Control Board/i.test(card) && !/Water quality: permits/.test(card), `land card (names only, each with a +): ${card.replace(/\n/g, " / ")}`);
+  const lrow = page.locator("#list-scroll li[id^=place-]", { hasText: "Death Valley National Park" }).first().locator("[data-row]", { hasText: "Inyo County" });
+  await lrow.locator("summary").click();
+  assert(/Land use, zoning/.test(await lrow.innerText()) && (await lrow.locator("a[href^='https://www.inyocounty.us']").isVisible()), "a land card's row did not open to the role and the county's own website");
   assert((await page.locator("#list-scroll").innerText()).includes(NOTE), "the required wording is not above the land cards");
+});
+
+await check("what is here: only after a tap on empty map; a tap that selects a lease shows that lease's own card", async (page) => {
+  await open(page);
+  await jump(page, [-120.08, 38.95], 12);
+  const pt = await page.evaluate(() => { const f = window.__map.queryRenderedFeatures({ layers: ["lease-pt"] }).find((x) => !x.properties.cluster); const p = window.__map.project(f.geometry.coordinates); const r = window.__map.getCanvas().getBoundingClientRect(); return { x: r.left + p.x, y: r.top + p.y }; });
+  await page.mouse.click(pt.x, pt.y);
+  await page.waitForSelector(".sel-pop", { timeout: 8000 });
+  await page.waitForTimeout(900);
+  assert((await page.locator("#here-card").count()) === 0, "the what-is-here card showed on a tap that selected a lease");
+});
+
+await check("phones: who has a say is in the bottom sheet (under the selected item, or on its own after a tap on empty map); no card floats over the map; the OpenStreetMap credit is inside the credits button", async (page) => {
+  await open(page);
+  await jump(page, [-120.25, 36.62], 9.5);
+  await page.touchscreen.tap(195, 300);
+  await page.waitForSelector("[aria-label=Results] #here-card [data-context]", { timeout: 15000 });
+  assert((await page.locator("#here-card").count()) === 1, "more than one what-is-here card on a phone");
+  const txt = await page.locator("#here-card").innerText();
+  assert(/Fresno County/.test(txt) && /Central Valley Regional Water Quality Control Board/.test(txt) && txt.includes(NOTE), `sheet: ${txt}`);
+  assert((await page.locator("#here-card summary").count()) >= 2, "rows have no + on the phone");
+  assert((await page.locator("#osm-credit").count()) === 0, "the OpenStreetMap credit sits on the map on a phone");
+  assert(/OpenStreetMap/.test(await attribution(page)), "the OpenStreetMap credit is not inside the credits button");
+  // A selected lease: its own card in the peek, who has a say below its buttons.
+  await jump(page, [-120.08, 38.95], 12);
+  const pt = await page.evaluate(() => { const f = window.__map.queryRenderedFeatures({ layers: ["lease-pt"] }).find((x) => !x.properties.cluster); const p = window.__map.project(f.geometry.coordinates); const r = window.__map.getCanvas().getBoundingClientRect(); return { x: r.left + p.x, y: r.top + p.y }; });
+  await page.touchscreen.tap(pt.x, pt.y);
+  await page.waitForSelector("[aria-label=Results] #sheet-say [data-row]", { timeout: 15000 });
+  assert((await page.locator("#here-card").count()) === 0, "the what-is-here card shows beside a selected lease");
+  const below = await page.evaluate(() => document.querySelector("#sheet-say").getBoundingClientRect().top >= [...document.querySelectorAll("[aria-label=Results] a, [aria-label=Results] button")].find((b) => /Details/.test(b.textContent)).getBoundingClientRect().bottom - 1);
+  assert(below, "who has a say is not below the selected item's buttons");
+  assert(/Tahoe Regional Planning Agency/.test(await page.locator("#sheet-say").innerText()), "the lease's agencies are not listed");
+}, { width: 390, height: 844 });
+
+await check("the OpenStreetMap credit on desktop: small quiet text in the bottom corner, a link, still readable", async (page) => {
+  await open(page);
+  const c = await page.locator("#osm-credit").evaluate((e) => { const s = getComputedStyle(e), r = e.getBoundingClientRect(), m = e.parentElement.getBoundingClientRect(); return { size: parseFloat(s.fontSize), bg: s.backgroundColor, fromBottom: m.bottom - r.bottom, fromRight: m.right - r.right, href: e.href, text: e.textContent, w: r.width }; });
+  assert(c.text === "© OpenStreetMap" && /openstreetmap\.org\/copyright/.test(c.href), `credit: ${JSON.stringify(c)}`);
+  assert(c.size >= 9.5 && c.size <= 10.5 && /rgba\(0, 0, 0, 0\)|transparent/.test(c.bg), `not small quiet text: ${JSON.stringify(c)}`);
+  assert(c.fromBottom < 20 && c.fromRight < 60 && c.w > 60, `not in the bottom corner: ${JSON.stringify(c)}`);
+});
+
+await check("boundary names: in the Permitting view every agency layer on screen has names; zoomed in, boundaries on screen are named and the name repeats; each line style is told from the others", async (page) => {
+  const stats = async () => { await page.waitForTimeout(2200); return page.evaluate(() => window.__names.stats); };
+  await open(page, "/?preset=permitting");
+  let s = await stats();
+  for (const id of ["agency-waterboards-name", "agency-coastal-name", "agency-counties-name", "agency-usace-name", "agency-sanctuaries-name"]) assert(s[id]?.named >= 1, `statewide: no name for ${id}: ${JSON.stringify(s[id])}`);
+  assert(s["agency-counties-name"].named >= 12, `statewide: only ${s["agency-counties-name"].named} counties named`);
+  let all = 0, named = 0;
+  for (const [c, z] of [[[-120.6, 38.6], 8], [[-120.1, 38.95], 11], [[-121.9, 36.8], 9], [[-118.3, 34.0], 9], [[-117.2, 36.5], 8]]) {
+    await jump(page, c, z);
+    s = await stats();
+    for (const v of Object.values(s)) { all += v.crossing; named += v.named; }
+  }
+  assert(named / all >= 0.7, `zoomed in: ${named} of ${all} boundaries on screen are named`);
+  // Zoomed in on one long line, the name repeats along it.
+  await jump(page, [-121.4, 36.2], 11);
+  await page.waitForTimeout(2200);
+  const reps = await page.evaluate(() => window.__map.querySourceFeatures("agency-coastal-names").length + window.__map.querySourceFeatures("agency-sanctuaries-names").length);
+  assert(reps >= 2, `a long boundary carries ${reps} name(s) at zoom 11`);
+  // Told apart at a glance: no two boundary lines share a colour, and the agency counties are a wide soft band, not the thin county line.
+  const lines = await page.evaluate(() => window.__map.getLayersOrder().filter((id) => /^agency-.*-line$/.test(id)).map((id) => ({ id, color: window.__map.getPaintProperty(id, "line-color"), dash: JSON.stringify(window.__map.getPaintProperty(id, "line-dasharray") ?? null) })));
+  assert(lines.length >= 6 && new Set(lines.map((l) => l.color)).size === lines.length, `line colours repeat: ${JSON.stringify(lines)}`);
+  const cw = await page.evaluate(() => ({ band: window.__map.getPaintProperty("agency-counties-line", "line-width"), plain: window.__map.getPaintProperty("county-line", "line-width") }));
+  assert(JSON.stringify(cw.band) !== JSON.stringify(cw.plain), "the agency counties are drawn like the plain county lines");
 });
 
 await check("layers panel: folds that collapse and count what is on, a search box, saved views in the link, a legend of only what is on, source and licence per layer", async (page) => {

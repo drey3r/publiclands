@@ -18,7 +18,7 @@ import { PRESETS, presetByKey, presetOn } from "@/layers/presets";
 import type { LeasesState } from "@/layers/leases";
 import { LAND_FAMILY, placeExtent as landExtent, type LandState } from "@/layers/_land/land";
 import type { OgState } from "@/layers/oilgas";
-import { PANEL_TITLE, type ContextItem, type HereItem } from "@/layers/types";
+import { CONTEXT_NOTE, PANEL_TITLE, type ContextItem, type HereItem } from "@/layers/types";
 import { LAND, NONPROFIT_COLOR, landOf, type LandKey } from "@/lib/legend";
 import { PlaceCard, type Place } from "./PlaceCard";
 import { SearchBox, type Suggestion } from "./SearchBox";
@@ -969,6 +969,7 @@ export default function Explorer() {
             {!spacesOn ? offCard(listLabel("lands", "Public lands"), () => setShow((v) => ({ ...v, ...Object.fromEntries(LAND_KEYS.map((k) => [k, true])) }))) : (
               <>
                 {listNote(`${LAND_KEYS.filter((k) => show[k]).map((k) => (layerById(k)?.title ?? k).replace(" lands", "")).join(", ")} land in view${openOnly ? ", open to the public" : ""} (CPAD), largest first. Click any green area on the map to select it.`)}
+                {unitsCtx && <p className="mb-2.5 text-[11px] leading-snug text-ink-faint">{CONTEXT_NOTE}</p>}
                 {!landLoaded && <ListSkeleton />}
                 {landLoaded && placesInView.length === 0 && <div className="card p-3 text-[13px] text-ink-soft">None in this view yet. Pan or zoom the map.</div>}
                 <ul className="space-y-2">
