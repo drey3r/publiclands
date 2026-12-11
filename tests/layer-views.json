@@ -36,6 +36,24 @@
     39.02
    ],
    "zoom": 9.4
+  },
+  {
+   "id": "agency-usace",
+   "urlName": "usace",
+   "center": [
+    -119.6,
+    37.2
+   ],
+   "zoom": 5.6
+  },
+  {
+   "id": "agency-sanctuaries",
+   "urlName": "sanctuaries",
+   "center": [
+    -122.2,
+    36.4
+   ],
+   "zoom": 6.4
   }
  ]
 }

@@ -1,0 +1,145 @@
+{
+  "id": "agency-usace",
+  "title": "Army Corps districts",
+  "group": "stack",
+  "panel": "agencies",
+  "kind": "jurisdiction",
+  "order": 240,
+  "urlName": "usace",
+  "defaultOn": false,
+  "builds": [
+    "public",
+    "private"
+  ],
+  "lazy": true,
+  "zoom": [
+    4,
+    22
+  ],
+  "note": "Federal permits for dredging, fill and structures in navigable waters, wetlands and other waters of the United States (Clean Water Act section 404, Rivers and Harbors Act section 10).",
+  "swatch": {
+    "kind": "line",
+    "color": "#33415c",
+    "dashed": true
+  },
+  "agency": {
+    "name": "U.S. Army Corps of Engineers, {ENGINEER_REPORTING_ORG_NAME}",
+    "role": "Federal permits for dredging, fill and structures in navigable waters, wetlands and other waters of the United States (Clean Water Act section 404, Rivers and Harbors Act section 10).",
+    "url": "https://www.usace.army.mil/Missions/Civil-Works/Regulatory-Program-and-Permits/",
+    "boundary": "U.S. Army Corps of Engineers, regulatory district boundaries"
+  },
+  "context": {
+    "group": "agencies",
+    "file": "context.geojson",
+    "edge": 400
+  },
+  "names": {
+    "lines": "{LAYER}/label-lines.geojson",
+    "source": "agency-usace-names",
+    "layer": "agency-usace-name",
+    "from": 5
+  },
+  "sources": {
+    "agency-usace": {
+      "type": "vector",
+      "url": "pmtiles://{TILES}/reg/agency-usace/agency-usace.pmtiles",
+      "attribution": "U.S. Army Corps of Engineers"
+    },
+    "agency-usace-names": {
+      "type": "geojson",
+      "data": {
+        "type": "FeatureCollection",
+        "features": []
+      }
+    }
+  },
+  "styleLayers": [
+    {
+      "id": "agency-usace-line",
+      "type": "line",
+      "source": "agency-usace",
+      "source-layer": "agency-usace",
+      "minzoom": 4,
+      "slot": "lines",
+      "layout": {
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#33415c",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          5,
+          2,
+          9,
+          2.8,
+          13,
+          3.6
+        ],
+        "line-opacity": 0.95,
+        "line-dasharray": [
+          9,
+          3
+        ]
+      }
+    },
+    {
+      "id": "agency-usace-name",
+      "type": "symbol",
+      "source": "agency-usace-names",
+      "minzoom": 5,
+      "slot": "labels",
+      "layout": {
+        "text-field": [
+          "get",
+          "t"
+        ],
+        "text-rotate": [
+          "get",
+          "r"
+        ],
+        "text-rotation-alignment": "map",
+        "text-pitch-alignment": "viewport",
+        "text-font": [
+          "Noto Sans Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          5,
+          10,
+          12,
+          12.5
+        ],
+        "text-letter-spacing": 0.05,
+        "text-allow-overlap": true,
+        "text-ignore-placement": true
+      },
+      "paint": {
+        "text-color": "#33415c",
+        "text-halo-color": "#f7f3ea",
+        "text-halo-width": 1.6,
+        "text-opacity": 0.95
+      }
+    }
+  ],
+  "precision": "The Corps of Engineers' three regulatory districts that cover California (Sacramento, San Francisco, Los Angeles); each reaches beyond the state. Whether a permit is needed depends on the water and the work, not only on the district. Not a legal boundary.",
+  "budget": {
+    "tileBytes": 200000,
+    "bytes": 2500000,
+    "drawMs": 2
+  },
+  "catalog": [
+    "agency-usace"
+  ]
+}

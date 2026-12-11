@@ -188,7 +188,9 @@ if (isContext) {
   // The names follow the shapes that are drawn (not a "contextFrom" stand-in, which may reach further).
   named.forEach((f, fi) => {
     const p = { ...(fc.features[fi]?.properties ?? {}), n: f.properties.n, a: f.properties.a };
-    const s = spec.labelFar ? fill(spec.labelFar, p) : f.properties.n;
+    // "labelFarReplace": [find, put]: a shorter name for far zooms from the same property ("National Marine Sanctuary" -> "NMS").
+    let s = spec.labelFar ? fill(spec.labelFar, p) : f.properties.n;
+    if (spec.labelFarReplace) s = s.replace(spec.labelFarReplace[0], spec.labelFarReplace[1]).trim();
     const l = spec.labelNear ? fill(spec.labelNear, p) : f.properties.a && f.properties.a !== f.properties.n ? f.properties.a : f.properties.n;
     for (const poly of polygonsOf(f.geometry)) for (const [z, tol, digits, min] of [[0, spec.labelToleranceFar ?? 6000, 2, 0.6], [1, spec.labelTolerance ?? 1200, 3, 0.25], [2, spec.labelToleranceNear ?? 150, 4, 0.04]]) {
       const ring = simplifyRing(poly[0], tol).map(([x, y]) => [+x.toFixed(digits), +y.toFixed(digits)]);

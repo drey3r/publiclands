@@ -1,0 +1,54 @@
+{
+  "id": "agency-sanctuaries",
+  "title": "National marine sanctuaries",
+  "kind": "jurisdiction",
+  "urlName": "sanctuaries",
+  "from": "https://coast.noaa.gov/arcgis/rest/services/Hosted/NationalMarineSanctuaries/FeatureServer/0",
+  "where": "sitename IN ('Channel Islands National Marine Sanctuary','Chumash Heritage National Marine Sanctuary','Cordell Bank National Marine Sanctuary','Greater Farallones National Marine Sanctuary','Monterey Bay National Marine Sanctuary')",
+  "publisher": "NOAA Office of National Marine Sanctuaries, served by NOAA Office for Coastal Management",
+  "licence": "None stated; a work of the U.S. Government. Not a legal representation of the boundaries (the legal ones are in 15 CFR 922).",
+  "label": "{sitename}",
+  "labelFar": "{sitename}",
+  "labelFarReplace": [
+    "National Marine Sanctuary",
+    "NMS"
+  ],
+  "labelNear": "{sitename} · NOAA",
+  "agency": {
+    "name": "NOAA, {sitename}",
+    "role": "National Marine Sanctuaries Act: sanctuary permits for activities otherwise prohibited there, such as disturbing the seabed, discharges and placing structures or cables; consulted on other federal permits.",
+    "url": "{siteurl}",
+    "boundary": "NOAA Office of National Marine Sanctuaries digital boundary files, drawn from the legal descriptions in 15 CFR 922"
+  },
+  "precision": "The five national marine sanctuaries off California, from NOAA's digital boundary files. The legal boundaries are the descriptions in 15 CFR 922, not these shapes.",
+  "style": {
+    "color": "#4a55a8",
+    "dash": [
+      2,
+      2,
+      6,
+      2
+    ],
+    "tint": 0.05,
+    "width": [
+      1.6,
+      2.2,
+      3
+    ]
+  },
+  "zoom": [
+    4,
+    11
+  ],
+  "tolerance": 50,
+  "view": {
+    "center": [
+      -122.2,
+      36.4
+    ],
+    "zoom": 6.4
+  },
+  "edition": "2026-07-29",
+  "edge": 200,
+  "rawFile": "data/raw/agency-sanctuaries/2026-07-29.geojson.gz"
+}

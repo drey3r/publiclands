@@ -61,6 +61,12 @@ let dirty = true;
 let lastShown = "";
 const anyOn = (ctx: Ctx) => members().some((l) => ctx.on(l.id));
 
+/**
+ * More the closer you are (docs/layer-standards.md): a unit's name from zoom 10; from zoom 12.5 who manages it, on a
+ * second, smaller line.
+ */
+const NAME_BY_ZOOM = ["step", ["zoom"], ["get", "name"], 12.5, ["format", ["get", "name"], {}, "\n", {}, ["coalesce", ["get", "managingAgency"], ["get", "manager"], ""], { "font-scale": 0.86 }]] as unknown as ExpressionSpecification;
+
 /** The selected unit: its whole outline in dark gold, obvious at any zoom (above land, under the lease marks). */
 function addSel(ctx: Ctx) {
   const sl = sourceLayer ? { "source-layer": sourceLayer } : {};
@@ -86,9 +92,9 @@ const land: LayerModule = {
     // Land sits under county lines, bridges and every place name (labels must never be washed out).
     // On by default: light statewide so leases read first, fuller up close.
     ctx.addLayer({ id: "access-fill", type: "fill", source: src, ...sl, layout: { visibility: "none" }, paint: { "fill-color": LAND_FILL, "fill-opacity": X(["interpolate", ["linear"], ["zoom"], 5, 0.62, 10, 0.55, 13, 0.45]) as unknown as number } }, "land");
-    ctx.addLayer({ id: "access-line", type: "line", source: src, ...sl, layout: { visibility: "none" }, paint: { "line-color": "#3f5e3f", "line-width": 0.6, "line-opacity": ["interpolate", ["linear"], ["zoom"], 5, 0, 9, 0.35, 12, 0.6] } }, "land");
+    ctx.addLayer({ id: "access-line", type: "line", source: src, ...sl, layout: { visibility: "none" }, paint: { "line-color": "#3f5e3f", "line-width": ["interpolate", ["linear"], ["zoom"], 9, 0.6, 14, 1.1], "line-opacity": ["interpolate", ["linear"], ["zoom"], 5, 0, 9, 0.35, 12, 0.6] } }, "land");
     // Park names rank below California's place names (placed after them).
-    ctx.addLayer({ id: "access-label", type: "symbol", source: src, ...sl, minzoom: 10, layout: { visibility: "none", "text-field": ["get", "name"], "text-font": ["Noto Sans Italic"], "text-size": 10.5, "text-max-width": 9, "text-padding": 6 }, paint: { "text-color": "#56664f", "text-halo-color": "#f7f3ea", "text-halo-width": 1.2 } }, "labels");
+    ctx.addLayer({ id: "access-label", type: "symbol", source: src, ...sl, minzoom: 10, layout: { visibility: "none", "text-field": NAME_BY_ZOOM, "text-font": ["Noto Sans Italic"], "text-size": ["interpolate", ["linear"], ["zoom"], 10, 10.5, 14, 12], "text-max-width": 9, "text-padding": 6 }, paint: { "text-color": "#56664f", "text-halo-color": "#f7f3ea", "text-halo-width": 1.2 } }, "labels");
     m.on("mouseenter", "access-fill", () => ctx.pointer(true));
     m.on("mouseleave", "access-fill", () => ctx.pointer(false));
 
