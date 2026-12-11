@@ -2,7 +2,7 @@
 // and state, and sends every tap through the layers' hit groups in priority order. MapView owns one host.
 import type * as maplibregl from "maplibre-gl";
 import type { Map as MLMap, MapGeoJSONFeature, MapMouseEvent } from "maplibre-gl";
-import { ELEVATION_URL, TILES_URL, v } from "@/lib/config";
+import { ELEVATION_URL, ELEVATION_URLS, TILES_URL, v } from "@/lib/config";
 import type { LayerManifest as DataManifest } from "@/lib/types";
 import { EAGER, LAZY, SPECS } from "./code.gen";
 import { LAYERS, fill } from "./registry";
@@ -46,7 +46,7 @@ function declarative(l: Manifest): LayerModule {
         if (ctx.map.getSource(sid)) continue;
         const s: Record<string, unknown> = { ...spec };
         for (const k of ["url", "data"]) if (typeof s[k] === "string") s[k] = ctx.url(s[k] as string);
-        if (Array.isArray(s.tiles)) s.tiles = (s.tiles as string[]).map((t) => ctx.url(t));
+        if (Array.isArray(s.tiles)) s.tiles = (s.tiles as string[]).flatMap((t) => (t === "{ELEVATION}" ? ELEVATION_URLS : [ctx.url(t)]));
         if (def) s.attribution = def.fixture ? "FIXTURE outlines" : def.source ?? undefined;
         if (typeof s.url === "string" && s.url.startsWith("pmtiles://")) await ctx.pmtiles();
         ctx.map.addSource(sid, s as unknown as maplibregl.SourceSpecification);

@@ -1,6 +1,6 @@
 import type { LayerSpecification, StyleSpecification } from "maplibre-gl";
 import type { ExpressionSpecification } from "maplibre-gl";
-import { DATA_V, ELEVATION_URL, MASK_MODE, v, type MaskMode } from "./config";
+import { DATA_V, ELEVATION_URL, ELEVATION_URLS, MASK_MODE, v, type MaskMode } from "./config";
 import frame from "@/data/ref/ca-frame.json";
 import { LAYERS } from "@/layers/registry";
 import { BASEMAP_OWN_URL, type Basemap } from "./basemap";
@@ -438,7 +438,7 @@ function band(s: Slot, staged: boolean): LayerSpecification[] {
 const bands = (staged: boolean, ...ss: Slot[]) => ss.flatMap((s) => band(s, staged));
 const token = (x: string) => (x === "{ELEVATION}" ? ELEVATION_URL : x.startsWith("{DATA}") ? v(x.replace("{DATA}", "/data")) : x);
 /** Sources of the registry's first-style layers. */
-const baseSources = () => Object.fromEntries(LAYERS.filter((l) => l.inBaseStyle).flatMap((l) => Object.entries(l.sources ?? {}).map(([id, src]) => [id, Object.fromEntries(Object.entries(src).map(([k, x]) => [k, typeof x === "string" ? token(x) : Array.isArray(x) ? x.map((y) => (typeof y === "string" ? token(y) : y)) : x]))]))) as StyleSpecification["sources"];
+const baseSources = () => Object.fromEntries(LAYERS.filter((l) => l.inBaseStyle).flatMap((l) => Object.entries(l.sources ?? {}).map(([id, src]) => [id, Object.fromEntries(Object.entries(src).map(([k, x]) => [k, typeof x === "string" ? token(x) : Array.isArray(x) ? x.flatMap((y) => (y === "{ELEVATION}" ? ELEVATION_URLS : [typeof y === "string" ? token(y) : y])) : x]))]))) as StyleSpecification["sources"];
 
 export function baseStyle(opts: { mask?: MaskMode; seaFloor?: boolean; staged?: boolean; basemap?: Basemap } = {}): StyleSpecification {
   const mask = opts.mask ?? MASK_MODE;

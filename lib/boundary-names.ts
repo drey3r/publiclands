@@ -24,24 +24,20 @@ class Names {
   private entries = new Map<string, Entry>();
   /** The last pass, per layer: boundaries with line on screen, names placed, and the boundaries left unnamed (for checks). */
   stats: Record<string, { crossing: number; named: number; missed: string[] }> = {};
-  private timer: ReturnType<typeof setTimeout> | null = null;
   private pass = 0;
-  private rested = "";
   /** How long the last whole pass took, start to finish (it yields between slices). */
   ms = 0;
   constructor(private m: MLMap) {
-    // A pass when the view changes, and one more when the map next comes to rest (its labels and marks have settled
-    // by then). Nothing while the map sits still: a resting map must stay at rest.
-    const later = (why: "move" | "idle") => {
-      const c = m.getCenter();
-      const key = [c.lng.toFixed(5), c.lat.toFixed(5), m.getZoom().toFixed(3), m.getBearing().toFixed(1), m.getPitch().toFixed(1), m.getContainer().clientWidth, m.getContainer().clientHeight].join(",");
-      if (why === "idle" && key === this.rested) return;
-      if (why === "idle") this.rested = key;
-      if (this.timer) clearTimeout(this.timer);
-      this.timer = setTimeout(() => void this.place(), why === "idle" ? 30 : 90);
-    };
-    m.on("moveend", () => later("move"));
-    m.on("idle", () => later("idle"));
+    // A pass just after the view changes, and one more a second later, when the basemap's own names and the marks
+    // have settled. (Not on "idle": the moving water keeps the map from ever reporting it.) Nothing while the map
+    // sits still.
+    m.on("moveend", () => this.soon());
+    m.on("movestart", () => { for (const t of this.timers) clearTimeout(t); this.timers = []; });
+  }
+  private timers: ReturnType<typeof setTimeout>[] = [];
+  private soon() {
+    for (const t of this.timers) clearTimeout(t);
+    this.timers = [90, 1100].map((ms) => setTimeout(() => void this.place(), ms));
   }
 
   add(id: string, spec: NamesSpec, url: string) {
@@ -56,16 +52,14 @@ class Names {
         const s = f.properties.s ?? f.properties.n ?? "";
         return { s, l: f.properties.l ?? s, z: f.properties.z ?? 0, pts, box };
       });
-      this.rested = "";
-      void this.place();
+      this.soon();
     }).catch((err) => console.warn(`[names ${id}]`, err));
   }
   setOn(id: string, on: boolean) {
     const e = this.entries.get(id);
     if (!e || e.on === on) return;
     e.on = on;
-    this.rested = "";
-    void this.place();
+    this.soon();
   }
 
   /** Style layers a boundary name must stay off: every other label and every mark drawn as a circle or an icon. */
