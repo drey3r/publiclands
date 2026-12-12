@@ -302,5 +302,13 @@
     "species-chab-fws",
     "species-ecos",
     "species-photos"
-  ]
+  ],
+  "home": {
+    "title": "Species",
+    "path": "/species",
+    "item": "/species",
+    "one": "species",
+    "blurb": "California's listed animals and plants.",
+    "hub": false
+  }
 }

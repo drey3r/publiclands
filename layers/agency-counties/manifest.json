@@ -137,5 +137,18 @@
   },
   "catalog": [
     "agency-counties"
-  ]
+  ],
+  "home": {
+    "title": "Counties",
+    "path": "/counties",
+    "item": "/county",
+    "one": "county",
+    "blurb": "California's 58 counties, as permitting bodies: land use, zoning and building permits outside city limits.",
+    "facts": [
+      "area",
+      "leases",
+      "species",
+      "website"
+    ]
+  }
 }

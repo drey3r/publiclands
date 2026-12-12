@@ -153,5 +153,18 @@
   },
   "catalog": [
     "agency-trpa"
-  ]
+  ],
+  "home": {
+    "title": "Tahoe Region",
+    "path": "/agencies/tahoe-region",
+    "item": "/agency",
+    "one": "region",
+    "blurb": "The Tahoe Regional Planning Agency's region (California side): the bi-state plan for the Tahoe Basin.",
+    "facts": [
+      "area",
+      "leases",
+      "species",
+      "website"
+    ]
+  }
 }

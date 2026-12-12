@@ -139,6 +139,13 @@ export type Manifest = {
   /** Property names offered to the search index (scripts/build-search.mjs) with the describe block. */
   searchable?: { file?: string; text: string[] };
   precision?: string;
+  /**
+   * A front door for the layer's named features: a tile on /explore and a home page at `path` listing every item as a
+   * card (name, a few facts, Open page, Map). `item` is the address prefix of an item's own page, `one` the word for
+   * one item, `facts` which facts a card shows (area, region, leases, species, website). `hub: false` keeps it off
+   * the hub (two layers that share one home). docs/layer-standards.md, "Home pages".
+   */
+  home?: { title: string; path: string; item: string; one: string; blurb: string; facts?: string[]; hub?: boolean };
   /** Keys in data/catalog.json. */
   catalog?: string[];
   quality?: { low?: { hide?: string[] } };

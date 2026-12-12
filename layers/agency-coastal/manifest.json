@@ -149,5 +149,18 @@
   },
   "catalog": [
     "agency-coastal"
-  ]
+  ],
+  "home": {
+    "title": "Coastal zone",
+    "path": "/agencies/coastal-zone",
+    "item": "/agency",
+    "one": "zone",
+    "blurb": "The California Coastal Commission's coastal zone: coastal development permits and appeals.",
+    "facts": [
+      "area",
+      "leases",
+      "species",
+      "website"
+    ]
+  }
 }

@@ -155,5 +155,18 @@
   },
   "catalog": [
     "agency-sanctuaries"
-  ]
+  ],
+  "home": {
+    "title": "Marine sanctuaries",
+    "path": "/agencies/sanctuaries",
+    "item": "/agency",
+    "one": "sanctuary",
+    "blurb": "The five national marine sanctuaries off California, managed by NOAA.",
+    "facts": [
+      "area",
+      "leases",
+      "species",
+      "website"
+    ]
+  }
 }

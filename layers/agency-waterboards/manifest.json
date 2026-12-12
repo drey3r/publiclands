@@ -143,5 +143,18 @@
   },
   "catalog": [
     "agency-waterboards"
-  ]
+  ],
+  "home": {
+    "title": "Regional Water Boards",
+    "path": "/agencies/water-boards",
+    "item": "/agency",
+    "one": "water board",
+    "blurb": "The nine Regional Water Quality Control Boards: permits for discharges, fill of wetlands and streambeds, stormwater and cleanup.",
+    "facts": [
+      "region",
+      "leases",
+      "species",
+      "website"
+    ]
+  }
 }

@@ -141,5 +141,17 @@
   },
   "catalog": [
     "agency-usace"
-  ]
+  ],
+  "home": {
+    "title": "Army Corps districts",
+    "path": "/agencies/army-corps",
+    "item": "/agency",
+    "one": "district",
+    "blurb": "The three U.S. Army Corps of Engineers regulatory districts that cover California: federal permits for dredging, fill and structures in waters of the United States.",
+    "facts": [
+      "leases",
+      "species",
+      "website"
+    ]
+  }
 }
