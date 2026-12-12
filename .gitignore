@@ -17,3 +17,6 @@ layers/code.gen.ts
 data/tiles/
 shots/
 tools/
+# species: what tippecanoe reads (rebuilt by scripts/species/build_species.py ladder); the layers' own files are kept
+data/species/areas/*.geojson
+__pycache__/

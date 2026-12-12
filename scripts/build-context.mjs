@@ -47,7 +47,7 @@ if (fs.existsSync(extraFile)) {
 const unitsFile = path.join(root, "data/context/units.json");
 if (fs.existsSync(unitsFile)) {
   const u = JSON.parse(fs.readFileSync(unitsFile, "utf8"));
-  const stale = layers.filter((l) => u.from?.[l.id] !== l.sha).map((l) => l.id);
+  const stale = layers.filter((l) => l.group !== "species" && u.from?.[l.id] !== l.sha).map((l) => l.id);
   const extra = (u.layers ?? []).filter((id) => !layers.some((l) => l.id === id));
   if (stale.length || extra.length) console.warn(`context: data/context/units.json was built from other shapes (${[...stale, ...extra].join(", ")}): run \`npm run context:units\`. Land units answer from the older file until then.`);
   fs.copyFileSync(unitsFile, path.join(out, "units.json"));

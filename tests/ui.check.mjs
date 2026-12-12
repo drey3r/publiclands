@@ -35,6 +35,9 @@ async function check(name, fn, view = { width: 1440, height: 900 }, opts = {}) {
   page.on("pageerror", (e) => { errors.push(e.message); if (process.env.STACK) console.log(String(e.stack).split("\n").slice(0, 6).join(" || ").slice(0, 900)); });
   // The sea's currents and swell are answered here for every check (a check may route it again): never Open-Meteo.
   await page.route("**/api/ocean", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify(OCEAN_FLOW) }));
+  // The outside place-search service is never called from a check (it refused this machine after many runs): it
+  // answers nothing here, and search falls back to the map's own index, which is what the checks read.
+  await page.route("https://photon.komoot.io/**", (r) => r.fulfill({ contentType: "application/json", body: '{"type":"FeatureCollection","features":[]}' }));
   try {
     await Promise.race([fn(page), new Promise((_, no) => setTimeout(() => no(new Error(`timed out after ${150 * SLOW} s`)), 150000 * SLOW))]);
     if (errors.length) throw new Error(`page errors: ${errors.join(" | ")}`);
@@ -725,8 +728,9 @@ await check("lease file: a lease with almost nothing on record still reads as a 
 });
 
 // ---------------------------------------------------------------- foundation: context, folds, saved views, new layers
-const NOTE = "Agencies that may have a role here, from published boundaries. Not a legal determination.";
-await check("context: a tap lists the agencies for that point with every agency layer off, grouped, with the required wording, answered off the main thread in under 100 ms", async (page) => {
+// The caution sentence is on the Disclaimers page only, never on a card, list, sheet or lease page.
+const NOTE = /may have a role here|Not a legal determination/;
+await check("context: a tap lists the agencies for that point with every agency layer off, grouped, with no caution sentence, answered off the main thread in under 100 ms", async (page) => {
   await open(page);
   assert(!(await page.evaluate(() => window.__map.getLayersOrder().some((id) => id.startsWith("agency-")))), "an agency layer is on the map in the default view");
   await jump(page, [-120.08, 38.95], 10);
@@ -736,10 +740,11 @@ await check("context: a tap lists the agencies for that point with every agency 
   await page.waitForSelector("#here-card [data-context]", { timeout: 15000 });
   let text = await page.locator("#here-card").innerText();
   for (const want of [/El Dorado County|Placer County/, /Lahontan Regional Water Quality Control Board/, /Tahoe Regional Planning Agency/]) assert(want.test(text), `missing ${want}: ${text}`);
-  assert(text.includes(NOTE) && text.trim().endsWith(NOTE), "the required wording is not shown once, at the bottom");
+  assert(!NOTE.test(text), "the caution sentence is still on the card");
   // Short by default: names only, no descriptions, no headings. A + opens one row in place and closes it again.
   assert(!/^AGENCIES$|Water quality: permits|Bi-state regional plan|Website/m.test(text), `the card is not names only: ${text}`);
-  assert((await page.locator("#here-card").evaluate((e) => e.getBoundingClientRect().height)) < 260, "the closed card is tall");
+  // (Three agencies and up to eight species, names only, with two small headings.)
+  assert((await page.locator("#here-card").evaluate((e) => e.getBoundingClientRect().height)) < 500, "the closed card is tall");
   const row = page.locator("#here-card [data-row]", { hasText: "Tahoe Regional Planning Agency" });
   await row.locator("summary").click();
   await row.locator("p").waitFor({ timeout: 3000 });
@@ -755,6 +760,7 @@ await check("context: a tap lists the agencies for that point with every agency 
   const ms = Number(await page.locator("#here-card").getAttribute("data-context-ms"));
   const wait = Number(await page.locator("#here-card").getAttribute("data-context-wait"));
   assert(ms < 20 && wait < 100, `lookup ${ms} ms, round trip ${wait} ms`);
+  console.log(`      (lookup ${ms} ms, round trip ${wait} ms)`);
   // The coast: the coastal zone answers in state waters, not in downtown Los Angeles.
   await jump(page, [-118.6, 33.98], 10);
   const sea = await toScreen(page, [-118.56, 33.99]);
@@ -781,24 +787,34 @@ await check("context: a place near a boundary says 'at the edge of', not a hard 
   assert(/\(at the edge\)/.test(text), `no edge wording: ${text}`);
 });
 
-await check("context on pages and cards: the lease page's 'Who has a say here', and land unit cards in compact form", async (page) => {
+await check("context on pages and cards: the lease page's 'Oversight', and land unit cards in compact form", async (page) => {
   await page.goto(BASE + "/lease/944", { waitUntil: "load", timeout: 90000 });
   const sec = page.locator("#say-here");
-  assert(await sec.count(), "no 'Who has a say here' section");
+  assert(await sec.count(), "no 'Oversight' section");
   const text = await sec.innerText();
-  for (const want of [/Who has a say here/, /El Dorado County/, /Lahontan Regional Water Quality Control Board/, /Tahoe Regional Planning Agency/, /Water quality: permits/]) assert(want.test(text), `lease page missing ${want}`);
-  assert(text.includes(NOTE), "the required wording is not on the lease page");
+  for (const want of [/Oversight/, /El Dorado County/, /Lahontan Regional Water Quality Control Board/, /Tahoe Regional Planning Agency/, /Water quality: permits/]) assert(want.test(text), `lease page missing ${want}`);
+  assert(!NOTE.test(text) && !/has a say/i.test(text), "the caution sentence or the old heading is on the lease page");
   assert((await sec.locator("a[href^='https://www.waterboards.ca.gov/lahontan']").count()) === 1, "no link to the agency");
   await open(page, "/?tab=lands");
   await jump(page, [-117.0, 36.4], 7);
   await page.waitForSelector("#list-scroll li[id^=place-] [data-say]", { timeout: 15000 });
   const card = await page.locator("#list-scroll li[id^=place-]", { hasText: "Death Valley National Park" }).first().innerText();
-  assert(/Inyo County[\s\S]*Lahontan Regional Water Quality Control Board/i.test(card) && !/Water quality: permits/.test(card) && /Who has a say/i.test(await page.locator("#list-scroll li[id^=place-] [data-say]").first().evaluate((e) => getComputedStyle(e, "::before").content)), `land card (names only, each with a +): ${card.replace(/\n/g, " / ")}`);
+  assert(/Inyo County[\s\S]*Lahontan Regional Water Quality Control Board/i.test(card) && !/Water quality: permits/.test(card) && /Oversight/i.test(await page.locator("#list-scroll li[id^=place-] [data-say]").first().evaluate((e) => getComputedStyle(e, "::before").content)), `land card (names only, each with a +): ${card.replace(/\n/g, " / ")}`);
   const lrow = page.locator("#list-scroll li[id^=place-]", { hasText: "Death Valley National Park" }).first().locator("[data-row]", { hasText: "Inyo County" });
   await lrow.locator("summary").click();
   await lrow.locator("p").waitFor({ timeout: 3000 });
   assert(/Land use, zoning/.test(await lrow.innerText()) && (await lrow.locator("a[href^='https://www.inyocounty.us']").isVisible()), "a land card's row did not open to the role and the county's own website");
-  assert((await page.locator("#list-scroll").innerText()).includes(NOTE), "the required wording is not above the land cards");
+  assert(!NOTE.test(await page.locator("#list-scroll").innerText()), "the caution sentence is above the land cards");
+});
+
+await check("disclaimers: a page linked from the header between About and Source, holding the cautions the cards no longer carry", async (page) => {
+  await open(page);
+  const nav = await page.locator("header nav[aria-label=Site] a").allInnerTexts();
+  const i = nav.indexOf("Disclaimers");
+  assert(i > 0 && nav[i - 1] === "About" && nav[i + 1] === "Source", `header links: ${nav.join(" | ")}`);
+  await page.goto(BASE + "/disclaimers", { waitUntil: "load", timeout: 90000 });
+  const text = await page.locator("main").innerText();
+  for (const want of [/published approximations, not legal\s+determinations/, /coastal zone is not the same as where a coastal permit is required/, /ended leases/, /Federal Register rule/, /do not show where individual animals or plants are/, /decoration placed at random/, /site survey or agency consultation/, /as of the dates shown/, /OpenStreetMap contributors/]) assert(want.test(text), `disclaimers page missing ${want}`);
 });
 
 await check("what is here: only after a tap on empty map; a tap that selects a lease shows that lease's own card", async (page) => {
@@ -811,25 +827,25 @@ await check("what is here: only after a tap on empty map; a tap that selects a l
   assert((await page.locator("#here-card").count()) === 0, "the what-is-here card showed on a tap that selected a lease");
 });
 
-await check("phones: who has a say is in the bottom sheet (under the selected item, or on its own after a tap on empty map); no card floats over the map; the OpenStreetMap credit is inside the credits button", async (page) => {
+await check("phones: oversight is in the bottom sheet (under the selected item, or on its own after a tap on empty map); no card floats over the map; the OpenStreetMap credit is inside the credits button", async (page) => {
   await open(page);
   await jump(page, [-120.25, 36.62], 9.5);
   await page.touchscreen.tap(195, 300);
   await page.waitForSelector("[aria-label=Results] #here-card [data-context]", { timeout: 15000 });
   assert((await page.locator("#here-card").count()) === 1, "more than one what-is-here card on a phone");
   const txt = await page.locator("#here-card").innerText();
-  assert(/Fresno County/.test(txt) && /Central Valley Regional Water Quality Control Board/.test(txt) && txt.includes(NOTE), `sheet: ${txt}`);
+  assert(/Fresno County/.test(txt) && /Central Valley Regional Water Quality Control Board/.test(txt) && !NOTE.test(txt), `sheet: ${txt}`);
   assert((await page.locator("#here-card summary").count()) >= 2, "rows have no + on the phone");
   assert((await page.locator("#osm-credit").count()) === 0, "the OpenStreetMap credit sits on the map on a phone");
   assert(/OpenStreetMap/.test(await attribution(page)), "the OpenStreetMap credit is not inside the credits button");
-  // A selected lease: its own card in the peek, who has a say below its buttons.
+  // A selected lease: its own card in the peek, Oversight below its buttons.
   await jump(page, [-120.08, 38.95], 12);
   const pt = await page.evaluate(() => { const f = window.__map.queryRenderedFeatures({ layers: ["lease-pt"] }).find((x) => !x.properties.cluster); const p = window.__map.project(f.geometry.coordinates); const r = window.__map.getCanvas().getBoundingClientRect(); return { x: r.left + p.x, y: r.top + p.y }; });
   await page.touchscreen.tap(pt.x, pt.y);
   await page.waitForSelector("[aria-label=Results] #sheet-say [data-row]", { timeout: 15000 });
   assert((await page.locator("#here-card").count()) === 0, "the what-is-here card shows beside a selected lease");
   const below = await page.evaluate(() => document.querySelector("#sheet-say").getBoundingClientRect().top >= [...document.querySelectorAll("[aria-label=Results] a, [aria-label=Results] button")].find((b) => /Details/.test(b.textContent)).getBoundingClientRect().bottom - 1);
-  assert(below, "who has a say is not below the selected item's buttons");
+  assert(below && /^Oversight/i.test(await page.locator("#sheet-say").innerText()), "Oversight is not below the selected item's buttons");
   assert(/Tahoe Regional Planning Agency/.test(await page.locator("#sheet-say").innerText()), "the lease's agencies are not listed");
 }, { width: 390, height: 844 });
 
@@ -974,6 +990,201 @@ await check("phone: the list's intro is one line with More, so the half-open she
   await page.waitForTimeout(500);
   assert((await shown()) < full - 150, `the sheet did not come down (${await shown()} of ${full})`);
 }, { width: 390, height: 780 });
+
+// ---------------------------------------------------------------- living map: species
+await check("species: nothing of it is fetched or drawn in the default view; the Species tab lists every listed animal and plant with search and filters; a card shows one species alone and fits the map to it", async (page) => {
+  const asked = [];
+  page.on("request", (r) => { if (/species\.json|reg\/species-/.test(r.url())) asked.push(r.url()); });
+  await open(page);
+  await page.waitForTimeout(1500);
+  assert(!asked.length, `the default view fetched species data: ${asked.join(", ")}`);
+  assert(!(await page.evaluate(() => window.__map.getLayersOrder().some((id) => id.startsWith("species-")))), "a species layer is on the map in the default view");
+  await page.locator("#list-tab-species").click();
+  await page.waitForSelector("#species-panel li[data-species]", { timeout: 20000 });
+  const count = await page.locator("#species-count").innerText();
+  assert(/^506 of 506 species/.test(count), `count line: ${count}`);
+  assert((await page.locator("#species-panel li[data-species]").count()) <= 80, "the whole list is in the page at once (it should grow as it is scrolled)");
+  assert((await page.locator("#species-panel img[loading=lazy]").count()) > 10, "photos are not lazy");
+  // Search by common name, by scientific name, and by an older name from CDFW's notes.
+  const search = page.locator("#species-panel input[type=search]");
+  for (const [q, want] of [["condor", "California condor"], ["Rorippa", "Tahoe yellow cress"], ["Salmo clarki henshawi", "Lahontan cutthroat trout"]]) {
+    await search.fill(q);
+    await page.waitForFunction((w) => { const li = [...document.querySelectorAll("#species-panel li[data-species]")]; return li.length > 0 && li.length < 12 && li.some((x) => x.textContent.includes(w)); }, want, { timeout: 5000 });
+  }
+  await search.fill("");
+  // Filters: plants, state rare, with an area.
+  await page.locator("#species-panel button", { hasText: /^Plants/ }).click();
+  await page.locator("#species-panel button", { hasText: /^Filters/ }).click();
+  await page.locator("#species-filters select").nth(1).selectOption("SR");
+  await page.waitForFunction(() => /^64 of 506/.test(document.querySelector("#species-count")?.textContent ?? ""), null, { timeout: 5000 });
+  await page.locator("#species-filters input[type=checkbox]").check();
+  const withArea = parseInt(await page.locator("#species-count").innerText(), 10);
+  assert(withArea > 0 && withArea < 64, `state rare plants with an area: ${withArea}`);
+  await page.locator("#species-filters button", { hasText: "Clear filters" }).click();
+  await page.locator("#species-panel button", { hasText: /^All/ }).click();
+  // One species: its layer comes on, its area alone shows, the map fits to it; "Show all again" brings the wash back.
+  await search.fill("california condor");
+  await page.waitForFunction(() => document.querySelectorAll("#species-panel li[data-species]").length === 1, null, { timeout: 5000 });
+  const card = page.locator("#species-panel li[data-species=california-condor]");
+  for (const want of [/Gymnogyps californianus/, /SE\s*1971/, /FE\s*1967/, /FP/, /Photo/]) assert(want.test(await card.evaluate((e) => e.textContent)), `condor card missing ${want}`);
+  await card.locator("button", { hasText: "Show on map" }).click();
+  await page.waitForFunction(() => window.__map.getLayer("species-animals-sel-line") && window.__map.getLayoutProperty("species-animals-sel-line", "visibility") === "visible", null, { timeout: 20000 });
+  await page.waitForTimeout(2500);
+  await idle(page);
+  const st = await page.evaluate(() => { const m = window.__map; return { wash: m.getLayoutProperty("species-animals-wash", "visibility"), sel: m.queryRenderedFeatures({ layers: ["species-animals-sel-fill"] }).map((f) => f.properties.id), z: m.getZoom(), c: m.getCenter(), q: location.search }; });
+  assert(st.wash === "none" && st.sel.length > 0 && st.sel.every((id) => id === "california-condor"), `selected species on the map: ${JSON.stringify(st)}`);
+  assert(st.z > 5.8 && st.c.lat > 34.5 && st.c.lat < 37.5, `the map did not fit to the condor's area: ${JSON.stringify(st)}`);
+  assert(/species=california-condor/.test(st.q) && /animals/.test(st.q), `the address does not carry the species: ${st.q}`);
+  assert(/Agency range/.test(await card.evaluate((e) => e.textContent)), "the selected card does not say how the area was drawn");
+  await card.locator("button", { hasText: "Show all again" }).click();
+  await page.waitForFunction(() => window.__map.getLayoutProperty("species-animals-wash", "visibility") === "visible" && window.__map.getLayoutProperty("species-animals-sel-line", "visibility") === "none", null, { timeout: 5000 });
+});
+
+await check("species in the tap card: Oversight, then Species (critical habitat first, eight and Show all), each row opening to its status and how its area was drawn; answered in under 100 ms once loaded; no species layer drawn by asking", async (page) => {
+  await open(page);
+  await jump(page, [-121.9, 37.45], 10);
+  // Open ground east of San Jose: nothing to select.
+  const pt = await toScreen(page, [-121.62, 37.42]);
+  await page.mouse.click(pt.x, pt.y);
+  await page.waitForSelector("#here-card [data-context-species] [data-row]", { timeout: 20000 });
+  const text = await page.locator("#here-card").innerText();
+  assert(/OVERSIGHT[\s\S]*Santa Clara County[\s\S]*SPECIES/i.test(text), `Oversight then Species: ${text.replace(/\n/g, " / ")}`);
+  assert(!NOTE.test(text), "a caution sentence is on the card");
+  const rows = await page.locator("#here-card [data-context-species] [data-row]").allInnerTexts();
+  assert(rows.length === 8 && (await page.locator("#here-card [data-species-all]").count()) === 1, `eight rows and Show all: ${rows.length}`);
+  // No critical habitat row ever follows an area row.
+  const habAt = rows.map((r) => /critical habitat/.test(r));
+  assert(habAt.lastIndexOf(true) < habAt.filter(Boolean).length, `critical habitat is not first: ${rows.join(" | ")}`);
+  const row = page.locator("#here-card [data-context-species] [data-row]", { hasText: "California red-legged frog" }).first();
+  await row.locator("summary").click();
+  await row.locator("p").waitFor({ timeout: 3000 });
+  const open1 = await row.innerText();
+  assert(/FT/.test(open1) && /(Agency range|critical habitat)/i.test(open1) && (await row.locator("a[href^='/species/']").count()) === 1, `an open species row: ${open1}`);
+  await page.locator("#here-card [data-species-all]").click();
+  assert((await page.locator("#here-card [data-context-species] [data-row]").count()) > 8, "Show all did not show all");
+  // Once loaded: the lookup itself, and the round trip.
+  // (Measured on a closed card: the tap before it lets go of the long open list.)
+  for (const ll of [[-121.55, 37.38], [-121.58, 37.36]]) {
+    const pt2 = await toScreen(page, ll);
+    await page.mouse.click(pt2.x, pt2.y);
+    await page.waitForTimeout(900);
+  }
+  const ms = Number(await page.locator("#here-card").getAttribute("data-context-ms")), wait = Number(await page.locator("#here-card").getAttribute("data-context-wait"));
+  assert(ms < 30 && wait < 100, `lookup ${ms} ms, round trip ${wait} ms`);
+  assert(!(await page.evaluate(() => window.__map.getLayersOrder().some((id) => id.startsWith("species-")))), "asking switched a species layer on");
+  // In the hills east of Castro Valley, inside critical habitat for the California red-legged frog: that row is first.
+  await jump(page, [-121.85, 37.75], 11);
+  const hills = await toScreen(page, [-121.85, 37.75]);
+  await page.mouse.click(hills.x, hills.y);
+  await page.waitForFunction(() => /critical habitat/.test(document.querySelector("#here-card [data-context-species] [data-row]")?.textContent ?? ""), null, { timeout: 8000 });
+  const first = await page.locator("#here-card [data-context-species] [data-row]").first();
+  await first.locator("summary").click();
+  await first.locator("p").waitFor({ timeout: 3000 });
+  assert(/Final critical habitat, USFWS\. The Federal Register rule is the legal boundary/.test(await first.innerText()), `the critical habitat row: ${await first.innerText()}`);
+  // Lake Tahoe's shore: Tahoe yellow cress (a State-listed plant with no federal status) is there, as a general area.
+  // (In the water just off the west shore: nothing to select there.)
+  await jump(page, [-120.12, 39.08], 11);
+  const tahoe = await toScreen(page, [-120.15, 39.085]);
+  await page.mouse.click(tahoe.x, tahoe.y);
+  await page.waitForFunction(() => /Tahoe yellow cress/.test(document.querySelector("#here-card")?.textContent ?? "") || !!document.querySelector("#here-card [data-species-all]"), null, { timeout: 8000 });
+  if (await page.locator("#here-card [data-species-all]").count()) await page.locator("#here-card [data-species-all]").click();
+  assert(/Tahoe yellow cress/.test(await page.locator("#here-card").innerText()), "Tahoe yellow cress is not listed at Lake Tahoe's shore");
+});
+
+await check("species on pages: a lease page's Species section after Oversight; a species page with statuses, every area found and its source, links and photo credit", async (page) => {
+  await page.goto(BASE + "/lease/944", { waitUntil: "load", timeout: 90000 });
+  const over = await page.locator("#say-here").innerText();
+  assert(/Oversight/.test(over) && !/Species|critical habitat/i.test(over), "species are listed under Oversight on the lease page");
+  const sp = await page.locator("#species-here").innerText();
+  assert(/^Species/.test(sp) && /AREAS CONTAINING THE SITE/i.test(sp) && /Tahoe yellow cress/.test(sp) && /General area/.test(sp), `lease page species: ${sp.slice(0, 400)}`);
+  assert(await page.evaluate(() => document.querySelector("#say-here").compareDocumentPosition(document.querySelector("#species-here")) & Node.DOCUMENT_POSITION_FOLLOWING), "Species is not after Oversight");
+  assert(!NOTE.test(sp), "a caution sentence is in the Species section");
+  await page.goto(BASE + "/species/california-condor", { waitUntil: "load", timeout: 90000 });
+  const t = await page.locator("main").innerText();
+  for (const want of [/California condor/, /Gymnogyps californianus/, /State endangered[\s\S]*June 27, 1971/, /Federally endangered[\s\S]*March 11, 1967/, /fully protected/i, /Agency range[\s\S]*shown on the map/, /Species range \(CDFW\)/, /generous by design/, /Critical habitat only/, /County-level area/, /U\.S\. Fish and Wildlife Service species page/, /Photo:/]) assert(want.test(t), `species page missing ${want}`);
+  await page.goto(BASE + "/species/tahoe-yellow-cress", { waitUntil: "load", timeout: 90000 });
+  const y = await page.locator("main").innerText();
+  assert(/SE2/.test(y) && !/Federally (endangered|threatened)/.test(y.split("Areas on the map")[0]) && /General area[\s\S]*shown on the map/.test(y) && /shore of Lake Tahoe/.test(y), "Tahoe yellow cress: State status only, the Lake Tahoe shore as its area");
+});
+
+// ---------------------------------------------------------------- living map: animals that move
+const creatures = (page) => page.evaluate(() => [...document.querySelectorAll(".cr-holder .cr:not(.cr-leave)")].map((e) => ({ id: e.dataset.species, tier: Number(e.dataset.tier), x: e.parentElement.getBoundingClientRect().x, y: e.parentElement.getBoundingClientRect().y, paused: e.classList.contains("cr-paused") })));
+await check("animals that move: none until the Animals layer is on and the map is zoomed in; condors in the condor's area; never more than the cap, the endangered first; sea animals on the sea and land animals on land; a tap pauses one, opens its card and shows its area; the switch and the layer take them away", async (page) => {
+  const asked = [];
+  page.on("request", (r) => { if (/creatures|studio|animals\.js/.test(r.url())) asked.push(r.url()); });
+  await open(page);
+  await page.waitForTimeout(1200);
+  assert((await page.locator(".cr-holder").count()) === 0 && !asked.length, "creature code or elements are in the default view");
+  await open(page, "/?layers=state,leases,federal,local,animals");
+  await page.waitForTimeout(2500);
+  assert((await creatures(page)).length === 0, "creatures show statewide (they start at zoom 8)");
+  // The condor's area at zoom 9: one to three condors (it is endangered, so it is among the first shown).
+  await jump(page, [-119.3, 34.8], 9);
+  await page.waitForFunction(() => document.querySelectorAll(".cr-holder .cr").length > 0, null, { timeout: 20000 });
+  await page.waitForTimeout(1500);
+  let cs = await creatures(page);
+  const condors = cs.filter((c) => c.id === "california-condor").length;
+  assert(condors >= 1 && condors <= 3, `condors in the condor's area: ${condors} of ${cs.length} (${cs.map((c) => c.id).join(", ")})`);
+  assert(cs.length <= 24, `more than the cap: ${cs.length}`);
+  // Along the coast: never more than the cap; when the cap is full, no less-at-risk animal is shown while an endangered one waits (tiers in order).
+  for (const c of [[-122.0, 37.5], [-120.9, 35.4], [-118.4, 33.9], [-117.2, 32.9]]) {
+    await jump(page, c, 9.5);
+    await page.waitForTimeout(2200);
+    cs = await creatures(page);
+    assert(cs.length > 0 && cs.length <= 24, `at ${c}: ${cs.length} creatures`);
+    // Each on the right side of the coast: the background map's own water under a sea animal, not under a land animal.
+    const wrong = await page.evaluate(async () => {
+      const m = window.__map, idx = await (await fetch(m.getStyle().sources["species-animals"] ? "/data/reg/species-animals/index.json" : "")).json();
+      const md = new Map(idx.map((x) => [x.id, x.md]));
+      const out = [];
+      for (const e of document.querySelectorAll(".cr-holder .cr:not(.cr-leave)")) {
+        const r = e.parentElement.getBoundingClientRect(), c = m.getCanvas().getBoundingClientRect();
+        const hit = m.queryRenderedFeatures([r.x - c.x, r.y - c.y], { layers: ["water-ocean", "water"].filter((id) => m.getLayer(id)) });
+        const on = !hit.length ? "land" : hit[0].layer.id === "water-ocean" ? "sea" : "fresh";
+        const want = md.get(e.dataset.species);
+        if ((want === "sea" && on !== "sea") || (want === "land" && on !== "land")) out.push(`${e.dataset.species} (${want}) on ${on}`);
+      }
+      return out;
+    });
+    assert(!wrong.length, `on the wrong side of the coast at ${c}: ${wrong.join(", ")}`);
+  }
+  // A tap: the creature stops, its animal's area alone shows, its card is open in the Species tab; no "what is here" card.
+  await jump(page, [-119.3, 34.8], 9);
+  await page.waitForFunction(() => !!document.querySelector(".cr-holder .cr[data-species=california-condor]"), null, { timeout: 15000 });
+  await page.waitForTimeout(1200);
+  const condor = page.locator(".cr-holder .cr[data-species=california-condor]").first();
+  assert((await condor.getAttribute("role")) === "button" && (await condor.getAttribute("tabindex")) === "0" && /condor/i.test(await condor.getAttribute("aria-label")), "a creature is not a labelled, focusable button");
+  await condor.evaluate((e) => e.click());
+  await page.waitForSelector("#species-panel li[data-species=california-condor]", { timeout: 20000 });
+  await page.waitForFunction(() => window.__map.getLayoutProperty("species-animals-sel-line", "visibility") === "visible", null, { timeout: 8000 });
+  assert(await condor.evaluate((e) => e.classList.contains("cr-paused")), "the tapped creature did not pause");
+  assert((await page.locator("#here-card").count()) === 0, "a tap on a creature opened the what-is-here card");
+  await page.waitForTimeout(1800);
+  cs = await creatures(page);
+  assert(cs.length >= 1 && cs.length <= 6 && cs.every((c) => c.id === "california-condor"), `with the condor selected: ${cs.map((c) => c.id).join(", ")}`);
+  // The switch takes the creatures away and leaves the areas; the layer off takes every creature element out of the page.
+  await page.locator("#species-panel button", { hasText: "Show all again" }).click();
+  await page.waitForTimeout(1500);
+  await page.locator("#moving-switch input").uncheck();
+  await page.waitForTimeout(900);
+  assert((await page.locator(".cr-holder").count()) === 0 && (await page.evaluate(() => window.__map.getLayoutProperty("species-animals-wash", "visibility"))) === "visible", "the Moving animals switch did not take the creatures away, or took the areas too");
+  await page.locator("#moving-switch input").check();
+  await page.waitForFunction(() => document.querySelectorAll(".cr-holder .cr").length > 0, null, { timeout: 8000 });
+  await page.evaluate(() => { const u = new URL(location.href); u.searchParams.set("layers", "state,leases,federal,local"); history.replaceState(null, "", u); });
+  await open(page, "/?layers=state,leases,federal,local");
+  assert((await page.locator(".cr-holder, .cr").count()) === 0, "creature elements are in the page with the Animals layer off");
+});
+
+await check("animals that move: still for readers who prefer reduced motion; on a phone no more than ten", async (page) => {
+  await open(page, "/?layers=state,leases,federal,local,animals");
+  await jump(page, [-122.0, 37.5], 9.5);
+  await page.waitForFunction(() => document.querySelectorAll(".cr-holder .cr").length > 0, null, { timeout: 20000 });
+  await page.waitForTimeout(1500);
+  const cs = await creatures(page);
+  assert(cs.length >= 1 && cs.length <= 10, `on a phone: ${cs.length}`);
+  const anim = await page.evaluate(() => [...document.querySelectorAll(".cr-holder .cr-mover, .cr-holder .cr-body")].filter((e) => getComputedStyle(e).animationName !== "none").length);
+  assert(anim === 0, `${anim} parts still animate with reduced motion`);
+}, { width: 390, height: 844 }, { reducedMotion: "reduce" });
 
 {
   const views = JSON.parse(fs.readFileSync(new URL("./layer-views.json", import.meta.url), "utf8")).views;

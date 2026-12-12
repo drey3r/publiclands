@@ -1,0 +1,306 @@
+{
+  "id": "species-plants",
+  "title": "Plants",
+  "group": "stack",
+  "panel": "species",
+  "kind": "species",
+  "order": 420,
+  "urlName": "plants",
+  "defaultOn": false,
+  "builds": [
+    "public",
+    "private"
+  ],
+  "lazy": true,
+  "zoom": [
+    4,
+    22
+  ],
+  "note": "A general area for each listed plant that has one: an agency range, critical habitat only, counties, or a general area drawn by hand.",
+  "swatch": {
+    "kind": "line",
+    "color": "#3d5a6c",
+    "dashed": true
+  },
+  "context": {
+    "group": "species",
+    "file": "context.geojson",
+    "edge": 1000
+  },
+  "names": {
+    "lines": "{LAYER}/label-lines.geojson",
+    "source": "species-plants-names",
+    "layer": "species-plants-name",
+    "from": 7,
+    "every": 900,
+    "max": 6
+  },
+  "sources": {
+    "species-plants": {
+      "type": "vector",
+      "url": "pmtiles://{TILES}/reg/species-plants/species-plants.pmtiles",
+      "attribution": "Species areas: U.S. Fish and Wildlife Service"
+    },
+    "species-plants-names": {
+      "type": "geojson",
+      "data": {
+        "type": "FeatureCollection",
+        "features": []
+      }
+    }
+  },
+  "styleLayers": [
+    {
+      "id": "species-plants-wash",
+      "type": "fill",
+      "source": "species-plants",
+      "source-layer": "wash",
+      "minzoom": 4,
+      "slot": "land",
+      "paint": {
+        "fill-color": "#3d5a6c",
+        "fill-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          5,
+          0.042,
+          8,
+          0.032,
+          10,
+          0.02,
+          12,
+          0.013
+        ],
+        "fill-antialias": false
+      }
+    },
+    {
+      "id": "species-plants-line",
+      "type": "line",
+      "source": "species-plants",
+      "source-layer": "species-plants",
+      "minzoom": 7,
+      "slot": "lines",
+      "layout": {
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#3d5a6c",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          6,
+          0.4,
+          9,
+          0.8,
+          13,
+          1.3
+        ],
+        "line-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          7,
+          [
+            "interpolate",
+            [
+              "linear"
+            ],
+            [
+              "get",
+              "km2"
+            ],
+            2000,
+            0.3,
+            60000,
+            0.08
+          ],
+          10,
+          [
+            "interpolate",
+            [
+              "linear"
+            ],
+            [
+              "get",
+              "km2"
+            ],
+            2000,
+            0.5,
+            60000,
+            0.14
+          ],
+          13,
+          [
+            "interpolate",
+            [
+              "linear"
+            ],
+            [
+              "get",
+              "km2"
+            ],
+            2000,
+            0.6,
+            60000,
+            0.2
+          ]
+        ],
+        "line-dasharray": [
+          12,
+          2,
+          2,
+          2
+        ]
+      },
+      "filter": [
+        "all",
+        [
+          "!=",
+          [
+            "get",
+            "rung"
+          ],
+          7
+        ],
+        [
+          "<",
+          [
+            "get",
+            "km2"
+          ],
+          120000
+        ]
+      ]
+    },
+    {
+      "id": "species-plants-sel-fill",
+      "type": "fill",
+      "source": "species-plants",
+      "source-layer": "species-plants",
+      "minzoom": 4,
+      "slot": "land",
+      "filter": [
+        "==",
+        [
+          "get",
+          "id"
+        ],
+        ""
+      ],
+      "paint": {
+        "fill-color": "#3d5a6c",
+        "fill-opacity": 0.2
+      }
+    },
+    {
+      "id": "species-plants-sel-line",
+      "type": "line",
+      "source": "species-plants",
+      "source-layer": "species-plants",
+      "minzoom": 4,
+      "slot": "lines",
+      "filter": [
+        "==",
+        [
+          "get",
+          "id"
+        ],
+        ""
+      ],
+      "layout": {
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#3d5a6c",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          5,
+          1.6,
+          9,
+          2.2,
+          13,
+          3
+        ],
+        "line-opacity": 0.95
+      }
+    },
+    {
+      "id": "species-plants-name",
+      "type": "symbol",
+      "source": "species-plants-names",
+      "minzoom": 7,
+      "slot": "labels",
+      "layout": {
+        "text-field": [
+          "get",
+          "t"
+        ],
+        "text-rotate": [
+          "get",
+          "r"
+        ],
+        "text-rotation-alignment": "map",
+        "text-pitch-alignment": "viewport",
+        "text-font": [
+          "Noto Sans Italic"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          7,
+          10,
+          12,
+          12
+        ],
+        "text-letter-spacing": 0.03,
+        "text-allow-overlap": true,
+        "text-ignore-placement": true
+      },
+      "paint": {
+        "text-color": "#3d5a6c",
+        "text-halo-color": "#f7f3ea",
+        "text-halo-width": 1.5,
+        "text-opacity": 0.9
+      }
+    }
+  ],
+  "precision": "General areas, never locations. Many listed plants have no published area and are in the list only. They do not show where individual plants are.",
+  "budget": {
+    "tileBytes": 500000,
+    "bytes": 9000000,
+    "drawMs": 4
+  },
+  "catalog": [
+    "species-cdfw-plants",
+    "species-range-fws",
+    "species-chab-fws",
+    "species-ecos",
+    "species-photos"
+  ]
+}

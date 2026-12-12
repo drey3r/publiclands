@@ -198,7 +198,7 @@ export default function AboutPage() {
         <footer className="mt-12 border-t border-line pt-4 text-[12px] text-ink-faint">
           <p className="font-medium text-ink-soft">{DISCLAIMER}</p>
           <p className="mt-1">
-            <a href={REPO_URL} className="underline underline-offset-2 hover:text-ink">Source code</a> · Map: © OpenMapTiles © OpenStreetMap contributors via OpenFreeMap. Terrain: AWS Terrain Tiles.
+            <a href="/disclaimers" className="underline underline-offset-2 hover:text-ink">Disclaimers</a> · <a href={REPO_URL} className="underline underline-offset-2 hover:text-ink">Source code</a> · Map: © OpenMapTiles © OpenStreetMap contributors via OpenFreeMap. Terrain: AWS Terrain Tiles.
           </p>
         </footer>
       </main>

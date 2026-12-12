@@ -195,11 +195,11 @@ Grant boundaries for Los Angeles, Long Beach, San Francisco and Oakland are not 
 - **No longer used:** `data/ref/water-shimmer.geojson` (lake cells and river runs for the earlier glints and river
   dashes) is not loaded by the map any more.
 
-## Agency boundaries ("Who has a say here")
+## Agency boundaries ("Oversight")
 
 Four layers of agency authority, each from the agency itself or the State's open data, off by default. They also
-answer, for any tap, lease or land unit, which agencies' published boundaries contain it. Wherever that answer is
-shown it carries: "Agencies that may have a role here, from published boundaries. Not a legal determination."
+answer, for any tap, lease or land unit, which agencies' published boundaries contain it. The answer is headed
+"Oversight"; what it does and does not mean is on the Disclaimers page (`/disclaimers`).
 A place within a few hundred metres of a line is listed as "at the edge of" it. The raw downloads are in `data/raw/`;
 `npm run data:check` reports when a source has changed.
 
@@ -236,6 +236,49 @@ published line. Left out rather than drawn from someone else's copy.
 - `data/ref/ca-county-lines.geojson` and `ca-county-labels.geojson`: shared county borders and one interior point per
   county, made with [mapshaper](https://github.com/mbloch/mapshaper):
   `mapshaper ca-counties.geojson -innerlines` and `mapshaper ca-counties.geojson -points inner`.
+
+## Listed species (the Species tab; Animals, Critical habitat and Plants layers)
+
+Built by `scripts/species/` (`python3 scripts/species/build_species.py all`, then `npm run species:layers`); the
+database is `data/species/species.sqlite`, the raw downloads are under `data/species/raw/` (compressed), and every
+source's publisher, licence, edition and date are in `data/catalog.json` (keys `species-…`). `npm run data:check`
+covers them.
+
+- **The list.** California Department of Fish and Wildlife, *State and Federally Listed Endangered and Threatened
+  Animals of California* and *…Endangered, Threatened, and Rare Plants of California*, October 2026 editions (PDF,
+  State of California public documents). 225 animal rows and 305 plant rows; 180 animals and 291 plants are listed,
+  which equals the totals each PDF prints for itself: the loader reads that table and refuses a list whose counts
+  differ. The map shows the 506 with a current status (213 animals, 293 plants); 24 rows that are only delisted stay
+  in the database.
+- **Federal detail.** U.S. Fish and Wildlife Service, ECOS species data (public domain): the listed entity, the
+  species page, and the counties of the federal county list.
+- **Areas.** One area per taxon, the first of these that exists, labelled on its card with how it was drawn; every
+  area found is kept and listed on the species page:
+  1. *Listed population boundary*: NOAA Fisheries, West Coast Region, ESA species ranges (salmon ESUs and steelhead
+     DPSs; public domain).
+  2. *Agency range*: U.S. Fish and Wildlife Service current range (national download of 2026-12-10; public domain),
+     for taxa with a federal status. Broad "believed to or known to occur" areas.
+  3. *Species range (CDFW)*: California Wildlife Habitat Relationships range maps (CDFW; CC BY 4.0), amphibians,
+     reptiles, birds and mammals. Drawn at about 1:1,000,000 and generous by design; for a listed subspecies or
+     population the range is the species' and is labelled "wider than the listed population".
+  4. *Critical habitat only*: final critical habitat, merged (below).
+  6. *County-level area*: the federal county list, merged from the map's county layer.
+  7. *General area*: drawn by hand for this map and cited (`scripts/species/curated-areas.json`): the sea off
+     California for marine species with no published polygon, and the shore of Lake Tahoe for Tahoe yellow cress.
+  A USFWS range for a taxon it does not list is kept last. Rung 5 (published models) is not built.
+  Of 213 animals, 199 have an area (11, 119, 49, 6, 3 and 11 by the rungs above); 14 have none. Of 293 plants, 188.
+- **Critical habitat.** U.S. Fish and Wildlife Service (final 139 and proposed 12 features inside California's box)
+  and NOAA Fisheries (267 polygons, 11,073 river and coast lines); public domain. Counts equal the services' own.
+  The Federal Register rule is the legal boundary; NOAA's data has no shapes for Southern Oregon/Northern California
+  Coast coho and does not clip out every exclusion.
+- **Photos and summaries.** iNaturalist taxon photos under a Creative Commons licence that allows display (CC0, BY,
+  BY-SA, BY-NC, BY-NC-SA) or public domain, each credited on its card and page; short summaries from Wikipedia via
+  iNaturalist (CC BY-SA). 194 of 213 animals and 263 of 293 plants have a photo; the rest show a drawing.
+- **Drawings.** The moving animals and standing plants are original drawings made for this project
+  (`lib/creatures/studio`), one per taxon, not copied from any photo.
+- **Never used:** occurrence points or any survey location (CNDDB, CNPS inventory, iNaturalist observations).
+  Polygons published as areas only; nothing is shown sharper than its source. The creatures on the map are placed at
+  random inside an area, from the taxon's id and a grid cell.
 
 ## Public land completeness
 

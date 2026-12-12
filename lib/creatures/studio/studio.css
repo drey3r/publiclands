@@ -1,0 +1,114 @@
+/* Living-map creature kit: motion. Transforms and motion paths only, so the
+   browser animates these without re-laying-out the page. */
+
+.cr { position: absolute; width: 0; height: 0; pointer-events: none; }
+.cr[role="button"] .cr-body { pointer-events: auto; cursor: pointer; }
+.cr-mover { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+.cr-body { position: absolute; transform-origin: 50% 50%; filter: drop-shadow(0 1px 0.5px rgba(43, 42, 38, 0.18)); }
+.cr-body svg { display: block; overflow: visible; }
+
+/* Appear softly. */
+.cr { animation: cr-in 900ms ease-out both; }
+@keyframes cr-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* Glide: follow the loop, facing the direction of travel. */
+.cr-glide .cr-mover {
+  offset-rotate: auto;
+  offset-distance: 0%;
+  animation: cr-loop 30s linear infinite;
+}
+@keyframes cr-loop { to { offset-distance: 100%; } }
+
+/* Stroll: walk out, pause, turn, walk back, pause. */
+.cr-stroll .cr-mover { animation: cr-stroll 30s ease-in-out infinite; }
+@keyframes cr-stroll {
+  0%, 6%   { transform: translate(0, 0) scaleX(1); }
+  44%, 50% { transform: translate(var(--dx, 24px), var(--dy, 0px)) scaleX(1); }
+  51%, 56% { transform: translate(var(--dx, 24px), var(--dy, 0px)) scaleX(-1); }
+  94%, 99% { transform: translate(0, 0) scaleX(-1); }
+  100%     { transform: translate(0, 0) scaleX(1); }
+}
+
+/* Gaits: the small inner motion. */
+.cr-gait-soar .cr-wing { transform-origin: 50% 50%; animation: cr-soar 7s ease-in-out infinite; }
+@keyframes cr-soar { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.93); } }
+
+.cr-gait-flutter .cr-wing { transform-origin: 50% 50%; animation: cr-flutter 0.42s ease-in-out infinite; }
+@keyframes cr-flutter { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.35); } }
+
+.cr-gait-wiggle { animation: cr-wiggle 0.9s ease-in-out infinite; }
+@keyframes cr-wiggle { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+
+.cr-gait-sway { animation: cr-wiggle 4.5s ease-in-out infinite; }
+
+.cr-gait-plod { animation: cr-plod 1.8s ease-in-out infinite; }
+@keyframes cr-plod { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+
+.cr-gait-pad { animation: cr-pad 0.7s ease-in-out infinite; }
+@keyframes cr-pad { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-0.8px); } }
+
+.cr-gait-hop { animation: cr-hop 1.3s ease-in-out infinite; }
+@keyframes cr-hop { 0%, 55%, 100% { transform: translateY(0); } 72% { transform: translateY(-4px); } }
+
+/* Plants: rooted, so the mover stays put and the body moves from its base.
+   --amp and the duration are set per plant in studio.js. */
+.cr-rooted .cr-mover { animation: none; }
+.cr-rooted .cr-body { transform-origin: 50% 100%; }
+.cr-gait-breeze { animation: cr-breeze 6s ease-in-out infinite; }
+@keyframes cr-breeze { 0%, 100% { transform: rotate(calc(var(--amp, 1deg) * -1)); } 50% { transform: rotate(var(--amp, 1deg)); } }
+.cr-gait-bend, .cr-gait-shiver { animation: cr-bend 4.6s ease-in-out infinite; }
+@keyframes cr-bend { 0%, 100% { transform: skewX(calc(var(--amp, 4deg) * -1)); } 50% { transform: skewX(var(--amp, 4deg)); } }
+.cr-gait-tremble { animation: cr-tremble 3.2s ease-in-out infinite; }
+@keyframes cr-tremble {
+  0%, 100% { transform: skewX(calc(var(--amp, 2deg) * -1)); } 22% { transform: skewX(calc(var(--amp, 2deg) * 0.7)); }
+  41% { transform: skewX(calc(var(--amp, 2deg) * -0.3)); } 63% { transform: skewX(var(--amp, 2deg)); } 82% { transform: skewX(calc(var(--amp, 2deg) * -0.6)); }
+}
+/* Gusts, for coast, dune and desert plants: mostly quiet, then leaning over and springing back. */
+.cr-wind-gust.cr-gait-bend, .cr-wind-gust.cr-gait-shiver, .cr-wind-gust.cr-gait-tremble { animation-name: cr-gust-bend; }
+.cr-wind-gust.cr-gait-breeze { animation-name: cr-gust-breeze; }
+@keyframes cr-gust-bend {
+  0%, 100% { transform: skewX(calc(var(--amp) * -0.3)); } 18% { transform: skewX(calc(var(--amp) * 0.35)); } 36% { transform: skewX(calc(var(--amp) * -0.25)); }
+  52% { transform: skewX(calc(var(--amp) * 0.3)); } 64% { transform: skewX(calc(var(--amp) * -2.2)); } 72% { transform: skewX(calc(var(--amp) * -1.2)); }
+  80% { transform: skewX(calc(var(--amp) * -1.9)); } 91% { transform: skewX(calc(var(--amp) * 0.5)); }
+}
+@keyframes cr-gust-breeze {
+  0%, 100% { transform: rotate(calc(var(--amp) * -0.3)); } 25% { transform: rotate(calc(var(--amp) * 0.35)); } 52% { transform: rotate(calc(var(--amp) * -0.2)); }
+  64% { transform: rotate(calc(var(--amp) * -2)); } 73% { transform: rotate(calc(var(--amp) * -1.1)); } 81% { transform: rotate(calc(var(--amp) * -1.7)); } 92% { transform: rotate(calc(var(--amp) * 0.4)); }
+}
+/* Flowers breathe and turn a little, each on its own clock (set in studio.js). */
+.pl-bloom { transform-box: fill-box; transform-origin: 50% 50%; animation: pl-bloom 3.6s ease-in-out infinite; }
+@keyframes pl-bloom { 0%, 100% { transform: scale(1) rotate(-2deg); } 50% { transform: scale(1.1) rotate(3deg); } }
+
+/* A drifting seed (rises) or a falling petal, once in a while. */
+.cr-mote { position: absolute; left: 0; top: 0; width: 2.4px; height: 2.4px; margin: -1.2px; border-radius: 50%; opacity: 0; pointer-events: none; animation: cr-seed 12s linear infinite; }
+.cr-mote-seed { background: #fbf8ee; box-shadow: 0 0 0 0.5px rgba(43, 42, 38, 0.35); }
+.cr-mote-petal { width: 3px; height: 2.2px; background: var(--c1); box-shadow: 0 0 0 0.5px rgba(43, 42, 38, 0.4); animation-name: cr-petal; }
+@keyframes cr-seed {
+  0%, 62% { opacity: 0; transform: translate(var(--mx), var(--my)); } 68% { opacity: 0.95; }
+  92% { opacity: 0.7; } 100% { opacity: 0; transform: translate(calc(var(--mx) + var(--side) * 2.4), calc(var(--my) - 20px)); }
+}
+@keyframes cr-petal {
+  0%, 70% { opacity: 0; transform: translate(var(--mx), var(--my)) rotate(0deg); } 74% { opacity: 1; }
+  94% { opacity: 0.8; } 100% { opacity: 0; transform: translate(calc(var(--mx) + var(--side)), calc(var(--my) + var(--fall))) rotate(200deg); }
+}
+
+/* Halo: a quiet glow in the risk colour. Endangered is the warmest and strongest. */
+.cr-halo { position: absolute; left: 0; top: 0; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--halo) 80%, transparent) 0%, color-mix(in srgb, var(--halo) 38%, transparent) 36%, transparent 70%);
+  animation: cr-halo 4.4s ease-in-out infinite; }
+.cr-halo-1 { --lo: 0.24; --hi: 0.46; }
+.cr-halo-2 { --lo: 0.2; --hi: 0.38; animation-duration: 5.2s; }
+.cr-halo-3 { --lo: 0.16; --hi: 0.3; animation-duration: 6s; }
+@keyframes cr-halo { 0%, 100% { opacity: var(--lo); transform: scale(0.94); } 50% { opacity: var(--hi); transform: scale(1.04); } }
+.cr-nohalo .cr-halo, .cr-layer-nohalo .cr-halo { display: none; }
+
+/* Hover or keyboard focus on a clickable creature. */
+.cr[role="button"]:hover .cr-body,
+.cr[role="button"]:focus-visible .cr-body { filter: drop-shadow(0 0 3px rgba(201, 166, 107, 0.9)); }
+
+/* Quiet modes. */
+.cr-paused .cr-mover, .cr-paused .cr-body, .cr-paused .cr-wing, .cr-paused .pl-bloom, .cr-paused .cr-halo, .cr-paused .cr-mote { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .cr, .cr-mover, .cr-body, .cr-wing, .pl-bloom, .cr-mote { animation: none !important; }
+  .cr-halo { animation: none !important; opacity: var(--hi); }
+}

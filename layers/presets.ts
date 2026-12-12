@@ -6,7 +6,8 @@ import { STACK, type OnState } from "./registry";
 export type PresetDef = { key: string; label: string; on: string[] | "default" | "all" | "permitting"; openOnly?: boolean; frame?: [number, number, number, number] };
 export const PRESETS: PresetDef[] = [
   { key: "default", label: "Lands and leases", on: "default" },
-  // Today's default plus every agency and designation: who has a say, drawn.
+  // Today's default plus every agency and designation: oversight, drawn. (Critical habitat is a designation, but it
+  // lives in the Species fold and is switched on there.)
   { key: "permitting", label: "Permitting", on: "permitting" },
   { key: "leases", label: "Leases only", on: ["leases"] },
   { key: "public", label: "Public lands only", on: ["state", "federal", "local"] },
@@ -19,4 +20,4 @@ export const PRESETS: PresetDef[] = [
 /** A saved view by its name in the address (?preset=permitting). */
 export const presetByKey = (k: string | null) => PRESETS.find((p) => p.key === k) ?? null;
 /** The stack a preset shows. */
-export const presetOn = (p: PresetDef): OnState => Object.fromEntries(STACK.map((l) => [l.id, p.on === "all" ? true : p.on === "default" ? l.defaultOn : p.on === "permitting" ? l.defaultOn || l.kind === "jurisdiction" || l.kind === "designation" : p.on.includes(l.id)]));
+export const presetOn = (p: PresetDef): OnState => Object.fromEntries(STACK.map((l) => [l.id, p.on === "all" ? true : p.on === "default" ? l.defaultOn : p.on === "permitting" ? l.defaultOn || l.kind === "jurisdiction" || (l.kind === "designation" && l.panel !== "species") : p.on.includes(l.id)]));

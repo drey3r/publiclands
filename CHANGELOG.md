@@ -3,6 +3,33 @@
 Changes to the California Public Lands Map, newest first. Data snapshots and
 counts are unchanged unless an entry says otherwise.
 
+## 2026-12-12 · Listed species: a list, an area for every animal, animals that move; "Oversight"; Disclaimers
+
+**Data:** lease and land counts unchanged (4,206 leases, 17,930 public-land units). New: California's listed
+animals and plants from the Department of Fish and Wildlife's October 2026 lists (180 animals and 291 plants listed,
+equal to the lists' own totals; 506 taxa shown with candidates, proposed and Fully Protected), federal detail from the
+U.S. Fish and Wildlife Service, critical habitat from USFWS and NOAA Fisheries, and one general area for 199 of the
+213 animals and 188 of the 293 plants, each labelled with how it was drawn (DATA_SOURCES.md, "Listed species"). No
+occurrence points are used anywhere. Glenn and Kern counties now link to their own websites (58 of 58).
+
+- **Species tab.** Every listed animal and plant: photo with credit (or a drawing), status under state and federal
+  law with the year, a line or two, search by common, scientific or older name, filters (animal or plant, group,
+  state status, federal status, has an area). "Show on map" shows that species' area alone and fits the map to it.
+  Each has a page (`/species/<id>`) with its statuses and dates, every area found for it and its source, and links.
+- **Three layers, off by default, in a Species fold:** Animals (a light wash that is deeper where more areas
+  overlap; each area's dashed edge and the names of the largest as you zoom in), Critical habitat (hatched; proposed
+  with a dashed edge; rivers and coast as lines) and Plants.
+- **Animals that move.** With Animals on and the map zoomed in (from zoom 8), small drawn animals move inside their
+  areas, and with Plants on, plants stand in theirs; each has a soft halo by risk. At most 24 at once (10 on phones),
+  the endangered first. They are decoration placed at random, never from sightings; tap one for its card. A "Moving
+  animals" switch turns them off; they are still for readers who prefer reduced motion.
+- **Species in the tap card and on lease pages.** A tap on empty map lists Oversight, then Species: critical habitat
+  at that point first, then the species whose general areas contain it, eight at a time; each opens to its status
+  and how its area was drawn. Lease pages have a Species section after Oversight.
+- **"Oversight"** is the name of the agency list everywhere (it was "Who has a say"). The caution sentence is gone
+  from cards, lists, sheets and pages; a new **Disclaimers** page (linked between About and Source) gathers the
+  map's cautions in one place.
+
 ## 2026-12-11 · A shorter "what is here", names on every boundary, two more agency layers
 
 **Data:** lease and land counts unchanged (4,206 leases, 17,930 public-land units). Two new boundary datasets, each

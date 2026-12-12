@@ -208,6 +208,7 @@ if (isContext) {
 const STYLES = [
   { color: "#1d5fa5", dash: [6, 2, 1, 2] }, { color: "#1f8a84", dash: null }, { color: "#7b4fa3", dash: [3, 2] }, { color: "#5a4a3a", dash: null },
   { color: "#a8327e", dash: [1.5, 1.5] }, { color: "#33415c", dash: [9, 3] }, { color: "#4a55a8", dash: [2, 2, 6, 2] }, { color: "#8a4f7d", dash: [6, 2, 1, 2, 1, 2] }, { color: "#3d5a6c", dash: [12, 2, 2, 2] },
+  { color: "#2a7f9e", dash: [8, 3, 2, 3] }, { color: "#5c3d8f", dash: [1, 2.5] }, { color: "#9e2a66", dash: [7, 2] },
 ];
 const manifests = fs.readdirSync(path.join(root, "layers")).map((n) => path.join(root, "layers", n, "manifest.json")).filter((p) => fs.existsSync(p)).map(readJson);
 const styleKey = (c, d) => `${String(c).toLowerCase()}|${d ? d.join(",") : "solid"}`;

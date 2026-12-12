@@ -1,0 +1,1380 @@
+[
+ {
+  "source": "NOAA population boundaries",
+  "name": "Oncorhynchus kisutch",
+  "hint": "Salmon, coho (Southern Oregon/Northern California Coast ESU)",
+  "result": [
+   "coho-salmon-southern-oregon-northern-california-esu"
+  ],
+  "why": "name; population by name"
+ },
+ {
+  "source": "NOAA population boundaries",
+  "name": "Oncorhynchus kisutch",
+  "hint": "Salmon, coho (Central California Coast ESU)",
+  "result": [
+   "coho-salmon-central-california-coast-esu"
+  ],
+  "why": "name; population by name"
+ },
+ {
+  "source": "NOAA population boundaries",
+  "name": "Oncorhynchus tshawytscha",
+  "hint": "Salmon, Chinook (California Coastal ESU)",
+  "result": [
+   "chinook-salmon-california-coastal-esu"
+  ],
+  "why": "name; population by name"
+ },
+ {
+  "source": "NOAA population boundaries",
+  "name": "Oncorhynchus tshawytscha",
+  "hint": "Salmon, Chinook (Sacramento River winter-run ESU)",
+  "result": [
+   "chinook-salmon-sacramento-river-winter-run-esu"
+  ],
+  "why": "name; population by name"
+ },
+ {
+  "source": "NOAA population boundaries",
+  "name": "Oncorhynchus tshawytscha",
+  "hint": "Salmon, Chinook (Central Valley spring-run ESU)",
+  "result": [
+   "chinook-salmon-central-valley-spring-run-esu"
+  ],
+  "why": "name; population by name"
+ },
+ {
+  "source": "NOAA population boundaries",
+  "name": "Oncorhynchus mykiss",
+  "hint": "Steelhead (Northern California DPS)",
+  "result": [
+   "steelhead-northern-california-dps-summer-run",
+   "steelhead-northern-california-dps-winter-run"
+  ],
+  "why": "species; population by name; several rows share it"
+ },
+ {
+  "source": "NOAA population boundaries",
+  "name": "Oncorhynchus mykiss",
+  "hint": "Steelhead (Central California Coast DPS)",
+  "result": [
+   "steelhead-central-california-coast-dps"
+  ],
+  "why": "species; population by name"
+ },
+ {
+  "source": "NOAA population boundaries",
+  "name": "Oncorhynchus mykiss",
+  "hint": "Steelhead (California Central Valley DPS)",
+  "result": [
+   "steelhead-central-valley-dps"
+  ],
+  "why": "species; population by name"
+ },
+ {
+  "source": "NOAA population boundaries",
+  "name": "Oncorhynchus mykiss",
+  "hint": "Steelhead (South-Central California Coast DPS)",
+  "result": [
+   "steelhead-south-central-california-coast-dps"
+  ],
+  "why": "species; population by name"
+ },
+ {
+  "source": "NOAA population boundaries",
+  "name": "Oncorhynchus mykiss",
+  "hint": "Steelhead (Southern California DPS)",
+  "result": [
+   "steelhead-southern-california-dps"
+  ],
+  "why": "species; population by name"
+ },
+ {
+  "source": "USFWS range",
+  "name": "Vulpes vulpes necator pop. 1",
+  "hint": "Sierra Nevada red fox - southern Cascades DPS",
+  "result": null,
+  "why": "2 range entities (Wherever found; ) and nothing to tell which is this population: not used"
+ },
+ {
+  "source": "USFWS range",
+  "name": "Vulpes vulpes necator pop. 2",
+  "hint": "Sierra Nevada red fox - Sierra Nevada DPS",
+  "result": null,
+  "why": "2 range entities (Wherever found; ) and nothing to tell which is this population: not used"
+ },
+ {
+  "source": "USFWS range",
+  "name": "Pekania pennanti pop. 2",
+  "hint": "Fisher - southern Sierra Nevada ESU",
+  "result": null,
+  "why": "2 range entities (SSN DPS; NCSO DPS) and nothing to tell which is this population: not used"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Navarretia fossalis",
+  "hint": "Spreading navarretia",
+  "result": [
+   "spreading-navarretia"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Charadrius nivosus nivosus",
+  "hint": "western snowy plover",
+  "result": [
+   "western-snowy-plover"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Masticophis lateralis euryxanthus",
+  "hint": "Alameda whipsnake (=striped racer)",
+  "result": [
+   "alameda-whipsnake"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Astragalus brauntonii",
+  "hint": "Braunton's milk-vetch",
+  "result": [
+   "brauntons-milk-vetch"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Thlaspi californicum",
+  "hint": "Kneeland Prairie penny-cress",
+  "result": [
+   "kneeland-prairie-pennycress"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Ambystoma californiense",
+  "hint": "California tiger Salamander",
+  "result": [
+   "california-tiger-salamander"
+  ],
+  "why": "name; no population named, given to the row for the species as a whole"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Gymnogyps californianus",
+  "hint": "California condor",
+  "result": [
+   "california-condor"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Chlorogalum purpureum",
+  "hint": "Purple amole",
+  "result": [
+   "santa-lucia-purple-amole"
+  ],
+  "why": "species; population by name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Cirsium loncholepis",
+  "hint": "La Graciosa thistle",
+  "result": [
+   "la-graciosa-thistle"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Deinandra increscens ssp. villosa",
+  "hint": "Gaviota Tarplant",
+  "result": [
+   "gaviota-tarplant"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Sidalcea keckii",
+  "hint": "Keck's Checker-mallow",
+  "result": [
+   "kecks-checkerbloom"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Holocarpha macradenia",
+  "hint": "Santa Cruz tarplant",
+  "result": [
+   "santa-cruz-tarplant"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Melozone crissalis eremophilus",
+  "hint": "Inyo California towhee",
+  "result": [
+   "inyo-california-towhee"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Chorizanthe pungens var. pungens",
+  "hint": "Monterey spineflower",
+  "result": [
+   "monterey-spineflower"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Helminthoglypta walkeriana",
+  "hint": "Morro shoulderband (=Banded dune) snail",
+  "result": [
+   "morro-shoulderband"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Gila bicolor ssp. snyderi",
+  "hint": "Owens Tui Chub",
+  "result": [
+   "owens-tui-chub"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Coccyzus americanus",
+  "hint": "Yellow-billed Cuckoo",
+  "result": [
+   "western-yellow-billed-cuckoo"
+  ],
+  "why": "species"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Trimerotropis infantilis",
+  "hint": "Zayante band-winged grasshopper",
+  "result": [
+   "zayante-band-winged-grasshopper"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Oncorhynchus aguabonita whitei",
+  "hint": "Little Kern golden trout",
+  "result": [
+   "little-kern-golden-trout"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Oenothera deltoides ssp. howellii",
+  "hint": "Antioch Dunes evening-primrose",
+  "result": [
+   "antioch-dunes-evening-primrose"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Euphydryas editha quino (=E. e. wrighti)",
+  "hint": "Quino checkerspot butterfly",
+  "result": [
+   "quino-checkerspot-butterfly"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Castilleja campestris ssp. succulenta",
+  "hint": "Fleshy owl's-clover",
+  "result": [
+   "succulent-owls-clover"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Branchinecta conservatio",
+  "hint": "Conservancy fairy shrimp",
+  "result": [
+   "conservancy-fairy-shrimp"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Orcuttia inaequalis",
+  "hint": "San Joaquin Valley Orcutt grass",
+  "result": [
+   "san-joaquin-valley-orcutt-grass"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Orcuttia pilosa",
+  "hint": "Hairy Orcutt grass",
+  "result": [
+   "hairy-orcutt-grass"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Orcuttia tenuis",
+  "hint": "Slender Orcutt grass",
+  "result": [
+   "slender-orcutt-grass"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Neostapfia colusana",
+  "hint": "Colusa grass",
+  "result": [
+   "colusa-grass"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Deltistes luxatus",
+  "hint": "Lost River sucker",
+  "result": [
+   "lost-river-sucker"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Chasmistes brevirostris",
+  "hint": "shortnose sucker",
+  "result": [
+   "shortnose-sucker"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Tuctoria greenei",
+  "hint": "Greene's tuctoria",
+  "result": [
+   "greenes-tuctoria"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Nitrophila mohavensis",
+  "hint": "Amargosa niterwort",
+  "result": [
+   "amargosa-nitrophila"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Elaphrus viridis",
+  "hint": "Delta green ground beetle",
+  "result": [
+   "delta-green-ground-beetle"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Rana muscosa",
+  "hint": "Mountain yellow-legged frog",
+  "result": [
+   "southern-mountain-yellow-legged-frog"
+  ],
+  "why": "name; no population named, given to the row for the species as a whole"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Eriogonum kennedyi var. austromontanum",
+  "hint": "Southern mountain wild-buckwheat",
+  "result": [
+   "southern-mountain-buckwheat"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Arctostaphylos franciscana",
+  "hint": "Franciscan manzanita",
+  "result": [
+   "franciscan-manzanita"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Pentachaeta lyonii",
+  "hint": "Lyon's pentachaeta",
+  "result": [
+   "lyons-pentachaeta"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Lycaena hermes",
+  "hint": "Hermes copper butterfly",
+  "result": [
+   "hermes-copper-butterfly"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Martes caurina",
+  "hint": "Pacific marten, Coastal DPS",
+  "result": [
+   "humboldt-marten"
+  ],
+  "why": "species"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Branchinecta sandiegonensis",
+  "hint": "San Diego fairy shrimp",
+  "result": [
+   "san-diego-fairy-shrimp"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Ceanothus ophiochilus",
+  "hint": "Vail Lake ceanothus",
+  "result": [
+   "vail-lake-ceanothus"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Pyrgus ruralis lagunae",
+  "hint": "Laguna Mountains skipper",
+  "result": [
+   "laguna-mountains-skipper"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Ovis canadensis nelsoni",
+  "hint": "peninsular bighorn sheep",
+  "result": [
+   "peninsular-bighorn-sheep-dps"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Ovis canadensis sierrae",
+  "hint": "Sierra Nevada bighorn sheep",
+  "result": [
+   "sierra-nevada-bighorn-sheep"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Ambrosia pumila",
+  "hint": "San Diego ambrosia",
+  "result": [
+   "san-diego-ambrosia"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Piperia yadonii",
+  "hint": "Yadon's piperia",
+  "result": [
+   "yadons-rein-orchid"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Cirsium hydrophilum var. hydrophilum",
+  "hint": "Suisun thistle",
+  "result": [
+   "suisun-thistle"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Diplacus vandenbergensis",
+  "hint": "Vandenberg monkeyflower",
+  "result": [
+   "vandenberg-monkeyflower"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Polygonum hickmanii",
+  "hint": "Scotts Valley polygonum",
+  "result": [
+   "scotts-valley-polygonum"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Chorizanthe robusta var. hartwegii",
+  "hint": "Scotts Valley spineflower",
+  "result": [
+   "scotts-valley-spineflower"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Ivesia webberi",
+  "hint": "Webber's ivesia",
+  "result": [
+   "webbers-ivesia"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Sorex ornatus relictus",
+  "hint": "Buena Vista Lake shrew",
+  "result": [
+   "buena-vista-lake-ornate-shrew"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Grindelia fraxinipratensis",
+  "hint": "Ash Meadows gumplant",
+  "result": [
+   "ash-meadows-gumplant"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Empidonax traillii extimus",
+  "hint": "Southwestern willow flycatcher",
+  "result": [
+   "southwestern-willow-flycatcher"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Cyprinodon macularius",
+  "hint": "Desert pupfish",
+  "result": [
+   "desert-pupfish"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Delphinium bakeri",
+  "hint": "Baker's larkspur",
+  "result": [
+   "bakers-larkspur"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Erysimum capitatum var. angustatum",
+  "hint": "Contra Costa wallflower",
+  "result": [
+   "contra-costa-wallflower"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Phacelia argentea",
+  "hint": "Sand dune phacelia",
+  "result": [
+   "sand-dune-phacelia"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Anaxyrus californicus",
+  "hint": "Arroyo (=arroyo southwestern) toad",
+  "result": [
+   "arroyo-toad"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Uma inornata",
+  "hint": "Coachella Valley fringe-toed lizard",
+  "result": [
+   "coachella-valley-fringe-toed-lizard"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Astragalus lentiginosus var. coachellae",
+  "hint": "Coachella Valley milk-vetch",
+  "result": [
+   "coachella-valley-milk-vetch"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Astragalus albens",
+  "hint": "Cushenbury milk-vetch",
+  "result": [
+   "cushenbury-milk-vetch"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Eriogonum ovalifolium var. vineum",
+  "hint": "Cushenbury buckwheat",
+  "result": [
+   "cushenbury-buckwheat"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Vireo bellii pusillus",
+  "hint": "Least Bell's vireo",
+  "result": [
+   "least-bells-vireo"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Allium munzii",
+  "hint": "Munz's onion",
+  "result": [
+   "munzs-onion"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Deinandra (=Hemizonia) conjugens",
+  "hint": "Otay tarplant",
+  "result": [
+   "otay-tarplant"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Gopherus agassizii",
+  "hint": "Desert tortoise",
+  "result": [
+   "mojave-desert-tortoise"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Glaucopsyche lygdamus palosverdesensis",
+  "hint": "Palos Verdes blue butterfly",
+  "result": [
+   "palos-verdes-blue-butterfly"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Erigeron parishii",
+  "hint": "Parish's daisy",
+  "result": [
+   "parishs-daisy"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Astragalus magdalenae var. peirsonii",
+  "hint": "Peirson's milk-vetch",
+  "result": [
+   "peirsons-milk-vetch"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Dipodomys merriami parvus",
+  "hint": "San Bernardino Merriam's kangaroo rat",
+  "result": [
+   "san-bernardino-kangaroo-rat"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Streptocephalus woottoni",
+  "hint": "Riverside fairy shrimp",
+  "result": [
+   "riverside-fairy-shrimp"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Brachyramphus marmoratus",
+  "hint": "Marbled Murrelet",
+  "result": [
+   "marbled-murrelet"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Lesquerella kingii ssp. bernardina",
+  "hint": "San Bernardino Mountains bladderpod",
+  "result": [
+   "san-bernardino-mountains-bladderpod"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Catostomus santaanae",
+  "hint": "Santa Ana sucker",
+  "result": [
+   "santa-ana-sucker"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Brodiaea filifolia",
+  "hint": "Thread-leaved brodiaea",
+  "result": [
+   "thread-leaved-brodiaea"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Eucyclogobius newberryi",
+  "hint": "tidewater goby",
+  "result": [
+   "tidewater-goby"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Xyrauchen texanus",
+  "hint": "Razorback sucker",
+  "result": [
+   "razorback-sucker"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Gila elegans",
+  "hint": "Bonytail",
+  "result": [
+   "bonytail"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Strix occidentalis caurina",
+  "hint": "Northern spotted owl",
+  "result": [
+   "northern-spotted-owl"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Dipodomys nitratoides exilis",
+  "hint": "Fresno kangaroo rat",
+  "result": [
+   "fresno-kangaroo-rat"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Oxytheca parishii var. goodmaniana",
+  "hint": "Cushenbury oxytheca",
+  "result": [
+   "cushenbury-oxytheca"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Eriodictyon capitatum",
+  "hint": "Lompoc yerba santa",
+  "result": [
+   "lompoc-yerba-santa"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Astragalus lentiginosus var. piscinensis",
+  "hint": "Fish Slough milk-vetch",
+  "result": [
+   "fish-slough-milk-vetch"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Dipodomys heermanni morroensis",
+  "hint": "Morro Bay kangaroo rat",
+  "result": [
+   "morro-bay-kangaroo-rat"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Astragalus pycnostachyus var. lanosissimus",
+  "hint": "Ventura Marsh Milk-vetch",
+  "result": [
+   "ventura-marsh-milk-vetch"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Microtus californicus scirpensis",
+  "hint": "Amargosa vole",
+  "result": [
+   "amargosa-vole"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Amsinckia grandiflora",
+  "hint": "Large-flowered fiddleneck",
+  "result": [
+   "large-flowered-fiddleneck"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Euphydryas editha bayensis",
+  "hint": "Bay checkerspot butterfly",
+  "result": [
+   "bay-checkerspot-butterfly"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Polioptila californica californica",
+  "hint": "Coastal California gnatcatcher",
+  "result": [
+   "coastal-california-gnatcatcher"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Lupinus constancei",
+  "hint": "Lassics lupine",
+  "result": [
+   "lassics-lupine"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Rana draytonii",
+  "hint": "California red-legged frog",
+  "result": [
+   "california-red-legged-frog"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Delphinium luteum",
+  "hint": "Yellow larkspur",
+  "result": [
+   "golden-larkspur"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Hypomesus transpacificus",
+  "hint": "Delta smelt",
+  "result": [
+   "delta-smelt"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Desmocerus californicus dimorphus",
+  "hint": "Valley elderberry longhorn beetle",
+  "result": [
+   "valley-elderberry-longhorn-beetle"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Chamaesyce hooveri",
+  "hint": "Hoover's spurge",
+  "result": [
+   "hoovers-spurge"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Lasthenia conjugens",
+  "hint": "Contra Costa goldfields",
+  "result": [
+   "contra-costa-goldfields"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Branchinecta longiantenna",
+  "hint": "Longhorn fairy shrimp",
+  "result": [
+   "longhorn-fairy-shrimp"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Limnanthes floccosa ssp. californica",
+  "hint": "Butte County meadowfoam",
+  "result": [
+   "butte-county-meadowfoam"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Orcuttia viscida",
+  "hint": "Sacramento Orcutt grass",
+  "result": [
+   "sacramento-orcutt-grass"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Tuctoria mucronata",
+  "hint": "Solano grass",
+  "result": [
+   "cramptons-tuctoria-or-solano-grass"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Lepidurus packardi",
+  "hint": "Vernal pool tadpole shrimp",
+  "result": [
+   "vernal-pool-tadpole-shrimp"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Branchinecta lynchi",
+  "hint": "Vernal pool fairy shrimp",
+  "result": [
+   "vernal-pool-fairy-shrimp"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Fremontodendron mexicanum",
+  "hint": "Mexican flannelbush",
+  "result": [
+   "mexican-flannelbush"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Arenaria ursina",
+  "hint": "Bear Valley sandwort",
+  "result": [
+   "big-bear-valley-sandwort"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Castilleja cinerea",
+  "hint": "Ash-grey paintbrush",
+  "result": [
+   "ash-gray-paintbrush"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Poa atropurpurea",
+  "hint": "San Bernardino bluegrass",
+  "result": [
+   "san-bernardino-blue-grass"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Taraxacum californicum",
+  "hint": "California taraxacum",
+  "result": [
+   "california-dandelion"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Acanthomintha ilicifolia",
+  "hint": "San Diego thornmint",
+  "result": [
+   "san-diego-thorn-mint"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Berberis nevinii",
+  "hint": "Nevin's barberry",
+  "result": [
+   "nevins-barberry"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Monardella viminea",
+  "hint": "willowy monardella",
+  "result": [
+   "willowy-monardella"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Cordylanthus mollis ssp. mollis",
+  "hint": "Soft bird's-beak",
+  "result": [
+   "soft-birds-beak"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Dinacoma caseyi",
+  "hint": "Casey's June Beetle",
+  "result": [
+   "caseys-june-beetle"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Astragalus jaegerianus",
+  "hint": "Lane Mountain milk-vetch",
+  "result": [
+   "lane-mountain-milk-vetch"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Anaxyrus canorus",
+  "hint": "Yosemite toad",
+  "result": [
+   "yosemite-toad"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Rana sierrae",
+  "hint": "Sierra Nevada Yellow-legged Frog",
+  "result": [
+   "sierra-nevada-yellow-legged-frog"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (final)",
+  "name": "Chorizanthe robusta var. robusta",
+  "hint": "Robust spineflower",
+  "result": [
+   "robust-spineflower"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (proposed)",
+  "name": "Rana boylii",
+  "hint": "Foothill yellow-legged frog",
+  "result": [],
+  "why": "name; 5 populations on the list and nothing to tell them apart: not used"
+ },
+ {
+  "source": "USFWS critical habitat (proposed)",
+  "name": "Centrocercus urophasianus",
+  "hint": "Greater sage-grouse",
+  "result": [
+   "greater-sage-grouse"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (proposed)",
+  "name": "Pekania pennanti",
+  "hint": "Fisher",
+  "result": [
+   "fisher-southern-sierra-nevada-esu"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (proposed)",
+  "name": "Batrachoseps simatus",
+  "hint": "Kern Canyon slender salamander",
+  "result": [
+   "kern-canyon-slender-salamander"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (proposed)",
+  "name": "Batrachoseps relictus",
+  "hint": "Relictual slender salamander",
+  "result": [
+   "relictual-slender-salamander"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "USFWS critical habitat (proposed)",
+  "name": "Spirinchus thaleichthys",
+  "hint": "Longfin Smelt",
+  "result": [
+   "longfin-smelt"
+  ],
+  "why": "name; no population named, given to the row for the species as a whole"
+ },
+ {
+  "source": "USFWS critical habitat (proposed)",
+  "name": "Danaus plexippus",
+  "hint": "Monarch butterfly",
+  "result": [
+   "monarch-california-overwintering-population"
+  ],
+  "why": "species"
+ },
+ {
+  "source": "NOAA critical habitat",
+  "name": "Oncorhynchus tshawytscha",
+  "hint": "Salmon, Chinook [Sacramento River winter-run ESU]",
+  "result": [
+   "chinook-salmon-sacramento-river-winter-run-esu"
+  ],
+  "why": "name; population by name"
+ },
+ {
+  "source": "NOAA critical habitat",
+  "name": "Acipenser medirostris",
+  "hint": "Sturgeon, green [Southern DPS]",
+  "result": [
+   "green-sturgeon-southern-dps"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "NOAA critical habitat",
+  "name": "Haliotis cracherodii",
+  "hint": "Abalone, black",
+  "result": [
+   "black-abalone"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "NOAA critical habitat",
+  "name": "Dermochelys coriacea",
+  "hint": "Sea turtle, leatherback",
+  "result": [
+   "leatherback-sea-turtle"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "NOAA critical habitat",
+  "name": "Eumetopias jubatus",
+  "hint": "Sea lion, Steller [Western DPS]",
+  "result": null,
+  "why": "no taxon on the list has this name"
+ },
+ {
+  "source": "NOAA critical habitat",
+  "name": "Megaptera novaeangliae",
+  "hint": "Whale, humpback [Central America DPS]",
+  "result": [
+   "humpback-whale-central-america-dps"
+  ],
+  "why": "name; population by name"
+ },
+ {
+  "source": "NOAA critical habitat",
+  "name": "Megaptera novaeangliae",
+  "hint": "Whale, humpback [Mexico DPS]",
+  "result": [
+   "humpback-whale-mexico-dps"
+  ],
+  "why": "name; population by name"
+ },
+ {
+  "source": "NOAA critical habitat",
+  "name": "Orcinus orca",
+  "hint": "Whale, killer [Southern Resident DPS]",
+  "result": [
+   "killer-whale-southern-resident-dps"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "NOAA critical habitat",
+  "name": "Chelonia mydas",
+  "hint": "Sea turtle, green [East Pacific DPS]",
+  "result": [
+   "green-turtle"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "NOAA critical habitat",
+  "name": "Thaleichthys pacificus",
+  "hint": "Eulachon [Southern DPS]",
+  "result": [
+   "eulachon"
+  ],
+  "why": "name"
+ },
+ {
+  "source": "NOAA critical habitat",
+  "name": "Oncorhynchus tshawytscha",
+  "hint": "Salmon, Chinook [California Coastal ESU]",
+  "result": [
+   "chinook-salmon-california-coastal-esu"
+  ],
+  "why": "name; population by name"
+ },
+ {
+  "source": "NOAA critical habitat",
+  "name": "Oncorhynchus tshawytscha",
+  "hint": "Salmon, Chinook [Central Valley spring-run ESU]",
+  "result": [
+   "chinook-salmon-central-valley-spring-run-esu"
+  ],
+  "why": "name; population by name"
+ },
+ {
+  "source": "NOAA critical habitat",
+  "name": "Oncorhynchus kisutch",
+  "hint": "Salmon, coho [Central California Coast ESU]",
+  "result": [
+   "coho-salmon-central-california-coast-esu"
+  ],
+  "why": "name; population by name"
+ },
+ {
+  "source": "NOAA critical habitat",
+  "name": "Oncorhynchus mykiss",
+  "hint": "Steelhead [California Central Valley DPS]",
+  "result": [
+   "steelhead-central-valley-dps"
+  ],
+  "why": "species; population by name"
+ },
+ {
+  "source": "NOAA critical habitat",
+  "name": "Oncorhynchus mykiss",
+  "hint": "Steelhead [Central California Coast DPS]",
+  "result": [
+   "steelhead-central-california-coast-dps"
+  ],
+  "why": "species; population by name"
+ },
+ {
+  "source": "NOAA critical habitat",
+  "name": "Oncorhynchus mykiss",
+  "hint": "Steelhead [Northern California DPS]",
+  "result": [
+   "steelhead-northern-california-dps-summer-run",
+   "steelhead-northern-california-dps-winter-run"
+  ],
+  "why": "species; population by name; several rows share it"
+ },
+ {
+  "source": "NOAA critical habitat",
+  "name": "Oncorhynchus mykiss",
+  "hint": "Steelhead [South-Central California Coast DPS]",
+  "result": [
+   "steelhead-south-central-california-coast-dps"
+  ],
+  "why": "species; population by name"
+ },
+ {
+  "source": "NOAA critical habitat",
+  "name": "Oncorhynchus mykiss",
+  "hint": "Steelhead [Southern California DPS]",
+  "result": [
+   "steelhead-southern-california-dps"
+  ],
+  "why": "species; population by name"
+ }
+]

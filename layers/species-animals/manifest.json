@@ -1,0 +1,308 @@
+{
+  "id": "species-animals",
+  "title": "Animals",
+  "group": "stack",
+  "panel": "species",
+  "kind": "species",
+  "order": 400,
+  "urlName": "animals",
+  "defaultOn": false,
+  "builds": [
+    "public",
+    "private"
+  ],
+  "lazy": true,
+  "zoom": [
+    4,
+    22
+  ],
+  "note": "One general area per listed, proposed or candidate animal, each drawn from the best published source for it and labelled with how it was drawn. Zoom in for the animals themselves.",
+  "swatch": {
+    "kind": "line",
+    "color": "#a8327e",
+    "dashed": true
+  },
+  "context": {
+    "group": "species",
+    "file": "context.geojson",
+    "edge": 2700
+  },
+  "names": {
+    "lines": "{LAYER}/label-lines.geojson",
+    "source": "species-animals-names",
+    "layer": "species-animals-name",
+    "from": 7,
+    "every": 900,
+    "max": 6
+  },
+  "sources": {
+    "species-animals": {
+      "type": "vector",
+      "url": "pmtiles://{TILES}/reg/species-animals/species-animals.pmtiles",
+      "attribution": "Species areas: NOAA Fisheries, U.S. Fish and Wildlife Service, California Department of Fish and Wildlife (CWHR)"
+    },
+    "species-animals-names": {
+      "type": "geojson",
+      "data": {
+        "type": "FeatureCollection",
+        "features": []
+      }
+    }
+  },
+  "styleLayers": [
+    {
+      "id": "species-animals-wash",
+      "type": "fill",
+      "source": "species-animals",
+      "source-layer": "wash",
+      "minzoom": 4,
+      "slot": "land",
+      "paint": {
+        "fill-color": "#a8327e",
+        "fill-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          5,
+          0.042,
+          8,
+          0.032,
+          10,
+          0.02,
+          12,
+          0.013
+        ],
+        "fill-antialias": false
+      }
+    },
+    {
+      "id": "species-animals-line",
+      "type": "line",
+      "source": "species-animals",
+      "source-layer": "species-animals",
+      "minzoom": 7,
+      "slot": "lines",
+      "layout": {
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#a8327e",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          6,
+          0.4,
+          9,
+          0.8,
+          13,
+          1.3
+        ],
+        "line-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          7,
+          [
+            "interpolate",
+            [
+              "linear"
+            ],
+            [
+              "get",
+              "km2"
+            ],
+            2000,
+            0.3,
+            60000,
+            0.08
+          ],
+          10,
+          [
+            "interpolate",
+            [
+              "linear"
+            ],
+            [
+              "get",
+              "km2"
+            ],
+            2000,
+            0.5,
+            60000,
+            0.14
+          ],
+          13,
+          [
+            "interpolate",
+            [
+              "linear"
+            ],
+            [
+              "get",
+              "km2"
+            ],
+            2000,
+            0.6,
+            60000,
+            0.2
+          ]
+        ],
+        "line-dasharray": [
+          1.5,
+          1.5
+        ]
+      },
+      "filter": [
+        "all",
+        [
+          "!=",
+          [
+            "get",
+            "rung"
+          ],
+          7
+        ],
+        [
+          "<",
+          [
+            "get",
+            "km2"
+          ],
+          120000
+        ]
+      ]
+    },
+    {
+      "id": "species-animals-sel-fill",
+      "type": "fill",
+      "source": "species-animals",
+      "source-layer": "species-animals",
+      "minzoom": 4,
+      "slot": "land",
+      "filter": [
+        "==",
+        [
+          "get",
+          "id"
+        ],
+        ""
+      ],
+      "paint": {
+        "fill-color": "#a8327e",
+        "fill-opacity": 0.2
+      }
+    },
+    {
+      "id": "species-animals-sel-line",
+      "type": "line",
+      "source": "species-animals",
+      "source-layer": "species-animals",
+      "minzoom": 4,
+      "slot": "lines",
+      "filter": [
+        "==",
+        [
+          "get",
+          "id"
+        ],
+        ""
+      ],
+      "layout": {
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#a8327e",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          5,
+          1.6,
+          9,
+          2.2,
+          13,
+          3
+        ],
+        "line-opacity": 0.95
+      }
+    },
+    {
+      "id": "species-animals-name",
+      "type": "symbol",
+      "source": "species-animals-names",
+      "minzoom": 7,
+      "slot": "labels",
+      "layout": {
+        "text-field": [
+          "get",
+          "t"
+        ],
+        "text-rotate": [
+          "get",
+          "r"
+        ],
+        "text-rotation-alignment": "map",
+        "text-pitch-alignment": "viewport",
+        "text-font": [
+          "Noto Sans Italic"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          7,
+          10,
+          12,
+          12
+        ],
+        "text-letter-spacing": 0.03,
+        "text-allow-overlap": true,
+        "text-ignore-placement": true
+      },
+      "paint": {
+        "text-color": "#a8327e",
+        "text-halo-color": "#f7f3ea",
+        "text-halo-width": 1.5,
+        "text-opacity": 0.9
+      }
+    }
+  ],
+  "precision": "General areas, never locations: a listed population's boundary, an agency range, a species range, critical habitat only, counties, or a general area drawn by hand. Each animal's card says which. They do not show where individual animals are.",
+  "budget": {
+    "tileBytes": 500000,
+    "bytes": 9000000,
+    "drawMs": 4,
+    "contextBytes": 950000
+  },
+  "catalog": [
+    "species-cdfw-animals",
+    "species-range-nmfs",
+    "species-range-fws",
+    "species-cwhr",
+    "species-chab-fws",
+    "species-chab-nmfs",
+    "species-ecos",
+    "species-photos"
+  ]
+}

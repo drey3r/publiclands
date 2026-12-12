@@ -1,0 +1,14 @@
+State and Federally Listed Endangered and Threatened Animals of California
+Fixture sample, not a real edition
+
+Invertebrates
+Haliotis cracherodii                  black abalone                                               FE    20090213      Listed by NMFS in 2009
+Haliotis sorenseni                    white abalone                                               FE    20010628
+Helminthoglypta walkeriana            Morro shoulderband                                          FT    20220307      Downlisted 2022
+Monadenia infumata setosa             Trinity bristle snail            ST    19801002                                   State listed as Monadenia setosa
+Branchinecta conservatio              Conservancy fairy shrimp                                    FE    19940919
+Branchinecta longiantenna             longhorn fairy shrimp                                       FE    19940919
+Branchinecta lynchi                   vernal pool fairy shrimp                                    FT    19940919
+Branchinecta sandiegonensis           San Diego fairy shrimp                                      FE    19970203
+Streptocephalus woottoni              Riverside fairy shrimp                                      FE    19930803
+Lepidurus packardi                    vernal pool tadpole shrimp                                  FE    19940919

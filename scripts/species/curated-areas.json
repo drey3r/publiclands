@@ -1,0 +1,99 @@
+{
+ "_about": "General areas drawn by hand for taxa with no published area that the build could use (rung 7 of the ladder). One general area per taxon, each cited to a published document; never a site, never from occurrence data. 'ocean' is one loose shape over the sea off California with the land cut out of it; 'tahoe-shore' is the State's Lake Tahoe polygon's shoreline widened to a band.",
+ "drawn": "2026-12-11",
+ "shapes": {
+  "ocean": {
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -130.0,
+       42.0
+      ],
+      [
+       -124.0,
+       42.0
+      ],
+      [
+       -123.6,
+       40.2
+      ],
+      [
+       -121.6,
+       36.4
+      ],
+      [
+       -120.3,
+       34.2
+      ],
+      [
+       -118.2,
+       33.6
+      ],
+      [
+       -117.0,
+       32.53
+      ],
+      [
+       -117.5,
+       32.0
+      ],
+      [
+       -130.0,
+       32.0
+      ],
+      [
+       -130.0,
+       42.0
+      ]
+     ]
+    ]
+   }
+  }
+ },
+ "derived": {
+  "tahoe-shore": {
+   "file": "data/state-oil-gas/sovereign-waterbodies.geojson",
+   "match": "Tahoe",
+   "buffer_deg": 0.006
+  }
+ },
+ "areas": [
+  {
+   "shape": "ocean",
+   "name": "Ocean waters off California, as one general area",
+   "cite": "CDFW's list covers animals 'found within California or off the coast of the State'; NOAA Fisheries describes each of these species as ranging through the eastern North Pacific off the U.S. West Coast (species directory, fisheries.noaa.gov/species-directory/threatened-endangered)",
+   "url": "https://www.fisheries.noaa.gov/species-directory/threatened-endangered",
+   "taxa": [
+    "sei-whale",
+    "blue-whale",
+    "fin-whale",
+    "north-pacific-right-whale",
+    "sperm-whale",
+    "humpback-whale-central-america-dps",
+    "humpback-whale-mexico-dps",
+    "killer-whale-southern-resident-dps",
+    "guadalupe-fur-seal",
+    "loggerhead-sea-turtle-north-pacific-dps",
+    "green-turtle",
+    "olive-pacific-ridley-sea-turtle",
+    "leatherback-sea-turtle",
+    "white-abalone",
+    "black-abalone",
+    "sunflower-sea-star",
+    "oceanic-whitetip-shark",
+    "scalloped-hammerhead"
+   ]
+  },
+  {
+   "shape": "tahoe-shore",
+   "name": "The shore of Lake Tahoe as a whole (California side)",
+   "cite": "Conservation Strategy for Tahoe Yellow Cress (Rorippa subumbellata), Tahoe Regional Planning Agency and partners, 2002, updated 2015: the species grows only on the sandy shore of Lake Tahoe",
+   "url": "https://www.trpa.gov/programs/tahoe-yellow-cress/",
+   "taxa": [
+    "tahoe-yellow-cress"
+   ]
+  }
+ ]
+}

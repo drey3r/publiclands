@@ -33,6 +33,7 @@ export function FileShell({ file }: { file: LeaseFile }) {
         <BackToMap href={file.backHref} />
         {file.flyHref && <Link href={file.flyHref} className="rounded-full bg-ink px-3 py-1.5 text-[13px] font-semibold text-paper hover:bg-ink-soft">Fly in</Link>}
         <a href={ABOUT_URL} className="hidden text-[13px] font-medium text-ink-soft underline-offset-2 hover:text-ink hover:underline sm:inline">About</a>
+        <a href="/disclaimers" className="hidden text-[13px] font-medium text-ink-soft underline-offset-2 hover:text-ink hover:underline sm:inline">Disclaimers</a>
         {BACK_URL && <a href={BACK_URL} className="shrink-0 text-[13px] font-medium text-ink-soft underline-offset-2 hover:text-ink hover:underline">{BACK_LABEL}</a>}
         <span className="ml-auto flex items-center gap-2">
           {file.fixture && <FixtureBadge />}

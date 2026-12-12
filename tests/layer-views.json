@@ -54,6 +54,33 @@
     36.4
    ],
    "zoom": 6.4
+  },
+  {
+   "id": "species-animals",
+   "urlName": "animals",
+   "center": [
+    -121.9,
+    37.4
+   ],
+   "zoom": 8.6
+  },
+  {
+   "id": "species-critical-habitat",
+   "urlName": "criticalhabitat",
+   "center": [
+    -121.6,
+    38.3
+   ],
+   "zoom": 8.4
+  },
+  {
+   "id": "species-plants",
+   "urlName": "plants",
+   "center": [
+    -120.6,
+    35.4
+   ],
+   "zoom": 8
   }
  ]
 }

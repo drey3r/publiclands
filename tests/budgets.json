@@ -58,6 +58,15 @@
    "mobile": {
     "layers": 90
    }
+  },
+  "animals": {
+   "desktop": {
+    "layers": 64,
+    "dom": 1620
+   },
+   "mobile": {
+    "layers": 64
+   }
   }
  }
 }

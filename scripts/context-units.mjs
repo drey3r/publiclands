@@ -17,7 +17,8 @@ const src = path.join(root, "data/layers/access.pmtiles");
 const Z = process.env.UNITS_Z ?? "10";
 // Every build's context layers: a unit's answer is the same on every site, so the file holds them all and a build
 // reads the layers it has.
-const layers = contextLayers(root, process.env.MAP_BUILD ?? "public");
+// Agencies and designations only: a land card lists who oversees the unit, not every species range that covers it.
+const layers = contextLayers(root, process.env.MAP_BUILD ?? "public").filter((l) => l.group !== "species");
 const dec = spawn("tippecanoe-decode", ["-c", "-Z", Z, "-z", Z, src], { stdio: ["ignore", "pipe", "inherit"] });
 const units = new Map();
 const walk = (c, out) => { if (typeof c[0] === "number") out.push(c); else for (const x of c) walk(x, out); };

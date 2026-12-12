@@ -1,0 +1,130 @@
+{
+ "chab_fws_final": {
+  "source": "chab_fws",
+  "url": "https://services.arcgis.com/QVENGdaPbd4LUkLV/ArcGIS/rest/services/USFWS_Critical_Habitat/FeatureServer/0",
+  "features": 139,
+  "service_count": 139,
+  "fetched": "2026-12-11",
+  "name": "Final Critical Habitat Features"
+ },
+ "chab_fws_proposed": {
+  "source": "chab_fws",
+  "url": "https://services.arcgis.com/QVENGdaPbd4LUkLV/ArcGIS/rest/services/USFWS_Critical_Habitat/FeatureServer/2",
+  "features": 12,
+  "service_count": 12,
+  "fetched": "2026-12-11",
+  "name": "Proposed Critical Habitat Features"
+ },
+ "chab_nmfs_poly": {
+  "source": "chab_nmfs",
+  "url": "https://maps.fisheries.noaa.gov/server/rest/services/All_NMFS_Critical_Habitat/MapServer/226",
+  "features": 267,
+  "service_count": 267,
+  "fetched": "2026-12-11",
+  "name": "All_critical_habitat_poly_20230502"
+ },
+ "chab_nmfs_line": {
+  "source": "chab_nmfs",
+  "url": "https://maps.fisheries.noaa.gov/server/rest/services/All_NMFS_Critical_Habitat/MapServer/2",
+  "features": 11073,
+  "service_count": 11073,
+  "fetched": "2026-12-11",
+  "name": "All_critical_habitat_line_20220404"
+ },
+ "esu_coho_sonc": {
+  "source": "range_nmfs",
+  "url": "https://maps.fisheries.noaa.gov/server/rest/services/WCR/ESA_Species_Ranges/MapServer/84",
+  "features": 631,
+  "service_count": 631,
+  "fetched": "2026-12-11",
+  "name": "Salmon, coho (Southern Oregon/Northern California Coast ESU)"
+ },
+ "esu_coho_ccc": {
+  "source": "range_nmfs",
+  "url": "https://maps.fisheries.noaa.gov/server/rest/services/WCR/ESA_Species_Ranges/MapServer/87",
+  "features": 322,
+  "service_count": 322,
+  "fetched": "2026-12-11",
+  "name": "Salmon, coho (Central California Coast ESU)"
+ },
+ "esu_chinook_cc": {
+  "source": "range_nmfs",
+  "url": "https://maps.fisheries.noaa.gov/server/rest/services/WCR/ESA_Species_Ranges/MapServer/90",
+  "features": 259,
+  "service_count": 259,
+  "fetched": "2026-12-11",
+  "name": "Salmon, Chinook (California Coastal ESU)"
+ },
+ "esu_chinook_srwr": {
+  "source": "range_nmfs",
+  "url": "https://maps.fisheries.noaa.gov/server/rest/services/WCR/ESA_Species_Ranges/MapServer/93",
+  "features": 257,
+  "service_count": 257,
+  "fetched": "2026-12-11",
+  "name": "Salmon, Chinook (Sacramento River winter-run ESU)"
+ },
+ "esu_chinook_cvsr": {
+  "source": "range_nmfs",
+  "url": "https://maps.fisheries.noaa.gov/server/rest/services/WCR/ESA_Species_Ranges/MapServer/96",
+  "features": 1194,
+  "service_count": 1194,
+  "fetched": "2026-12-11",
+  "name": "Salmon, Chinook (Central Valley spring-run ESU)"
+ },
+ "dps_steelhead_nc": {
+  "source": "range_nmfs",
+  "url": "https://maps.fisheries.noaa.gov/server/rest/services/WCR/ESA_Species_Ranges/MapServer/99",
+  "features": 215,
+  "service_count": 215,
+  "fetched": "2026-12-11",
+  "name": "Steelhead (Northern California DPS)"
+ },
+ "dps_steelhead_ccc": {
+  "source": "range_nmfs",
+  "url": "https://maps.fisheries.noaa.gov/server/rest/services/WCR/ESA_Species_Ranges/MapServer/102",
+  "features": 336,
+  "service_count": 336,
+  "fetched": "2026-12-11",
+  "name": "Steelhead (Central California Coast DPS)"
+ },
+ "dps_steelhead_ccv": {
+  "source": "range_nmfs",
+  "url": "https://maps.fisheries.noaa.gov/server/rest/services/WCR/ESA_Species_Ranges/MapServer/105",
+  "features": 1282,
+  "service_count": 1282,
+  "fetched": "2026-12-11",
+  "name": "Steelhead (California Central Valley DPS)"
+ },
+ "dps_steelhead_sccc": {
+  "source": "range_nmfs",
+  "url": "https://maps.fisheries.noaa.gov/server/rest/services/WCR/ESA_Species_Ranges/MapServer/108",
+  "features": 232,
+  "service_count": 232,
+  "fetched": "2026-12-11",
+  "name": "Steelhead (South-Central California Coast DPS)"
+ },
+ "dps_steelhead_sc": {
+  "source": "range_nmfs",
+  "url": "https://maps.fisheries.noaa.gov/server/rest/services/WCR/ESA_Species_Ranges/MapServer/111",
+  "features": 403,
+  "service_count": 403,
+  "fetched": "2026-12-11",
+  "name": "Steelhead (Southern California DPS)"
+ },
+ "cwhr_lookup": {
+  "source": "cwhr_ranges",
+  "species": 709,
+  "with_dataset": 707,
+  "datasets_found": 719,
+  "fetched": "2026-12-11"
+ },
+ "range_fws": {
+  "source": "range_fws",
+  "url": "https://ecos.fws.gov/docs/species/shapefiles/usfws_complete_species_current_range.zip",
+  "edition": "2026-12-10",
+  "national_ranges": 2299,
+  "features": 324,
+  "names": 307,
+  "fetched": "2026-12-11"
+ }
+}

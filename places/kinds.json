@@ -1,0 +1,166 @@
+{
+ "about": "The kinds of place on the map: anything with a name. For each kind: where its features come from, how its id and address are made, what its card shows, and whether it has a page. scripts/build-places.mjs reads this to build the lists; the map reads it to open a card when a name is tapped. A new kind is one more entry here (and, for a page, one more folder under app/).",
+ "kinds": [
+  {
+   "kind": "county",
+   "title": "County",
+   "plural": "Counties",
+   "path": "/county",
+   "page": true,
+   "from": {
+    "layers": [
+     "agency-counties"
+    ],
+    "names": [
+     "county-label"
+    ]
+   },
+   "id": "the county's name without 'County', lower case, hyphens: Placer County -> placer",
+   "what": {
+    "agency-counties": "County"
+   },
+   "card": [
+    "what",
+    "area",
+    "inside",
+    "role",
+    "page",
+    "fly"
+   ]
+  },
+  {
+   "kind": "agency",
+   "title": "Agency area",
+   "plural": "Agency areas",
+   "path": "/agency",
+   "page": true,
+   "from": {
+    "layers": [
+     "agency-waterboards",
+     "agency-coastal",
+     "agency-trpa",
+     "agency-usace",
+     "agency-sanctuaries"
+    ]
+   },
+   "id": "the area's short name, lower case, hyphens: Lahontan Water Board (Region 6) -> lahontan-water-board",
+   "what": {
+    "agency-waterboards": "Regional Water Quality Control Board",
+    "agency-coastal": "Coastal zone of the California Coastal Commission",
+    "agency-trpa": "Bi-state regional planning agency",
+    "agency-usace": "Army Corps of Engineers regulatory district",
+    "agency-sanctuaries": "National marine sanctuary (NOAA)"
+   },
+   "card": [
+    "what",
+    "area",
+    "inside",
+    "role",
+    "page",
+    "fly"
+   ]
+  },
+  {
+   "kind": "species",
+   "title": "Species",
+   "plural": "Species",
+   "path": "/species",
+   "page": true,
+   "from": {
+    "file": "data/species/species.json"
+   },
+   "id": "the common name, lower case, hyphens",
+   "card": [
+    "photo",
+    "status",
+    "summary",
+    "show",
+    "page"
+   ]
+  },
+  {
+   "kind": "land",
+   "title": "Land unit",
+   "plural": "Land units",
+   "page": false,
+   "from": {
+    "family": "land"
+   },
+   "id": "the CPAD unit id",
+   "card": [
+    "manager",
+    "access",
+    "oversight",
+    "fly"
+   ]
+  },
+  {
+   "kind": "lease",
+   "title": "Lease",
+   "plural": "Leases",
+   "path": "/lease",
+   "page": true,
+   "from": {
+    "layers": [
+     "leases"
+    ]
+   },
+   "id": "the PRC number",
+   "card": [
+    "title",
+    "kind",
+    "page",
+    "fly"
+   ]
+  },
+  {
+   "kind": "landmark",
+   "title": "Landmark",
+   "plural": "Landmarks",
+   "page": false,
+   "from": {
+    "basemap": {
+     "peak": [
+      "peak",
+      "peak-far"
+     ],
+     "pass": [
+      "label-pass"
+     ],
+     "lake": [
+      "water-name",
+      "label-water"
+     ],
+     "river": [
+      "water-name-line",
+      "label-river"
+     ],
+     "range": [
+      "label-range"
+     ],
+     "town": [
+      "place-city",
+      "place-city-far",
+      "place-town",
+      "place-minor"
+     ]
+    }
+   },
+   "id": "none: a landmark is its name and its point",
+   "what": {
+    "peak": "Peak",
+    "pass": "Pass",
+    "lake": "Lake or bay",
+    "river": "River",
+    "range": "Mountain range",
+    "town": "City or town"
+   },
+   "card": [
+    "what",
+    "elevation",
+    "oversight",
+    "species"
+   ]
+  }
+ ]
+}

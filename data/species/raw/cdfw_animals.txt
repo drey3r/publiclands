@@ -1,0 +1,1066 @@
+STATE AND FEDERALLY LISTED ENDANGERED
+AND THREATENED ANIMALS OF CALIFORNIA
+October 2026
+State of California
+Natural Resources Agency
+Department of Fish and Wildlife
+Biogeographic Data Branch
+California Natural Diversity Database (CNDDB)
+Recommended Citation:
+California Natural Diversity Database (CNDDB). October 2026. State and Federally
+Listed Endangered and Threatened Animals of California. California Department of Fish
+and Wildlife. Sacramento, CA.
+Table of Contents
+Overview .......................................................................................................................... i
+Background ...................................................................................................................... i
+Listing Status Summary Table .........................................................................................ii
+CDFW Fully Protected ..................................................................................................... iii
+List Content .....................................................................................................................iv
+Abbreviations .................................................................................................................. v
+Additional Resources ...................................................................................................... v
+Overview
+This document contains a list of animal taxa found within California or off the coast of
+the State that have been classified as endangered or threatened by the California Fish
+and Game Commission (FGC; state listed) or by the U.S. Secretary of the Interior or the
+U.S. Secretary of Commerce (federally listed). This list also includes taxa that are
+official candidates for state or federal listing, or have been officially proposed for federal
+listing, as well as taxa that were once listed but have since been delisted.
+Background
+State listing is pursuant to the California Endangered Species Act of 1984 (CESA;
+California Code of Regulations, Title 14, Chapter 6, §§783.0-787.9; Fish and Game
+Code Chapter 1.5, §§ 2050-2115.5). The designations “Endangered” and “Rare” were
+first established in 1970 by the original California Endangered Species Act, and taxa
+with a state list date of June 27, 1971 were protected under this regulation. In 1984,
+CESA was amended, at which time the “Rare” designation was changed to
+“Threatened,” and on January 1, 1985, all animal species previously designated as
+“Rare” were reclassified as “Threatened.” The official California listing of Endangered
+and Threatened animals is contained in the California Code of Regulations, Title 14,
+§670.5.
+Federal listing is pursuant to the Federal Endangered Species Act of 1973, as amended
+(16 USC §§1531-1544; 50 CFR §§17.1-17.108). The federal agencies responsible for
+listing are the United States Fish and Wildlife Service (USFWS) and the National Marine
+Fisheries Service (NMFS). Prior federal regulations include the Endangered Species
+Conservation Act of 1969, and the Endangered Species Preservation Act of 1966,
+under which all species with a federal list date of March 11, 1967 were listed. The
+official federal listing of Endangered and Threatened animals is published in the Federal
+Register, 50 CFR §17.11.
+i
+Listing Status Summary Table
+Totals include subspecies, Distinct Population Segments, and Ecologically Significant
+Units when listed separately.
+Abbreviation Designation Totals
+State Fully Protected 34
+SE State Listed - Endangered 57
+ST State Listed - Threatened 43
+SC State Candidate for Listing 15
+SDR State Delisted (Recovered) 2
+SDE State Delisted (Extinct) 2
+FE Federally Listed - Endangered 90
+FT Federally Listed - Threatened 52
+FPE Federally Proposed - Endangered 4
+FPT Federally Proposed - Threatened 9
+FC Federal Candidate for Listing 2
+FDR Federally Delisted (Recovered) 14
+FDE Federally Delisted (Extinct) 2
+# Animal Taxa State Listed Only 38
+# Animal Taxa Federally Listed Only 80
+# Animal Taxa State AND Federally Listed 62
+Total # State Listed Taxa (SE, ST) 100
+Total # Federally Listed Taxa (FE, FT) 142
+Total # Listed Animal Taxa 180
+ii
+CDFW Fully Protected
+The Fully Protected statute was the State's initial effort in the 1960s, pre-dating any
+endangered species act, to identify and provide protection to animals that were rare or
+faced possible extinction. Lists were created for birds, mammals, reptiles and
+amphibians, and fish. Most of the species on these lists have subsequently been listed
+under the California and/or federal endangered species acts; the exceptions are white-
+tailed kite, golden eagle, trumpeter swan, northern elephant seal, and ringtail cat. The
+white-tailed kite, golden eagle, and ringtail cat are tracked in the CNDDB. The trumpeter
+swan and northern elephant seal are not tracked by the CNDDB. More information on
+Fully Protected species and the take provisions can be found in the Fish and Game
+Code: birds at §3511, mammals at §4700, reptiles and amphibians at §5050, and fish at
+§5515. Additional information on Fully Protected fish can be found in the California
+Code of Regulations, Title 14, Division 1, Subdivision 1, Chapter 2, Article 4, §5.93. In
+July 2023, Senate Bill no. 147 removed American peregrine falcon, brown pelican, and
+thicktail chub as fully protected species under the Fish & Game Code because they
+have been delisted-recovered under CESA or are considered extinct.
+iii
+List Content
+Common and scientific names are shown as they are in current usage, typically based
+standards used by the NatureServe Natural Heritage Network, unless otherwise noted.
+If current nomenclature differs from that in state and federal listing documents, the
+nomenclature at the time of listing is provided in the notes. Synonyms, name changes,
+and other clarifying points are also noted. Where state and federal listings apply to
+different ranges, subspecies, or populations, each taxa will be listed separately, and
+statuses that apply to only a portion of the taxon, or that also encompass other taxa, will
+be shown in parentheses. Where state and federal listings differ in name, but represent
+the same biological unit, the common name will be listed using the California state
+listing; the federal name will be listed in the notes.
+The “List Date” for final federal listing is the date the listing became effective. This is
+typically not the date of publication of the rule in the Federal Register; it is usually about
+30 days after publication, but may be longer.
+If an animal was previously listed and no longer has any listing status, the entry text is
+grey. If an animal was previously proposed or a candidate for listing, but the listing was
+not warranted or was revoked, the record has been removed from the table.
+For taxa having more than one status entry, the current status is in bold and underlined.
+All dates are in the “YYYYMMDD” format.
+iv
+Abbreviations
+• CCR: California Code of Regulations
+• CDFW: California Department of Fish and Wildlife (previously Department of Fish
+and Game (DFG))
+• CESA: California Endangered Species Act
+• DPS: Distinct population segment
+• ESA: Endangered Species Act (Federal)
+• ESU: Evolutionarily significant unit
+• FGC: California Fish and Game Commission
+• NMFS: National Marine Fisheries Service
+• NOAA: National Oceanic and Atmospheric Administration
+• USFWS: United States Fish and Wildlife Service
+Additional Resources
+• The California Fish and Game Commission publishes notices relating to changes
+to Title 14 of the California Code of Regulations
+• Title 14 of the California Code of Regulations can be accessed through The
+Office of Administrative Law
+• The U.S. Fish and Wildlife Service is responsible for protecting endangered and
+threatened species, and conserving candidate and at-risk species so that ESA
+listing is not necessary
+• The National Marine Fisheries Service (a.k.a. NOAA Fisheries) Office of
+Protected Resources is responsible for protecting marine mammals and
+endangered and threatened marine life
+v
+State and Federally Listed Endangered and Threatened Animals of California – October 2026
+Invertebrates
+Taxon Common Name State State List State Fully Federal Federal Notes
+Status Date Protected Status List Date
+Haliotis cracherodii black abalone FE 20090213 Listed by NMFS in 2009 and by USFWS in
+2011.
+Haliotis sorenseni white abalone FE 20010628 Listed by NMFS in 2001 and by USFWS in
+2005.
+Helminthoglypta Morro FT 20220307 Listed as Federally Endangered on
+walkeriana shoulderband 19950117. Downlisted by USFWS to
+Threatened on 20220307.
+Monadenia Trinity bristle ST 19801002 Listed by the State of California as
+infumata setosa snail Monadenia setosa.
+Branchinecta Conservancy FE 19940919
+conservatio fairy shrimp
+Branchinecta longhorn fairy FE 19940919
+longiantenna shrimp
+Branchinecta lynchi vernal pool fairy FT 19940919
+shrimp
+Branchinecta San Diego fairy FE 19970203
+sandiegonensis shrimp
+Streptocephalus Riverside fairy FE 19930803
+woottoni shrimp
+Lepidurus packardi vernal pool FE 19940919
+tadpole shrimp
+Pacifastacus fortis Shasta crayfish SE 19880226 FE 19881031 Listed as State Threatened on 19801002.
+Syncaris pacifica California SE 19801002 FE 19881130
+freshwater
+shrimp
+October 21, 2026 Page 1 of 29
+State and Federally Listed Endangered and Threatened Animals of California – October 2026
+Taxon Common Name State State List State Fully Federal Federal Notes
+Status Date Protected Status List Date
+Pycnopodia sunflower sea FC 20211220 Not currently tracked by the CNDDB.
+helianthoides star
+Trimerotropis Zayante band- FE 19970224
+infantilis winged
+grasshopper
+Cicindela ohlone Ohlone tiger FE 20011003
+beetle
+Desmocerus valley elderberry FT 19800915
+californicus longhorn beetle
+dimorphus
+Dinacoma caseyi Casey’s June FE 20111024
+beetle
+Elaphrus viridis Delta green FT 19800915
+ground beetle
+Polyphylla barbata Mount Hermon FE 19970224
+(=barbate) June
+beetle
+Rhaphiomidas Delhi Sands FE 19930922
+terminatus flower-loving fly
+abdominalis
+Apodemia mormo Lange’s FE 19760608
+langei metalmark
+butterfly
+Callophrys mossii San Bruno elfin FE 19760608 Synonymous with Incisalia fotis bayensis and
+bayensis butterfly Callophrys fotis bayensis.
+Danaus plexippus monarch - FPT 20241212 The USFWS’s federally Proposed Threatened
+plexippus pop. 1 California entity is the full species, Danaus Plexippus.
+overwintering
+population
+Euphilotes allyni El Segundo blue FE 19760608 Listed by the USFWS as Euphilotes battoides
+butterfly allyni.
+October 21, 2026 Page 2 of 29
+State and Federally Listed Endangered and Threatened Animals of California – October 2026
+Taxon Common Name State State List State Fully Federal Federal Notes
+Status Date Protected Status List Date
+Euphilotes enoptes Smith’s blue FE 19760608 Synonymous with Philotes enoptes smithi
+smithi butterfly and Shijimiaeoides enoptes smithi.
+Euphydryas editha Bay checkerspot FT 19871019
+bayensis butterfly
+Euphydryas editha quino SC 20250820 FE 19970116 Synonymous with Euphydryas editha
+quino checkerspot wrighti.
+butterfly
+Euproserpinus Kern primrose FT 19800509
+euterpe sphinx moth
+Glaucopsyche Palos Verdes FE 19800801
+lygdamus blue butterfly
+palosverdesensis
+Lycaena hermes Hermes copper FT 20220120
+butterfly
+Icaricia icarioides Mission blue FE 19760608
+missionensis butterfly
+Plebejus anna lotis lotis blue FE 19760608 Synonymous with Lycaeides argyrognomon
+butterfly lotis.
+Pseudocopaeodes Carson FE 20020807
+eunus obscurus wandering
+skipper
+Pyrgus ruralis Laguna FE 19970116
+lagunae Mountains
+skipper
+Speyeria callippe callippe FE 19971205
+callippe silverspot
+butterfly
+Speyeria zerene Behren’s FE 19971205
+behrensii silverspot
+butterfly
+October 21, 2026 Page 3 of 29
+State and Federally Listed Endangered and Threatened Animals of California – October 2026
+Taxon Common Name State State List State Fully Federal Federal Notes
+Status Date Protected Status List Date
+Speyeria zerene Oregon FT 19801015
+hippolyta silverspot
+butterfly
+Speyeria zerene Myrtle’s FE 19920622 The USFWS and others have not yet
+myrtleae silverspot determined if the taxonomic expansion by
+butterfly Emmel and Emmel (1998) into S. z. myrtleae
+and S. z. puntareyes is warranted. Speyereia
+zerene along the coast of Marin and Sonoma
+counties are Federally Endangered under
+the subspecies concept in the 1992 listing.
+Bombus crotchii Crotch's bumble SC 20220930 Originally advanced to candidacy by the Fish
+bee and Game Commission on 20190618. The
+candidacy determination was challenged in
+court. Candidacy was temporarily stayed
+beginning February 2021 following an
+adverse trial court judgment. The Third
+District Court of Appeal reversed the trial
+court judgment. Candidacy was reinstated
+on 20220930.
+Bombus franklini Franklin's SC 20220930 FE 20210923 Originally advanced to candidacy by the Fish
+bumble bee and Game Commission on 20190618. The
+candidacy determination was challenged in
+court. Candidacy was temporarily stayed
+beginning February 2021 following an
+adverse trial court judgment. The Third
+District Court of Appeal reversed the trial
+court judgment. Candidacy was reinstated
+on 20220930.
+October 21, 2026 Page 4 of 29
+State and Federally Listed Endangered and Threatened Animals of California – October 2026
+Taxon Common Name State State List State Fully Federal Federal Notes
+Status Date Protected Status List Date
+Bombus western bumble SC 20220930 Originally advanced to candidacy by the Fish
+occidentalis bee and Game Commission on 20190618. The
+candidacy determination was challenged in
+court. Candidacy was temporarily stayed
+beginning February 2021 following an
+adverse trial court judgment. The Third
+District Court of Appeal reversed the trial
+court judgment. Candidacy was reinstated
+on 20220930.
+Bombus suckleyi Suckley's cuckoo SC 20220930 FPE 20241217 Originally advanced to candidacy by the Fish
+bumble bee and Game Commission on 20190618. The
+candidacy determination was challenged in
+court. Candidacy was temporarily stayed
+beginning February 2021 following an
+adverse trial court judgment. The Third
+District Court of Appeal reversed the trial
+court judgment. Candidacy was reinstated
+on 20220930.
+Fishes
+Taxon Common Name State State List State Fully Federal Federal Notes
+Status Date Protected Status List Date
+Acipenser green sturgeon - FT 20060606 Includes all spawning populations south of the
+medirostris pop. southern DPS Eel River.
+1
+Acipenser white sturgeon SC 20240627
+transmontanus
+Gila crassicauda thicktail chub SDE 19801002 Listed as State Endangered on 19740110.
+Extinct
+Gila elegans bonytail SE 19740110 FE 19800523 Listed as State Threatened on 19710627.
+Federal common name: bonytail chub.
+Lavinia Clear Lake hitch ST 20140806 FPT 20250116
+exilicauda chi
+October 21, 2026 Page 5 of 29
+State and Federally Listed Endangered and Threatened Animals of California – October 2026
+Taxon Common Name State State List State Fully Federal Federal Notes
+Status Date Protected Status List Date
+Ptychocheilus Colorado SE 19710627 Fully FE 19670311
+lucius pikeminnow Protected
+Siphateles Mohave tui chub SE 19710627 Fully FE 19701013 Listed by the USFWS as Siphteles mohavensis
+bicolor Protected and the State of California as Gila bicolor
+mohavensis mohavensis. Listed as Gila mohavensis,
+Mohave chub, in Fully Protected statute.
+Siphateles Owens tui chub SE 19740110 FE 19850904 Listed by the State of California and the
+bicolor snyderi USFWS as Gila bicolor snyderi.
+Catostomus Modoc sucker SE 19801002 Fully FDR 20160107 Listed as State Threatened on 19740110.
+microps Protected Listed as Federally Endangered on 19850711.
+Determined as Federally Recovered and
+delisted on 20161007.
+Pantosteus Santa Ana sucker FT 20000512 Populations in the Los Angeles, San Gabriel,
+santaanae and Santa Ana River basins.
+Chasmistes shortnose sucker SE 19740110 Fully FE 19880817 Listed as State Threatened on 19710627.
+brevirostris Protected
+Deltistes luxatus Lost River sucker SE 19740110 Fully FE 19880817 Listed as State Threatened on 19710627.
+Protected
+Xyrauchen razorback sucker SE 19740110 Fully FT 20260817 Listed as State Threatened on 19710627.
+texanus Protected Listed as Federally Endangered on 19911122.
+Hypomesus Delta smelt SE 20100120 FT 19930405 Listed as State Threatened on 19931209.
+transpacificus 20161202 USFWS Annual Notification of
+Findings indicated uplisting to Federally
+Endangered (original uplisting petition
+received 20060308) is "warranted-but-
+precluded," with a Listing Priority Number of
+2.
+Spirinchus longfin smelt ST 20090405
+thaleichthys
+Spirinchus longfin smelt - (ST) FE 20240829
+thaleichthys pop. San Francisco
+2 Bay-Delta DPS
+October 21, 2026 Page 6 of 29
+State and Federally Listed Endangered and Threatened Animals of California – October 2026
+Taxon Common Name State State List State Fully Federal Federal Notes
+Status Date Protected Status List Date
+Thaleichthys eulachon FT 20110413 The southern DPS of Pacific eulachon was
+pacificus listed as Threatened by NMFS on 20100517
+and by USFWS in 20110413.
+Rhinichthys Long Valley FPE 20240808
+nevadensis speckled dace
+caldera
+Rhinichthys Santa Ana FPT 20240813
+gabrielino speckled dace
+Oncorhynchus Lahontan FT 19750716 Listed as Federally Endangered on 19701013.
+henshawi cutthroat trout Listed by the USFWS as Salmo clarki henshawi.
+henshawi
+Oncorhynchus Paiute cutthroat FT 19750716 Listed as Federally Endangered on 19670311.
+henshawi trout Listed by the USFWS as Salmo clarki seleniris.
+seleniris
+Oncorhynchus coho salmon - ST 20050330 FT 19970506 The Federal listing is for the Southern Oregon-
+kisutch pop. 2 southern Oregon Northern California Coast ESU, and includes
+/ northern populations in coastal streams between Cape
+California ESU Blanco, Oregon and Punta Gorda, California.
+The Fish and Game Commission determined
+that coho from Punta Gorda to the Oregon
+border should be listed as Threatened on
+20040225. This determination was finalized by
+the Office of Administrative Law on 20050330.
+NMFS completed a comprehensive status
+review 20050829 reaffirming the status.
+October 21, 2026 Page 7 of 29
+State and Federally Listed Endangered and Threatened Animals of California – October 2026
+Taxon Common Name State State List State Fully Federal Federal Notes
+Status Date Protected Status List Date
+Oncorhynchus coho salmon - SE 20050330 FE 20050829 The Federal listing (originally listed as
+kisutch pop. 4 central California Federally Threatened on 19961130) is for the
+coast ESU Central California Coast Coho ESU and
+includes populations from Punta Gorda south
+to, and including, the San Lorenzo River as
+well as populations in tributaries to San
+Francisco Bay, excluding the Sacramento-San
+Joaquin River system. Coho south of San
+Francisco Bay were state listed in 1995. In
+February 2004 the Fish and Game Commission
+determined that coho from San Francisco to
+Punta Gorda should also be listed as
+Endangered. This change was finalized by the
+Office of Administrative Law on 20050330.
+NMFS completed a comprehensive status
+review in 2005 reaffirming the status, and
+uplisting the Central Coast ESU from
+threatened to endangered. NMFS reaffirmed
+the FE status again 20140723.
+Oncorhynchus steelhead - FT 19971017 Coastal streams from the Russian River
+mykiss irideus central California (inclusive) to Aptos Creek (inclusive), and the
+pop. 8 coast DPS drainages of San Francisco, San Pablo, and
+Suisun Bays eastward to Chipps Island at the
+confluence of the Sacramento and San
+Joaquin Rivers; and tributary streams to
+Suisun Marsh including Suisun Creek, Green
+Valley Creek, and an unnamed tributary to
+Cordelia Slough (commonly referred to as Red
+Top Creek), exclusive of the Sacramento-San
+Joaquin River Basin of the California Central
+Valley. NMFS completed a comprehensive
+status review 20060206 reaffirming the status.
+October 21, 2026 Page 8 of 29
+State and Federally Listed Endangered and Threatened Animals of California – October 2026
+Taxon Common Name State State List State Fully Federal Federal Notes
+Status Date Protected Status List Date
+Oncorhynchus steelhead - FT 19971017 Coastal basins from the Pajaro River (inclusive)
+mykiss irideus south-central south to, but not including, the Santa Maria
+pop. 9 California coast River. NMFS completed a comprehensive
+DPS status review 20060206 reaffirming the status.
+Oncorhynchus steelhead - SE 20250508 FE 19971017 Coastal basins from the Santa Maria River
+mykiss irideus southern (inclusive), south to the U.S.-Mexico Border.
+pop. 10 California DPS NMFS completed a comprehensive status
+review 20060206 reaffirming the status.
+Oncorhynchus steelhead - FT 19980518 The Sacramento and San Joaquin Rivers and
+mykiss irideus Central Valley their tributaries. NMFS completed a
+pop. 11 DPS comprehensive status review 20060206
+reaffirming the status.
+Oncorhynchus steelhead - SE 20220503 FT 20000807 Naturally spawning population of the stream-
+mykiss irideus northern maturing summer-run ecotype. From
+pop. 48 California DPS Redwood Creek watershed south to and
+summer-run inclusive of Gualala River watershed.
+Distribution within range more limited. NMFS
+completed a comprehensive status review
+20060206 reaffirming the status.
+Oncorhynchus steelhead - FT 20000807 Naturally spawning population of the ocean-
+mykiss irideus northern maturing winter-run ecotype. From Redwood
+pop. 49 California DPS Creek watershed south to and inclusive of
+winter-run Gualala River watershed. Distribution
+throughout range. NMFS completed a
+comprehensive status review 20060206
+reaffirming the status.
+October 21, 2026 Page 9 of 29
+State and Federally Listed Endangered and Threatened Animals of California – October 2026
+Taxon Common Name State State List State Fully Federal Federal Notes
+Status Date Protected Status List Date
+Oncorhynchus Little Kern golden FT 19780515 Originally listed as Salmo aguabonita whitei.
+mykiss whitei trout The genus Salmo was reclassified as
+Oncorhynchus changing the name to
+Oncorhynchus aguabonita whitei. However,
+recent studies indicate this is a subspecies of
+rainbow trout, therefore Oncorhynchus mykiss
+whitei.
+Oncorhynchus chinook salmon - SE 19890922 FE 19940104 The federal designation is for the Sacramento
+tshawytscha Sacramento River River winter-run ESU, and described as winter-
+pop. 7 winter-run ESU run populations in the Sacramento River and
+its tributaries in California. Originally listed as
+Federally Threatened on 19901130.
+Oncorhynchus chinook salmon - ST 19990205 FT 19990916 The State listing is for “Spring-run chinook
+tshawytscha Central Valley salmon (Oncorhynchus tshawytscha) of the
+pop. 11 spring-run ESU Sacramento River drainage.” The Federal
+listing is for the Central Valley spring-run ESU,
+and includes populations of spring-run
+Chinook salmon in the Sacramento River and
+its tributaries including the Feather River.
+NMFS completed a comprehensive status
+review 20050829 reaffirming the status.
+Oncorhynchus chinook salmon - FT 19990916 Rivers and streams south of the Klamath River
+tshawytscha California coastal to the Russian River. NMFS completed a
+pop. 17 ESU comprehensive status review 20050829
+reaffirming the status.
+Oncorhynchus chinook salmon - ST 20220124 FC 20180227 Federal candidacy refers to both spring-run
+tshawytscha upper Klamath and fall-run fish. The State listing is for the
+pop. 30 and Trinity Rivers spring-run fish.
+ESU
+Salvelinus bull trout SE 19801002 FT 19991201 Considered to be extirpated in California.
+confluentus
+October 21, 2026 Page 10 of 29
+State and Federally Listed Endangered and Threatened Animals of California – October 2026
+Taxon Common Name State State List State Fully Federal Federal Notes
+Status Date Protected Status List Date
+Cyprinodon desert pupfish SE 19801002 FE 19860430
+macularius
+Cyprinodon Tecopa pupfish SDE 19870609 FDE 19820216 Listed as State Endangered on 19710627.
+nevadensis Listed as Federally Endangered on 19701013.
+calidae Extinct
+Cyprinodon Owens pupfish SE 19710627 Fully FE 19670311
+radiosus Protected
+Cyprinodon Cottonball Marsh ST 19740110
+salinus milleri pupfish
+Gasterosteus unarmored SE 19710627 Fully FE 19701013
+aculeatus threespine Protected
+williamsoni stickleback
+Cottus rough sculpin ST 19740110 Fully
+asperrimus Protected
+Eucyclogobius tidewater goby FE 19940307 See Federal Register 79(49):14340-14362,
+newberryi 20140313, for down-listing proposed rule.
+Carcharhinus oceanic whitetip FT 20180301 Not currently tracked by the CNDDB.
+longimanus shark
+Sphyrna lewini scalloped FT 20140902 Not currently tracked by the CNDDB.
+hammerhead
+Amphibians
+Taxon Common Name State State List State Fully Federal Federal Notes
+Status Date Protected Status List Date
+Ambystoma California tiger ST 20100819 (FE), The State listing applies to the species as a
+californiense salamander (FT) whole throughout its range; federal statuses
+apply to Distinct Population Segments (see
+below).
+October 21, 2026 Page 11 of 29
+State and Federally Listed Endangered and Threatened Animals of California – October 2026
+Taxon Common Name State State List State Fully Federal Federal Notes
+Status Date Protected Status List Date
+Ambystoma California tiger (ST) FT 20040903 The 2004 federal Threatened status originally
+californiense pop. salamander - applied to the species throughout its range;
+1 central subsequent legal action resulted in
+California DPS reclassification of other DPSs to Endangered;
+the central California DPS remained listed as
+Threatened.
+Ambystoma California tiger (ST) FE 20000915 In 2004 the California tiger salamander was
+californiense pop. salamander - federally listed as Threatened statewide. The
+2 Santa Barbara Santa Barbara County and Sonoma County
+County DPS Distinct Vertebrate Population Segments (DPS),
+formerly listed as Endangered, were reclassified
+to Threatened. On 20050819 U.S. District court
+vacated the down-listing of the Sonoma and
+Santa Barbara populations from Endangered to
+Threatened. Therefore, the Sonoma & Santa
+Barbara populations were once again listed as
+Endangered.
+Ambystoma California tiger (ST) FE 20030319 In 2004 the California tiger salamander was
+californiense pop. salamander - federally listed as Threatened statewide. The
+3 Sonoma County Santa Barbara County and Sonoma County
+DPS Distinct Vertebrate Population Segments (DPS),
+formerly listed as Endangered, were reclassified
+to Threatened. On 20050819 U.S. District court
+vacated the down-listing of the Sonoma and
+Santa Barbara populations from Endangered to
+Threatened. Therefore, the Sonoma & Santa
+Barbara populations were once again listed as
+Endangered.
+Ambystoma Santa Cruz SE 19710627 Fully FE 19670311
+macrodactylum long-toed Protected
+croceum salamander
+October 21, 2026 Page 12 of 29
+State and Federally Listed Endangered and Threatened Animals of California – October 2026
+Taxon Common Name State State List State Fully Federal Federal Notes
+Status Date Protected Status List Date
+Batrachoseps desert slender SE 19710627 FE 19730604 Listed by the State of California as Batrachoseps
+major aridus salamander aridus and originally listed by the USFWS as B.
+aridus. USFWS 5-year review refers to B. major
+aridus.
+Batrachoseps Kern Canyon ST 19710627 FPT 20221018
+simatus slender
+salamander
+Batrachoseps Relictual FPE 20221018
+relictus slender
+salamander
+Batrachoseps Tehachapi ST 19710627
+stebbinsi slender
+salamander
+Hydromantes Shasta ST 19710627 Hydromantes shastae has been proposed to
+shastae salamander consist of cryptic genetic structuring that may
+warrant recognition of additional species
+named as Hydromantes samweli and
+Hydromantes wintu (Bingham et al. 2018, Bull.
+Mus. Comp. Zool. 161(10):403-427). Until
+formally reviewed by the Fish and Game
+Commission, all populations in the Shasta
+salamander complex are legally state
+threatened.
+Hydromantes Shasta (ST) Occurs southeast of Shasta Reservoir and
+shastae salamander Squaw Creek.
+Hydromantes Wintu Shasta (ST) Occurring on the Shasta Reservoir peninsula
+wintu salamander between McCloud River Arm and Pit River Arm.
+Hydromantes Samwel Shasta (ST) Occurs around Shasta Reservoir from Squaw
+samweli salamander Creek to Lake McCloud & southwest to French
+Gulch.
+Hydromantes limestone ST 19710627 Fully
+brunus salamander Protected
+October 21, 2026 Page 13 of 29
+State and Federally Listed Endangered and Threatened Animals of California – October 2026
+Taxon Common Name State State List State Fully Federal Federal Notes
+Status Date Protected Status List Date
+Plethodon Scott Bar ST 19710627 As recognized by the FGC, the Scott Bar
+asupak salamander salamander is currently protected under the
+CESA as a sub-population of the Siskiyou
+Mountains salamander (Plethodon stormi)
+(Calif. Regulatory Notice Register, No. 21-Z, p.
+916, 20070525).
+Plethodon stormi Siskiyou ST 19710627 The common name is spelled incorrectly in Title
+Mountains 14 of the CCR as “Siskiyou mountain
+salamander salamander.” Was a State Candidate for
+Delisting on 20050930. No action was taken by
+the FGC after the CDFW presented a
+Department report on 20061103; SMS was
+tabled at the 20070503 FGC meeting, and there
+was nothing to report regarding the
+Department’s environmental documents at the
+20071011 meeting. Therefore, with respect to
+Fish & Game Code 2075, it is assumed that this
+is no longer a candidate for delisting.
+Spea hammondii western SC 20260915 FPT 20231205 On 20260915, the northern population was
+spadefoot determined to be State Candidate Threatened
+and the southern population was determined to
+be State Candidate Endangered.
+Anaxyrus arroyo toad FE 19950117 At the time of listing, arroyo toad was known as
+californicus Bufo microscaphus californicus, a subspecies of
+southwestern toad. In 2001, it was determined
+to be its own species, Bufo californicus. Since
+then, many species in the genus Bufo were
+changed to the genus Anaxyrus, and now
+arroyo toad is known as Anaxyrus californicus.
+Anaxyrus canorus Yosemite toad FT 20140630
+October 21, 2026 Page 14 of 29
+State and Federally Listed Endangered and Threatened Animals of California – October 2026
+Taxon Common Name State State List State Fully Federal Federal Notes
+Status Date Protected Status List Date
+Anaxyrus exsul black toad ST 19710627 Fully Listed by the State of California as Bufo exsul.
+Protected
+Rana boylii pop. foothill yellow- ST 20200320 FT 20230928 CESA listing status varies by clade; listing of the
+2 legged frog - Northwest/North Coast clade is not warranted.
+Feather River
+DPS
+Rana boylii pop. foothill yellow- ST 20200320 CESA listing status varies by clade; listing of the
+3 legged frog - Northwest/North Coast clade is not warranted.
+north Sierra
+DPS
+Rana boylii pop. foothill yellow- SE 20200320 FT 20230928 CESA listing status varies by clade; listing of the
+4 legged frog - Northwest/North Coast clade is not warranted.
+central coast
+DPS
+Rana boylii pop. foothill yellow- SE 20200320 FE 20230928 CESA listing status varies by clade; listing of the
+5 legged frog - Northwest/North Coast clade is not warranted.
+south Sierra
+DPS
+Rana boylii pop. foothill yellow- SE 20200320 FE 20230928 CESA listing status varies by clade; listing of the
+6 legged frog - Northwest/North Coast clade is not warranted.
+south coast DPS
+Rana cascadae Cascades frog SC 20171017 Date of FGC vote to advance to candidacy was
+20171011.
+Rana draytonii California red- FT 19960624 Synonymous with Rana aurora draytonii.
+legged frog
+Rana muscosa southern SE 20130401 (FE) Though the scientific name Rana muscosa is not
+mountain disputed, the State uses this common name,
+yellow-legged whereas the USFWS listing refers to two distinct
+frog population segments. This species is also known
+by the common name Sierra Madre yellow-
+legged frog (Vredenburg et al. 2007).
+October 21, 2026 Page 15 of 29
+State and Federally Listed Endangered and Threatened Animals of California – October 2026
+Taxon Common Name State State List State Fully Federal Federal Notes
+Status Date Protected Status List Date
+Rana muscosa mountain (SE) FE 20020801 San Gabriel, San Jacinto, and San Bernardino
+yellow-legged Mountains only.
+frog [Southern
+California DPS]
+Rana muscosa mountain (SE) FE 20140630 North of the Tehachapi Mountains from the
+yellow-legged Monarch Divide to portions of the Kern River
+frog [Northern drainage.
+California DPS]
+Rana pretiosa Oregon spotted FT 20140929
+frog
+Rana sierrae Sierra Nevada ST 20130401 FE 20140630
+yellow-legged
+frog
+Reptiles
+Taxon Common Name State State List State Fully Federal Federal Notes
+Status Date Protected Status List Date
+Caretta caretta loggerhead sea FE 20111024 The full species was listed as Federally
+turtle [North Threatened on 19780728. On 20111024, the
+Pacific DPS] North Pacific DPS (north of the equator &
+south of 60 degrees north latitude) was listed
+as Federally Endangered. Not currently
+tracked by the CNDDB.
+Chelonia mydas green turtle FT 19780728 Also known as green sea turtle. Originally
+listed as Federally Threatened on 19780728.
+On 20160506 Distinct Population Segments
+were detailed and the East Pacific DPS was
+confirmed as Federally Threatened.
+Lepidochelys olive (=Pacific) FT 19780728 Not currently tracked by the CNDDB.
+olivacea ridley sea turtle
+Dermochelys leatherback sea SE 20221220 FE 19700603 Not currently tracked by the CNDDB.
+coriacea turtle
+October 21, 2026 Page 16 of 29
+State and Federally Listed Endangered and Threatened Animals of California – October 2026
+Taxon Common Name State State List State Fully Federal Federal Notes
+Status Date Protected Status List Date
+Actinemys northwestern FPT 20231003
+marmorata pond turtle
+Actinemys southwestern FPT 20231003
+pallida pond turtle
+Gopherus Mojave desert SE 20250715 FT 19900402 Originally listed as State Threatened on
+agassizii tortoise 19890803.
+Coleonyx barefoot banded ST 19801002 Alternate common names: Switak's banded
+switaki gecko gecko, barefoot gecko.
+Gambelia sila blunt-nosed SE 19710627 Fully FE 19670311 Synonymous with Gambelia silus. Originally
+leopard lizard Protected listed under the ESA as Crotaphytus wislizenii
+silus.
+Uma inornata Coachella Valley SE 19801002 FT 19801027
+fringe-toed lizard
+Xantusia island night lizard FDR 20140501 Listed as Federally Threatened on 19770912.
+riversiana Recovered.
+Anniella Temblor legless SC 20220701
+alexanderae lizard
+Charina bottae southern rubber ST 19710627
+umbratica boa
+Masticophis Alameda ST 19710627 FT 19971205 Synonymous with Coluber lateralis
+lateralis whipsnake euryxanthus.
+euryxanthus
+Thamnophis giant gartersnake ST 19710627 FT 19931119 Listed by State of California as Thamnophis
+gigas couchi gigas.
+Thamnophis San Francisco SE 19710627 Fully FE 19670311
+sirtalis gartersnake Protected
+tetrataenia
+October 21, 2026 Page 17 of 29
+State and Federally Listed Endangered and Threatened Animals of California – October 2026
+Birds
+Taxon Common Name State State List State Fully Federal Federal Notes
+Status Date Protected Status List Date
+Branta hutchinsii cackling FDR 20010320 Listed as Federally Endangered 19670311.
+leucopareia (=Aleutian Listed as Federally Threatened 19910111.
+Canada) goose Recovered. At time of federal listing, known
+as Branta canadensis leucopareia.
+Cygnus buccinator trumpeter swan Fully Not currently tracked by the CNDDB.
+Protected
+Centrocercus greater sage- SC 20230619 FPT 20131028 The federal proposal applies to the Bi-State
+urophasianus grouse DPS (Mono Basin of CA and NV; Mono,
+Alpine, and Inyo counties in California).
+Phoebastria short-tailed FE 20000830 Synonymous with Diomedea albatrus. First
+albatrus albatross appeared on the 19700603 list of
+Endangered foreign species, but was not
+noted to occur in the United States. It was
+left off the 19701013 list of Endangered
+native species. This was an oversight that
+wasn't corrected until the USFWS specifically
+listed it on 20000830.
+Pelecanus California brown SDR 20090603 FDR 20091217 Listed as Federally Endangered on 19700603.
+occidentalis pelican Listed as State Endangered on 19710627.
+californicus Recovered. Federal nomenclature: Brown
+pelican (Pelecanus occidentalis).
+Gymnogyps California condor SE 19710627 Fully FE 19670311
+californianus Protected
+Aquila chrysaetos golden eagle Fully
+Protected
+Buteo swainsoni Swainson’s hawk ST 19830417
+October 21, 2026 Page 18 of 29
+State and Federally Listed Endangered and Threatened Animals of California – October 2026
+Taxon Common Name State State List State Fully Federal Federal Notes
+Status Date Protected Status List Date
+Elanus leucurus white-tailed kite Fully
+Protected
+Haliaeetus bald eagle SE 19710627 Fully FDR 20070808 Listed under the Endangered Species
+leucocephalus Protected Preservation Act on 19670311, and as
+Federally Endangered under ESA on
+19780316. Downlisted to Federally
+Threatened on 19950811. Listed as State
+Endangered on 19710627. The Post-delisting
+Monitoring Plan will monitor the status of
+the bald eagle over a 20 year period with
+sampling events held once every 5 years.
+Listed as the southern bald eagle, Haliaeetus
+leucocephalus leucocephalus, in the Fully
+Protected statute.
+Falco peregrinus American SDR 20091104 FDR 19990825 Recovered. Originally listed as Federally
+anatum peregrine falcon Endangered on 19700603 and State
+Endangered on 19710627.
+Falco peregrinus Arctic peregrine FDR 19941005 Recovered. Originally listed as Federally
+tundrius falcon Endangered on 19700603, then downlisted
+to Federally Threatened on 19840419. Not
+currently tracked by the CNDDB.
+Laterallus California black ST 19710627 Fully
+jamaicensis rail Protected
+coturniculus
+Rallus obsoletus light-footed SE 19710627 Fully FE 19701013 Formerly light-footed clapper rail, Rallus
+levipes Ridgway's rail Protected longirostris levipes
+Rallus obsoletus California SE 19710627 Fully FE 19701013 Formerly California clapper rail, Rallus
+obsoletus Ridgway's rail Protected longirostris obsoletus
+October 21, 2026 Page 19 of 29
+State and Federally Listed Endangered and Threatened Animals of California – October 2026
+Taxon Common Name State State List State Fully Federal Federal Notes
+Status Date Protected Status List Date
+Rallus obsoletus Yuma Ridgway's ST 19780222 Fully FE 19670311 Formerly Yuma clapper rail, Rallus
+yumanensis rail Protected longirostris yumanensis. Listed as State
+Endangered on 19710627.
+Antigone greater sandhill ST 19830417 Fully
+canadensis tabida crane Protected
+Anarhynchus western snowy FT 19930405 Federal status applies only to the Pacific
+nivosus nivosus plover coastal population.
+Sternula antillarum California least SE 19710627 Fully FE 19700603 Listed by the USFWS as Sterna albifrons
+browni tern Protected browni and the State of California as Sterna
+antillarum browni.
+Brachyramphus marbled SE 19920312 FT 19920928
+marmoratus murrelet
+Synthliboramphus Scripps’s ST 20041222 At the time of listing, this species was known
+scrippsi murrelet as the Xantus’s Murrelet (Synthliboramphus
+hypoleucus), with the subspecies
+Synthliboramphus hypoleucus subsp. scrippsi
+having breeding populations in California.
+Synthliboramphus Guadalupe ST 20041222 At the time of listing, this species was known
+hypoleucus murrelet as the Xantus’s Murrelet (Synthliboramphus
+hypoleucus), with the subspecies
+Synthliboramphus hypoleucus subsp.
+hypoleucus having breeding populations in
+Baja California. Not currently tracked by the
+CNDDB.
+Coccyzus western yellow- SE 19880326 FT 20141103 Listed as State Threatened on 19710627.
+americanus billed cuckoo Federal listing is for the Western DPS of
+occidentalis Coccyzus americanus.
+Athene cunicularia burrowing owl SC 20241010
+Micrathene elf owl SE 19801002
+whitneyi
+October 21, 2026 Page 20 of 29
+State and Federally Listed Endangered and Threatened Animals of California – October 2026
+Taxon Common Name State State List State Fully Federal Federal Notes
+Status Date Protected Status List Date
+Strix nebulosa great gray owl SE 19801002
+Strix occidentalis northern spotted ST 20190318 FT 19900723
+caurina owl
+Strix occidentalis California FPE 20230223
+occidentalis pop. 1 spotted owl -
+coastal-southern
+California DPS
+Strix occidentalis California FPT 20230223
+occidentalis pop. 2 spotted owl -
+Sierra Nevada
+DPS
+Colaptes chrysoides gilded flicker SE 19880317 Listed by the State of California as Colaptes
+auratus chrysoides, gilded northern flicker.
+Melanerpes Gila woodpecker SE 19880317
+uropygialis
+Empidonax traillii willow flycatcher SE 19910102 State listing includes all subspecies.
+Empidonax traillii southwestern (SE) FE 19950329
+extimus willow flycatcher
+Lanius ludovicianus San Clemente FE 19770912
+mearnsi loggerhead
+shrike
+Vireo bellii Arizona Bell’s SE 19880317
+arizonae vireo
+Vireo bellii pusillus least Bell’s vireo SE 19801002 FE 19860602
+Riparia riparia bank swallow ST 19890611
+Polioptila coastal California FT 19930325
+californica gnatcatcher
+californica
+October 21, 2026 Page 21 of 29
+State and Federally Listed Endangered and Threatened Animals of California – October 2026
+Taxon Common Name State State List State Fully Federal Federal Notes
+Status Date Protected Status List Date
+Toxostoma Bendire's SC 20260429
+bendirei thrasher
+Toxostoma lecontei Le Conte's SC 20260429
+thrasher
+Artemisiospiza belli San Clemente FDR 20230224 Federal nomenclature at time of listing:
+clementeae Bell's sparrow Amphispiza belli clementeae. Originally listed
+as Federally Threatened on 19770912.
+Melospiza melodia Santa Barbara FDE 19831012 Extinct. Originally listed as Federally
+graminea song sparrow Endangered on 19730604. This status refers
+specifically to the Santa Barbara song
+sparrow, which was later reclassified as a
+subspecies (Channel Islands song sparrow)
+with the same scientific name, but which also
+combined two additional groups formerly
+classified as their own subspecies.
+Melozone crissalis Inyo California SE 19801002 FT 19870902 Listed by the State of California as Pipilo
+eremophilus towhee crissalis eremophilus and the USFWS as Pipilo
+fuscus eremophilus.
+Passerculus Belding’s SE 19740110 Listed by the State of California as
+sandwichensis savannah Passerculus sandwichensis beldingii
+beldingi sparrow
+Agelaius tricolor tricolored ST 20190318
+blackbird
+Mammals
+Taxon Common State State List State Fully Federal Federal Notes
+Name Status Date Protected Status List Date
+Sorex ornatus relictus Buena Vista FE 20020405
+Lake ornate
+shrew
+October 21, 2026 Page 22 of 29
+State and Federally Listed Endangered and Threatened Animals of California – October 2026
+Taxon Common State State List State Fully Federal Federal Notes
+Name Status Date Protected Status List Date
+Leptonycteris lesser long- FDR 20180518 Recovered. Originally listed as Federally
+yerbabuenae nosed bat Endangered on 19881031 by USFWS under
+the scientific name Leptonycteris sanborni.
+Sylvilagus bachmani riparian brush SE 19940529 FE 20000324
+riparius rabbit
+Aplodontia rufa nigra Point Arena FE 19911212
+mountain
+beaver
+Ammospermophilus Nelson’s (=San ST 19801002
+nelsoni Joaquin)
+antelope
+squirrel
+Xerospermophilus Mohave ST 19710627 Listed by the State of California as
+mohavensis ground squirrel Spermophilus mohavensis.
+Dipodomys Morro Bay SE 19710627 Fully FE 19701013
+heermanni kangaroo rat Protected
+morroensis
+Dipodomys ingens giant kangaroo SE 19801002 FE 19870105
+rat
+Dipodomys merriami San Bernardino SE 20231122 FE 19980924 Federal nomenclature: San Bernardino
+parvus kangaroo rat Merriam’s kangaroo rat.
+Dipodomys Fresno SE 19801002 FE 19850301 Originally listed as State Threatened on
+nitratoides exilis kangaroo rat 19710627.
+October 21, 2026 Page 23 of 29
+State and Federally Listed Endangered and Threatened Animals of California – October 2026
+Taxon Common State State List State Fully Federal Federal Notes
+Name Status Date Protected Status List Date
+Dipodomys Tipton SE 19890611 FE 19880808
+nitratoides kangaroo rat
+nitratoides
+Dipodomys stephensi Stephens’ ST 19710627 FT 20220321 Originally listed as Federally Endangered on
+kangaroo rat 19881031.
+Perognathus Pacific pocket SC 20251010 FE 19940926
+longimembris mouse
+pacificus
+Microtus californicus Amargosa vole SE 19801002 FE 19841217
+scirpensis
+Neotoma fuscipes Riparian (=San FE 20000324
+riparia Joaquin Valley)
+woodrat
+Reithrodontomys salt-marsh SE 19710627 Fully FE 19701013
+raviventris harvest mouse Protected
+Canis lupus gray wolf SE 20170101 FE 19780410 USFWS had delisted Canis lupus on
+20210104, but a court ruling on 20220210
+reinstated the Endangered status for all gray
+wolves in the lower 48 states, except for
+Minnesota where they are Threatened.
+Urocyon littoralis island fox ST 19710627 (FT) State listing includes all 6 subspecies on all 6
+islands. Federal listing is for only 4
+subspecies on 4 islands.
+October 21, 2026 Page 24 of 29
+State and Federally Listed Endangered and Threatened Animals of California – October 2026
+Taxon Common State State List State Fully Federal Federal Notes
+Name Status Date Protected Status List Date
+Urocyon littoralis Santa Catalina (ST) FT 20160912 Originally listed as Federally Endangered on
+catalinae Island Fox 20040405.
+Urocyon littoralis San Miguel (ST) FDR 20160912 Originally listed as Federally Endangered on
+littoralis Island Fox 20040405.
+Urocyon littoralis Santa Cruz (ST) FDR 20160912 Originally listed as Federally Endangered on
+santacruzae Island Fox 20040405.
+Urocyon littoralis Santa Rosa (ST) FDR 20160912 Originally listed as Federally Endangered on
+santarosae Island Fox 20040405.
+Vulpes macrotis San Joaquin kit ST 19710627 FE 19670311
+mutica fox
+Vulpes vulpes Sierra Nevada ST 19801002
+necator pop. 1 red fox -
+southern
+Cascades DPS
+Vulpes vulpes Sierra Nevada ST 19801002 FE 20210902
+necator pop. 2 red fox - Sierra
+Nevada DPS
+Bassariscus astutus ringtail Fully
+Protected
+Enhydra lutris nereis southern sea Fully FT 19770211
+otter Protected
+Gulo gulo wolverine ST 19710627 Fully FT 20240102
+Protected
+October 21, 2026 Page 25 of 29
+State and Federally Listed Endangered and Threatened Animals of California – October 2026
+Taxon Common State State List State Fully Federal Federal Notes
+Name Status Date Protected Status List Date
+Martes caurina Humboldt SE 20190318 FT 20201109 USFWS listed Martes caurina coastal DPS on
+humboldtensis marten 20201109, which includes coastal
+populations in Oregon and northern coastal
+California. USFWS noted that recent genetic
+analyses indicated that the DPS likely
+represent a subspecies, M. c. humboldtensis.
+Pekania pennanti Fisher - ST 20190318 FE 20200615 California listing is under Martes pennanti
+pop. 2 southern Sierra and common name Pacific fisher, whereas
+Nevada ESU the USFWS refers to Pekania pennanti and
+common name fisher. Previous USFWS
+candidacy referred to the West Coast DPS in
+California, Oregon, and Washington. On
+20190318, the California Fish and Game
+Commission officially listed the southern
+Sierra ESU (defined as south of the Merced
+River) as State Threatened; the Southern
+Sierra Nevada DPS was listed as Federally
+Endangered 20200615.
+Puma concolor pop. mountain lion - SC 20200421
+2 central coast &
+southern
+California DPS
+Arctocephalus Guadalupe fur ST 19710627 Fully FT 19860115 Originally listed as Federally Endangered on
+townsendi seal Protected 19670311.
+October 21, 2026 Page 26 of 29
+State and Federally Listed Endangered and Threatened Animals of California – October 2026
+Taxon Common State State List State Fully Federal Federal Notes
+Name Status Date Protected Status List Date
+Eumetopias jubatus Steller sea lion FDR 20131204 Recovered. Delisted by NMFS.
+[Eastern DPS] On 19901204, the Steller sea lion was listed
+as federally Threatened throughout its entire
+range. On 19970604, NMFS reclassified
+Steller sea lions into two distinct population
+segments: the Western DPS (west of 144
+degrees longitude) was listed as Endangered;
+the Eastern DPS (east of 144 degrees
+longitude) was listed as Threatened, and
+subsequently delisted in 2013.
+Mirounga northern Fully Not currently tracked by the CNDDB.
+angustirostris elephant seal Protected
+Ovis canadensis bighorn sheep Fully Except Nelson bighorn sheep (subspecies
+Protected Ovis canadensis nelsoni) as provided by
+subdivision (b) of Section 4902. Fully
+Protected with the exception of legal hunting
+conducted in compliance with California
+Code of Regulations 14 CCR 362.
+Ovis canadensis Peninsular ST 19710627 FE 19980318 Listed by the State of California as Ovis
+nelsoni pop. 2 bighorn sheep canadensis cremnobates. The subspecies O.
+DPS c. cremnobates has been synonymized with
+O. c. nelsoni. The desert bighorn sheep in the
+Peninsular Ranges, the Peninsular bighorn
+sheep, is now considered to be a Distinct
+Population Segment of O. c. nelsoni.
+Ovis canadensis Sierra Nevada SE 19990827 FE 20000103 Listed by the State of California as California
+sierrae bighorn sheep bighorn sheep (Ovis canadensis californiana).
+Originally listed as State Threatened on
+19710627.
+Balaenoptera sei whale FE 19700603 Not currently tracked by the CNDDB.
+borealis
+October 21, 2026 Page 27 of 29
+State and Federally Listed Endangered and Threatened Animals of California – October 2026
+Taxon Common State State List State Fully Federal Federal Notes
+Name Status Date Protected Status List Date
+Balaenoptera blue whale FE 19700603 Not currently tracked by the CNDDB.
+musculus
+Balaenoptera fin whale FE 19700603 Not currently tracked by the CNDDB.
+physalus
+Eubalaena japonica North Pacific Fully FE 19700603 Originally listed as part of the northern right
+right whale Protected whale (Eubalaena glacialis) species concept
+under the federal ESA. Taxonomy and
+nomenclature were updated and clarified in
+the Federal Register Vol. 68, No. 69,
+20030410. In 2006, NMFS completed a
+status review of right whales in the N. Pacific
+and N. Atlantic Oceans and on 20080407,
+reclassified the previously Endangered
+northern right whale (Eubalaena spp.) as two
+separate Endangered species: North Pacific
+right whale (E. japonica) and North Atlantic
+right whale (E. glacialis). Listed as earlier
+synonym, Eubalaena sieboldi, in Fully
+Protected statute. Not currently tracked by
+the CNDDB.
+Eschrichtius robustus gray whale FDR 19940616 Recovered. Originally listed as Federally
+[Eastern North Endangered under the Endangered Species
+Pacific DPS] Conservation Act on 19700603. NMFS
+delisted the California population (Eastern
+North Pacific DPS), while keeping the
+Western North Pacific DPS as Endangered.
+Not currently tracked by the CNDDB.
+October 21, 2026 Page 28 of 29
+State and Federally Listed Endangered and Threatened Animals of California – October 2026
+Taxon Common State State List State Fully Federal Federal Notes
+Name Status Date Protected Status List Date
+Megaptera humpback FE 19700603 Also known as Hump-backed whale.
+novaeangliae whale [Central 20161011 ruling by NMFS established 14
+America DPS] Distinct Population Segments, and revised
+listing status by DPS. Both the Mexico DPS
+and Central America DPS feed and travel off
+the coast of California. Not currently tracked
+by the CNDDB.
+Megaptera humpback FT 20161011 Also known as Hump-backed whale.
+novaeangliae whale [Mexico Originally listed as Federally Endangered
+DPS] under the Endangered Species Conservation
+Act on 19700603. 2016 ruling by NMFS
+established 14 Distinct Population Segments,
+and revised listing status by DPS. Both the
+Mexico DPS and Central America DPS feed
+and travel off the coast of California. Not
+currently tracked by the CNDDB.
+Orcinus orca killer whale FE 20060216 The Southern Resident DPS of killer whale
+[Southern was listed as Endangered by NMFS on
+Resident DPS] 20060216 and by USFWS on 20070404. Not
+currently tracked by the CNDDB.
+Physeter sperm whale FE 19700603 Federal nomenclature at time of listing:
+macrocephalus Physeter catodon. Not currently tracked by
+the CNDDB.
+October 21, 2026 Page 29 of 29

@@ -1,0 +1,272 @@
+{
+ "generated": "2026-12-11",
+ "editions": {
+  "cdfw_animals": {
+   "edition": "October 2026",
+   "rows": 225,
+   "listed": 180,
+   "sha256": "dd205bc92e81f5b1226e140ffea41c40ce8951895424e5c18d842b8c34fa121a"
+  },
+  "cdfw_plants": {
+   "edition": "October 2026",
+   "rows": 305,
+   "listed": 291,
+   "sha256": "b7182a27988695a4042797a0190377f44838e9664b3d1454c3a16de7849de588"
+  }
+ },
+ "counts": {
+  "shown": 506,
+  "animals": 213,
+  "plants": 293,
+  "animals_with_area": 199,
+  "plants_with_area": 188,
+  "animals_with_photo": 194,
+  "plants_with_photo": 263
+ },
+ "animals_by_rung": {
+  "Listed population boundary": 11,
+  "Agency range": 119,
+  "Species range (CDFW)": 49,
+  "Critical habitat only": 6,
+  "County-level area": 3,
+  "General area": 11
+ },
+ "plants_by_rung": {
+  "Agency range": 173,
+  "Critical habitat only": 2,
+  "County-level area": 12,
+  "General area": 1
+ },
+ "no_area_animals": [
+  "bull-trout",
+  "chinook-salmon-upper-klamath-and-trinity-rivers-esu",
+  "colorado-pikeminnow",
+  "cottonball-marsh-pupfish",
+  "crotchs-bumble-bee",
+  "eulachon",
+  "long-valley-speckled-dace",
+  "rough-sculpin",
+  "santa-ana-speckled-dace",
+  "temblor-legless-lizard",
+  "trinity-bristle-snail",
+  "trumpeter-swan",
+  "western-bumble-bee",
+  "white-sturgeon"
+ ],
+ "sources": {
+  "cdfw_animals": {
+   "name": "State and Federally Listed Endangered and Threatened Animals of California",
+   "publisher": "California Department of Fish and Wildlife, CNDDB",
+   "url": "https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=109405&inline",
+   "licence": "State of California public document"
+  },
+  "cdfw_plants": {
+   "name": "State and Federally Listed Endangered, Threatened, and Rare Plants of California",
+   "publisher": "California Department of Fish and Wildlife, CNDDB",
+   "url": "https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=109390&inline",
+   "licence": "State of California public document"
+  },
+  "ecos": {
+   "name": "ECOS species data (Threatened and Endangered Species System)",
+   "publisher": "U.S. Fish and Wildlife Service",
+   "url": "https://ecos.fws.gov/ecp/pullreports/catalog/species/report/species/export",
+   "licence": "U.S. Government work, public domain"
+  },
+  "chab_fws": {
+   "name": "USFWS Critical Habitat (final and proposed)",
+   "publisher": "U.S. Fish and Wildlife Service",
+   "url": "https://services.arcgis.com/QVENGdaPbd4LUkLV/ArcGIS/rest/services/USFWS_Critical_Habitat/FeatureServer",
+   "licence": "U.S. Government work, public domain"
+  },
+  "chab_fws_lines": {
+   "name": "USFWS Critical Habitat, linear features",
+   "publisher": "U.S. Fish and Wildlife Service",
+   "url": "https://ecos.fws.gov/arcgis/rest/services/crithab/usfwsCriticalHabitat/MapServer",
+   "licence": "U.S. Government work, public domain"
+  },
+  "chab_nmfs": {
+   "name": "NMFS Critical Habitat (salmon, steelhead, sturgeon, abalone, whales, turtles)",
+   "publisher": "NOAA Fisheries",
+   "url": "https://maps.fisheries.noaa.gov/server/rest/services/All_NMFS_Critical_Habitat/MapServer",
+   "licence": "U.S. Government work, public domain"
+  },
+  "range_fws": {
+   "name": "USFWS current species range",
+   "publisher": "U.S. Fish and Wildlife Service",
+   "url": "https://maps.ecosphere.fws.gov/server/rest/services/Datawarehouse/Species_Range/MapServer",
+   "licence": "U.S. Government work, public domain"
+  },
+  "ace_rare": {
+   "name": "Terrestrial Rare Species Richness Summary, ACE [ds2709]",
+   "publisher": "California Department of Fish and Wildlife",
+   "url": "https://data-cdfw.opendata.arcgis.com/datasets/CDFW::terrestrial-rare-species-richness-summary-ace-ds2709",
+   "licence": "CDFW BIOS public dataset; cite per BIOS citation guidance"
+  },
+  "inat": {
+   "name": "iNaturalist taxa (photos, short summaries)",
+   "publisher": "iNaturalist",
+   "url": "https://api.inaturalist.org/v1/taxa",
+   "licence": "Per photo; only Creative Commons or public domain photos are kept, with attribution"
+  },
+  "cwhr_ranges": {
+   "name": "CWHR range maps (California Wildlife Habitat Relationships)",
+   "publisher": "California Department of Fish and Wildlife, Biogeographic Data Branch",
+   "url": "https://www.wildlife.ca.gov/Data/CWHR",
+   "licence": "Creative Commons Attribution 4.0 (each dataset's own statement); credit California Department of Fish and Wildlife"
+  },
+  "published_models": {
+   "name": "Published species models and planning areas (case by case)",
+   "publisher": "Various (for example the DRECP California condor model on Data Basin)",
+   "url": "https://databasin.org/",
+   "licence": "Check each dataset's own licence before use; record it"
+  },
+  "range_nmfs": {
+   "name": "ESA species ranges, West Coast salmon and steelhead (ESU and DPS boundaries)",
+   "publisher": "NOAA Fisheries, West Coast Region, Protected Resources Division",
+   "url": "https://maps.fisheries.noaa.gov/server/rest/services/WCR/ESA_Species_Ranges/MapServer",
+   "licence": "U.S. Government work, public domain"
+  },
+  "curated": {
+   "name": "General areas drawn by hand for this map",
+   "publisher": "California Public Lands Map",
+   "url": "https://github.com/drey3r/publiclands/blob/main/scripts/species/curated-areas.json",
+   "licence": "CC0"
+  },
+  "counties": {
+   "name": "California county boundaries (for county-level areas)",
+   "publisher": "California Department of Tax and Fee Administration and California Department of Technology",
+   "url": "https://gis.data.ca.gov/",
+   "licence": "Public domain"
+  }
+ },
+ "fetched": {
+  "chab_fws_final": {
+   "source": "chab_fws",
+   "url": "https://services.arcgis.com/QVENGdaPbd4LUkLV/ArcGIS/rest/services/USFWS_Critical_Habitat/FeatureServer/0",
+   "features": 139,
+   "service_count": 139,
+   "fetched": "2026-12-11",
+   "name": "Final Critical Habitat Features"
+  },
+  "chab_fws_proposed": {
+   "source": "chab_fws",
+   "url": "https://services.arcgis.com/QVENGdaPbd4LUkLV/ArcGIS/rest/services/USFWS_Critical_Habitat/FeatureServer/2",
+   "features": 12,
+   "service_count": 12,
+   "fetched": "2026-12-11",
+   "name": "Proposed Critical Habitat Features"
+  },
+  "chab_nmfs_poly": {
+   "source": "chab_nmfs",
+   "url": "https://maps.fisheries.noaa.gov/server/rest/services/All_NMFS_Critical_Habitat/MapServer/226",
+   "features": 267,
+   "service_count": 267,
+   "fetched": "2026-12-11",
+   "name": "All_critical_habitat_poly_20230502"
+  },
+  "chab_nmfs_line": {
+   "source": "chab_nmfs",
+   "url": "https://maps.fisheries.noaa.gov/server/rest/services/All_NMFS_Critical_Habitat/MapServer/2",
+   "features": 11073,
+   "service_count": 11073,
+   "fetched": "2026-12-11",
+   "name": "All_critical_habitat_line_20220404"
+  },
+  "esu_coho_sonc": {
+   "source": "range_nmfs",
+   "url": "https://maps.fisheries.noaa.gov/server/rest/services/WCR/ESA_Species_Ranges/MapServer/84",
+   "features": 631,
+   "service_count": 631,
+   "fetched": "2026-12-11",
+   "name": "Salmon, coho (Southern Oregon/Northern California Coast ESU)"
+  },
+  "esu_coho_ccc": {
+   "source": "range_nmfs",
+   "url": "https://maps.fisheries.noaa.gov/server/rest/services/WCR/ESA_Species_Ranges/MapServer/87",
+   "features": 322,
+   "service_count": 322,
+   "fetched": "2026-12-11",
+   "name": "Salmon, coho (Central California Coast ESU)"
+  },
+  "esu_chinook_cc": {
+   "source": "range_nmfs",
+   "url": "https://maps.fisheries.noaa.gov/server/rest/services/WCR/ESA_Species_Ranges/MapServer/90",
+   "features": 259,
+   "service_count": 259,
+   "fetched": "2026-12-11",
+   "name": "Salmon, Chinook (California Coastal ESU)"
+  },
+  "esu_chinook_srwr": {
+   "source": "range_nmfs",
+   "url": "https://maps.fisheries.noaa.gov/server/rest/services/WCR/ESA_Species_Ranges/MapServer/93",
+   "features": 257,
+   "service_count": 257,
+   "fetched": "2026-12-11",
+   "name": "Salmon, Chinook (Sacramento River winter-run ESU)"
+  },
+  "esu_chinook_cvsr": {
+   "source": "range_nmfs",
+   "url": "https://maps.fisheries.noaa.gov/server/rest/services/WCR/ESA_Species_Ranges/MapServer/96",
+   "features": 1194,
+   "service_count": 1194,
+   "fetched": "2026-12-11",
+   "name": "Salmon, Chinook (Central Valley spring-run ESU)"
+  },
+  "dps_steelhead_nc": {
+   "source": "range_nmfs",
+   "url": "https://maps.fisheries.noaa.gov/server/rest/services/WCR/ESA_Species_Ranges/MapServer/99",
+   "features": 215,
+   "service_count": 215,
+   "fetched": "2026-12-11",
+   "name": "Steelhead (Northern California DPS)"
+  },
+  "dps_steelhead_ccc": {
+   "source": "range_nmfs",
+   "url": "https://maps.fisheries.noaa.gov/server/rest/services/WCR/ESA_Species_Ranges/MapServer/102",
+   "features": 336,
+   "service_count": 336,
+   "fetched": "2026-12-11",
+   "name": "Steelhead (Central California Coast DPS)"
+  },
+  "dps_steelhead_ccv": {
+   "source": "range_nmfs",
+   "url": "https://maps.fisheries.noaa.gov/server/rest/services/WCR/ESA_Species_Ranges/MapServer/105",
+   "features": 1282,
+   "service_count": 1282,
+   "fetched": "2026-12-11",
+   "name": "Steelhead (California Central Valley DPS)"
+  },
+  "dps_steelhead_sccc": {
+   "source": "range_nmfs",
+   "url": "https://maps.fisheries.noaa.gov/server/rest/services/WCR/ESA_Species_Ranges/MapServer/108",
+   "features": 232,
+   "service_count": 232,
+   "fetched": "2026-12-11",
+   "name": "Steelhead (South-Central California Coast DPS)"
+  },
+  "dps_steelhead_sc": {
+   "source": "range_nmfs",
+   "url": "https://maps.fisheries.noaa.gov/server/rest/services/WCR/ESA_Species_Ranges/MapServer/111",
+   "features": 403,
+   "service_count": 403,
+   "fetched": "2026-12-11",
+   "name": "Steelhead (Southern California DPS)"
+  },
+  "cwhr_lookup": {
+   "source": "cwhr_ranges",
+   "species": 709,
+   "with_dataset": 707,
+   "datasets_found": 719,
+   "fetched": "2026-12-11"
+  },
+  "range_fws": {
+   "source": "range_fws",
+   "url": "https://ecos.fws.gov/docs/species/shapefiles/usfws_complete_species_current_range.zip",
+   "edition": "2026-12-10",
+   "national_ranges": 2299,
+   "features": 324,
+   "names": 307,
+   "fetched": "2026-12-11"
+  }
+ }
+}

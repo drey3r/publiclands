@@ -18,7 +18,7 @@ import { PRESETS, presetByKey, presetOn } from "@/layers/presets";
 import type { LeasesState } from "@/layers/leases";
 import { LAND_FAMILY, placeExtent as landExtent, type LandState } from "@/layers/_land/land";
 import type { OgState } from "@/layers/oilgas";
-import { CONTEXT_NOTE, PANEL_TITLE, type ContextItem, type HereItem } from "@/layers/types";
+import { CONTEXT_HEADING, PANEL_TITLE, type ContextItem, type HereItem } from "@/layers/types";
 import { LAND, NONPROFIT_COLOR, landOf, type LandKey } from "@/lib/legend";
 import { PlaceCard, type Place } from "./PlaceCard";
 import { SearchBox, type Suggestion } from "./SearchBox";
@@ -26,6 +26,9 @@ import { FixtureBadge, whatLabel } from "./ui";
 import { MobileSheet } from "./MobileSheet";
 import { noteLeaving, saveView, savedViewFor } from "@/lib/mapReturn";
 import { loadSearch, unitById, unitLink } from "@/lib/search";
+import { speciesById, type Species } from "@/lib/species";
+import type { SpeciesState } from "@/layers/_species/species";
+import speciesCounts from "@/data/species/counts.json";
 import type { Bounds, ColorBy } from "./MapView";
 import type * as maplibregl from "maplibre-gl";
 import { AUTO_PITCH, AUTO_ZOOM, bearingWithin, type Camera, type CameraOverride } from "@/lib/camera";
@@ -37,6 +40,8 @@ import type { OgSel } from "./MapView";
 import { MarkIcon } from "./KindIcon";
 import { FootprintCard, FormerTable, OgKey, TerminalCard, WatchSummary, WatersKey, WatersSwatch, WellCard, WellDot, recordsFor } from "./OgPanel";
 
+// The Species tab: its list, cards and drawings are fetched the first time the tab is opened.
+const SpeciesPanel = dynamic(() => import("./SpeciesPanel"), { ssr: false, loading: () => <div className="card h-[120px] animate-pulse bg-sand/40" /> });
 const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: () => <div className="absolute inset-0 animate-pulse bg-sand" /> });
 
 const PAGE = 40;
@@ -46,8 +51,10 @@ const LAND_KEYS = LAYERS.filter((l) => l.family === LAND_FAMILY).map((l) => l.id
 const listLabel = (tab: string, fallback: string) => LAYERS.find((l) => l.list?.tab === tab)?.list?.label ?? fallback;
 type Sheet = "peek" | "half" | "full";
 /** Left panel: one list at a time (?tab=). Oil & gas appears while that family is on. */
-type ListTab = "leases" | "lands" | "oilgas";
-const LIST_TABS: ListTab[] = ["leases", "lands", "oilgas"];
+type ListTab = "leases" | "lands" | "oilgas" | "species";
+const LIST_TABS: ListTab[] = ["leases", "lands", "oilgas", "species"];
+/** The two species area layers: one row each, by kingdom (a animal, p plant). */
+const SPECIES_LAYER = { a: "species-animals", p: "species-plants" } as const;
 
 /** Is the screen phone-sized; null until the page has mounted and can tell. */
 function useIsMobileKnown() {
@@ -67,7 +74,7 @@ const VIEW_W = 312;
 /** Bottom-sheet height at peek on phones (handle and one summary line), plus room for a card when one is selected. */
 const PEEK = 72;
 const PEEK_CARD = 132;
-/** Phones: the peek after a tap on empty map (the place and who has a say, in two lines). */
+/** Phones: the peek after a tap on empty map (the place and its oversight, in two lines). */
 const PEEK_HERE = 92;
 /** A tap on the map: where, what the layers that are on found under it, whether one of them took it as a selection, and the nearest named place. */
 type Here = { at: [number, number]; items: HereItem[]; taken: boolean; near?: string | null };
@@ -133,7 +140,7 @@ export default function Explorer() {
   const [cloudsAt, setCloudsAt] = useState<string | null>(null);
   /** What a tap found under it, from every layer that is on ("what is here"). */
   const [here, setHere] = useState<Here | null>(null);
-  /** Who has a say at that tap (agencies, designations, species), from the context layers, on or off. */
+  /** Oversight at that tap (agencies, designations, species), from the context layers, on or off. */
   const [hereCtx, setHereCtx] = useState<{ items: ContextItem[]; ms: number; wait: number } | null>(null);
   const hereKey = useRef("");
   /** Land units' context (public/data/context/units.json), fetched when the Public lands list is first shown. */
@@ -175,6 +182,10 @@ export default function Explorer() {
   // ---- State oil & gas (fetched the first time the family is switched on)
   const [ogParts, setOgParts] = useState<Record<OgPart, boolean>>({ ...OG_DEFAULT });
   const [ogSel, setOgSel] = useState<OgSel | null>(null);
+  /** One species shown alone on the map (its area, stronger), from the Species list, a card or a creature. */
+  const [species, setSpecies] = useState<Species | null>(null);
+  /** The "Moving animals" switch of the Layers panel (the areas stay either way). */
+  const [moving, setMoving] = useState(true);
   const [og, setOg] = useState<{ data: OgData; former: FormerLease[]; records: Record<string, OgRecord[]>; terminalsCaveat: string } | null>(null);
   const ogLoading = useRef(false);
 
@@ -191,6 +202,10 @@ export default function Explorer() {
     if (place0) loadSearch().then((ix) => { const pl = ix && unitById(ix, place0); if (pl) selectPlaceRef.current(pl, { fit: !backView.current }); });
     const og0 = initial.current.get("og")?.split(":");
     if (og0?.length === 2 && ["well", "terminal", "footprint"].includes(og0[0])) setOgSel({ kind: og0[0] as OgSel["kind"], id: og0[1] });
+    // A shared link's species (?species=<id>): its area alone, its layer switched on.
+    const sp0 = initial.current.get("species");
+    if (sp0) speciesById(sp0).then((s) => s && selectSpeciesRef.current(s, { fit: !backView.current, tab: false }));
+    if (initial.current.get("moving") === "0") setMoving(false);
     setFilters(fromQuery(initial.current));
     // ?layers= (the stack), ?ref= and each layer's own parameter. Clouds start off for readers who prefer reduced motion.
     const v0 = onFromQuery(initial.current, reduceMotion());
@@ -253,11 +268,13 @@ export default function Explorer() {
     if (tab !== "leases") next.set("tab", tab);
     if (selectedPlace) next.set("place", selectedPlace);
     if (ogSel && show.oilgas) next.set("og", `${ogSel.kind}:${ogSel.id}`);
+    if (species) next.set("species", species.id);
+    if (!moving) next.set("moving", "0");
     if (viewStr) next.set("view", viewStr);
     if (terrain) next.set("3d", "1");
     const q = next.toString().replace(/%2C/gi, ","); // readable deep links: ?layers=state,leases,federal,local
     history.replaceState(null, "", `${location.pathname}${q ? `?${q}` : ""}`);
-  }, [filters, selected, show, openOnly, tab, selectedPlace, ogSel, viewStr, terrain]);
+  }, [filters, selected, show, openOnly, tab, selectedPlace, ogSel, viewStr, terrain, species, moving]);
 
   const all = data?.leases ?? [];
   const hasPlaces = !!manifest?.access;
@@ -351,7 +368,10 @@ export default function Explorer() {
   // a second).
   const leasesState = useMemo<LeasesState>(() => ({ leases: filtered, colorBy, hover, selected }), [filtered, colorBy, hover, selected]);
   const landState = useMemo<LandState>(() => ({ openOnly, selected: selPlace }), [openOnly, selPlace]);
-  const layerState = useMemo(() => ({ leases: leasesState, [LAND_FAMILY]: landState, oilgas: ogState }), [leasesState, landState, ogState]);
+  // One species selected: its own layer shows it alone; the other species layer keeps its wash.
+  const animalsState = useMemo<SpeciesState>(() => ({ selected: species?.k === "a" ? species.id : null, selectedName: species?.k === "a" ? species.n : null, moving }), [species, moving]);
+  const plantsState = useMemo<SpeciesState>(() => ({ selected: species?.k === "p" ? species.id : null, selectedName: species?.k === "p" ? species.n : null, moving }), [species, moving]);
+  const layerState = useMemo(() => ({ leases: leasesState, [LAND_FAMILY]: landState, oilgas: ogState, "species-animals": animalsState, "species-plants": plantsState }), [leasesState, landState, ogState, animalsState, plantsState]);
   const counties = useMemo(() => [...new Set(all.map((l) => l.c).filter(Boolean) as string[])].sort(), [all]);
   const waterbodies = useMemo(() => {
     const n = new Map<string, number>();
@@ -360,7 +380,7 @@ export default function Explorer() {
   }, [all]);
 
   useEffect(() => setLimit(PAGE), [filters, bounds, tab]);
-  // Phones: who has a say for the selected lease or land unit (its own joined answer), shown in the sheet under its card.
+  // Phones: oversight for the selected lease or land unit (its own joined answer), shown in the sheet under its card.
   const [selSay, setSelSay] = useState<{ key: string; items: ContextItem[] } | null>(null);
   const selKey = selected ? `leases:${selected}` : selectedPlace ? `units:${selectedPlace}` : "";
   useEffect(() => {
@@ -370,7 +390,7 @@ export default function Explorer() {
     siteContext(kind, rest.join(":")).then((items) => { if (live) setSelSay({ key: selKey, items }); });
     return () => { live = false; };
   }, [mobile, selKey]);
-  // Who has a say, per land unit: one small file, fetched the first time the Public lands list is shown.
+  // Oversight, per land unit: one small file, fetched the first time the Public lands list is shown.
   useEffect(() => {
     if (tab === "lands" && !unitsCtx) loadSites("units").then((f) => f && setUnitsCtx(f));
   }, [tab, unitsCtx]);
@@ -686,6 +706,25 @@ export default function Explorer() {
   };
 
   const sel = selected ? byPrc.get(selected) : null;
+  /** Show one species alone (its layer comes on, the map fits to its area), or null for the wash again. */
+  const selectSpecies = useCallback((s: Species | null, o: { fit?: boolean; tab?: boolean } = {}) => {
+    setSpecies(s);
+    if (!s) return;
+    if (s.rung) setShow((v) => (v[SPECIES_LAYER[s.k]] ? v : { ...v, [SPECIES_LAYER[s.k]]: true }));
+    if (o.tab !== false && (!mobile || sheetRef.current !== "peek")) setTab("species");
+    if (o.fit !== false && s.bbox) {
+      // A shared link asks before the map exists: fit once it does.
+      const go = (tries: number) => (map.current?.loaded() ? void fit(s.bbox!, 9.5) : tries > 0 ? void setTimeout(() => go(tries - 1), 300) : undefined);
+      go(40);
+    }
+  }, [fit, mobile]);
+  const selectSpeciesRef = useRef(selectSpecies);
+  selectSpeciesRef.current = selectSpecies;
+  const onSpeciesPick = useCallback((s: Species | null) => selectSpecies(s), [selectSpecies]);
+  /** A species by id (a row of the "what is here" card, a creature on the map). */
+  const showSpecies = useCallback((id: string, fit = true) => { speciesById(id).then((s) => s && selectSpeciesRef.current(s, { fit })); }, []);
+  // Switching a species layer off lets go of a species selected in it.
+  useEffect(() => { if (species && !show[SPECIES_LAYER[species.k]] && species.rung) setSpecies(null); }, [show, species]);
   const selectFly = useCallback((p: string) => select(p, true), [select]);
   const selectPlaceFit = useCallback((pl: Place) => selectPlace(pl, { fit: true }), [selectPlace]);
   const flyPlace = useCallback((pl: Place) => {
@@ -716,6 +755,7 @@ export default function Explorer() {
     "land:fly": (pl: Place) => flyPlace(pl),
     "og:select": (x: OgSel | null) => (x ? selectOg(x) : setOgSel(null)),
     "clouds:time": (t: string | null) => setCloudsAt(t),
+    "species:select": (id: string | null) => (id ? showSpecies(id, false) : setSpecies(null)),
     here: (h: Here) => {
       setHere(h);
       setHereCtx(null);
@@ -832,11 +872,23 @@ export default function Explorer() {
     setOpenOnly(!!x.openOnly);
     if (x.frame) fit(x.frame, 10);
   };
-  const stackNote = openOnly ? (
-    <p className="text-[11.5px] text-ink-soft">
-      Only land open to the public (CPAD access).{" "}
-      <button type="button" className="font-semibold underline underline-offset-2" onClick={() => setOpenOnly(false)}>Show all</button>
-    </p>
+  const speciesOn = !!(show["species-animals"] || show["species-plants"]);
+  const stackNote = openOnly || speciesOn ? (
+    <>
+      {openOnly && (
+        <p className="text-[11.5px] text-ink-soft">
+          Only land open to the public (CPAD access).{" "}
+          <button type="button" className="font-semibold underline underline-offset-2" onClick={() => setOpenOnly(false)}>Show all</button>
+        </p>
+      )}
+      {/* The creatures can be switched off while the areas stay. */}
+      {speciesOn && (
+        <label id="moving-switch" className="flex min-h-7 cursor-pointer items-center justify-between gap-2 rounded-lg border border-line/70 bg-paper/60 px-2.5 py-1 text-[12px] text-ink" title="Small animals move and plants stand inside their areas once the map is zoomed in. Decoration, placed at random: they do not show where any animal or plant is.">
+          <span><b className="font-semibold">Moving animals</b> <span className="text-ink-faint">· zoom in to see them</span></span>
+          <input type="checkbox" role="switch" checked={moving} onChange={(e) => setMoving(e.target.checked)} aria-label="Moving animals" />
+        </label>
+      )}
+    </>
   ) : null;
 
   const setTerrain3D = (t: boolean) => {
@@ -884,6 +936,7 @@ export default function Explorer() {
     { key: "leases", label: listLabel("leases", "Leases"), count: loaded.leases ? inView.length : null, on: show.leases },
     { key: "lands", label: listLabel("lands", "Public lands"), count: landLoaded ? placesInView.length : null, on: spacesOn },
     ...(show.oilgas ? [{ key: "oilgas" as ListTab, label: listLabel("oilgas", "Oil & gas"), count: loaded.oilgas ? ogCount : null, on: true }] : []),
+    { key: "species", label: "Species", count: speciesCounts.shown, on: true },
   ];
   const curTab: ListTab = tab === "oilgas" && !show.oilgas ? "leases" : tab;
   const tabBar = (
@@ -969,7 +1022,6 @@ export default function Explorer() {
             {!spacesOn ? offCard(listLabel("lands", "Public lands"), () => setShow((v) => ({ ...v, ...Object.fromEntries(LAND_KEYS.map((k) => [k, true])) }))) : (
               <>
                 {listNote(`${LAND_KEYS.filter((k) => show[k]).map((k) => (layerById(k)?.title ?? k).replace(" lands", "")).join(", ")} land in view${openOnly ? ", open to the public" : ""} (CPAD), largest first. Click any green area on the map to select it.`)}
-                {unitsCtx && <p className="mb-2.5 text-[11px] leading-snug text-ink-faint">{CONTEXT_NOTE}</p>}
                 {!landLoaded && <ListSkeleton />}
                 {landLoaded && placesInView.length === 0 && <div className="card p-3 text-[13px] text-ink-soft">None in this view yet. Pan or zoom the map.</div>}
                 <ul className="space-y-2">
@@ -994,6 +1046,7 @@ export default function Explorer() {
           </section>
         )}
 
+        {curTab === "species" && <SpeciesPanel selected={species?.id ?? null} onSelect={onSpeciesPick} edition={speciesCounts.edition} />}
         {curTab === "oilgas" && ogCard}
         {curTab === "oilgas" && show.oilgas && (
           <section id="sec-og" aria-label="State oil and gas in view" className="mb-6">
@@ -1059,7 +1112,7 @@ export default function Explorer() {
     selectPlace(null);
     setOgSel(null);
   };
-  /** The rows of "what is here": what reference layers have under the tap, then who has a say; the note once. */
+  /** The rows of "what is here": what reference layers have under the tap, then oversight. */
   const hereRows = (tall: boolean) => here && (
     <>
       {here.items.length > 0 && (
@@ -1067,16 +1120,16 @@ export default function Explorer() {
           {here.items.slice(0, 6).map((it) => <PlusRow key={it.key} name={it.title} text={it.subtitle} sub={it.layerTitle} href={it.page} link="Open" tall={tall} />)}
         </div>
       )}
-      {hereCtx && hereCtx.items.length > 0 && <div className={here.items.length ? "border-t border-line/60" : ""}><ContextList items={hereCtx.items} variant="rows" tall={tall} /></div>}
+      {hereCtx && hereCtx.items.length > 0 && <div className={here.items.length ? "border-t border-line/60" : ""}><ContextList items={hereCtx.items} variant="rows" tall={tall} onSpecies={showSpecies} /></div>}
     </>
   );
-  // Phones: who has a say, in the sheet under the selected item's card (its own joined answer; for a well or a
+  // Phones: oversight, in the sheet under the selected item's card (its own joined answer; for a well or a
   // terminal, the answer at the tap), or on its own after a tap on empty map.
   const sheetSay: ContextItem[] = !mobile ? [] : selKey ? (selSay?.key === selKey ? selSay.items : []) : ogSel ? (here?.taken ? hereCtx?.items ?? [] : []) : [];
   const sayUnder = sheetSay.length > 0 && (
     <div id="sheet-say" className="border-t border-line/70 px-4 pb-2 pt-1.5">
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-faint">Who has a say here</p>
-      <ContextList items={sheetSay} variant="rows" tall />
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-faint">{CONTEXT_HEADING}</p>
+      <ContextList items={sheetSay} variant="rows" tall onSpecies={showSpecies} />
     </div>
   );
   const hereOnly = mobile && here && !here.taken && (here.items.length > 0 || (hereCtx?.items.length ?? 0) > 0);
@@ -1108,6 +1161,7 @@ export default function Explorer() {
         <nav className="ml-auto hidden shrink-0 items-center gap-4 text-[13px] font-medium text-ink-soft md:flex" aria-label="Site">
           {BACK_URL && <a href={BACK_URL} className="underline-offset-2 hover:text-ink hover:underline">← {BACK_LABEL}</a>}
           <a href={ABOUT_URL} className="underline-offset-2 hover:text-ink hover:underline">About</a>
+          <a href="/disclaimers" className="underline-offset-2 hover:text-ink hover:underline">Disclaimers</a>
           <a href={REPO_URL} className="underline-offset-2 hover:text-ink hover:underline">Source</a>
         </nav>
       </header>
@@ -1195,7 +1249,7 @@ export default function Explorer() {
               <div className="flex items-start gap-2 px-4 pb-2">
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[15px] font-semibold leading-snug text-ink">{here.near ?? "What is here"}</p>
-                  <p className="truncate text-[13px] text-ink-soft">{[...here.items.map((i) => i.title), ...(hereCtx?.items ?? []).map((i) => i.name)].join(" · ") || "…"}</p>
+                  <p className="truncate text-[13px] text-ink-soft">{[...here.items.map((i) => i.title), ...(hereCtx?.items ?? []).filter((i) => i.group !== "species").map((i) => i.name), ...((hereCtx?.items ?? []).some((i) => i.group === "species") ? [`${(hereCtx?.items ?? []).filter((i) => i.group === "species").length} species`] : [])].join(" · ") || "…"}</p>
                 </div>
                 <button type="button" onClick={() => setHere(null)} className="-mr-2 -mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[17px] text-ink-soft" aria-label="Close">✕</button>
               </div>
@@ -1238,7 +1292,6 @@ function SourceNote({ meta, manifest, overlays }: { meta?: LeasesPayload["meta"]
               <b className="font-semibold text-ink-soft">{l!.title}</b>: {l!.source}{l!.asOf ? `, ${l!.asOf}` : ""}. {l!.caveat}
             </p>
           ))}
-      {manifest && Object.values(manifest).some((l) => l && !l.fixture && /State Lands/.test(l.source ?? "")) && <p>CSLC layers are not legal boundary determinations.</p>}
       {overlays.map((o) => (
         <p key={o.id}>
           <b className="font-semibold text-ink-soft">{o.title}</b> (added layer){o.attribution ? `: ${o.attribution}` : ""}. {o.description}
@@ -1247,6 +1300,7 @@ function SourceNote({ meta, manifest, overlays }: { meta?: LeasesPayload["meta"]
       <p className="font-medium text-ink-soft">{DISCLAIMER}</p>
       <p>
         <a href={ABOUT_URL} className="underline underline-offset-2 hover:text-ink">About</a> ·{" "}
+        <a href="/disclaimers" className="underline underline-offset-2 hover:text-ink">Disclaimers</a> ·{" "}
         <a href={REPO_URL} className="underline underline-offset-2 hover:text-ink">Source code</a>
         {BACK_URL && <> · <a href={BACK_URL} className="underline underline-offset-2 hover:text-ink">{BACK_LABEL}</a></>}
       </p>

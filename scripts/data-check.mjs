@@ -6,7 +6,11 @@
 //
 // For an ArcGIS feature service it compares the service's last data edit and feature count with what the catalog
 // recorded (the "upstream" block written by `npm run layer:new`, else the entry's edition and last-checked dates).
-// Anything else (a web page, a live tile service) is listed as "cannot be checked by script".
+// A count recorded for a box (`upstream.bbox`: the species sources hold only what is inside California's box) is
+// compared with the service's count for the same box. A document held as a file with `checkHash` (the two CDFW species
+// lists) is fetched and its hash compared. Anything else (a web page, a live tile service) is listed as "cannot be
+// checked by script".
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -32,11 +36,23 @@ for (const d of cat) {
   const asks = [[d.url, d.upstream, ""], ...(d.contextSource ? [[d.contextSource.url, d.contextSource.upstream, " (answer shapes)"]] : [])];
   for (const [url, held, tag] of asks) {
     const key = d.key + tag;
+    if (d.checkHash && url && d.sha256) {
+      try {
+        const c = new AbortController();
+        const t = setTimeout(() => c.abort(), 60000);
+        const r = await fetch(url, { signal: c.signal, headers: { "User-Agent": "map data check (open source)" } });
+        clearTimeout(t);
+        const h = crypto.createHash("sha256").update(Buffer.from(await r.arrayBuffer())).digest("hex");
+        rows.push([key, !r.ok ? "?" : h === d.sha256 ? "same" : "CHANGED", !r.ok ? `could not fetch the document (HTTP ${r.status})` : h === d.sha256 ? `the document is the one held (edition ${d.edition ?? "none"})` : `the document has changed since edition ${d.edition ?? "none"}`, h !== d.sha256 && r.ok ? `rebuild: ${d.rebuild}` : ""]);
+      } catch (e) { rows.push([key, "?", `could not fetch the document (${e.name === "AbortError" ? "timed out" : e.message})`, ""]); }
+      continue;
+    }
     if (!url || !/\/(Feature|Map)Server\/\d+$/.test(url)) { rows.push([key, "—", "cannot be checked by script", d.file ? `held: edition ${d.edition ?? "none"}, checked ${d.lastChecked ?? "never"}` : "live service"]); continue; }
     const meta = await getJson(`${url}?f=json`);
     if (meta.error) { rows.push([key, "?", `could not reach the service (${meta.error})`, ""]); continue; }
     const edit = day(meta.editingInfo?.dataLastEditDate ?? meta.editingInfo?.lastEditDate);
-    const cnt = (await getJson(`${url}/query?where=1%3D1&returnCountOnly=true&f=json`)).count ?? null;
+    const box = held?.bbox ? `&geometry=${held.bbox.join(",")}&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects` : "";
+    const cnt = (await getJson(`${url}/query?where=1%3D1${box}&returnCountOnly=true&f=json`)).count ?? null;
     const heldEdit = held?.lastEdit ?? (d.edition && /^\d{4}-\d{2}-\d{2}$/.test(d.edition) ? d.edition : null);
     const heldCount = held?.count ?? d.features ?? null;
     const why = [];

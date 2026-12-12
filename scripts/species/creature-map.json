@@ -1,0 +1,296 @@
+{
+ "_about": "Which drawing stands for each animal on the map, and where it may be placed. Rules are tried in order; the first whose group and words fit is used. `medium` decides placement: sea creatures on the sea, land creatures on land, freshwater creatures on or beside water where the background map makes that checkable, air anywhere inside the area. Decoration only: nothing here uses where an animal has been seen.",
+ "archetypes": [
+  "condor",
+  "raptor",
+  "owl",
+  "songbird",
+  "seabird",
+  "shorebird",
+  "butterfly",
+  "bee",
+  "beetle",
+  "snail",
+  "seastar",
+  "shrimp",
+  "fish",
+  "shark",
+  "whale",
+  "seal",
+  "seaturtle",
+  "tortoise",
+  "lizard",
+  "snake",
+  "salamander",
+  "frog",
+  "bigcat",
+  "fox",
+  "weasel",
+  "sheep",
+  "rodent",
+  "rabbit",
+  "bat"
+ ],
+ "rules": [
+  {
+   "group": "Invertebrates",
+   "words": [
+    "abalone"
+   ],
+   "creature": "snail",
+   "medium": "sea"
+  },
+  {
+   "group": "Invertebrates",
+   "words": [
+    "snail",
+    "shoulderband"
+   ],
+   "creature": "snail",
+   "medium": "land",
+   "note": "land snails"
+  },
+  {
+   "group": "Invertebrates",
+   "words": [
+    "sea star"
+   ],
+   "creature": "seastar",
+   "medium": "sea"
+  },
+  {
+   "group": "Invertebrates",
+   "words": [
+    "shrimp",
+    "crayfish"
+   ],
+   "creature": "shrimp",
+   "medium": "freshwater"
+  },
+  {
+   "group": "Invertebrates",
+   "words": [
+    "butterfly",
+    "moth",
+    "skipper",
+    "monarch"
+   ],
+   "creature": "butterfly",
+   "medium": "land"
+  },
+  {
+   "group": "Invertebrates",
+   "words": [
+    "bee",
+    "fly"
+   ],
+   "creature": "bee",
+   "medium": "land"
+  },
+  {
+   "group": "Invertebrates",
+   "words": [
+    "beetle",
+    "grasshopper"
+   ],
+   "creature": "beetle",
+   "medium": "land"
+  },
+  {
+   "group": "Invertebrates",
+   "creature": "beetle",
+   "medium": "land"
+  },
+  {
+   "group": "Fishes",
+   "words": [
+    "shark",
+    "hammerhead"
+   ],
+   "creature": "shark",
+   "medium": "sea"
+  },
+  {
+   "group": "Fishes",
+   "creature": "fish",
+   "medium": "freshwater"
+  },
+  {
+   "group": "Amphibians",
+   "words": [
+    "salamander"
+   ],
+   "creature": "salamander",
+   "medium": "land"
+  },
+  {
+   "group": "Amphibians",
+   "creature": "frog",
+   "medium": "land"
+  },
+  {
+   "group": "Reptiles",
+   "words": [
+    "sea turtle",
+    "green turtle",
+    "ridley",
+    "leatherback",
+    "loggerhead"
+   ],
+   "creature": "seaturtle",
+   "medium": "sea"
+  },
+  {
+   "group": "Reptiles",
+   "words": [
+    "tortoise",
+    "pond turtle"
+   ],
+   "creature": "tortoise",
+   "medium": "land"
+  },
+  {
+   "group": "Reptiles",
+   "words": [
+    "boa",
+    "whipsnake",
+    "gartersnake",
+    "snake"
+   ],
+   "creature": "snake",
+   "medium": "land"
+  },
+  {
+   "group": "Reptiles",
+   "creature": "lizard",
+   "medium": "land"
+  },
+  {
+   "group": "Birds",
+   "words": [
+    "condor"
+   ],
+   "creature": "condor",
+   "medium": "air"
+  },
+  {
+   "group": "Birds",
+   "words": [
+    "eagle",
+    "hawk",
+    "kite"
+   ],
+   "creature": "raptor",
+   "medium": "air"
+  },
+  {
+   "group": "Birds",
+   "words": [
+    "owl"
+   ],
+   "creature": "owl",
+   "medium": "air"
+  },
+  {
+   "group": "Birds",
+   "words": [
+    "albatross",
+    "murrelet",
+    "tern"
+   ],
+   "creature": "seabird",
+   "medium": "air"
+  },
+  {
+   "group": "Birds",
+   "words": [
+    "rail",
+    "plover",
+    "crane",
+    "swan",
+    "sage-grouse"
+   ],
+   "creature": "shorebird",
+   "medium": "land"
+  },
+  {
+   "group": "Birds",
+   "creature": "songbird",
+   "medium": "air"
+  },
+  {
+   "group": "Mammals",
+   "words": [
+    "whale"
+   ],
+   "creature": "whale",
+   "medium": "sea"
+  },
+  {
+   "group": "Mammals",
+   "words": [
+    "seal",
+    "sea otter"
+   ],
+   "creature": "seal",
+   "medium": "sea"
+  },
+  {
+   "group": "Mammals",
+   "words": [
+    "mountain lion"
+   ],
+   "creature": "bigcat",
+   "medium": "land"
+  },
+  {
+   "group": "Mammals",
+   "words": [
+    "fox",
+    "wolf"
+   ],
+   "creature": "fox",
+   "medium": "land"
+  },
+  {
+   "group": "Mammals",
+   "words": [
+    "wolverine",
+    "marten",
+    "fisher",
+    "ringtail"
+   ],
+   "creature": "weasel",
+   "medium": "land"
+  },
+  {
+   "group": "Mammals",
+   "words": [
+    "sheep"
+   ],
+   "creature": "sheep",
+   "medium": "land"
+  },
+  {
+   "group": "Mammals",
+   "words": [
+    "rabbit"
+   ],
+   "creature": "rabbit",
+   "medium": "land"
+  },
+  {
+   "group": "Mammals",
+   "words": [
+    "bat"
+   ],
+   "creature": "bat",
+   "medium": "air"
+  },
+  {
+   "group": "Mammals",
+   "creature": "rodent",
+   "medium": "land"
+  }
+ ]
+}

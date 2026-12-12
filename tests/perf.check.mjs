@@ -22,7 +22,8 @@ const MODES = opt("modes", "desktop,mobile").split(",");
 const HEADED = args.includes("--headed");
 const VIEW = opt("view", "default");
 const TEN = "state,leases,federal,local,oilgas,waters,countygov,waterboards,coastalzone,trpa";
-const QUERY = VIEW === "permitting" ? "&preset=permitting" : VIEW === "ten" ? `&layers=${TEN}` : "";
+// animals: the Animals layer on over the Bay Area at zoom 10, where the creatures move (the living map's heavy case).
+const QUERY = VIEW === "permitting" ? "&preset=permitting" : VIEW === "ten" ? `&layers=${TEN}` : VIEW === "animals" ? "&layers=state,leases,federal,local,animals&view=37.6,-122.1,10,0,0" : "";
 const allBudgets = JSON.parse(fs.readFileSync(new URL("./budgets.json", import.meta.url), "utf8"));
 const budgets = allBudgets[PROFILE];
 if (!budgets) { console.error(`no "${PROFILE}" profile in tests/budgets.json`); process.exit(2); }
