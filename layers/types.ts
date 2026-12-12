@@ -144,6 +144,8 @@ export type Manifest = {
   quality?: { low?: { hide?: string[] } };
 };
 
+/** A name on the map that was tapped: a boundary's name, a county's, or a label of the background map (a peak, a lake, a town). */
+export type NameHit = { /** The registry layer whose name it is (a boundary layer), if any. */ layer?: string; /** The kind of landmark, for a background label (places/kinds.json). */ landmark?: string; text: string; at: [number, number]; /** Metres, where the background map has it (peaks). */ ele?: number };
 /** What a tap found, for the "what is here" answer. */
 export type HereItem = { layer: string; layerTitle: string; title: string; subtitle?: string; page?: string; key: string; precision?: string };
 
@@ -183,6 +185,8 @@ export type Ctx<S = unknown> = {
   pmtiles(): Promise<void>;
   /** Ask for sync() again (after an async load). */
   resync(): void;
+  /** The look the reader gave this layer (or another row, by id): quiet, strong, or none for the calibrated look. */
+  look(id?: string): "quiet" | "strong" | undefined;
 };
 
 export type HitGroup = {

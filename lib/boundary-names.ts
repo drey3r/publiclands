@@ -13,7 +13,7 @@ import type { Map as MLMap, GeoJSONSource } from "maplibre-gl";
 /** `max`: at most this many boundaries named in a view, in the file's order (species areas: the largest first). */
 export type NamesSpec = { lines: string; source: string; layer: string; from: number; every?: number; max?: number };
 type Line = { s: string; l: string; z: number; pts: [number, number][]; box: [number, number, number, number] };
-type Entry = { spec: NamesSpec; on: boolean; lines: Line[] | null; last: string; /** Only this name is placed (one selected species). */ only?: string | null };
+type Entry = { spec: NamesSpec; on: boolean; lines: Line[] | null; last: string; /** 1: placed before the others (a layer made Strong); -1: not placed (Quiet). */ rank?: number; /** Only this name is placed (one selected species). */ only?: string | null };
 
 /** The fuller names and the finest copy of the lines start here; below MID_Z the smoothest copy is used. */
 export const NEAR_Z = 9.5;
@@ -77,6 +77,13 @@ class Names {
       this.soon();
     }).catch((err) => console.warn(`[names ${id}]`, err));
   }
+  /** A layer made Strong has its names placed first; a Quiet layer's are dropped. */
+  setRank(id: string, rank: number) {
+    const e = this.entries.get(id);
+    if (!e || (e.rank ?? 0) === rank) return;
+    e.rank = rank;
+    if (e.on) this.soon();
+  }
   /** Name only one boundary of a layer (a selected species' area); null names them all again. */
   setOnly(id: string, name: string | null) {
     const e = this.entries.get(id);
@@ -109,7 +116,7 @@ class Names {
     const token = ++this.pass;
     if (m.isMoving()) return;
     let slice = performance.now();
-    const on = [...this.entries.values()].filter((e) => e.on && e.lines);
+    const on = [...this.entries.values()].filter((e) => e.on && e.lines && (e.rank ?? 0) >= 0);
     if (!on.length) { for (const e of this.entries.values()) if (e.last !== "") this.write(e, []); return; }
     const z = m.getZoom();
     const c = m.getContainer();
@@ -174,7 +181,7 @@ class Names {
     slice = performance.now();
     // Layers with the fewest lines go first (nine water boards before fifty-eight counties), so the big areas are not
     // crowded out by the many small ones.
-    on.sort((a, b2) => a.lines!.length - b2.lines!.length);
+    on.sort((a, b2) => (b2.rank ?? 0) - (a.rank ?? 0) || a.lines!.length - b2.lines!.length);
     const outs = new Map<Entry, GeoJSON.Feature[]>();
     for (const e of on) {
       const out: GeoJSON.Feature[] = [];
@@ -311,7 +318,7 @@ class Names {
     for (const [e, out] of outs) this.write(e, out);
     this.stats = stats;
     this.ms = Math.round(performance.now() - t0);
-    for (const e of this.entries.values()) if (!e.on && e.last !== "") this.write(e, []);
+    for (const e of this.entries.values()) if ((!e.on || (e.rank ?? 0) < 0) && e.last !== "") this.write(e, []);
   }
 
   /** Only a real change reaches the map (setting the same names again would redraw it and never let it rest). */

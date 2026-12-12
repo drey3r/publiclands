@@ -15,7 +15,7 @@ const SPECIES_CAP = 8;
  * under their own small heading, eight at most until "Show all". "full" (lease pages): grouped as Agencies,
  * Designations, Species, each with its role and a link. No caution sentence here: those are on the Disclaimers page.
  */
-export function ContextList({ items, variant = "full", tall, onSpecies }: { items: ContextItem[]; variant?: "full" | "rows"; tall?: boolean; /** "Show on map" for a species row (its id). */ onSpecies?: (id: string) => void }) {
+export function ContextList({ items, variant = "full", tall, onSpecies, onPlace }: { items: ContextItem[]; variant?: "full" | "rows"; tall?: boolean; /** "Show on map" for a species row (its id). */ onSpecies?: (id: string) => void; /** "About it" for an agency or county row: its place card (layer, name). */ onPlace?: (layer: string, name: string) => void }) {
   const [all, setAll] = useState(false);
   if (!items.length) return null;
   if (variant === "rows") {
@@ -28,7 +28,7 @@ export function ContextList({ items, variant = "full", tall, onSpecies }: { item
         {species.length > 0 && over.length > 0 && <p className={head} data-context-head>{CONTEXT_HEADING}</p>}
         {over.length > 0 && (
           <div role="list" className="divide-y divide-line/60">
-            {over.map((i) => <PlusRow key={i.layer + i.name} name={i.name} edge={i.rel === "edge"} text={i.role} href={i.url} tall={tall} />)}
+            {over.map((i) => <PlusRow key={i.layer + i.name} name={i.name} edge={i.rel === "edge"} text={i.role} href={i.url} tall={tall} action={onPlace && i.group === "agencies" ? { label: "About it", run: () => onPlace(i.layer, i.name) } : undefined} />)}
           </div>
         )}
         {species.length > 0 && (

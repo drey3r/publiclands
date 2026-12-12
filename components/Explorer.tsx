@@ -18,7 +18,8 @@ import { PRESETS, presetByKey, presetOn } from "@/layers/presets";
 import type { LeasesState } from "@/layers/leases";
 import { LAND_FAMILY, placeExtent as landExtent, type LandState } from "@/layers/_land/land";
 import type { OgState } from "@/layers/oilgas";
-import { CONTEXT_HEADING, PANEL_TITLE, type ContextItem, type HereItem } from "@/layers/types";
+import { CONTEXT_HEADING, PANEL_TITLE, type ContextItem, type HereItem, type NameHit } from "@/layers/types";
+import { NameCard } from "./NameCard";
 import { LAND, NONPROFIT_COLOR, landOf, type LandKey } from "@/lib/legend";
 import { PlaceCard, type Place } from "./PlaceCard";
 import { SearchBox, type Suggestion } from "./SearchBox";
@@ -27,6 +28,7 @@ import { MobileSheet } from "./MobileSheet";
 import { noteLeaving, saveView, savedViewFor } from "@/lib/mapReturn";
 import { loadSearch, unitById, unitLink } from "@/lib/search";
 import { speciesById, type Species } from "@/lib/species";
+import { CALIBRATED, arrangeFromQuery, arrangeToQuery, isCalibrated, myViews, nextLook, rememberArrangement, removeMyView, saveMyView, savedArrangement, type Arrangement, type MyView } from "@/lib/arrange";
 import type { SpeciesState } from "@/layers/_species/species";
 import speciesCounts from "@/data/species/counts.json";
 import type { Bounds, ColorBy } from "./MapView";
@@ -77,7 +79,7 @@ const PEEK_CARD = 132;
 /** Phones: the peek after a tap on empty map (the place and its oversight, in two lines). */
 const PEEK_HERE = 92;
 /** A tap on the map: where, what the layers that are on found under it, whether one of them took it as a selection, and the nearest named place. */
-type Here = { at: [number, number]; items: HereItem[]; taken: boolean; near?: string | null };
+type Here = { at: [number, number]; items: HereItem[]; taken: boolean; near?: string | null; /** A name was tapped (a county, an agency area, a peak): its card shows instead. */ name?: NameHit | null; /** The name came from an Oversight row, not from a label. */ byName?: boolean };
 function viewPanelRight() {
   const el = document.getElementById("view-panel");
   const host = el?.parentElement;
@@ -184,6 +186,9 @@ export default function Explorer() {
   const [ogSel, setOgSel] = useState<OgSel | null>(null);
   /** One species shown alone on the map (its area, stronger), from the Species list, a card or a creature. */
   const [species, setSpecies] = useState<Species | null>(null);
+  /** How the reader arranged the layers: quieter or stronger, and which were brought to the front. Kept in the address and on the device. */
+  const [arrange, setArrange] = useState<Arrangement>(CALIBRATED);
+  const [mine, setMine] = useState<MyView[]>([]);
   /** The "Moving animals" switch of the Layers panel (the areas stay either way). */
   const [moving, setMoving] = useState(true);
   const [og, setOg] = useState<{ data: OgData; former: FormerLease[]; records: Record<string, OgRecord[]>; terminalsCaveat: string } | null>(null);
@@ -206,6 +211,15 @@ export default function Explorer() {
     const sp0 = initial.current.get("species");
     if (sp0) speciesById(sp0).then((s) => s && selectSpeciesRef.current(s, { fit: !backView.current, tab: false }));
     if (initial.current.get("moving") === "0") setMoving(false);
+    // The arrangement: the link's own, else the one this device remembers.
+    setArrange(arrangeFromQuery(initial.current) ?? savedArrangement() ?? CALIBRATED);
+    setMine(myViews());
+    // A place page's "Show on map": ?fit=west,south,east,north frames the place once the map exists.
+    const fit0 = (initial.current.get("fit") ?? "").split(",").map(Number);
+    if (fit0.length === 4 && fit0.every(Number.isFinite) && !backView.current) {
+      const go = (tries: number) => (map.current?.loaded() ? void map.current.fitBounds([[fit0[0], fit0[1]], [fit0[2], fit0[3]]], { padding: 60, maxZoom: 11, duration: 0 }) : tries > 0 ? void setTimeout(() => go(tries - 1), 300) : undefined);
+      go(40);
+    }
     setFilters(fromQuery(initial.current));
     // ?layers= (the stack), ?ref= and each layer's own parameter. Clouds start off for readers who prefer reduced motion.
     const v0 = onFromQuery(initial.current, reduceMotion());
@@ -239,7 +253,7 @@ export default function Explorer() {
   // A lease page opened from here can send the reader back in history (same view, layers and selection).
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
-      const a = (e.target as HTMLElement | null)?.closest?.("a[href^='/lease/']") as HTMLAnchorElement | null;
+      const a = (e.target as HTMLElement | null)?.closest?.("a[href^='/lease/'], a[href^='/species/'], a[href^='/county/'], a[href^='/agency/']") as HTMLAnchorElement | null;
       if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey) noteLeaving(new URL(a.href).pathname);
     };
     document.addEventListener("click", onClick, true);
@@ -270,11 +284,13 @@ export default function Explorer() {
     if (ogSel && show.oilgas) next.set("og", `${ogSel.kind}:${ogSel.id}`);
     if (species) next.set("species", species.id);
     if (!moving) next.set("moving", "0");
+    arrangeToQuery(next, arrange);
     if (viewStr) next.set("view", viewStr);
     if (terrain) next.set("3d", "1");
     const q = next.toString().replace(/%2C/gi, ","); // readable deep links: ?layers=state,leases,federal,local
     history.replaceState(null, "", `${location.pathname}${q ? `?${q}` : ""}`);
-  }, [filters, selected, show, openOnly, tab, selectedPlace, ogSel, viewStr, terrain, species, moving]);
+  }, [filters, selected, show, openOnly, tab, selectedPlace, ogSel, viewStr, terrain, species, moving, arrange]);
+  useEffect(() => { if (initial.current) rememberArrangement(arrange); }, [arrange]);
 
   const all = data?.leases ?? [];
   const hasPlaces = !!manifest?.access;
@@ -725,6 +741,8 @@ export default function Explorer() {
   const showSpecies = useCallback((id: string, fit = true) => { speciesById(id).then((s) => s && selectSpeciesRef.current(s, { fit })); }, []);
   // Switching a species layer off lets go of a species selected in it.
   useEffect(() => { if (species && !show[SPECIES_LAYER[species.k]] && species.rung) setSpecies(null); }, [show, species]);
+  /** An agency or county named in an Oversight list: its card. */
+  const openPlace = useCallback((layer: string, name: string) => setHere((h) => ({ at: h?.at ?? [0, 0], items: [], taken: true, name: { layer, text: name, at: h?.at ?? [0, 0] }, byName: true })), []);
   const selectFly = useCallback((p: string) => select(p, true), [select]);
   const selectPlaceFit = useCallback((pl: Place) => selectPlace(pl, { fit: true }), [selectPlace]);
   const flyPlace = useCallback((pl: Place) => {
@@ -864,12 +882,14 @@ export default function Explorer() {
         : { id: l.id, label: r!.title, on: r!.on, status: "On", swatch: <Swatch spec={r!.swatch} size="ref" />, onToggle: () => toggle(l.id), title: r!.note, search, sources }];
     }),
   })).filter((g) => g.rows.length);
-  const preset = PRESETS.find((x) => !!x.openOnly === openOnly && STACK.every((l) => presetOn(x)[l.id] === !!show[l.id]))?.key ?? "";
+  const preset = (isCalibrated(arrange) ? PRESETS.find((x) => !!x.openOnly === openOnly && STACK.every((l) => presetOn(x)[l.id] === !!show[l.id]))?.key : "") ?? "";
   const onPreset = (key: string) => {
     const x = PRESETS.find((y) => y.key === key);
     if (!x) return;
     setShow((v) => ({ ...v, ...presetOn(x) }));
     setOpenOnly(!!x.openOnly);
+    // A saved view carries its arrangement: the built-in ones are the calibrated map.
+    setArrange(CALIBRATED);
     if (x.frame) fit(x.frame, 10);
   };
   const speciesOn = !!(show["species-animals"] || show["species-plants"]);
@@ -900,6 +920,18 @@ export default function Explorer() {
   return (
     <MapControls
       variant={variant}
+      arrange={{
+        look: arrange.look,
+        front: arrange.front,
+        calibrated: isCalibrated(arrange),
+        onLook: (id) => setArrange((a) => { const look = { ...a.look }; const n = nextLook(look[id]); if (n) look[id] = n; else delete look[id]; return { ...a, look }; }),
+        onFront: (id) => setArrange((a) => ({ ...a, front: a.front[a.front.length - 1] === id ? a.front.filter((x) => x !== id) : [...a.front.filter((x) => x !== id), id] })),
+        onReset: () => setArrange(CALIBRATED),
+        mine: mine.map((v) => v.name),
+        onSave: (name) => setMine(saveMyView({ name, on: LAYERS.filter((l) => show[l.id] && !l.fixed).map((l) => l.id), arrange, openOnly })),
+        onMine: (name) => { const v = mine.find((x) => x.name === name); if (!v) return; setShow((s) => ({ ...s, ...Object.fromEntries(LAYERS.filter((l) => !l.fixed && l.group !== "ambient").map((l) => [l.id, v.on.includes(l.id)])) })); setOpenOnly(!!v.openOnly); setArrange(v.arrange); },
+        onRemove: (name) => setMine(removeMyView(name)),
+      }}
       toggles={toggles}
       groups={groups}
       colorBy={colorBy}
@@ -1120,7 +1152,7 @@ export default function Explorer() {
           {here.items.slice(0, 6).map((it) => <PlusRow key={it.key} name={it.title} text={it.subtitle} sub={it.layerTitle} href={it.page} link="Open" tall={tall} />)}
         </div>
       )}
-      {hereCtx && hereCtx.items.length > 0 && <div className={here.items.length ? "border-t border-line/60" : ""}><ContextList items={hereCtx.items} variant="rows" tall={tall} onSpecies={showSpecies} /></div>}
+      {hereCtx && hereCtx.items.length > 0 && <div className={here.items.length ? "border-t border-line/60" : ""}><ContextList items={hereCtx.items} variant="rows" tall={tall} onSpecies={showSpecies} onPlace={openPlace} /></div>}
     </>
   );
   // Phones: oversight, in the sheet under the selected item's card (its own joined answer; for a well or a
@@ -1132,7 +1164,11 @@ export default function Explorer() {
       <ContextList items={sheetSay} variant="rows" tall onSpecies={showSpecies} />
     </div>
   );
-  const hereOnly = mobile && here && !here.taken && (here.items.length > 0 || (hereCtx?.items.length ?? 0) > 0);
+  const hereOnly = mobile && here && (here.name ? true : !here.taken && (here.items.length > 0 || (hereCtx?.items.length ?? 0) > 0));
+  /** The card of a tapped name (a county, an agency area, a landmark), in place of "what is here". */
+  const nameCard = (tall: boolean) => here?.name && (
+    <NameCard hit={here.name} byName={here.byName} tall={tall} onClose={() => setHere(null)} onFly={(b) => fit(b, 11)}>{hereRows(tall)}</NameCard>
+  );
   const peekCard = !mobile ? null : sel ? (
     <PeekCard title={sel.n} sub={`PRC ${sel.p} · ${whatLabel(sel.t, sel.k, sel.og)}`} onClose={clearSel}>
       <Link href={`/lease/${encodeURIComponent(sel.p)}`} prefetch={false} className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-ink text-[14px] font-semibold text-paper">Open file</Link>
@@ -1189,6 +1225,7 @@ export default function Explorer() {
           <MapView
             on={show}
             layerState={layerState}
+            arrange={arrange}
             onLayerEvent={onLayerEvent}
             manifest={manifest}
             terrain={terrain}
@@ -1217,7 +1254,10 @@ export default function Explorer() {
           {/* What is here: only after a tap on empty map (a tap that selects a lease, a land unit or a well shows that
               item's own card instead). Names only: the place, anything a reference layer has under the tap, then each
               agency or designation; a + opens a row in place. Phones show the same in the bottom sheet. */}
-          {!mobile && here && !here.taken && (here.items.length > 0 || (hereCtx?.items.length ?? 0) > 0) && (
+          {!mobile && here?.name && (
+            <div id="name-card" data-map-cover role="region" aria-label={here.name.text} className="absolute bottom-10 left-3 z-10 max-h-[70%] w-[264px] overflow-y-auto overscroll-contain rounded-2xl border border-line bg-paper/95 px-3 pb-2.5 pt-2 shadow-[0_6px_24px_rgba(43,42,38,0.12)] backdrop-blur">{nameCard(false)}</div>
+          )}
+          {!mobile && here && !here.name && !here.taken && (here.items.length > 0 || (hereCtx?.items.length ?? 0) > 0) && (
             <div id="here-card" data-map-cover data-context-ms={hereCtx ? hereCtx.ms.toFixed(2) : undefined} data-context-wait={hereCtx ? Math.round(hereCtx.wait) : undefined} role="region" aria-label="What is here" className="absolute bottom-10 left-3 z-10 max-h-[70%] w-[264px] overflow-y-auto overscroll-contain rounded-2xl border border-line bg-paper/95 px-3 pb-2 pt-1.5 shadow-[0_6px_24px_rgba(43,42,38,0.12)] backdrop-blur">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="min-w-0 truncate text-[11px] font-semibold uppercase tracking-wide text-ink-faint">What is here{here.near ? <span className="normal-case tracking-normal text-ink-soft"> · {here.near}</span> : null}</h2>
@@ -1244,7 +1284,9 @@ export default function Explorer() {
           </button>
         )}
         {mobile && (
-          <MobileSheet pos={sheet} setPos={setSheet} peekPx={peekCard ? PEEK_CARD : hereOnly ? PEEK_HERE : PEEK} label="Results" onVisible={onSheetVisible} hidden={layersOpen} header={peekCard ? <>{peekCard}{sayUnder}</> : hereOnly && here ? (
+          <MobileSheet pos={sheet} setPos={setSheet} peekPx={peekCard ? PEEK_CARD : hereOnly ? PEEK_HERE : PEEK} label="Results" onVisible={onSheetVisible} hidden={layersOpen} header={peekCard ? <>{peekCard}{sayUnder}</> : hereOnly && here?.name ? (
+            <div id="name-card" className="px-4 pb-2" role="region" aria-label={here.name.text}>{nameCard(true)}</div>
+          ) : hereOnly && here ? (
             <div id="here-card" data-context-ms={hereCtx ? hereCtx.ms.toFixed(2) : undefined} data-context-wait={hereCtx ? Math.round(hereCtx.wait) : undefined} role="region" aria-label="What is here">
               <div className="flex items-start gap-2 px-4 pb-2">
                 <div className="min-w-0 flex-1">

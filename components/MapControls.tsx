@@ -68,6 +68,8 @@ type Props = {
   /** Key of the preset the current layers match, or "" (custom). */
   preset: string;
   onPreset: (key: string) => void;
+  /** Arrange your own map: each layer on the map quieter or stronger, one brought to the front, kept views. */
+  arrange?: { look: Record<string, "quiet" | "strong">; front: string[]; calibrated: boolean; onLook: (id: string) => void; onFront: (id: string) => void; onReset: () => void; mine: string[]; onSave: (name: string) => void; onMine: (name: string) => void; onRemove: (name: string) => void };
   /** Note under the layer stack, e.g. "Only land open to the public". */
   stackNote?: React.ReactNode;
   colorBy: ColorBy;
@@ -156,6 +158,8 @@ export function MapControls(p: Props) {
   /** Folds opened or closed by hand; until then a fold is open while any of its layers is on. */
   const [folds, setFolds] = useState<Record<string, boolean>>({});
   const [find, setFind] = useState("");
+  /** Naming a view to keep on this device (null: not asked). */
+  const [keep, setKeep] = useState<string | null>(null);
   /** The row whose source, licence and download link are shown. */
   const [info, setInfo] = useState<string | null>(null);
   const [above, setAbove] = useState(false);
@@ -258,14 +262,26 @@ export function MapControls(p: Props) {
       <span className="shrink-0 font-semibold text-ink">Quick view</span>
       <select
         value={p.preset}
-        onChange={(e) => e.target.value && p.onPreset(e.target.value)}
+        onChange={(e) => { const v = e.target.value; if (v.startsWith("my:")) p.arrange?.onMine(v.slice(3)); else if (v) p.onPreset(v); }}
         className="min-h-9 min-w-0 flex-1 rounded-lg border border-line bg-paper px-2 text-[13px] text-ink hover:border-ink-soft"
       >
         {!p.preset && <option value="">Custom</option>}
         {p.presets.map((x) => (
           <option key={x.key} value={x.key}>{x.label}</option>
         ))}
+        {p.arrange && p.arrange.mine.length > 0 && <optgroup label="Kept on this device">{p.arrange.mine.map((n) => <option key={n} value={`my:${n}`}>{n}</option>)}</optgroup>}
       </select>
+      {/* Keep what is on and how it is arranged, on this device. */}
+      {p.arrange && !p.preset && (
+        keep == null
+          ? <button type="button" id="save-view" onClick={() => setKeep("My view")} className="shrink-0 rounded-lg border border-line bg-paper px-2 text-[12px] font-semibold text-ink-soft hover:border-ink-soft min-h-9">Save this view</button>
+          : (
+            <span className="flex shrink-0 items-center gap-1">
+              <input id="save-view-name" value={keep} onChange={(e) => setKeep(e.target.value)} aria-label="Name for this view" className="min-h-9 w-24 rounded-lg border border-line bg-paper px-2 text-[12.5px] text-ink" />
+              <button type="button" id="save-view-ok" onClick={() => { if (keep.trim()) p.arrange!.onSave(keep.trim()); setKeep(null); }} className="min-h-9 rounded-lg bg-ink px-2 text-[12px] font-semibold text-paper">Save</button>
+            </span>
+          )
+      )}
     </label>
   );
 
@@ -331,10 +347,31 @@ export function MapControls(p: Props) {
       {/* The legend: only what is on. */}
       {!q && onRows.length > 0 && (
         <div id="map-legend" aria-label="Legend: layers on the map">
-          <p className="px-1 text-[11px] font-semibold uppercase tracking-wide text-ink-faint">On the map now</p>
-          <p className="mt-0.5 flex flex-wrap gap-x-2.5 gap-y-1 px-1 text-[12px] text-ink-soft">
-            {onRows.map((r) => <span key={r.id} className="inline-flex items-center gap-1.5">{r.swatch}{r.label}</span>)}
+          <p className="flex items-baseline justify-between gap-2 px-1 text-[11px] font-semibold uppercase tracking-wide text-ink-faint">
+            <span>On the map now</span>
+            {p.arrange && !p.arrange.calibrated && <button type="button" id="arrange-reset" onClick={p.arrange.onReset} className="font-semibold normal-case tracking-normal text-ink-soft underline underline-offset-2 hover:text-ink">Reset</button>}
           </p>
+          {!p.arrange ? (
+            <p className="mt-0.5 flex flex-wrap gap-x-2.5 gap-y-1 px-1 text-[12px] text-ink-soft">
+              {onRows.map((r) => <span key={r.id} className="inline-flex items-center gap-1.5">{r.swatch}{r.label}</span>)}
+            </p>
+          ) : (
+            // Each layer on the map: its look (one tap cycles Normal, Strong, Quiet) and "to front" (above the other areas; marks and names stay on top).
+            <ul className="mt-0.5 space-y-0.5" id="arrange-list">
+              {onRows.map((r) => {
+                const look = p.arrange!.look[r.id];
+                const front = p.arrange!.front.includes(r.id);
+                return (
+                  <li key={r.id} data-arrange={r.id} data-look={look ?? "normal"} className="flex items-center gap-1.5 px-1 text-[12px] text-ink-soft">
+                    <span aria-hidden className="flex h-4 w-4 shrink-0 items-center justify-center">{r.swatch}</span>
+                    <span className="min-w-0 flex-1 truncate">{r.label}</span>
+                    <button type="button" onClick={() => p.arrange!.onLook(r.id)} title="How much this layer stands out: Normal, Strong or Quiet" aria-label={`${r.label}: ${look ?? "normal"}. Change how much it stands out`} className={`shrink-0 rounded-full border px-2 text-[11px] font-semibold ${sheet ? "min-h-9" : "min-h-6"} ${look === "strong" ? "border-ink bg-ink text-paper" : look === "quiet" ? "border-dashed border-line text-ink-faint" : "border-line bg-paper text-ink-soft hover:border-ink-soft"}`}>{look === "strong" ? "Strong" : look === "quiet" ? "Quiet" : "Normal"}</button>
+                    <button type="button" onClick={() => p.arrange!.onFront(r.id)} aria-pressed={front} title="Bring this layer in front of the other areas (marks and names stay on top)" aria-label={`${r.label}: bring to front`} className={`shrink-0 rounded-full border px-1.5 text-[11px] font-semibold ${sheet ? "min-h-9 min-w-9" : "min-h-6"} ${front ? "border-ink bg-ink text-paper" : "border-line bg-paper text-ink-soft hover:border-ink-soft"}`}>↑ Front</button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </div>
       )}
     </div>

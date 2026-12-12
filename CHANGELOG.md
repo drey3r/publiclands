@@ -3,6 +3,23 @@
 Changes to the California Public Lands Map, newest first. Data snapshots and
 counts are unchanged unless an entry says otherwise.
 
+## 2026-12-12 · Every name is a door; arrange your own map
+
+**Data:** unchanged. New derived lists, built with the site: for each of the 58 counties and 19 agency areas, the
+leases and public-land units inside it, the listed species whose areas overlap it, and the other agencies that overlap
+it (docs/places.md).
+
+- **Tap a name.** A county's name, a water board's, the coastal zone's, an Army Corps district's, a sanctuary's: a
+  small card opens with what it is, what is inside (each count a link to that list), its role and website behind a
+  +, Open page and Fly in. Peaks, passes, lakes, rivers and towns of the background map open a simple card with the
+  oversight and species for that point. An Oversight row's "About it" opens the same card.
+- **Pages for counties and agency areas** (`/county/placer`, `/agency/lahontan-water-board`): a summary, a locator,
+  and each list with its count and a Download CSV button. A card's counts, the page's and the CSV's rows are the
+  same numbers. Species pages gained the locator.
+- **Arrange your own map.** In "On the map now", each layer can be made Strong or Quiet (one tap cycles) and brought
+  to the front of the other areas; Reset returns to the calibrated map exactly. The arrangement is kept in the link
+  and on the device, and "Save this view" keeps a view under a name. Dragging rows to reorder is not built.
+
 ## 2026-12-12 · Listed species: a list, an area for every animal, animals that move; "Oversight"; Disclaimers
 
 **Data:** lease and land counts unchanged (4,206 leases, 17,930 public-land units). New: California's listed

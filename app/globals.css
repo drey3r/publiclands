@@ -218,3 +218,6 @@ a.lf-fact:hover .lf-fact-go { color: var(--ink); }
 .lf-part-removed { border-top-color: var(--ink-faint); }
 .lf-part-unclear { border: 1px dashed var(--ink-faint); border-top-width: 1px; background: transparent; }
 .lf-part-unclear h3, .lf-part-unclear p { color: var(--ink-soft); }
+
+/* A name on the map that opens a card (layers/host.ts). */
+.maplibregl-canvas-container.name-hover, .maplibregl-canvas-container.name-hover .maplibregl-canvas { cursor: pointer !important; }

@@ -8,9 +8,9 @@
     "catalog": "node scripts/catalog.mjs",
     "tiles": "node scripts/tiles/build-vector.mjs",
     "tiles:units": "node scripts/tiles/land-units.mjs",
-    "predev": "node scripts/build-registry.mjs && node scripts/sync-data.mjs && node scripts/build-context.mjs && node scripts/build-search.mjs",
+    "predev": "node scripts/build-registry.mjs && node scripts/sync-data.mjs && node scripts/build-context.mjs && node scripts/build-places.mjs && node scripts/build-search.mjs",
     "dev": "next dev -p 3100",
-    "prebuild": "node scripts/build-registry.mjs && node scripts/catalog.mjs && node scripts/sync-data.mjs && node scripts/build-context.mjs && node scripts/build-search.mjs && node scripts/clouds-seed.mjs",
+    "prebuild": "node scripts/build-registry.mjs && node scripts/catalog.mjs && node scripts/sync-data.mjs && node scripts/build-context.mjs && node scripts/build-places.mjs && node scripts/build-search.mjs && node scripts/clouds-seed.mjs",
     "build": "next build",
     "start": "next start -p 3100",
     "typecheck": "node scripts/build-registry.mjs && tsc --noEmit",
@@ -30,7 +30,8 @@
     "context": "node scripts/build-context.mjs",
     "context:units": "node scripts/context-units.mjs",
     "species:layers": "node scripts/species/build-layers.mjs",
-    "species:refresh": "python3 scripts/species/build_species.py all --refresh && node scripts/species/build-layers.mjs"
+    "species:refresh": "python3 scripts/species/build_species.py all --refresh && node scripts/species/build-layers.mjs",
+    "places": "node scripts/build-places.mjs"
   },
   "dependencies": {
     "earcut": "^3.2.4",

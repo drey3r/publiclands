@@ -1,5 +1,5 @@
 {
- "about": "Speed budgets for tests/perf.check.mjs. 'local': the speed build's acceptance bars (docs/speed-and-mobile.md), for a production build measured on a developer machine. 'ci': shared CI runners draw WebGL in software (a first run took 24 s to settle at desktop size), so timings there are only a ceiling that says the map loads at all; the counts (DOM, layers, elevation sources, console errors) are exact in both. 'views': counts that differ by saved view (the Permitting view and ten layers on draw more layers and list more rows); every timing bar is the same for every view.",
+ "about": "Speed budgets for tests/perf.check.mjs. 'local': the speed build's acceptance bars (docs/speed-and-mobile.md), for a production build measured on a developer machine. 'ci': shared CI runners draw WebGL in software (a first run took 24 s to settle at desktop size), so timings there are only a ceiling that says the map loads at all; the counts (DOM, layers, elevation sources, console errors) are exact in both. 'views': counts that differ by saved view (the Permitting view and ten layers on draw more layers and list more rows); every timing bar is the same for every view. The animals view holds up to 24 creatures (10 on a phone), each a small drawing of a dozen or so elements: its DOM bar allows for them.",
  "local": {
   "desktop": {
    "marks": 1500,
@@ -62,10 +62,11 @@
   "animals": {
    "desktop": {
     "layers": 64,
-    "dom": 1620
+    "dom": 1950
    },
    "mobile": {
-    "layers": 64
+    "layers": 64,
+    "dom": 1450
    }
   }
  }

@@ -4,6 +4,7 @@ import type { ExpressionSpecification, Map as MLMap, MapGeoJSONFeature } from "m
 import { LAND, NONPROFIT_COLOR } from "@/lib/legend";
 import type { Place } from "@/components/PlaceCard";
 import { LAYERS } from "../registry";
+import { LOOKS } from "@/lib/arrange";
 import type { Ctx, LayerModule } from "../types";
 
 export const LAND_FAMILY = "land";
@@ -59,6 +60,7 @@ export function placeExtent(m: MLMap, id: string): [number, number, number, numb
 let clickedAt: { id: string; at: [number, number] } | null = null;
 let dirty = true;
 let lastShown = "";
+let lastLook = "";
 const anyOn = (ctx: Ctx) => members().some((l) => ctx.on(l.id));
 
 /**
@@ -141,6 +143,21 @@ const land: LayerModule = {
     for (const id of ["access-fill", "access-line", "access-label"]) {
       m.setLayoutProperty(id, "visibility", groups.length ? "visible" : "none");
       m.setFilter(id, f);
+    }
+    // The reader's looks, row by row (State, Federal, Local share these style layers): each level's own opacity
+    // scaled. With no look chosen the calibrated values are put back exactly.
+    const looks = members().map((l) => [l.member, ctx.look(l.id)] as const);
+    const lookKey = looks.map(([, k]) => k ?? "").join("|");
+    // (Nothing is touched while no row has a look and none had one: the calibrated paint is already there.)
+    if (lookKey !== lastLook && (looks.some(([, k]) => k) || lastLook.replace(/\|/g, "") !== "")) {
+      lastLook = lookKey;
+      const any = looks.some(([, k]) => k);
+      const k = (kind: "opacity" | "width") => (base: number) => X(["match", LAND_OF, ...looks.flatMap(([member, look]) => [member, +Math.min(kind === "opacity" ? 0.92 : 99, base * (look ? LOOKS[look][kind] : 1)).toFixed(3)]), base]);
+      const z = (stops: number[], f: (b: number) => unknown) => X(["interpolate", ["linear"], ["zoom"], ...stops.map((v, i) => (i % 2 ? (any ? f(v) : v) : v))]);
+      m.setPaintProperty("access-fill", "fill-opacity", z([5, 0.62, 10, 0.55, 13, 0.45], k("opacity")));
+      m.setPaintProperty("access-line", "line-opacity", z([5, 0, 9, 0.35, 12, 0.6], k("opacity")));
+      // A quiet row's names are dropped.
+      m.setPaintProperty("access-label", "text-opacity", any ? X(["match", LAND_OF, ...looks.flatMap(([member, look]) => [member, look === "quiet" ? 0 : 1]), 1]) : 1);
     }
     // The selection: outline (hidden while no unit is selected, so the three layers cost nothing per frame) and popup.
     const sp = st.selected;

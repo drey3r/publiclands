@@ -33,6 +33,8 @@ type Props = {
   onLayerEvent: (layer: string, type: string, payload?: unknown) => void;
   /** The synced data manifest (which layer files this deploy has). */
   manifest: LayerManifest | null;
+  /** Looks and order the reader chose for layers (lib/arrange.ts). */
+  arrange?: import("@/lib/arrange").Arrangement;
   terrain: boolean;
   /** Your own overlays (OVERLAYS_DIR) and which are shown. */
   overlays: OverlayDef[];
@@ -82,7 +84,7 @@ export default function MapView(props: Props) {
   const readInput = (): HostInput => {
     const p = cb.current;
     const prev = hostInput.current;
-    if (!prev || prev.on !== p.on || prev.state !== p.layerState || prev.touch !== !!p.touch || prev.data !== p.manifest) hostInput.current = { on: p.on, state: p.layerState, touch: !!p.touch, data: p.manifest, quality: quality.current };
+    if (!prev || prev.on !== p.on || prev.state !== p.layerState || prev.touch !== !!p.touch || prev.data !== p.manifest || prev.arrange !== p.arrange) hostInput.current = { on: p.on, state: p.layerState, touch: !!p.touch, data: p.manifest, quality: quality.current, arrange: p.arrange };
     return hostInput.current!;
   };
 
@@ -265,7 +267,7 @@ export default function MapView(props: Props) {
     setTerrainOn(m, cb.current.terrain);
   }
 
-  useEffect(() => host.current?.update(), [props.on, props.layerState, props.manifest, props.touch]);
+  useEffect(() => host.current?.update(), [props.on, props.layerState, props.manifest, props.touch, props.arrange]);
   useEffect(syncUserOverlays, [props.overlays, props.overlayVis]);
   useEffect(syncTerrain, [props.terrain]);
 

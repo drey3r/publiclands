@@ -6,13 +6,20 @@ import { ELEVATION_URL, ELEVATION_URLS, TILES_URL, v } from "@/lib/config";
 import type { LayerManifest as DataManifest } from "@/lib/types";
 import { EAGER, LAZY, SPECS } from "./code.gen";
 import { LAYERS, fill } from "./registry";
-import { slotId, type Ctx, type HereItem, type HitGroup, type LayerModule, type Manifest, type Slot } from "./types";
+import { slotId, type Ctx, type HereItem, type HitGroup, type LayerModule, type Manifest, type NameHit, type Slot } from "./types";
+import KINDS from "@/places/kinds.json";
+import { LOOKS, LOOK_PROPS, scalePaint, type Arrangement } from "@/lib/arrange";
 
-export type HostInput = { on: Record<string, boolean>; state: Record<string, unknown>; touch: boolean; data: DataManifest | null; quality: "high" | "low" };
+export type HostInput = { on: Record<string, boolean>; state: Record<string, unknown>; touch: boolean; data: DataManifest | null; quality: "high" | "low"; /** Looks and order the reader chose (lib/arrange.ts); absent = the calibrated map. */ arrange?: Arrangement };
 type Emit = (layer: string, type: string, payload?: unknown) => void;
 
 /** Half the tap box on phones (22 px square). */
 const TAP_SLOP = 11;
+/** Names are tried after marks (leases are 50) and before land (10): marks, then names, then land units, then empty map. */
+const NAME_PRIORITY = 30;
+/** Labels of the background map that open a card, by kind of landmark (places/kinds.json), and the county names layer. */
+const LANDMARKS: Record<string, string> = Object.fromEntries(Object.entries((KINDS.kinds.find((k) => k.kind === "landmark")?.from as { basemap: Record<string, string[]> }).basemap).flatMap(([kind, ids]) => ids.map((id) => [id, kind])));
+const COUNTY_NAMES = (KINDS.kinds.find((k) => k.kind === "county")?.from as { names?: string[] }).names ?? [];
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 /** {DATA} = this deploy's /data (versioned); {TILES} = the tile host (lib/config TILES_URL; this deploy's /data unless set). */
@@ -100,7 +107,12 @@ export class LayerHost {
   private dead = false;
   private pm: Promise<void> | null = null;
   private last: HostInput | null = null;
-  private placed: { id: string; slot: Slot; z: number }[] = [];
+  private placed: { id: string; slot: Slot; z: number; owner: string; n: number }[] = [];
+  /** A style layer's own paint values, read once before a look first changes them. */
+  private base = new Map<string, Record<string, unknown>>();
+  private looked = new Map<string, string>();
+  private arranged: Arrangement | undefined;
+  private fronted = "";
 
   constructor(
     private m: MLMap,
@@ -114,6 +126,13 @@ export class LayerHost {
   start() {
     this.started = true;
     this.m.on("click", this.onClick);
+    // A pointer over a name that opens a card (desktop): looked up at most twelve times a second, and only while the map rests.
+    let last = 0;
+    this.m.on("mousemove", (e) => {
+      if (this.input().touch || this.m.isMoving() || performance.now() - last < 80) return;
+      last = performance.now();
+      this.m.getCanvasContainer().classList.toggle("name-hover", !!this.nameAt(e.point));
+    });
     this.update(true);
   }
   /** After the map has first rested: layers staged "idle". */
@@ -158,6 +177,63 @@ export class LayerHost {
       if (synced.has(mod)) this.seen.set(l.id, { on, state: inp.state[l.family ?? l.id] });
       else { synced.add(mod); this.sync(l.id); }
     }
+    this.arrange(inp, synced);
+  }
+
+  /**
+   * The reader's arrangement: each layer's look (its own opacities and widths scaled; Normal restores exactly what
+   * it drew), and the layers brought to the front of their band. Marks and names are in higher bands, so an area
+   * never passes them. A family that draws several rows through one style layer (public land) applies its rows'
+   * looks itself (ctx.look).
+   */
+  private arrange(inp: HostInput, synced: Set<LayerModule>) {
+    const a = inp.arrange;
+    const m = this.m;
+    // The calibrated map, and it was calibrated before: nothing to do (the common case, on every update).
+    const plain = (x?: Arrangement) => !x || (!x.front.length && !Object.keys(x.look).length);
+    if (plain(a) && plain(this.arranged) && !this.looked.size && !this.fronted.split("|")[0]) { this.arranged = a; return; }
+    if (a !== this.arranged) {
+      // Families read their rows' looks in their own sync.
+      for (const l of this.layers) { const mod = this.mods.get(l.id); if (l.family && mod && !synced.has(mod)) { synced.add(mod); this.sync(l.id); } }
+    }
+    for (const l of this.layers) {
+      if (l.family || !this.mods.has(l.id)) continue;
+      const look = a?.look[l.id];
+      const mine = this.placed.filter((p) => p.owner === l.id && m.getLayer(p.id));
+      // A layer added since the last pass has its look applied too.
+      const key = `${look ?? ""}|${mine.length}`;
+      if (this.looked.get(l.id) === key || (!look && !this.looked.has(l.id))) continue;
+      this.looked.set(l.id, key);
+      for (const p of mine) {
+        const type = m.getLayer(p.id)!.type;
+        let base = this.base.get(p.id);
+        if (!base) { base = {}; for (const [prop] of LOOK_PROPS[type] ?? []) base[prop] = m.getPaintProperty(p.id, prop as never) ?? null; this.base.set(p.id, base); }
+        for (const [prop, kind] of LOOK_PROPS[type] ?? []) {
+          const b = base[prop];
+          const k = look ? (type === "symbol" && look === "quiet" ? LOOKS.quiet.names : type === "symbol" ? 1 : LOOKS[look][kind]) : 1;
+          const def = kind === "opacity" ? 1 : null;
+          const v = !look ? b : b == null ? (def == null ? null : scalePaint(def, k, 1)) : scalePaint(b, k, kind === "opacity" ? 1 : Infinity);
+          if (v == null && b == null) continue;
+          m.setPaintProperty(p.id, prop as never, (v ?? undefined) as never);
+        }
+      }
+      if (l.names) void import("@/lib/boundary-names").then(({ boundaryNames }) => boundaryNames(m).setRank(l.id, look === "strong" ? 1 : look === "quiet" ? -1 : 0));
+    }
+    // Order: the calibrated order within each band, then each fronted layer moved to the top of its band in turn.
+    const front = (a?.front ?? []).filter((id) => this.placed.some((p) => p.owner === id && m.getLayer(p.id)));
+    const fkey = `${front.join(",")}|${this.placed.filter((p) => m.getLayer(p.id)).length}`;
+    if (fkey !== this.fronted && (front.length || this.fronted.split("|")[0])) {
+      const rank = (p: { owner: string; z: number; n: number }) => [front.indexOf(p.owner), p.z, p.n];
+      const slots = new Set(this.placed.map((p) => p.slot));
+      for (const s of slots) {
+        if (!m.getLayer(slotId(s))) continue;
+        const inBand = this.placed.filter((p) => p.slot === s && m.getLayer(p.id)).sort((p, q) => { const x = rank(p), y = rank(q); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; });
+        // Bottom first: each goes right under the band's marker, so the last moved is on top.
+        for (const p of inBand) m.moveLayer(p.id, slotId(s));
+      }
+    }
+    this.fronted = fkey;
+    this.arranged = a;
   }
 
   private add(l: Manifest) {
@@ -212,7 +288,7 @@ export class LayerHost {
         const order = m.getLayersOrder();
         const above = this.placed.filter((x) => x.slot === s && x.z > z && m.getLayer(x.id)).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))[0];
         m.addLayer(spec, above?.id ?? (m.getLayer(slotId(s)) ? slotId(s) : undefined));
-        this.placed.push({ id: spec.id, slot: s, z });
+        this.placed.push({ id: spec.id, slot: s, z, owner: l.family ?? l.id, n: this.placed.length });
       },
       url: (u) => resolveUrl(u.replace("{LAYER}", `{DATA}/reg/${l.id}`)),
       on: (id = l.id) => { const x = this.layers.find((y) => y.id === id); return !!(x?.fixed || this.input().on[id]); },
@@ -241,6 +317,7 @@ export class LayerHost {
       dataManifest: () => this.input().data,
       pmtiles: () => (this.pm ??= import("pmtiles").then(({ Protocol }) => void this.gl.addProtocol("pmtiles", new Protocol().tile))),
       resync: () => { if (this.mods.has(l.id)) this.sync(l.id); },
+      look: (id = l.id) => this.input().arrange?.look[id],
     };
     this.ctxs.set(l.id, c);
     return c;
@@ -292,12 +369,46 @@ export class LayerHost {
     return best;
   }
 
+  /** Style layers whose text is a name that opens a card: boundary names of layers that are on, county names, the background map's labels. */
+  private nameLayers(): string[] {
+    const inp = this.input();
+    const own = this.layers.filter((l) => l.names && inp.on[l.id]).map((l) => l.names!.layer);
+    return this.shown([...own, ...COUNTY_NAMES, ...Object.keys(LANDMARKS)]);
+  }
+  /** The name under a point (a finger-sized box), if any. */
+  nameAt(point: maplibregl.Point, touch = false): NameHit | null {
+    const layers = this.nameLayers();
+    if (!layers.length) return null;
+    const r = touch ? 14 : 6;
+    let best: NameHit | null = null, bestD = Infinity;
+    for (const f of this.m.queryRenderedFeatures([[point.x - r, point.y - r], [point.x + r, point.y + r]], { layers })) {
+      const p = f.properties ?? {};
+      const text = String(p.t ?? p["name:en"] ?? p.name ?? "").trim();
+      if (!text) continue;
+      const at = f.geometry.type === "Point" ? (f.geometry.coordinates as [number, number]) : null;
+      const q = at ? this.m.project(at) : point;
+      const d = Math.hypot(q.x - point.x, q.y - point.y);
+      if (d >= bestD) continue;
+      const ll = this.m.unproject(point);
+      const owner = this.layers.find((l) => l.names?.layer === f.layer.id);
+      bestD = d;
+      best = { text, at: at ?? [ll.lng, ll.lat], ...(owner ? { layer: owner.id } : COUNTY_NAMES.includes(f.layer.id) ? { layer: "agency-counties" } : { landmark: LANDMARKS[f.layer.id] }), ...(Number(p.ele) > 0 ? { ele: Number(p.ele) } : Number(p.ele_ft) > 0 ? { ele: Number(p.ele_ft) / 3.28084 } : {}) };
+    }
+    return best;
+  }
+
   private onClick = async (e: MapMouseEvent) => {
     const m = this.m;
     const touch = this.input().touch;
     const items = this.here(e.point);
     let taken = false;
+    let name: NameHit | null = null, namesTried = false;
     for (const { l, h } of this.groups()) {
+      // Names come after marks and before land: a tap on "Placer County" or on a peak's name opens that place's card.
+      if (!namesTried && h.priority < NAME_PRIORITY) {
+        namesTried = true;
+        if ((name = this.nameAt(e.point, touch))) { taken = true; break; }
+      }
       const layers = this.shown(h.layers);
       if (!layers.length) continue;
       let f: MapGeoJSONFeature | undefined = m.queryRenderedFeatures(e.point, { layers })[0];
@@ -316,8 +427,9 @@ export class LayerHost {
       if ((await h.hit(this.ctx(l), f, e)) !== false) { taken = true; break; }
     }
     if (this.dead) return;
-    if (!taken) this.clear();
-    this.emit("*", "here", { at: [e.lngLat.lng, e.lngLat.lat], items, taken, near: taken ? null : this.placeNear(e.point) });
+    if (!taken && !namesTried && (name = this.nameAt(e.point, touch))) taken = true;
+    if (!taken || name) this.clear();
+    this.emit("*", "here", { at: name?.at ?? [e.lngLat.lng, e.lngLat.lat], items, taken, name, near: taken ? null : this.placeNear(e.point) });
   };
 
   /** Nothing is selected any more (a tap on empty map, Esc). */

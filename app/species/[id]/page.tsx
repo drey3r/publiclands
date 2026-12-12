@@ -5,6 +5,9 @@ import { Chips, SpeciesPicture } from "@/components/SpeciesPanel";
 import { ABOUT_URL } from "@/lib/config";
 import { STATUS, cdfwUrl, chips, usfwsUrl } from "@/lib/species";
 import { speciesData } from "@/lib/species-server";
+import { speciesRings } from "@/lib/places-server";
+import { Locator } from "@/components/place/PlacePage";
+import { BackToMap } from "@/components/lease/BackToMap";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -33,7 +36,7 @@ export default async function SpeciesPage({ params }: { params: Promise<{ id: st
   return (
     <div className="min-h-screen bg-cream">
       <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-line bg-cream/95 px-4 py-2.5 backdrop-blur">
-        <Link href={`/?tab=species&species=${s.id}`} className="rounded-full border border-line bg-paper px-3 py-1.5 text-[13px] font-medium text-ink hover:border-ink-soft">← Back to map</Link>
+        <BackToMap href={`/?tab=species&species=${s.id}`} />
         {s.rung && <Link href={`/?layers=state,leases,federal,local,${layer}&tab=species&species=${s.id}`} className="rounded-full bg-ink px-3 py-1.5 text-[13px] font-semibold text-paper hover:bg-ink-soft">Show on map</Link>}
         <nav className="ml-auto hidden gap-3 text-[13px] font-medium text-ink-soft sm:flex">
           <a href={ABOUT_URL} className="hover:text-ink">About</a>
@@ -50,6 +53,7 @@ export default async function SpeciesPage({ params }: { params: Promise<{ id: st
             <div className="mt-2"><Chips s={s} /></div>
             {s.photo && <p className="mt-2 text-[11.5px] text-ink-faint">Photo{s.photo.sp ? " (of the species, not this subspecies or population)" : ""}: {s.photo.c.replace(/^\(c\)\s*/, "© ")} · {s.photo.l.toUpperCase()}{s.inat ? <> · <a href={`https://www.inaturalist.org/taxa/${s.inat}`} className="underline underline-offset-2">iNaturalist</a></> : null}</p>}
           </div>
+          {s.rung ? <Locator rings={speciesRings(s.k, s.id)} label={`the general area mapped for ${s.n}`} /> : null}
         </div>
         {s.sum && <p className="mt-5">{s.sum} <span className="text-[12.5px] text-ink-faint">({s.wiki ? <a href={s.wiki} className="underline underline-offset-2">Wikipedia</a> : "Wikipedia"}, via iNaturalist)</span></p>}
 
