@@ -28,7 +28,7 @@ class Names {
   /** How long the last whole pass took, start to finish (it yields between slices). */
   ms = 0;
   constructor(private m: MLMap) {
-    // A pass once the map has come to rest after a move: when it reports idle, or 600 ms after the move ends where
+    // A pass once the map has come to rest after a move: a beat after it reports idle, or 0.9 s after the move ends where
     // the moving water keeps it from ever reporting that (desktop). Never while it moves, never before it has rested:
     // the pass must not hold up the map's own drawing. One more pass 1.2 s later, when the basemap's names and the
     // marks have settled. Nothing while the map sits still.
@@ -52,9 +52,11 @@ class Names {
       void this.place();
       this.timers.push(setTimeout(() => void this.place(), 1200));
     };
-    this.onIdle = () => { this.onIdle = null; go(); };
+    // Not at the instant the map rests: the page does its own work then (the list catches up with the view about
+    // 0.6 s after a move), and a pass started on top of it made that one frame longer. A beat later instead.
+    this.onIdle = () => { this.onIdle = null; this.timers.push(setTimeout(go, 250)); };
     this.m.once("idle", this.onIdle);
-    this.timers.push(setTimeout(go, 600));
+    this.timers.push(setTimeout(go, 900));
   }
 
   add(id: string, spec: NamesSpec, url: string) {
@@ -121,8 +123,13 @@ class Names {
         for (const k of covers) if (x > k[0] && x < k[2] && y > k[1] && y < k[3]) return false; // under a panel or a card
       }
       if (!blockers.length) return true;
-      // Small looks along the text itself (a look at the whole box it spans is slow statewide), ends and middle first.
-      for (const [x, y] of pts) if (m.queryRenderedFeatures([[x - r, y - r], [x + r, y + r]], { layers: blockers }).length) return false;
+      // A few looks along the text, each the box around one stretch of it (a look at the whole box a slanted name
+      // spans is slow statewide; a look per letter is slow on a phone).
+      const k = Math.min(4, Math.max(1, Math.ceil(w / (size * 5))));
+      for (let i = 0; i < k; i++) {
+        const ax = x0 + ((x1 - x0) * i) / k, ay = y0 + ((y1 - y0) * i) / k, bx = x0 + ((x1 - x0) * (i + 1)) / k, by = y0 + ((y1 - y0) * (i + 1)) / k;
+        if (m.queryRenderedFeatures([[Math.min(ax, bx) - r, Math.min(ay, by) - r], [Math.max(ax, bx) + r, Math.max(ay, by) + r]], { layers: blockers }).length) return false;
+      }
       return true;
     };
     const put = (out: GeoJSON.Feature[], text: string, x0: number, y0: number, x1: number, y1: number, w: number, ang: number) => {
@@ -152,6 +159,9 @@ class Names {
 
     const stats: Names["stats"] = {};
     const t0 = performance.now();
+    await new Promise((r) => setTimeout(r, 0));
+    if (token !== this.pass || m.isMoving()) return;
+    slice = performance.now();
     // Layers with the fewest lines go first (nine water boards before fifty-eight counties), so the big areas are not
     // crowded out by the many small ones.
     on.sort((a, b2) => a.lines!.length - b2.lines!.length);
@@ -260,6 +270,11 @@ class Names {
                 const ux = dx / sp.chord, uy = dy / sp.chord, mx = (sp.a[0] + sp.b[0]) / 2, my = (sp.a[1] + sp.b[1]) / 2;
                 let ok = false, x0 = 0, y0 = 0, x1 = 0, y1 = 0;
                 for (const g of [0.95, 2.1, 3.25]) {
+                  if (performance.now() - slice > 5) {
+                    await new Promise((r) => setTimeout(r, 0));
+                    if (token !== this.pass || m.isMoving()) return;
+                    slice = performance.now();
+                  }
                   const gap = size * g + Math.min(sp.worst, size * 2) * 0.5;
                   x0 = mx - (ux * w) / 2 + nx * gap; y0 = my - (uy * w) / 2 + ny * gap; x1 = mx + (ux * w) / 2 + nx * gap; y1 = my + (uy * w) / 2 + ny * gap;
                   if (Math.min(x0, x1) < 4 || Math.max(x0, x1) > W - 4 || Math.min(y0, y1) < 4 || Math.max(y0, y1) > H - 4) continue;
