@@ -322,7 +322,7 @@
    "url": "https://services3.arcgis.com/uknczv4rpevve42E/arcgis/rest/services/California_County_Boundaries_and_Identifiers_Blue_Version_view/FeatureServer/1",
    "licence": "Public domain (publisher’s statement). Boundary accuracy is not guaranteed; not a survey.",
    "edition": "2026-12-01",
-   "lastChecked": "2026-12-11",
+   "lastChecked": "2026-12-12",
    "file": "data/raw/agency-counties/2026-12-01.geojson.gz",
    "sha256": "45e1414a34abe81e745a6b1d1fac697f6602f19216ff64336f144837e362db4f",
    "bytes": 4486449,
@@ -349,10 +349,10 @@
    },
    "built": {
     "tiles": "layers/agency-counties/data/agency-counties.pmtiles",
-    "tilesSha256": "ead73a62a2b8a90cbd8750faa578ee69727cedc120fd6ee7aeb08249a8e48fbd",
-    "tilesBytes": 746567,
+    "tilesSha256": "6d5c216da88bc12ab99928c206698d1c059561a82c4a0172a6ccf878f3f6ce10",
+    "tilesBytes": 746858,
     "context": "layers/agency-counties/data/context.geojson",
-    "contextBytes": 508306
+    "contextBytes": 508313
    }
   },
   {
