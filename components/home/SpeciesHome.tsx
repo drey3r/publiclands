@@ -1,0 +1,125 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ANIMALS } from "@/lib/creatures/studio/animals.js";
+import { PLANTS } from "@/lib/creatures/studio/plants.js";
+import { HALO, makeAnimal, type StudioAnimal } from "@/lib/creatures/studio/studio.js";
+import "@/lib/creatures/studio/studio.css";
+import "@/lib/creatures/onmap.css";
+import { mapHref, useScrollMemory } from "./PlaceHome";
+
+export type Join = { sid: string; id: string; kind: "animal" | "plant"; inData: boolean; tier: number; status: string; area: boolean };
+type Rec = StudioAnimal & { category: string };
+const TIERS = ["All", "Endangered", "Threatened", "Rare, candidate or proposed", "Other"];
+
+/** One drawing, made when its tile nears the screen and paused whenever it is off it. */
+function Pen({ rec, tier, kind, scale = 2.2 }: { rec: Rec; tier: number; kind: "animal" | "plant"; scale?: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const host = ref.current;
+    if (!host) return;
+    let el: HTMLElement | null = null;
+    const io = new IntersectionObserver((es) => {
+      const on = es.some((e) => e.isIntersecting);
+      if (on && !el) { el = makeAnimal({ ...rec, tier }, { seed: rec.id.length * 7 + rec.sci.length, scale, reach: kind === "plant" ? 0 : 14, anchor: kind === "plant" ? "base" : "center" }); host.appendChild(el); }
+      el?.classList.toggle("cr-paused", !on);
+    }, { rootMargin: "200px" });
+    io.observe(host);
+    return () => { io.disconnect(); el?.remove(); };
+  }, [rec, tier, kind, scale]);
+  return <span ref={ref} aria-hidden className={`pointer-events-none absolute left-1/2 block h-0 w-0 ${kind === "plant" ? "top-[78%]" : "top-1/2"}`} />;
+}
+
+/**
+ * The species explorer: every animal and plant of California's lists as a moving drawing with its risk halo.
+ * Animals or plants, in groups, rarest first; risk filters; search. Tap a drawing for its page; Map shows its area.
+ */
+export function SpeciesHome({ joins }: { joins: Join[] }) {
+  const [kind, setKind] = useState<"animal" | "plant">("animal");
+  const [tier, setTier] = useState(0);
+  const [q, setQ] = useState("");
+  const [halos, setHalos] = useState(true);
+  const ready = useRef(false);
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    if (sp.get("k") === "plant") setKind("plant");
+    if (Number(sp.get("t")) >= 1 && Number(sp.get("t")) <= 4) setTier(Number(sp.get("t")));
+    setQ(sp.get("q") ?? "");
+    ready.current = true;
+  }, []);
+  useEffect(() => {
+    if (!ready.current) return;
+    const u = new URL(window.location.href);
+    const set = (k: string, v: string) => (v ? u.searchParams.set(k, v) : u.searchParams.delete(k));
+    set("k", kind === "plant" ? "plant" : ""); set("t", tier ? String(tier) : ""); set("q", q);
+    history.replaceState(null, "", u);
+  }, [kind, tier, q]);
+  useScrollMemory();
+  const join = useMemo(() => new Map(joins.map((j) => [`${j.kind}:${j.sid}`, j])), [joins]);
+  const all = useMemo(() => (kind === "animal" ? (ANIMALS as Rec[]) : (PLANTS as Rec[])).map((rec) => ({ rec, j: join.get(`${kind}:${rec.id}`)! })).filter((x) => x.j), [kind, join]);
+  const shown = useMemo(() => { const k = q.trim().toLowerCase(); return all.filter(({ rec, j }) => (!tier || j.tier === tier) && (!k || rec.common.toLowerCase().includes(k) || rec.sci.toLowerCase().includes(k))); }, [all, tier, q]);
+  // Groups in the roster's order; inside each, the rarest first, then by name.
+  const groups = useMemo(() => {
+    const out: { name: string; items: typeof shown }[] = [];
+    for (const x of shown) { let g = out.find((y) => y.name === x.rec.category); if (!g) out.push((g = { name: x.rec.category, items: [] })); g.items.push(x); }
+    for (const g of out) g.items.sort((a, b) => a.j.tier - b.j.tier || a.rec.common.localeCompare(b.rec.common));
+    return out;
+  }, [shown]);
+  const n = (t: number) => all.filter((x) => !t || x.j.tier === t).length;
+  const btn = (on: boolean) => `min-h-11 rounded-full border px-3.5 text-[13px] font-semibold sm:min-h-9 ${on ? "border-ink bg-ink text-paper" : "border-line bg-paper text-ink-soft hover:border-ink-soft"}`;
+  return (
+    <section className={`mt-6 ${halos ? "" : "cr-layer-nohalo"}`} aria-label="Species" id="species-home">
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Show">
+        <button type="button" aria-pressed={kind === "animal"} onClick={() => setKind("animal")} className={btn(kind === "animal")} data-kind="animal">Animals {(ANIMALS as Rec[]).length}</button>
+        <button type="button" aria-pressed={kind === "plant"} onClick={() => setKind("plant")} className={btn(kind === "plant")} data-kind="plant">Plants {(PLANTS as Rec[]).length}</button>
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by common or scientific name" aria-label="Search species by common or scientific name" className="min-h-11 min-w-0 flex-1 basis-56 rounded-full border border-line bg-paper px-4 text-[14.5px] text-ink placeholder:text-ink-faint focus:border-ink-soft focus:outline-none sm:max-w-sm" />
+      </div>
+      <div className="mt-2 flex flex-wrap items-center gap-2" role="group" aria-label="Risk">
+        {TIERS.map((label, t) => <button key={t} type="button" aria-pressed={tier === t} onClick={() => setTier(t)} className={btn(tier === t)} data-tier={t}>{label} <span className="font-normal tabular-nums opacity-80">{n(t)}</span></button>)}
+        <button type="button" aria-pressed={halos} onClick={() => setHalos((v) => !v)} className={btn(halos)} id="halo-toggle">Halos</button>
+      </div>
+      <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] text-ink-soft" id="halo-key">
+        {[[1, "Endangered"], [2, "Threatened"], [3, "Rare, candidate or proposed"]].map(([t, label]) => <span key={t} className="inline-flex items-center gap-1.5"><i aria-hidden className="inline-block h-3 w-3 rounded-full" style={{ background: HALO[t as number], opacity: 0.6 }} />{label}</span>)}
+        <span className="text-ink-faint">No halo: delisted or other.</span>
+        <span className="ml-auto text-ink" aria-live="polite"><b className="font-semibold tabular-nums" id="species-shown" data-count>{shown.length}</b> shown</span>
+      </p>
+      {groups.map((g) => (
+        <div key={g.name} data-group={g.name}>
+          <h2 className="display mt-7 text-[22px] text-ink">{g.name} <span className="font-sans text-[13px] font-normal text-ink-faint">{g.items.length}</span></h2>
+          <ul className="mt-2 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            {g.items.map(({ rec, j }) => (
+              <li key={rec.id} data-tile={j.id} data-tier={j.tier} className="card flex flex-col overflow-hidden [contain-intrinsic-size:auto_250px] [content-visibility:auto]">
+                <Link href={`/species/${j.id}`} prefetch={false} aria-label={`${rec.common}: open its page`} className={`relative block h-28 overflow-hidden ${rec.medium === "sea" ? "bg-[#dce8ee]" : rec.medium === "freshwater" ? "bg-[#e3ecea]" : rec.medium === "air" ? "bg-[#eef0ea]" : "bg-[#efe9da]"}`}>
+                  <Pen rec={rec} tier={j.tier} kind={kind} />
+                </Link>
+                <div className="flex flex-1 flex-col p-2.5">
+                  <p className="text-[13.5px] font-semibold leading-snug text-ink">{rec.common}</p>
+                  <p className="text-[12px] italic leading-snug text-ink-soft">{rec.sci}</p>
+                  <p className="mt-0.5 text-[11.5px] text-ink-faint">{TIERS[j.tier]} · {j.status}</p>
+                  <p className="mt-auto flex gap-1.5 pt-2">
+                    <Link href={`/species/${j.id}`} prefetch={false} className="flex min-h-11 flex-1 items-center justify-center rounded-full border border-line bg-paper text-[12.5px] font-medium text-ink hover:border-ink-soft sm:min-h-9">Open page</Link>
+                    {j.area
+                      ? <a href={mapHref("species", j.id, "")} onClick={(e) => { e.preventDefault(); window.location.href = mapHref("species", j.id); }} data-map className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-ink text-[12.5px] font-semibold text-paper hover:bg-ink-soft sm:min-h-9">Map</a>
+                      : <span data-noarea className="flex min-h-11 flex-1 items-center text-[11px] leading-tight text-ink-faint sm:min-h-9">No published area in our data yet</span>}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      {shown.length === 0 && <p className="card mt-4 p-4 text-[14px]">Nothing matches.</p>}
+    </section>
+  );
+}
+
+/** One species' drawing, large and moving, with its halo (the top of its page). */
+export function BigDrawing({ sid, kind, tier }: { sid: string; kind: "animal" | "plant"; tier: number }) {
+  const rec = useMemo(() => (kind === "animal" ? (ANIMALS as Rec[]) : (PLANTS as Rec[])).find((r) => r.id === sid), [sid, kind]);
+  if (!rec) return null;
+  return (
+    <span data-big-drawing className={`relative block h-40 w-full max-w-[260px] shrink-0 overflow-hidden rounded-2xl border border-line ${rec.medium === "sea" ? "bg-[#dce8ee]" : rec.medium === "freshwater" ? "bg-[#e3ecea]" : "bg-[#efe9da]"}`}>
+      <Pen rec={rec} tier={tier} kind={kind} scale={3} />
+    </span>
+  );
+}

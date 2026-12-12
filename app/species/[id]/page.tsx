@@ -8,13 +8,20 @@ import { speciesData } from "@/lib/species-server";
 import { speciesRings } from "@/lib/places-server";
 import { Locator } from "@/components/place/PlacePage";
 import { BackToMap } from "@/components/lease/BackToMap";
+import { BigDrawing } from "@/components/home/SpeciesHome";
+import { MapButton } from "@/components/home/MapButton";
+import { roster, rosterOnly } from "@/lib/species-roster";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
-  return speciesData().list.map((s) => ({ id: s.id }));
+  // Every species of the map's list, and the roster's entries it does not show (delisted only): those get the simple page.
+  return [...speciesData().list.map((s) => ({ id: s.id })), ...roster().filter((r) => !r.inData).map((r) => ({ id: r.id }))];
 }
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  const s = speciesData().by.get((await params).id);
+  const id0 = (await params).id;
+  const s = speciesData().by.get(id0);
+  const ro = s ? null : rosterOnly(id0);
+  if (ro) return { title: `${ro.common} (${ro.sci})`, description: "On California's list with no current status. No published area in our data yet." };
   return s ? { title: `${s.n} (${s.sci})`, description: `${chips(s).map((c) => c.label).join("; ")}. Status, dates and the areas mapped for it, each with its source.` } : {};
 }
 
@@ -23,10 +30,31 @@ const day = (d?: string | null) => (d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Dat
 /** A species: its statuses with dates, every area found for it with how it was drawn, links out, and credits. */
 export default async function SpeciesPage({ params }: { params: Promise<{ id: string }> }) {
   const { by, meta } = speciesData();
-  const s = by.get((await params).id);
-  if (!s) notFound();
-  const layer = s.k === "a" ? "animals" : "plants";
-  const edition = meta.editions[s.k === "a" ? "cdfw_animals" : "cdfw_plants"]?.edition;
+  const id = (await params).id;
+  const s = by.get(id);
+  if (!s) {
+    // On the roster (CDFW's list) but with no current status: name, drawing and status only.
+    const ro = rosterOnly(id);
+    if (!ro) notFound();
+    return (
+      <div className="min-h-screen bg-cream">
+        <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-line bg-cream/95 px-4 py-2.5 backdrop-blur">
+          <Link href="/species" className="rounded-full border border-line bg-paper px-3 py-1.5 text-[13px] font-medium text-ink hover:border-ink-soft">← All species</Link>
+          <Link href="/" className="rounded-full border border-line bg-paper px-3 py-1.5 text-[13px] font-medium text-ink hover:border-ink-soft">Map</Link>
+        </header>
+        <main className="mx-auto max-w-3xl px-4 pb-16 pt-8 text-[15px] leading-relaxed text-ink-soft">
+          <BigDrawing sid={ro.sid} kind={ro.kind} tier={4} />
+          <p className="mt-4 text-[12px] font-semibold uppercase tracking-wide text-ink-faint">{ro.category}</p>
+          <h1 className="display text-[34px] leading-tight text-ink">{ro.common}</h1>
+          <p className="text-[17px] italic text-ink-soft">{ro.sci}</p>
+          <p className="mt-3">On the California Department of Fish and Wildlife&apos;s list with no current listing: {ro.status || "delisted"}. It is kept here for the record.</p>
+          <p className="mt-3 rounded-xl border border-line bg-paper p-3 text-[14px]" data-noarea>No published area in our data yet.</p>
+        </main>
+      </div>
+    );
+  }
+  const rj = roster().find((r) => r.id === s.id);
+    const edition = meta.editions[s.k === "a" ? "cdfw_animals" : "cdfw_plants"]?.edition;
   const rows: { law: string; code: string; label: string; date?: string; note?: string }[] = [];
   if (s.st) rows.push({ law: "California", code: s.st, label: STATUS[s.st] ?? s.st, date: s.sd });
   for (const c of s.sp ?? []) rows.push({ law: "California", code: `(${c})`, label: STATUS[c] ?? c, note: "Applies in part, or through a wider listing." });
@@ -37,15 +65,17 @@ export default async function SpeciesPage({ params }: { params: Promise<{ id: st
     <div className="min-h-screen bg-cream">
       <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-line bg-cream/95 px-4 py-2.5 backdrop-blur">
         <BackToMap href={`/?tab=species&species=${s.id}`} />
-        {s.rung && <Link href={`/?layers=state,leases,federal,local,${layer}&tab=species&species=${s.id}`} className="rounded-full bg-ink px-3 py-1.5 text-[13px] font-semibold text-paper hover:bg-ink-soft">Show on map</Link>}
+        <Link href="/species" className="hidden rounded-full border border-line bg-paper px-3 py-1.5 text-[13px] font-medium text-ink hover:border-ink-soft sm:inline-flex">All species</Link>
+        {s.rung ? <MapButton kind="species" id={s.id} /> : null}
         <nav className="ml-auto hidden gap-3 text-[13px] font-medium text-ink-soft sm:flex">
           <a href={ABOUT_URL} className="hover:text-ink">About</a>
           <a href="/disclaimers" className="hover:text-ink">Disclaimers</a>
         </nav>
       </header>
       <main className="mx-auto max-w-3xl px-4 pb-16 pt-8 text-[15px] leading-relaxed text-ink-soft">
+        {rj && <div className="mb-5"><BigDrawing sid={rj.sid} kind={rj.kind} tier={rj.tier} /></div>}
         <div className="flex flex-wrap items-start gap-5">
-          <SpeciesPicture s={s} size={148} />
+          {s.photo ? <SpeciesPicture s={s} size={148} /> : null}
           <div className="min-w-0 flex-1">
             <p className="text-[12px] font-semibold uppercase tracking-wide text-ink-faint">{s.k === "a" ? s.g.replace(/s$/, "").replace("Fishe", "Fish") : "Plant"} · listed species</p>
             <h1 className="display text-[34px] leading-tight text-ink">{s.n}</h1>
@@ -93,7 +123,7 @@ export default async function SpeciesPage({ params }: { params: Promise<{ id: st
               ))}
             </ol>
           </>
-        ) : <p className="mt-1 text-[14px]">No area is mapped for it yet: no published boundary, range or county list was found that the map could use. It is in the list only.</p>}
+        ) : <p className="mt-1 rounded-xl border border-line bg-paper p-3 text-[14px]" data-noarea>No published area in our data yet. No published boundary, range or county list was found that the map could use, and none is guessed.</p>}
         {s.counties?.length ? <p className="mt-3 text-[13.5px]"><b className="font-semibold text-ink">Counties (federal list):</b> {s.counties.join(", ")}.</p> : null}
 
         <h2 id="links" className="display mt-9 scroll-mt-16 text-[24px] text-ink">More</h2>
