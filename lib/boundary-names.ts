@@ -28,16 +28,33 @@ class Names {
   /** How long the last whole pass took, start to finish (it yields between slices). */
   ms = 0;
   constructor(private m: MLMap) {
-    // A pass just after the view changes, and one more a second later, when the basemap's own names and the marks
-    // have settled. (Not on "idle": the moving water keeps the map from ever reporting it.) Nothing while the map
-    // sits still.
+    // A pass once the map has come to rest after a move: when it reports idle, or 600 ms after the move ends where
+    // the moving water keeps it from ever reporting that (desktop). Never while it moves, never before it has rested:
+    // the pass must not hold up the map's own drawing. One more pass 1.2 s later, when the basemap's names and the
+    // marks have settled. Nothing while the map sits still.
     m.on("moveend", () => this.soon());
-    m.on("movestart", () => { for (const t of this.timers) clearTimeout(t); this.timers = []; });
+    m.on("movestart", () => this.cancel());
   }
   private timers: ReturnType<typeof setTimeout>[] = [];
-  private soon() {
+  private onIdle: (() => void) | null = null;
+  private cancel() {
     for (const t of this.timers) clearTimeout(t);
-    this.timers = [90, 1100].map((ms) => setTimeout(() => void this.place(), ms));
+    this.timers = [];
+    if (this.onIdle) { this.m.off("idle", this.onIdle); this.onIdle = null; }
+    this.pass++; // a pass in flight stops at its next breath
+  }
+  private soon() {
+    this.cancel();
+    let started = false;
+    const go = () => {
+      if (started) return;
+      started = true;
+      void this.place();
+      this.timers.push(setTimeout(() => void this.place(), 1200));
+    };
+    this.onIdle = () => { this.onIdle = null; go(); };
+    this.m.once("idle", this.onIdle);
+    this.timers.push(setTimeout(go, 600));
   }
 
   add(id: string, spec: NamesSpec, url: string) {
@@ -74,11 +91,14 @@ class Names {
     });
   }
 
-  /** One pass. The work is done in slices of about 10 ms so the page never stalls; a newer pass, or the map moving, drops this one. */
+  /** One pass. The work is done in breaths of about 6 ms so the page never stalls; a newer pass, or the map moving, drops this one. */
   async place() {
     const m = this.m;
     const token = ++this.pass;
+    if (m.isMoving()) return;
     let slice = performance.now();
+    // Phones: half the spots tried per name (a slowed phone pays four times as much for each look).
+    const few = m.getContainer().clientWidth < 600;
     const on = [...this.entries.values()].filter((e) => e.on && e.lines);
     if (!on.length) { for (const e of this.entries.values()) if (e.last !== "") this.write(e, []); return; }
     const z = m.getZoom();
@@ -103,8 +123,7 @@ class Names {
         for (const k of covers) if (x > k[0] && x < k[2] && y > k[1] && y < k[3]) return false; // under a panel or a card
       }
       if (!blockers.length) return true;
-      // One look at the whole box the text spans; only if something is in it, a look along the text itself.
-      if (!m.queryRenderedFeatures([[Math.min(x0, x1) - r, Math.min(y0, y1) - r], [Math.max(x0, x1) + r, Math.max(y0, y1) + r]], { layers: blockers }).length) return true;
+      // Small looks along the text itself (a look at the whole box it spans is slow statewide), ends and middle first.
       for (const [x, y] of pts) if (m.queryRenderedFeatures([[x - r, y - r], [x + r, y + r]], { layers: blockers }).length) return false;
       return true;
     };
@@ -159,7 +178,7 @@ class Names {
         const order: number[] = [];
         for (let lv = Math.min(level, top); lv >= Math.max(0, Math.min(level, top) - 1); lv--) order.push(lv);
         for (const [full, grp] of groups) {
-          if (performance.now() - slice > 10) {
+          if (performance.now() - slice > 6) {
             await new Promise((r) => setTimeout(r, 0));
             if (token !== this.pass || m.isMoving()) return;
             slice = performance.now();
@@ -231,7 +250,12 @@ class Names {
                 spots.push({ off, cls, a, b: bpt, chord, worst });
               }
               spots.sort((p, q) => p.cls - q.cls || p.off - q.off);
-              for (const sp of spots.slice(0, 12)) {
+              for (const sp of spots.slice(0, few ? 6 : 12)) {
+                if (performance.now() - slice > 6) {
+                  await new Promise((r) => setTimeout(r, 0));
+                  if (token !== this.pass || m.isMoving()) return;
+                  slice = performance.now();
+                }
                 const dx = sp.b[0] - sp.a[0], dy = sp.b[1] - sp.a[1];
                 // Just inside the line (the normal on the boundary's own side), one text height in, or two if that is taken.
                 const nx = (-dy / sp.chord) * r.inside, ny = (dx / sp.chord) * r.inside;
