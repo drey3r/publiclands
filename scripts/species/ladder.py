@@ -607,3 +607,57 @@ def cmd_export(args):
     jsave("counts.json", {"shown": len(out), "animals": len(animals), "plants": len(plants), "edition": editions["cdfw_animals"]["edition"]})
     c.commit()
     print(f"export: {len(out)} taxa ({len(animals)} animals, {len(plants)} plants); animals with an area {meta['counts']['animals_with_area']}, with a photo {meta['counts']['animals_with_photo']} ({round(100 * meta['counts']['animals_with_photo'] / len(animals))}%); species.json {os.path.getsize(os.path.join(DATA, 'species.json')) // 1024} kB")
+
+
+def cmd_places(args):
+    """For every county and agency area on the map: the listed species whose areas overlap it, and the other agency
+    areas that overlap it. Exact, from the areas as drawn (not sampled). Written to data/species/places.json, which
+    scripts/build-places.mjs joins with the leases and land units inside each place."""
+    from shapely.strtree import STRtree
+    layers_dir = os.path.join(ROOT, "layers")
+    places = []
+    for lid in sorted(os.listdir(layers_dir)):
+        mf = os.path.join(layers_dir, lid, "manifest.json")
+        if not os.path.exists(mf):
+            continue
+        m = json.load(open(mf))
+        if m.get("kind") != "jurisdiction" or not m.get("context"):
+            continue
+        by = collections.defaultdict(list)
+        for f in json.load(open(os.path.join(layers_dir, lid, "data", m["context"]["file"])))["features"]:
+            by[(f["properties"].get("a") or f["properties"].get("n"), f["properties"].get("n"), f["properties"].get("u"))].append(make_valid(shape(f["geometry"])))
+        for (a, n, u), gs in by.items():
+            places.append({"layer": lid, "a": a, "n": n, "u": u, "geom": only_polys(unary_union(gs))})
+    species = []
+    for name in ("animals", "plants"):
+        for f in json.load(open(os.path.join(DATA, "areas", f"{name}.geojson")))["features"]:
+            species.append((f["properties"]["id"], make_valid(shape(f["geometry"]))))
+    tree = STRtree([g for _, g in species])
+    ptree = STRtree([p["geom"] for p in places])
+    out = {}
+    for i, p in enumerate(places):
+        g = p["geom"]
+        k2 = km2(g)
+        # a species (or another agency) counts when its area and the place share at least five square kilometres, or a
+        # hundredth of the smaller of the two: two boundaries drawn by different agencies along one ridge leave slivers
+        sp = []
+        for j in tree.query(g, predicate="intersects"):
+            sid, sg = species[j]
+            inter = g.intersection(sg)
+            if inter.is_empty:
+                continue
+            a = km2(inter) if inter.area > 0 else 0
+            if a >= 5 or a >= 0.01 * min(k2, km2(sg)):
+                sp.append(sid)
+        over = []
+        for j in ptree.query(g, predicate="intersects"):
+            q = places[j]
+            if j == i:
+                continue
+            inter = g.intersection(q["geom"])
+            a = km2(inter) if (not inter.is_empty and inter.area > 0) else 0
+            if a >= 5 or a >= 0.01 * min(k2, km2(q["geom"])):
+                over.append([q["layer"], q["a"]])
+        out[f"{p['layer']}|{p['a']}"] = {"layer": p["layer"], "a": p["a"], "n": p["n"], "u": p["u"], "km2": round(k2), "bbox": [round(x, 3) for x in g.bounds], "species": sorted(sp), "overlaps": sorted(over)}
+    jsave("places.json", out, indent=None)
+    print(f"places: {len(out)} counties and agency areas; species overlapping one: {min(len(v['species']) for v in out.values())} to {max(len(v['species']) for v in out.values())}")

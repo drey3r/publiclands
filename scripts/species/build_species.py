@@ -661,14 +661,14 @@ def cmd_media(args):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("cmd", choices=["list", "ecos", "fetch", "ranges", "media", "ladder", "export", "pack", "all"])
+    p.add_argument("cmd", choices=["list", "ecos", "fetch", "ranges", "media", "ladder", "export", "places", "pack", "all"])
     p.add_argument("--refresh", action="store_true", help="download again even when a copy is held")
     p.add_argument("--retry", action="store_true", help="ask again for what failed last time")
     p.add_argument("--only", choices=["fws", "cwhr"], help="ranges: one source only")
     p.add_argument("--fws-zip", help="ranges: path to usfws_complete_species_current_range.zip (downloaded if not given)")
     args = p.parse_args()
     os.makedirs(RAW, exist_ok=True)
-    if args.cmd in ("ladder", "export"):
+    if args.cmd in ("ladder", "export", "places"):
         import ladder
         return getattr(ladder, "cmd_" + args.cmd)(args)
     steps = ["list", "ecos", "fetch", "ranges", "media"] if args.cmd == "all" else [args.cmd]
@@ -676,7 +676,7 @@ def main():
         globals()["cmd_" + s](args)
     if args.cmd == "all":
         import ladder
-        ladder.cmd_ladder(args); ladder.cmd_export(args); cmd_pack(args)
+        ladder.cmd_ladder(args); ladder.cmd_export(args); ladder.cmd_places(args); cmd_pack(args)
 
 
 if __name__ == "__main__":

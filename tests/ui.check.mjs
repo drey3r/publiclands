@@ -1026,7 +1026,7 @@ await check("species: nothing of it is fetched or drawn in the default view; the
   await search.fill("california condor");
   await page.waitForFunction(() => document.querySelectorAll("#species-panel li[data-species]").length === 1, null, { timeout: 5000 });
   const card = page.locator("#species-panel li[data-species=california-condor]");
-  for (const want of [/Gymnogyps californianus/, /SE\s*1971/, /FE\s*1967/, /FP/, /Photo/]) assert(want.test(await card.innerText()), `condor card missing ${want}`);
+  for (const want of [/Gymnogyps californianus/, /SE\s*1971/, /FE\s*1967/, /FP/, /Photo/]) assert(want.test(await card.evaluate((e) => e.textContent)), `condor card missing ${want}`);
   await card.locator("button", { hasText: "Show on map" }).click();
   await page.waitForFunction(() => window.__map.getLayer("species-animals-sel-line") && window.__map.getLayoutProperty("species-animals-sel-line", "visibility") === "visible", null, { timeout: 20000 });
   await page.waitForTimeout(2500);
@@ -1035,7 +1035,7 @@ await check("species: nothing of it is fetched or drawn in the default view; the
   assert(st.wash === "none" && st.sel.length > 0 && st.sel.every((id) => id === "california-condor"), `selected species on the map: ${JSON.stringify(st)}`);
   assert(st.z > 5.8 && st.c.lat > 34.5 && st.c.lat < 37.5, `the map did not fit to the condor's area: ${JSON.stringify(st)}`);
   assert(/species=california-condor/.test(st.q) && /animals/.test(st.q), `the address does not carry the species: ${st.q}`);
-  assert(/Agency range/.test(await card.innerText()), "the selected card does not say how the area was drawn");
+  assert(/Agency range/.test(await card.evaluate((e) => e.textContent)), "the selected card does not say how the area was drawn");
   await card.locator("button", { hasText: "Show all again" }).click();
   await page.waitForFunction(() => window.__map.getLayoutProperty("species-animals-wash", "visibility") === "visible" && window.__map.getLayoutProperty("species-animals-sel-line", "visibility") === "none", null, { timeout: 5000 });
 });
@@ -1082,8 +1082,9 @@ await check("species in the tap card: Oversight, then Species (critical habitat 
   await first.locator("p").waitFor({ timeout: 3000 });
   assert(/Final critical habitat, USFWS\. The Federal Register rule is the legal boundary/.test(await first.innerText()), `the critical habitat row: ${await first.innerText()}`);
   // Lake Tahoe's shore: Tahoe yellow cress (a State-listed plant with no federal status) is there, as a general area.
-  await jump(page, [-120.08, 38.95], 11);
-  const tahoe = await toScreen(page, [-120.115, 38.945]);
+  // (In the water just off the west shore: nothing to select there.)
+  await jump(page, [-120.12, 39.08], 11);
+  const tahoe = await toScreen(page, [-120.15, 39.085]);
   await page.mouse.click(tahoe.x, tahoe.y);
   await page.waitForFunction(() => /Tahoe yellow cress/.test(document.querySelector("#here-card")?.textContent ?? "") || !!document.querySelector("#here-card [data-species-all]"), null, { timeout: 8000 });
   if (await page.locator("#here-card [data-species-all]").count()) await page.locator("#here-card [data-species-all]").click();
