@@ -48,6 +48,8 @@ class Names {
     let started = false;
     const go = () => {
       if (started) return;
+      // Never while the map is still loading its own tiles (the first load, or a view just arrived at): look again shortly.
+      if (!this.m.loaded() || !this.m.areTilesLoaded()) { this.timers.push(setTimeout(go, 350)); return; }
       started = true;
       void this.place();
       this.timers.push(setTimeout(() => void this.place(), 1200));
