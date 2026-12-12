@@ -115,11 +115,11 @@ CREATE TABLE IF NOT EXISTS media (
   UNIQUE (taxon_id, url)
 );
 
--- Cross-reference built in the app build: which leases or targets sit in or
+-- Cross-reference built in the app build: which sites (leases, or another list a build adds) sit in or
 -- near which taxon's mapped area. This is the permitting value.
 CREATE TABLE IF NOT EXISTS site_species (
-  site_kind  TEXT NOT NULL,              -- 'lease' or 'target'
-  site_id    TEXT NOT NULL,              -- PRC number or target id
+  site_kind  TEXT NOT NULL,              -- 'lease', or another kind of site a build adds
+  site_id    TEXT NOT NULL,              -- PRC number, or that list's id
   taxon_id   INTEGER NOT NULL REFERENCES taxon(id) ON DELETE CASCADE,
   layer_id   TEXT NOT NULL REFERENCES spatial_layer(id),
   relation   TEXT NOT NULL,              -- 'inside', 'within_1km', 'within_5km'
