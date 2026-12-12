@@ -7,7 +7,7 @@ export type PlaceUnit = { id: string; n: string; m: string | null; a: string | n
 export type PlaceSpecies = { id: string; n: string; sci: string; k: "a" | "p"; g: string; st: string | null; fed: string | null; fp: 1 | null; label: string | null };
 export type PlaceRef = { kind: string; path: string; slug: string; name: string; what: string };
 export type Place = {
-  kind: "county" | "agency"; path: string; slug: string; layer: string; layerTitle: string; name: string; short: string; what: string;
+  kind: "county" | "agency"; path: string; slug: string; layer: string; layerTitle: string; home?: { path: string; title: string } | null; name: string; short: string; what: string;
   role: string | null; url: string | null; boundary: string | null;
   source: { publisher: string | null; edition: string | null; lastChecked: string | null; url: string | null; licence: string | null } | null;
   km2: number | null; bbox: [number, number, number, number] | null;

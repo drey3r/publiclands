@@ -43,7 +43,7 @@ for (const k of kinds) for (const layer of k.from?.layers ?? []) {
     seen.add(a);
     const o = overlaps[`${layer}|${a}`] ?? {};
     const p = {
-      kind: k.kind, path: k.path, slug: placeSlug(layer, a, f.properties.n), layer, layerTitle: m.title, name: a, short: f.properties.n ?? a, what: k.what?.[layer] ?? k.title,
+      kind: k.kind, path: k.path, slug: placeSlug(layer, a, f.properties.n), layer, layerTitle: m.title, home: m.home ? { path: m.home.path, title: m.home.title } : null, name: a, short: f.properties.n ?? a, what: k.what?.[layer] ?? k.title,
       role: m.agency?.role ?? null, url: f.properties.u ?? null, boundary: m.agency?.boundary ?? null,
       source: cat ? { publisher: cat.publisher, edition: cat.edition, lastChecked: cat.lastChecked, url: cat.url, licence: cat.licence } : null,
       km2: o.km2 ?? null, bbox: o.bbox ?? null, leases: [], units: [], species: [], overlaps: [],
@@ -95,7 +95,7 @@ if (fs.existsSync(extraFile)) await (await import(pathToFileURL(extraFile).href)
 fs.mkdirSync(path.join(root, "data/generated"), { recursive: true });
 fs.writeFileSync(path.join(root, "data/generated/places.json"), JSON.stringify({ built: new Date().toISOString().slice(0, 10), places }));
 // The cards' index: counts equal the lengths of the lists above (the page lists exactly these).
-const light = places.map((p) => ({ kind: p.kind, slug: p.slug, href: `${p.path}/${p.slug}`, layer: p.layer, name: p.name, short: p.short, what: p.what, role: p.role, url: p.url, km2: p.km2, bbox: p.bbox,
+const light = places.map((p) => ({ kind: p.kind, slug: p.slug, href: `${p.path}/${p.slug}`, layer: p.layer, home: p.home, name: p.name, short: p.short, what: p.what, role: p.role, url: p.url, km2: p.km2, bbox: p.bbox,
   counts: { leases: p.leases.length, units: p.units.length, species: p.species.length, ...Object.fromEntries(Object.entries(p.extra).map(([k, v]) => [k, v.rows.length])) }, extraTitles: Object.fromEntries(Object.entries(p.extra).map(([k, v]) => [k, v.title])) }));
 fs.mkdirSync(path.join(root, "public/data"), { recursive: true });
 fs.writeFileSync(path.join(root, "public/data/places.json"), JSON.stringify(light));

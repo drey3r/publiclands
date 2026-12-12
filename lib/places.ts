@@ -3,7 +3,7 @@
 // "Fresno County"; "Lahontan Water Board · Region 6" and "Lahontan Regional Water Quality Control Board").
 import { v } from "./config";
 
-export type PlaceLite = { kind: "county" | "agency"; slug: string; href: string; layer: string; name: string; short: string; what: string; role: string | null; url: string | null; km2: number | null; bbox: [number, number, number, number] | null; counts: Record<string, number>; extraTitles?: Record<string, string> };
+export type PlaceLite = { kind: "county" | "agency"; slug: string; href: string; layer: string; name: string; short: string; what: string; role: string | null; url: string | null; km2: number | null; bbox: [number, number, number, number] | null; counts: Record<string, number>; extraTitles?: Record<string, string>; /** The collection's home page ("All counties"). */ home?: { path: string; title: string } | null };
 
 let all: Promise<PlaceLite[]> | null = null;
 export const loadPlaces = () => (all ??= fetch(v("/data/places.json")).then((r) => (r.ok ? (r.json() as Promise<PlaceLite[]>) : [])).catch(() => []));
