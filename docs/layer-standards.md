@@ -128,6 +128,30 @@ How today's layers follow it:
 | Animals, Plants | A wash, deeper where many areas overlap | Each area's dashed edge; the names of the few largest in view (from zoom 7) | Firmer edges; for animals, the moving creatures (from zoom 8) |
 | Critical habitat | Hatch | Hatch, edges, river lines; names (from zoom 7) | The same, heavier lines |
 
+## Home pages
+
+A layer whose features have names gets a front door by adding a `home` block to its manifest:
+
+```json
+"home": { "title": "Regional Water Boards", "path": "/agencies/water-boards", "item": "/agency", "one": "water board",
+          "blurb": "One or two sentences on what the collection is.", "facts": ["region", "leases", "species", "website"] }
+```
+
+- `/explore` shows one tile per `home` block, with the count of its items. No other list is kept.
+- `path` is the collection's home page: every item as a card (name, the `facts` that exist in the data, **Open
+  page**, **Map**), a search box, a count that equals the cards shown, a CSV of the whole collection, and a drawing
+  of California with every outline (each a link to its card). `/counties` and `/agencies/<name>` are built from the
+  block; nothing else is written per layer.
+- `item` is where an item's own page lives. The layer must also be listed under a kind in `places/kinds.json`
+  (docs/places.md), which is what builds the item pages and the counts.
+- `facts`: `area`, `region` (the short name, for layers whose areas are numbered), `leases`, `species`, `website`.
+- `hub: false` keeps a layer off the hub when two layers share one home (Animals and Plants share `/species`).
+- **Map** on any card or page opens `/?select=<kind>:<id>`: the layer comes on if it is off, the item is outlined in
+  the selected style, the view fits it and its card opens, as if it had been tapped. Clearing the selection switches
+  off what was switched on only for it. `&from=<home page>` shows "Back to …" on the map.
+- In the Layers panel a layer with a home shows a quiet "Browse all" link under its row.
+- `npm run layer:new` writes a `home` block for a jurisdiction.
+
 ## Budgets per layer
 
 Every jurisdiction, designation and species layer has a `budget` block and a `zoom` range. **Checked** unless noted.

@@ -3,6 +3,7 @@ import { BackToMap } from "@/components/lease/BackToMap";
 import { ShareButton } from "@/components/ShareButton";
 import { ABOUT_URL } from "@/lib/config";
 import { californiaRings, placeLists, placeRings, type Place } from "@/lib/places-server";
+import { MapButton } from "@/components/home/MapButton";
 
 const SHOWN = 60;
 const day = (d?: string | null) => (d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }) : d ?? "");
@@ -25,13 +26,14 @@ export function Locator({ rings, label }: { rings: number[][][]; label: string }
 export function PlacePage({ p }: { p: Place }) {
   const lists = placeLists(p);
   const href = `${p.path}/${p.slug}`;
-  const mapHref = `/?layers=state,leases,federal,local,${layerName(p.layer)}${p.bbox ? `&fit=${p.bbox.join(",")}` : ""}`;
+  const mapHref = `/?select=${p.kind}:${p.slug}`;
   const inCalifornia = p.layer !== "agency-usace";
   return (
     <div className="min-h-screen bg-cream">
       <header className="sticky top-0 z-20 flex items-center gap-2 border-b border-line bg-cream/95 px-3 py-2.5 backdrop-blur sm:gap-3 sm:px-4">
         <BackToMap href={mapHref} />
-        <Link href={mapHref} className="rounded-full bg-ink px-3 py-1.5 text-[13px] font-semibold text-paper hover:bg-ink-soft">Show on map</Link>
+        <MapButton kind={p.kind} id={p.slug} />
+        {p.home && <Link href={p.home.path} className="hidden rounded-full border border-line bg-paper px-3 py-1.5 text-[13px] font-medium text-ink hover:border-ink-soft sm:inline-flex">All {p.home.title.toLowerCase()}</Link>}
         <nav className="hidden gap-3 text-[13px] font-medium text-ink-soft sm:flex">
           <a href={ABOUT_URL} className="hover:text-ink">About</a>
           <a href="/disclaimers" className="hover:text-ink">Disclaimers</a>
@@ -101,7 +103,3 @@ export function PlacePage({ p }: { p: Place }) {
   );
 }
 
-/** A layer's name in the map's address. */
-function layerName(layer: string) {
-  return ({ "agency-counties": "countygov", "agency-waterboards": "waterboards", "agency-coastal": "coastalzone", "agency-trpa": "trpa", "agency-usace": "usace", "agency-sanctuaries": "sanctuaries" } as Record<string, string>)[layer] ?? layer;
-}

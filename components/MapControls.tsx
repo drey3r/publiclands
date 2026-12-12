@@ -50,7 +50,7 @@ export type LayerToggle = {
 /** A source of a layer, from the data catalog: who publishes it, under what terms, and where to get it. */
 export type RowSource = { title: string; publisher: string | null; url: string | null; licence: string | null; edition: string | null; lastChecked: string | null };
 /** A layer in the Layers panel's folds (stack rows and reference layers alike). */
-export type PanelRow = { id: string; label: string; on: boolean; status: string; swatch: React.ReactNode; onToggle: () => void; title?: string; /** Lower-cased text the panel's search box matches. */ search: string; sources: RowSource[] };
+export type PanelRow = { id: string; label: string; on: boolean; status: string; swatch: React.ReactNode; onToggle: () => void; title?: string; /** Lower-cased text the panel's search box matches. */ search: string; sources: RowSource[]; /** The layer's home page: a quiet "Browse all" link under its row. */ home?: { path: string; title: string } };
 /** A fold of the Layers panel: Lands, Leases, Agencies, Designations, Species, Water, Reference. */
 export type PanelGroup = { key: string; title: string; rows: PanelRow[] };
 
@@ -305,6 +305,7 @@ export function MapControls(p: Props) {
         {t.sources.length > 0 && (
           <button type="button" onClick={() => setInfo(info === t.id ? null : t.id)} aria-expanded={info === t.id} aria-label={`${t.label}: source, licence and download`} title="Source, licence and download" className={`flex ${sheet ? "w-11" : "w-7"} shrink-0 items-center justify-center rounded-lg text-[12px] font-semibold ${info === t.id ? "bg-ink text-paper" : "text-ink-faint hover:bg-sand hover:text-ink"}`}>i</button>
         )}
+      {t.home && <a href={t.home.path} data-browse={t.id} className={`w-full pl-9 text-[11.5px] text-ink-faint underline underline-offset-2 hover:text-ink ${sheet ? "min-h-9" : ""}`}>Browse all {t.home.title.toLowerCase()}</a>}
       {info === t.id && (
         <div data-layer-info={t.id} className="mx-1 w-full space-y-1.5 rounded-lg bg-sand/70 p-2 text-[11.5px] leading-snug text-ink-soft">
           {t.sources.map((d) => (

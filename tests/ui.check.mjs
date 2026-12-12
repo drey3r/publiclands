@@ -1358,6 +1358,182 @@ await check("arrange: a layer on the map can be made Strong or Quiet and brought
   assert(!/look=|front=/.test(await page.evaluate(() => location.search)), "the address still carries an arrangement after Reset");
 });
 
+// ---------------------------------------------------------------- home pages (explore)
+await check("explore: every tile on the hub opens a home page whose count matches the tile; the header links to it", async (page) => {
+  await open(page);
+  assert((await page.locator("header nav[aria-label=Site] a").allInnerTexts()).join("|").startsWith("Explore|About|Disclaimers"), "Explore is not beside About in the header");
+  await page.goto(BASE + "/explore", { waitUntil: "load", timeout: 90000 });
+  const tiles = await page.locator("#explore-tiles a").evaluateAll((as) => as.map((a) => ({ key: a.dataset.tile, href: a.getAttribute("href"), n: parseInt(a.querySelector("[data-count]").textContent.replace(/,/g, ""), 10) })));
+  assert(tiles.length >= 8 && tiles.some((t) => t.key === "species") && tiles.some((t) => t.key === "agency-usace"), `tiles: ${JSON.stringify(tiles)}`);
+  for (const t of tiles) {
+    if (t.href.startsWith("/?")) { // the map's own list (State leases; any list a build adds)
+      await open(page, t.href);
+      if (t.key === "leases") assert(parseInt((await page.locator("#list-tab-leases").innerText()).replace(/\D/g, ""), 10) === t.n, `${t.key}: the map's list does not count ${t.n}`);
+      continue;
+    }
+    await page.goto(BASE + t.href, { waitUntil: "load", timeout: 90000 });
+    await page.waitForTimeout(600);
+    if (t.key === "species") {
+      const a = parseInt((await page.locator("[data-kind=animal]").innerText()).replace(/\D/g, ""), 10), b = parseInt((await page.locator("[data-kind=plant]").innerText()).replace(/\D/g, ""), 10);
+      assert(a + b === t.n, `species: tile ${t.n}, home ${a} + ${b}`);
+    } else {
+      const n = parseInt(await page.locator("#home-count [data-count]").innerText(), 10), cards = await page.locator("#home-cards li").count();
+      assert(n === t.n && cards === t.n, `${t.key}: tile ${t.n}, home counts ${n}, cards ${cards}`);
+    }
+  }
+});
+
+await check("collection homes: search narrows the cards and the count follows; a card's counts equal its page's lists; a CSV of the whole collection; the locator's outlines link to cards", async (page) => {
+  await page.goto(BASE + "/counties", { waitUntil: "load", timeout: 90000 });
+  assert((await page.locator("#home-locator a").count()) === 58, "the locator does not hold every county's outline");
+  await page.locator("input[type=search]").fill("san");
+  await page.waitForFunction(() => document.querySelectorAll("#home-cards li").length < 58, null, { timeout: 5000 });
+  const n = await page.locator("#home-cards li").count();
+  assert(n === parseInt(await page.locator("#home-count [data-count]").innerText(), 10) && n >= 8 && n <= 12, `"san": ${n} cards`);
+  const card = page.locator("#home-cards li[data-card=san-luis-obispo]");
+  const leases = parseInt((await card.locator("[data-fact=leases]").innerText()).replace(/,/g, ""), 10), species = parseInt(await card.locator("[data-fact=species]").innerText(), 10);
+  const [dl] = await Promise.all([page.waitForEvent("download"), page.locator("#home-csv").click()]);
+  const csv = fs.readFileSync(await dl.path(), "utf8").trim().split("\n");
+  assert(csv.length === 59 && /^Name,What it is/.test(csv[0]), `counties.csv: ${csv.length} lines`);
+  await page.goto(BASE + "/county/san-luis-obispo", { waitUntil: "load", timeout: 90000 });
+  assert(parseInt((await page.locator("#leases [data-count]").innerText()).replace(/,/g, ""), 10) === leases && parseInt(await page.locator("#species [data-count]").innerText(), 10) === species, "the card's counts differ from the page's lists");
+  for (const [path, want] of [["/agencies/army-corps", 3], ["/agencies/water-boards", 9], ["/agencies/sanctuaries", 5], ["/agencies/coastal-zone", 1], ["/agencies/tahoe-region", 1]]) {
+    await page.goto(BASE + path, { waitUntil: "load", timeout: 90000 });
+    assert((await page.locator("#home-cards li").count()) === want && (await page.locator("#home-cards li a[data-map]").count()) === want, `${path}: expected ${want} cards, each with a Map button`);
+  }
+});
+
+await check("species home: 225 animals and 305 plants as moving drawings; each filter's count equals the tiles shown; halos on levels 1 to 3 only; only tiles near the screen are drawn; a species with no area says so and has no Map button", async (page) => {
+  await page.goto(BASE + "/species", { waitUntil: "load", timeout: 90000 });
+  await page.waitForSelector("#species-home .cr", { timeout: 20000, state: "attached" });
+  const count = async () => ({ tiles: await page.locator("#species-home [data-tile]").count(), shown: parseInt(await page.locator("#species-shown").innerText(), 10) });
+  let c = await count();
+  assert(c.tiles === 225 && c.shown === 225, `animals: ${JSON.stringify(c)}`);
+  const drawn = await page.locator("#species-home .cr").count();
+  assert(drawn > 0 && drawn < 80, `${drawn} drawings are in the page at once (only those near the screen should be)`);
+  let sum = 0;
+  for (const t of [1, 2, 3, 4]) {
+    await page.locator(`[data-tier="${t}"]`).first().click();
+    await page.waitForTimeout(250);
+    c = await count();
+    const label = parseInt((await page.locator(`button[data-tier="${t}"]`).innerText()).replace(/\D/g, ""), 10);
+    assert(c.tiles === c.shown && c.tiles === label, `animals, level ${t}: tiles ${c.tiles}, shown ${c.shown}, the button says ${label}`);
+    sum += c.tiles;
+    await page.waitForTimeout(500);
+    const halos = await page.locator("#species-home .cr .cr-halo").count(), made = await page.locator("#species-home .cr").count();
+    assert(t === 4 ? halos === 0 : halos === made && made > 0, `level ${t}: ${halos} halos on ${made} drawings`);
+  }
+  assert(sum === 225, `the four levels add to ${sum}`);
+  await page.locator("button[data-tier='0']").click();
+  await page.locator("[data-kind=plant]").click();
+  await page.waitForTimeout(400);
+  c = await count();
+  assert(c.tiles === 305 && c.shown === 305, `plants: ${JSON.stringify(c)}`);
+  await page.locator("#species-home input[type=search]").fill("Rorippa");
+  await page.waitForFunction(() => document.querySelectorAll("#species-home [data-tile]").length <= 3, null, { timeout: 5000 });
+  assert(/Tahoe yellow cress/.test(await page.locator("#species-home [data-tile=tahoe-yellow-cress]").innerText()) && (await page.locator("#species-home [data-tile=tahoe-yellow-cress] a[data-map]").count()) === 1, "search by scientific name, or Tahoe yellow cress has no Map button");
+  // Halos off.
+  await page.locator("#halo-toggle").click();
+  assert((await page.locator("#species-home .cr-halo").evaluateAll((hs) => hs.filter((h) => getComputedStyle(h).display !== "none").length)) === 0, "Halos off left halos showing");
+  // A species with no published area: the plain line, no Map button, on its tile and on its page.
+  await page.locator("[data-kind=animal]").click();
+  await page.locator("#species-home input[type=search]").fill("rough sculpin");
+  await page.waitForFunction(() => document.querySelectorAll("#species-home [data-tile]").length === 1, null, { timeout: 5000 });
+  const tile = page.locator("#species-home [data-tile=rough-sculpin]");
+  assert(/No published area in our data yet/.test(await tile.innerText()) && (await tile.locator("a[data-map]").count()) === 0, "a species with no area has a Map button, or no plain line");
+  await page.goto(BASE + "/species/rough-sculpin", { waitUntil: "load", timeout: 90000 });
+  assert(/No published area in our data yet/.test(await page.locator("main").innerText()) && (await page.locator("a[data-map]").count()) === 0 && (await page.locator("[data-big-drawing]").count()) === 1, "the page of a species with no area");
+  // A species page with an area: the moving drawing, the Map button.
+  await page.goto(BASE + "/species/white-abalone", { waitUntil: "load", timeout: 90000 });
+  await page.waitForSelector("[data-big-drawing] .cr", { timeout: 15000, state: "attached" });
+  assert((await page.locator("header a[data-map]").count()) === 1 && /General area/.test(await page.locator("main").innerText()), "white abalone's page: Map button and how its area was drawn");
+}, { width: 1280, height: 900 });
+
+await check("the Map button: ten items across five collections open the map with the item outlined, its card open and the view fitted; the address pasted into a new tab does the same; Back to returns to the same place in the list; clearing puts the layers back", async (page) => {
+  // [kind, id, home page, the layer its outline is in, what its card says]
+  const ITEMS = [
+    ["species", "white-abalone", "/species", "species-animals", /White abalone/],
+    ["species", "california-condor", "/species", "species-animals", /California condor/],
+    ["species", "tahoe-yellow-cress", "/species?k=plant", "species-plants", /Tahoe yellow cress/],
+    ["county", "placer", "/counties", "agency-counties", /Placer County/],
+    ["county", "humboldt", "/counties", "agency-counties", /Humboldt County/],
+    ["agency", "army-corps-sacramento-district", "/agencies/army-corps", "agency-usace", /Sacramento District/],
+    ["agency", "army-corps-san-francisco-district", "/agencies/army-corps", "agency-usace", /San Francisco District/],
+    ["agency", "army-corps-los-angeles-district", "/agencies/army-corps", "agency-usace", /Los Angeles District/],
+    ["agency", "lahontan-water-board", "/agencies/water-boards", "agency-waterboards", /Lahontan/],
+    ["agency", "monterey-bay-national-marine-sanctuary", "/agencies/sanctuaries", "agency-sanctuaries", /Monterey Bay/],
+  ];
+  const state = (p) => p.evaluate(() => { const m = window.__map; const place = m.getLayer("place-sel-line") ? m.queryRenderedFeatures({ layers: ["place-sel-line"] }) : []; const sp = ["species-animals-sel-line", "species-plants-sel-line"].filter((id) => m.getLayer(id) && m.getLayoutProperty(id, "visibility") === "visible").flatMap((id) => m.queryRenderedFeatures({ layers: [id] })); const b = m.getBounds(); return { place: place.map((f) => f.properties.a), species: sp.map((f) => f.properties.id), source: [...new Set([...place, ...sp].map((f) => f.source))], z: m.getZoom(), box: [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()], card: (document.querySelector("#name-card") ?? document.querySelector("#species-panel li[data-species]"))?.textContent ?? "", chip: document.querySelector("#back-chip")?.textContent ?? "", q: location.search }; });
+  const arrived = async (p, [kind, id, , layer, says]) => {
+    await p.waitForFunction(() => window.__map && window.__map.loaded(), null, { timeout: 60000 });
+    await p.waitForFunction((k) => { const m = window.__map; return k === "species" ? ["species-animals-sel-line", "species-plants-sel-line"].some((x) => m.getLayer(x) && m.getLayoutProperty(x, "visibility") === "visible" && m.queryRenderedFeatures({ layers: [x] }).length) : m.getLayer("place-sel-line") && m.queryRenderedFeatures({ layers: ["place-sel-line"] }).length > 0; }, kind, { timeout: 30000 });
+    // (The view is read once the fit has finished: the address carries the view it ends on.)
+    await p.waitForTimeout(1600);
+    await p.waitForFunction(() => !window.__map.isMoving(), null, { timeout: 10000 });
+    await p.waitForTimeout(1200);
+    const st = await state(p);
+    assert(st.source.length === 1 && st.source[0] === layer, `${id}: outlined in ${st.source} (expected ${layer})`);
+    assert(kind === "species" ? st.species.every((x) => x === id) : new Set(st.place).size === 1, `${id}: more than the one item is outlined: ${JSON.stringify(kind === "species" ? st.species : st.place)}`);
+    assert(says.test(st.card), `${id}: its card is not open (${st.card.slice(0, 80)})`);
+    assert(new RegExp(`select=${kind}(:|%3A)${id}`).test(st.q), `${id}: the address does not describe the selection: ${st.q}`);
+    assert(st.z > 5.4 && st.z < 12, `${id}: zoom ${st.z}`);
+    return st;
+  };
+  for (const item of ITEMS) {
+    const [kind, id, home] = item;
+    await page.goto(BASE + home, { waitUntil: "load", timeout: 90000 });
+    // Find its card or tile, scroll to it, press Map.
+    if (kind === "species") { await page.locator("#species-home input[type=search]").fill(id.replace(/-/g, " ").slice(0, 14)); await page.waitForTimeout(500); }
+    const el = kind === "species" ? page.locator(`#species-home [data-tile="${id}"]`) : page.locator(`#home-cards li[data-card="${id}"]`);
+    await el.scrollIntoViewIfNeeded();
+    const y0 = await page.evaluate(() => window.scrollY), url0 = await page.evaluate(() => location.pathname + location.search);
+    await el.locator("a[data-map]").click();
+    const st = await arrived(page, item);
+    assert(/Back to (Species|Counties|Army Corps districts|Regional Water Boards|Marine sanctuaries)/.test(st.chip), `${id}: no "Back to" chip (${st.chip})`);
+    // The same address in a new tab: the same selection, outline, card and view.
+    const ctx2 = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const p2 = await ctx2.newPage();
+    await p2.route("**/api/ocean", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify(OCEAN_FLOW) }));
+    await p2.goto(BASE + "/" + st.q + (DEBUG_HOOK ? "&debug=1" : ""), { waitUntil: "load", timeout: 90000 });
+    const st2 = await arrived(p2, item);
+    assert(Math.abs(st2.z - st.z) < 0.6 && Math.abs((st2.box[0] + st2.box[2]) / 2 - (st.box[0] + st.box[2]) / 2) < 0.6, `${id}: a pasted address shows another view (${st2.z} vs ${st.z})`);
+    await ctx2.close();
+    // Back to the home page: the same address (its filters) and the same place in the list.
+    await page.locator("#back-chip a").click();
+    await page.waitForURL((u) => u.pathname + u.search === url0, { timeout: 20000 });
+    await page.waitForTimeout(900);
+    const y1 = await page.evaluate(() => window.scrollY);
+    assert(Math.abs(y1 - y0) < 140, `${id}: back at ${y1}px, left from ${y0}px`);
+  }
+  // Clearing the selection: the outline goes and a layer switched on only for the visit goes back off.
+  await open(page, "/?select=county:placer");
+  await arrived(page, ITEMS[3]);
+  assert(/countygov/.test(await page.evaluate(() => location.search)), "the county layer was not switched on for the visit");
+  await page.locator("#name-card button[aria-label=Close]").click();
+  await page.waitForFunction(() => !window.__map.getLayer("place-sel-line") && !/countygov|select=/.test(location.search), null, { timeout: 8000 });
+  // A layer that was already on stays on.
+  await open(page, "/?layers=state,leases,federal,local,countygov&select=county:placer");
+  await arrived(page, ITEMS[3]);
+  await page.locator("#name-card button[aria-label=Close]").click();
+  await page.waitForTimeout(900);
+  assert(/countygov/.test(await page.evaluate(() => location.search)), "a layer that was on before the visit was switched off");
+  // From the map to the homes: Browse all under a layer's row, All counties on a card.
+  assert((await page.locator('a[data-browse="agency-counties"]').getAttribute("href")) === "/counties", "no Browse all link under the Counties layer");
+});
+
+for (const [path, sel] of [["/explore", "#explore-tiles a"], ["/species", "#species-home [data-tile]"], ["/counties", "#home-cards li"], ["/county/placer", "#summary"]]) {
+  await check(`home pages at phone width: ${path} has no sideways scroll and finger-sized buttons`, async (page) => {
+    await page.goto(BASE + path, { waitUntil: "load", timeout: 90000 });
+    await page.waitForSelector(sel, { timeout: 20000 });
+    await page.waitForTimeout(500);
+    const m = await page.evaluate((s) => { const els = [...document.querySelectorAll(s)]; const first = els[0].getBoundingClientRect(), second = els[1]?.getBoundingClientRect(); const small = [...document.querySelectorAll("main a[data-map], main #home-csv, main button")].filter((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && r.height < 40; }).map((b) => b.textContent.trim().slice(0, 20)); return { over: document.documentElement.scrollWidth - innerWidth, sameRow: second ? Math.abs(second.top - first.top) < 4 : false, small }; }, sel);
+    assert(m.over <= 1, `${path} scrolls sideways by ${m.over}px`);
+    assert(!m.small.length, `${path}: buttons under 40px tall: ${m.small.join(", ")}`);
+    if (path === "/species") assert(m.sameRow, "the species home is not two tiles a row at 390px");
+    if (path === "/counties" || path === "/explore") assert(!m.sameRow, `${path} is not one card a row at 390px`);
+  }, { width: 390, height: 844 });
+}
+
 {
   const views = JSON.parse(fs.readFileSync(new URL("./layer-views.json", import.meta.url), "utf8")).views;
   await check("layer views: every layer added with layer:new draws in its own view (pictures in shots/layers/), and adds nothing before it is switched on", async (page) => {

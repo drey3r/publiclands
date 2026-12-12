@@ -93,6 +93,7 @@ const Card = memo(function Card({ s, selected, onShow, onClear }: { s: Species; 
             : <button type="button" onClick={() => onShow(s)} className="rounded-full bg-ink px-3 py-1.5 text-[12.5px] font-semibold text-paper hover:bg-ink-soft">Show on map</button>
         ) : <span className="text-[12px] text-ink-faint">No area mapped yet</span>}
         <Link href={`/species/${s.id}`} prefetch={false} className="rounded-full border border-line bg-paper px-3 py-1.5 text-[12.5px] font-medium text-ink hover:border-ink-soft">Open page</Link>
+        <Link href="/species" prefetch={false} className="text-[12px] text-water underline underline-offset-2">All species</Link>
         {usfwsUrl(s) && <a href={usfwsUrl(s)!} target="_blank" rel="noopener noreferrer" className="text-[12px] text-water underline underline-offset-2">USFWS ↗</a>}
       </div>
       {s.photo && <p className="mt-1.5 truncate text-[10px] text-ink-faint" title={`${s.photo.c} · ${s.photo.l.toUpperCase()}`}>Photo{s.photo.sp ? " (of the species)" : ""}: {s.photo.c.replace(/^\(c\)\s*/, "© ")}</p>}

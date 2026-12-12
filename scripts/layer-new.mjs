@@ -264,6 +264,9 @@ const manifest = {
   ...(spec.kind === "designation" ? { hatch: { color: style.color, gap: 7 } } : {}),
   ...(spec.agency ? { agency: { name: spec.agency.name, role: spec.agency.role, url: spec.agency.url, boundary: spec.agency.boundary ?? `${spec.publisher}${spec.edition ? `, ${spec.edition}` : ""}` } } : {}),
   ...(isContext ? { context: { group: PANEL[spec.kind], file: "context.geojson", edge: spec.edge } } : {}),
+  // A front door: a tile on /explore and a home page listing every named feature (docs/layer-standards.md, "Home pages").
+  // A jurisdiction gets one; its page appears once the layer is added to a kind in places/kinds.json.
+  ...(spec.kind === "jurisdiction" ? { home: spec.home ?? { title: spec.title, path: `/agencies/${spec.urlName ?? spec.id.replace(/^agency-/, "")}`, item: "/agency", one: "area", blurb: spec.agency?.role ?? spec.title, facts: ["area", "leases", "species", "website"] } } : {}),
   ...(isContext && polygonal ? { names: { lines: "{LAYER}/label-lines.geojson", source: `${spec.id}-names`, layer: `${spec.id}-name`, from: Math.max(z0, NAMES_FROM), ...(spec.labelEvery ? { every: spec.labelEvery } : {}) } } : {}),
   sources: { [spec.id]: src, ...labelSrc },
   styleLayers,
