@@ -1,15 +1,15 @@
 import { grouped } from "@/lib/context-shared";
-import { CONTEXT_NOTE, CONTEXT_TITLE, type ContextItem } from "@/layers/types";
+import { CONTEXT_TITLE, type ContextItem } from "@/layers/types";
 import { PlusRow } from "./PlusRow";
 
 export { PlusRow };
 
 /**
  * Context for a place. "rows" (the "what is here" card, the phone sheet, land cards): names only, each
- * with a + that opens its one-line role and the agency's website; the note once, small, at the bottom. "full" (lease
+ * with a + that opens its one-line role and the agency's website. "full" (lease
  * pages): grouped as Agencies, Designations, Species, each with its role and a link.
  */
-export function ContextList({ items, variant = "full", note = true, tall }: { items: ContextItem[]; variant?: "full" | "rows"; note?: boolean; tall?: boolean }) {
+export function ContextList({ items, variant = "full", tall }: { items: ContextItem[]; variant?: "full" | "rows"; tall?: boolean }) {
   if (!items.length) return null;
   if (variant === "rows") {
     return (
@@ -17,7 +17,6 @@ export function ContextList({ items, variant = "full", note = true, tall }: { it
         <div role="list" className="divide-y divide-line/60">
           {items.map((i) => <PlusRow key={i.layer + i.name} name={i.name} edge={i.rel === "edge"} text={i.role} href={i.url} tall={tall} />)}
         </div>
-        {note && <p className="mt-1.5 text-[10.5px] leading-snug text-ink-faint">{CONTEXT_NOTE}</p>}
       </div>
     );
   }
@@ -37,7 +36,6 @@ export function ContextList({ items, variant = "full", note = true, tall }: { it
           </ul>
         </div>
       ))}
-      {note && <p className="mt-1.5 text-[11px] leading-snug text-ink-faint">{CONTEXT_NOTE}</p>}
     </div>
   );
 }

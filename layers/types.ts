@@ -54,8 +54,8 @@ export type Kind = "jurisdiction" | "designation" | "species" | "plain";
 export const CONTEXT_GROUPS = ["agencies", "designations", "species"] as const;
 export type ContextGroup = (typeof CONTEXT_GROUPS)[number];
 export const CONTEXT_TITLE: Record<ContextGroup, string> = { agencies: "Agencies", designations: "Designations", species: "Species" };
-/** Shown wherever context is shown. */
-export const CONTEXT_NOTE = "Agencies that may have a role here, from published boundaries. Not a legal determination.";
+/** The heading over a context list wherever one is shown. The map's cautions are on the Disclaimers page, not on cards. */
+export const CONTEXT_HEADING = "Oversight";
 /** Who an area of authority belongs to. `name` and `url` may be "{property}" templates filled per feature when the layer is built. */
 export type Agency = { name: string; role: string; url: string; boundary: string };
 /** One line of a context answer. */

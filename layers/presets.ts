@@ -6,7 +6,7 @@ import { STACK, type OnState } from "./registry";
 export type PresetDef = { key: string; label: string; on: string[] | "default" | "all" | "permitting"; openOnly?: boolean; frame?: [number, number, number, number] };
 export const PRESETS: PresetDef[] = [
   { key: "default", label: "Lands and leases", on: "default" },
-  // Today's default plus every agency and designation: who has a say, drawn.
+  // Today's default plus every agency and designation: oversight, drawn.
   { key: "permitting", label: "Permitting", on: "permitting" },
   { key: "leases", label: "Leases only", on: ["leases"] },
   { key: "public", label: "Public lands only", on: ["state", "federal", "local"] },

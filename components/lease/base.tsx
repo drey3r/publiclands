@@ -207,7 +207,7 @@ export function baseFile(l: FullLease, meta: DataMeta, { review, records, near }
         <p className="text-ink-soft">{meta.source.label}.</p>
         <p>{meta.source.completeness}</p>
         <p>Map: © OpenMapTiles © OpenStreetMap contributors via OpenFreeMap. Terrain: AWS Terrain Tiles.</p>
-        <p className="mt-1 font-medium text-ink-soft">{DISCLAIMER}</p>
+        <p className="mt-1 font-medium text-ink-soft">{DISCLAIMER} <a href="/disclaimers" className="underline underline-offset-2 hover:text-ink">Disclaimers</a></p>
       </footer>
     ),
   };

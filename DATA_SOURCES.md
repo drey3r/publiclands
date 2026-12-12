@@ -195,11 +195,11 @@ Grant boundaries for Los Angeles, Long Beach, San Francisco and Oakland are not 
 - **No longer used:** `data/ref/water-shimmer.geojson` (lake cells and river runs for the earlier glints and river
   dashes) is not loaded by the map any more.
 
-## Agency boundaries ("Who has a say here")
+## Agency boundaries ("Oversight")
 
 Four layers of agency authority, each from the agency itself or the State's open data, off by default. They also
-answer, for any tap, lease or land unit, which agencies' published boundaries contain it. Wherever that answer is
-shown it carries: "Agencies that may have a role here, from published boundaries. Not a legal determination."
+answer, for any tap, lease or land unit, which agencies' published boundaries contain it. The answer is headed
+"Oversight"; what it does and does not mean is on the Disclaimers page (`/disclaimers`).
 A place within a few hundred metres of a line is listed as "at the edge of" it. The raw downloads are in `data/raw/`;
 `npm run data:check` reports when a source has changed.
 

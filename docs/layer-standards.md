@@ -29,8 +29,9 @@ A polygon layer with a `context` block answers "what applies here" whether or no
   edge band is at least four times the tolerance the shapes were simplified to, and at least 250 m for a lease (one
   approximate point).
 - Answers are grouped: **Agencies**, **Designations**, **Species** (`context.group`).
-- Wherever context is shown, this sentence is shown with it: "Agencies that may have a role here, from published
-  boundaries. Not a legal determination."
+- A context list is headed **Oversight**. It carries no caution sentence: the map's cautions are gathered on the
+  Disclaimers page (`/disclaimers`), which says agency boundaries are published approximations, not legal
+  determinations.
 
 ## Drawing language
 

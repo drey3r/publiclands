@@ -725,8 +725,9 @@ await check("lease file: a lease with almost nothing on record still reads as a 
 });
 
 // ---------------------------------------------------------------- foundation: context, folds, saved views, new layers
-const NOTE = "Agencies that may have a role here, from published boundaries. Not a legal determination.";
-await check("context: a tap lists the agencies for that point with every agency layer off, grouped, with the required wording, answered off the main thread in under 100 ms", async (page) => {
+// The caution sentence is on the Disclaimers page only, never on a card, list, sheet or lease page.
+const NOTE = /may have a role here|Not a legal determination/;
+await check("context: a tap lists the agencies for that point with every agency layer off, grouped, with no caution sentence, answered off the main thread in under 100 ms", async (page) => {
   await open(page);
   assert(!(await page.evaluate(() => window.__map.getLayersOrder().some((id) => id.startsWith("agency-")))), "an agency layer is on the map in the default view");
   await jump(page, [-120.08, 38.95], 10);
@@ -736,7 +737,7 @@ await check("context: a tap lists the agencies for that point with every agency 
   await page.waitForSelector("#here-card [data-context]", { timeout: 15000 });
   let text = await page.locator("#here-card").innerText();
   for (const want of [/El Dorado County|Placer County/, /Lahontan Regional Water Quality Control Board/, /Tahoe Regional Planning Agency/]) assert(want.test(text), `missing ${want}: ${text}`);
-  assert(text.includes(NOTE) && text.trim().endsWith(NOTE), "the required wording is not shown once, at the bottom");
+  assert(!NOTE.test(text), "the caution sentence is still on the card");
   // Short by default: names only, no descriptions, no headings. A + opens one row in place and closes it again.
   assert(!/^AGENCIES$|Water quality: permits|Bi-state regional plan|Website/m.test(text), `the card is not names only: ${text}`);
   assert((await page.locator("#here-card").evaluate((e) => e.getBoundingClientRect().height)) < 260, "the closed card is tall");
@@ -781,24 +782,34 @@ await check("context: a place near a boundary says 'at the edge of', not a hard 
   assert(/\(at the edge\)/.test(text), `no edge wording: ${text}`);
 });
 
-await check("context on pages and cards: the lease page's 'Who has a say here', and land unit cards in compact form", async (page) => {
+await check("context on pages and cards: the lease page's 'Oversight', and land unit cards in compact form", async (page) => {
   await page.goto(BASE + "/lease/944", { waitUntil: "load", timeout: 90000 });
   const sec = page.locator("#say-here");
-  assert(await sec.count(), "no 'Who has a say here' section");
+  assert(await sec.count(), "no 'Oversight' section");
   const text = await sec.innerText();
-  for (const want of [/Who has a say here/, /El Dorado County/, /Lahontan Regional Water Quality Control Board/, /Tahoe Regional Planning Agency/, /Water quality: permits/]) assert(want.test(text), `lease page missing ${want}`);
-  assert(text.includes(NOTE), "the required wording is not on the lease page");
+  for (const want of [/Oversight/, /El Dorado County/, /Lahontan Regional Water Quality Control Board/, /Tahoe Regional Planning Agency/, /Water quality: permits/]) assert(want.test(text), `lease page missing ${want}`);
+  assert(!NOTE.test(text) && !/has a say/i.test(text), "the caution sentence or the old heading is on the lease page");
   assert((await sec.locator("a[href^='https://www.waterboards.ca.gov/lahontan']").count()) === 1, "no link to the agency");
   await open(page, "/?tab=lands");
   await jump(page, [-117.0, 36.4], 7);
   await page.waitForSelector("#list-scroll li[id^=place-] [data-say]", { timeout: 15000 });
   const card = await page.locator("#list-scroll li[id^=place-]", { hasText: "Death Valley National Park" }).first().innerText();
-  assert(/Inyo County[\s\S]*Lahontan Regional Water Quality Control Board/i.test(card) && !/Water quality: permits/.test(card) && /Who has a say/i.test(await page.locator("#list-scroll li[id^=place-] [data-say]").first().evaluate((e) => getComputedStyle(e, "::before").content)), `land card (names only, each with a +): ${card.replace(/\n/g, " / ")}`);
+  assert(/Inyo County[\s\S]*Lahontan Regional Water Quality Control Board/i.test(card) && !/Water quality: permits/.test(card) && /Oversight/i.test(await page.locator("#list-scroll li[id^=place-] [data-say]").first().evaluate((e) => getComputedStyle(e, "::before").content)), `land card (names only, each with a +): ${card.replace(/\n/g, " / ")}`);
   const lrow = page.locator("#list-scroll li[id^=place-]", { hasText: "Death Valley National Park" }).first().locator("[data-row]", { hasText: "Inyo County" });
   await lrow.locator("summary").click();
   await lrow.locator("p").waitFor({ timeout: 3000 });
   assert(/Land use, zoning/.test(await lrow.innerText()) && (await lrow.locator("a[href^='https://www.inyocounty.us']").isVisible()), "a land card's row did not open to the role and the county's own website");
-  assert((await page.locator("#list-scroll").innerText()).includes(NOTE), "the required wording is not above the land cards");
+  assert(!NOTE.test(await page.locator("#list-scroll").innerText()), "the caution sentence is above the land cards");
+});
+
+await check("disclaimers: a page linked from the header between About and Source, holding the cautions the cards no longer carry", async (page) => {
+  await open(page);
+  const nav = await page.locator("header nav[aria-label=Site] a").allInnerTexts();
+  const i = nav.indexOf("Disclaimers");
+  assert(i > 0 && nav[i - 1] === "About" && nav[i + 1] === "Source", `header links: ${nav.join(" | ")}`);
+  await page.goto(BASE + "/disclaimers", { waitUntil: "load", timeout: 90000 });
+  const text = await page.locator("main").innerText();
+  for (const want of [/published approximations, not legal\s+determinations/, /coastal zone is not the same as where a coastal permit is required/, /ended leases/, /Federal Register rule/, /do not show where individual animals or plants are/, /decoration placed at random/, /site survey or agency consultation/, /as of the dates shown/, /OpenStreetMap contributors/]) assert(want.test(text), `disclaimers page missing ${want}`);
 });
 
 await check("what is here: only after a tap on empty map; a tap that selects a lease shows that lease's own card", async (page) => {
@@ -811,25 +822,25 @@ await check("what is here: only after a tap on empty map; a tap that selects a l
   assert((await page.locator("#here-card").count()) === 0, "the what-is-here card showed on a tap that selected a lease");
 });
 
-await check("phones: who has a say is in the bottom sheet (under the selected item, or on its own after a tap on empty map); no card floats over the map; the OpenStreetMap credit is inside the credits button", async (page) => {
+await check("phones: oversight is in the bottom sheet (under the selected item, or on its own after a tap on empty map); no card floats over the map; the OpenStreetMap credit is inside the credits button", async (page) => {
   await open(page);
   await jump(page, [-120.25, 36.62], 9.5);
   await page.touchscreen.tap(195, 300);
   await page.waitForSelector("[aria-label=Results] #here-card [data-context]", { timeout: 15000 });
   assert((await page.locator("#here-card").count()) === 1, "more than one what-is-here card on a phone");
   const txt = await page.locator("#here-card").innerText();
-  assert(/Fresno County/.test(txt) && /Central Valley Regional Water Quality Control Board/.test(txt) && txt.includes(NOTE), `sheet: ${txt}`);
+  assert(/Fresno County/.test(txt) && /Central Valley Regional Water Quality Control Board/.test(txt) && !NOTE.test(txt), `sheet: ${txt}`);
   assert((await page.locator("#here-card summary").count()) >= 2, "rows have no + on the phone");
   assert((await page.locator("#osm-credit").count()) === 0, "the OpenStreetMap credit sits on the map on a phone");
   assert(/OpenStreetMap/.test(await attribution(page)), "the OpenStreetMap credit is not inside the credits button");
-  // A selected lease: its own card in the peek, who has a say below its buttons.
+  // A selected lease: its own card in the peek, Oversight below its buttons.
   await jump(page, [-120.08, 38.95], 12);
   const pt = await page.evaluate(() => { const f = window.__map.queryRenderedFeatures({ layers: ["lease-pt"] }).find((x) => !x.properties.cluster); const p = window.__map.project(f.geometry.coordinates); const r = window.__map.getCanvas().getBoundingClientRect(); return { x: r.left + p.x, y: r.top + p.y }; });
   await page.touchscreen.tap(pt.x, pt.y);
   await page.waitForSelector("[aria-label=Results] #sheet-say [data-row]", { timeout: 15000 });
   assert((await page.locator("#here-card").count()) === 0, "the what-is-here card shows beside a selected lease");
   const below = await page.evaluate(() => document.querySelector("#sheet-say").getBoundingClientRect().top >= [...document.querySelectorAll("[aria-label=Results] a, [aria-label=Results] button")].find((b) => /Details/.test(b.textContent)).getBoundingClientRect().bottom - 1);
-  assert(below, "who has a say is not below the selected item's buttons");
+  assert(below && /^Oversight/i.test(await page.locator("#sheet-say").innerText()), "Oversight is not below the selected item's buttons");
   assert(/Tahoe Regional Planning Agency/.test(await page.locator("#sheet-say").innerText()), "the lease's agencies are not listed");
 }, { width: 390, height: 844 });
 

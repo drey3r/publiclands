@@ -26,7 +26,7 @@ const ACCESS_BUBBLE: Record<string, { cls: string; title: string }> = {
   "No Public Access": { cls: "bg-clay/15 text-clay", title: "CPAD: not open to the public" },
 };
 
-export const PlaceCard = memo(function PlaceCard({ p, selected, onSelect, onFly, say }: { p: Place; selected: boolean; onSelect: (p: Place) => void; onFly?: (p: Place) => void; /** Who has a say here: names, each opening to its role and website. */ say?: ContextItem[] }) {
+export const PlaceCard = memo(function PlaceCard({ p, selected, onSelect, onFly, say }: { p: Place; selected: boolean; onSelect: (p: Place) => void; onFly?: (p: Place) => void; /** Oversight: names, each opening to its role and website. */ say?: ContextItem[] }) {
   const bubble = ACCESS_BUBBLE[p.access ?? ""];
   return (
     <li
@@ -49,8 +49,8 @@ export const PlaceCard = memo(function PlaceCard({ p, selected, onSelect, onFly,
       )}
       {p.visit && <p className="relative z-[1] mt-1.5 text-[12px] text-ink-soft">{p.visit}</p>}
       {say && say.length > 0 && (
-        <div data-say className="relative z-10 mt-2 border-t border-line/70 pt-1.5 before:block before:text-[11px] before:font-semibold before:uppercase before:tracking-wide before:text-ink-faint before:content-['Who_has_a_say']">
-          <ContextList items={say} variant="rows" note={false} />
+        <div data-say className="relative z-10 mt-2 border-t border-line/70 pt-1.5 before:block before:text-[11px] before:font-semibold before:uppercase before:tracking-wide before:text-ink-faint before:content-['Oversight']">
+          <ContextList items={say} variant="rows" />
         </div>
       )}
       {(p.url || onFly) && (

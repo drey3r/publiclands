@@ -18,7 +18,7 @@ import { PRESETS, presetByKey, presetOn } from "@/layers/presets";
 import type { LeasesState } from "@/layers/leases";
 import { LAND_FAMILY, placeExtent as landExtent, type LandState } from "@/layers/_land/land";
 import type { OgState } from "@/layers/oilgas";
-import { CONTEXT_NOTE, PANEL_TITLE, type ContextItem, type HereItem } from "@/layers/types";
+import { CONTEXT_HEADING, PANEL_TITLE, type ContextItem, type HereItem } from "@/layers/types";
 import { LAND, NONPROFIT_COLOR, landOf, type LandKey } from "@/lib/legend";
 import { PlaceCard, type Place } from "./PlaceCard";
 import { SearchBox, type Suggestion } from "./SearchBox";
@@ -67,7 +67,7 @@ const VIEW_W = 312;
 /** Bottom-sheet height at peek on phones (handle and one summary line), plus room for a card when one is selected. */
 const PEEK = 72;
 const PEEK_CARD = 132;
-/** Phones: the peek after a tap on empty map (the place and who has a say, in two lines). */
+/** Phones: the peek after a tap on empty map (the place and its oversight, in two lines). */
 const PEEK_HERE = 92;
 /** A tap on the map: where, what the layers that are on found under it, whether one of them took it as a selection, and the nearest named place. */
 type Here = { at: [number, number]; items: HereItem[]; taken: boolean; near?: string | null };
@@ -133,7 +133,7 @@ export default function Explorer() {
   const [cloudsAt, setCloudsAt] = useState<string | null>(null);
   /** What a tap found under it, from every layer that is on ("what is here"). */
   const [here, setHere] = useState<Here | null>(null);
-  /** Who has a say at that tap (agencies, designations, species), from the context layers, on or off. */
+  /** Oversight at that tap (agencies, designations, species), from the context layers, on or off. */
   const [hereCtx, setHereCtx] = useState<{ items: ContextItem[]; ms: number; wait: number } | null>(null);
   const hereKey = useRef("");
   /** Land units' context (public/data/context/units.json), fetched when the Public lands list is first shown. */
@@ -360,7 +360,7 @@ export default function Explorer() {
   }, [all]);
 
   useEffect(() => setLimit(PAGE), [filters, bounds, tab]);
-  // Phones: who has a say for the selected lease or land unit (its own joined answer), shown in the sheet under its card.
+  // Phones: oversight for the selected lease or land unit (its own joined answer), shown in the sheet under its card.
   const [selSay, setSelSay] = useState<{ key: string; items: ContextItem[] } | null>(null);
   const selKey = selected ? `leases:${selected}` : selectedPlace ? `units:${selectedPlace}` : "";
   useEffect(() => {
@@ -370,7 +370,7 @@ export default function Explorer() {
     siteContext(kind, rest.join(":")).then((items) => { if (live) setSelSay({ key: selKey, items }); });
     return () => { live = false; };
   }, [mobile, selKey]);
-  // Who has a say, per land unit: one small file, fetched the first time the Public lands list is shown.
+  // Oversight, per land unit: one small file, fetched the first time the Public lands list is shown.
   useEffect(() => {
     if (tab === "lands" && !unitsCtx) loadSites("units").then((f) => f && setUnitsCtx(f));
   }, [tab, unitsCtx]);
@@ -969,7 +969,6 @@ export default function Explorer() {
             {!spacesOn ? offCard(listLabel("lands", "Public lands"), () => setShow((v) => ({ ...v, ...Object.fromEntries(LAND_KEYS.map((k) => [k, true])) }))) : (
               <>
                 {listNote(`${LAND_KEYS.filter((k) => show[k]).map((k) => (layerById(k)?.title ?? k).replace(" lands", "")).join(", ")} land in view${openOnly ? ", open to the public" : ""} (CPAD), largest first. Click any green area on the map to select it.`)}
-                {unitsCtx && <p className="mb-2.5 text-[11px] leading-snug text-ink-faint">{CONTEXT_NOTE}</p>}
                 {!landLoaded && <ListSkeleton />}
                 {landLoaded && placesInView.length === 0 && <div className="card p-3 text-[13px] text-ink-soft">None in this view yet. Pan or zoom the map.</div>}
                 <ul className="space-y-2">
@@ -1059,7 +1058,7 @@ export default function Explorer() {
     selectPlace(null);
     setOgSel(null);
   };
-  /** The rows of "what is here": what reference layers have under the tap, then who has a say; the note once. */
+  /** The rows of "what is here": what reference layers have under the tap, then oversight. */
   const hereRows = (tall: boolean) => here && (
     <>
       {here.items.length > 0 && (
@@ -1070,12 +1069,12 @@ export default function Explorer() {
       {hereCtx && hereCtx.items.length > 0 && <div className={here.items.length ? "border-t border-line/60" : ""}><ContextList items={hereCtx.items} variant="rows" tall={tall} /></div>}
     </>
   );
-  // Phones: who has a say, in the sheet under the selected item's card (its own joined answer; for a well or a
+  // Phones: oversight, in the sheet under the selected item's card (its own joined answer; for a well or a
   // terminal, the answer at the tap), or on its own after a tap on empty map.
   const sheetSay: ContextItem[] = !mobile ? [] : selKey ? (selSay?.key === selKey ? selSay.items : []) : ogSel ? (here?.taken ? hereCtx?.items ?? [] : []) : [];
   const sayUnder = sheetSay.length > 0 && (
     <div id="sheet-say" className="border-t border-line/70 px-4 pb-2 pt-1.5">
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-faint">Who has a say here</p>
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-faint">{CONTEXT_HEADING}</p>
       <ContextList items={sheetSay} variant="rows" tall />
     </div>
   );
@@ -1108,6 +1107,7 @@ export default function Explorer() {
         <nav className="ml-auto hidden shrink-0 items-center gap-4 text-[13px] font-medium text-ink-soft md:flex" aria-label="Site">
           {BACK_URL && <a href={BACK_URL} className="underline-offset-2 hover:text-ink hover:underline">← {BACK_LABEL}</a>}
           <a href={ABOUT_URL} className="underline-offset-2 hover:text-ink hover:underline">About</a>
+          <a href="/disclaimers" className="underline-offset-2 hover:text-ink hover:underline">Disclaimers</a>
           <a href={REPO_URL} className="underline-offset-2 hover:text-ink hover:underline">Source</a>
         </nav>
       </header>
@@ -1238,7 +1238,6 @@ function SourceNote({ meta, manifest, overlays }: { meta?: LeasesPayload["meta"]
               <b className="font-semibold text-ink-soft">{l!.title}</b>: {l!.source}{l!.asOf ? `, ${l!.asOf}` : ""}. {l!.caveat}
             </p>
           ))}
-      {manifest && Object.values(manifest).some((l) => l && !l.fixture && /State Lands/.test(l.source ?? "")) && <p>CSLC layers are not legal boundary determinations.</p>}
       {overlays.map((o) => (
         <p key={o.id}>
           <b className="font-semibold text-ink-soft">{o.title}</b> (added layer){o.attribution ? `: ${o.attribution}` : ""}. {o.description}
@@ -1247,6 +1246,7 @@ function SourceNote({ meta, manifest, overlays }: { meta?: LeasesPayload["meta"]
       <p className="font-medium text-ink-soft">{DISCLAIMER}</p>
       <p>
         <a href={ABOUT_URL} className="underline underline-offset-2 hover:text-ink">About</a> ·{" "}
+        <a href="/disclaimers" className="underline underline-offset-2 hover:text-ink">Disclaimers</a> ·{" "}
         <a href={REPO_URL} className="underline underline-offset-2 hover:text-ink">Source code</a>
         {BACK_URL && <> · <a href={BACK_URL} className="underline underline-offset-2 hover:text-ink">{BACK_LABEL}</a></>}
       </p>
