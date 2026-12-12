@@ -308,7 +308,7 @@ export default function Explorer() {
     arrangeToQuery(next, arrange);
     if (viewStr) next.set("view", viewStr);
     if (terrain) next.set("3d", "1");
-    const q = next.toString().replace(/%2C/gi, ","); // readable deep links: ?layers=state,leases,federal,local
+    const q = next.toString().replace(/%2C/gi, ",").replace(/select=(\w+)%3A/i, "select=$1:"); // readable deep links: ?layers=state,leases,federal,local
     history.replaceState(null, "", `${location.pathname}${q ? `?${q}` : ""}`);
   }, [filters, selected, show, openOnly, tab, selectedPlace, ogSel, viewStr, terrain, species, moving, arrange, placeSel, from]);
   useEffect(() => { if (initial.current) rememberArrangement(arrange); }, [arrange]);

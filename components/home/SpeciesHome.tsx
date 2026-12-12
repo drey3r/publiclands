@@ -88,7 +88,7 @@ export function SpeciesHome({ joins }: { joins: Join[] }) {
           <h2 className="display mt-7 text-[22px] text-ink">{g.name} <span className="font-sans text-[13px] font-normal text-ink-faint">{g.items.length}</span></h2>
           <ul className="mt-2 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {g.items.map(({ rec, j }) => (
-              <li key={rec.id} data-tile={j.id} data-tier={j.tier} className="card flex flex-col overflow-hidden [contain-intrinsic-size:auto_250px] [content-visibility:auto]">
+              <li key={rec.id} data-tile={j.id} data-tier={j.tier} className="card flex flex-col overflow-hidden">
                 <Link href={`/species/${j.id}`} prefetch={false} aria-label={`${rec.common}: open its page`} className={`relative block h-28 overflow-hidden ${rec.medium === "sea" ? "bg-[#dce8ee]" : rec.medium === "freshwater" ? "bg-[#e3ecea]" : rec.medium === "air" ? "bg-[#eef0ea]" : "bg-[#efe9da]"}`}>
                   <Pen rec={rec} tier={j.tier} kind={kind} />
                 </Link>

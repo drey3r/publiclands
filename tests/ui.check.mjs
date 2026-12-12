@@ -1035,7 +1035,7 @@ await check("species: nothing of it is fetched or drawn in the default view; the
   const st = await page.evaluate(() => { const m = window.__map; return { wash: m.getLayoutProperty("species-animals-wash", "visibility"), sel: m.queryRenderedFeatures({ layers: ["species-animals-sel-fill"] }).map((f) => f.properties.id), z: m.getZoom(), c: m.getCenter(), q: location.search }; });
   assert(st.wash === "none" && st.sel.length > 0 && st.sel.every((id) => id === "california-condor"), `selected species on the map: ${JSON.stringify(st)}`);
   assert(st.z > 5.8 && st.c.lat > 34.5 && st.c.lat < 37.5, `the map did not fit to the condor's area: ${JSON.stringify(st)}`);
-  assert(/species=california-condor/.test(st.q) && /animals/.test(st.q), `the address does not carry the species: ${st.q}`);
+  assert(/select=species:california-condor/.test(st.q) && /animals/.test(st.q), `the address does not carry the species: ${st.q}`);
   assert(/Agency range/.test(await card.evaluate((e) => e.textContent)), "the selected card does not say how the area was drawn");
   await card.locator("button", { hasText: "Show all again" }).click();
   await page.waitForFunction(() => window.__map.getLayoutProperty("species-animals-wash", "visibility") === "visible" && window.__map.getLayoutProperty("species-animals-sel-line", "visibility") === "none", null, { timeout: 5000 });
@@ -1354,6 +1354,7 @@ await check("arrange: a layer on the map can be made Strong or Quiet and brought
   // Reset: exactly the calibrated map again (every opacity, width and the order of the layers).
   await page.locator("#arrange-reset").click();
   await page.waitForTimeout(600);
+  { const now = await snap(); if (now !== calibrated && process.env.DIFF) { let i = 0; while (now[i] === calibrated[i]) i++; console.log("DIFF at", i, "\nnow:", now.slice(Math.max(0, i - 200), i + 200), "\nwas:", calibrated.slice(Math.max(0, i - 200), i + 200)); } }
   assert((await snap()) === calibrated, "Reset did not restore the calibrated look exactly");
   assert(!/look=|front=/.test(await page.evaluate(() => location.search)), "the address still carries an arrangement after Reset");
 });
@@ -1449,7 +1450,7 @@ await check("species home: 225 animals and 305 plants as moving drawings; each f
   assert((await page.locator("header a[data-map]").count()) === 1 && /General area/.test(await page.locator("main").innerText()), "white abalone's page: Map button and how its area was drawn");
 }, { width: 1280, height: 900 });
 
-await check("the Map button: ten items across five collections open the map with the item outlined, its card open and the view fitted; the address pasted into a new tab does the same; Back to returns to the same place in the list; clearing puts the layers back", async (page) => {
+for (const half of [0, 1]) await check(`the Map button (${half ? "second" : "first"} five of ten items across five collections): the map opens with the item outlined, its card open and the view fitted; the address pasted into a new tab does the same; Back to returns to the same place in the list${half ? "; clearing puts the layers back" : ""}`, async (page) => {
   // [kind, id, home page, the layer its outline is in, what its card says]
   const ITEMS = [
     ["species", "white-abalone", "/species", "species-animals", /White abalone/],
@@ -1479,11 +1480,11 @@ await check("the Map button: ten items across five collections open the map with
     assert(st.z > 5.4 && st.z < 12, `${id}: zoom ${st.z}`);
     return st;
   };
-  for (const item of ITEMS) {
+  for (const item of ITEMS.slice(half * 5, half * 5 + 5)) {
     const [kind, id, home] = item;
     await page.goto(BASE + home, { waitUntil: "load", timeout: 90000 });
     // Find its card or tile, scroll to it, press Map.
-    if (kind === "species") { await page.locator("#species-home input[type=search]").fill(id.replace(/-/g, " ").slice(0, 14)); await page.waitForTimeout(500); }
+    if (kind === "species") { await page.waitForSelector("#species-home .cr", { timeout: 20000, state: "attached" }); await page.locator("#species-home input[type=search]").fill(id.replace(/-/g, " ").slice(0, 14)); await page.waitForTimeout(500); }
     const el = kind === "species" ? page.locator(`#species-home [data-tile="${id}"]`) : page.locator(`#home-cards li[data-card="${id}"]`);
     await el.scrollIntoViewIfNeeded();
     const y0 = await page.evaluate(() => window.scrollY), url0 = await page.evaluate(() => location.pathname + location.search);
@@ -1505,6 +1506,7 @@ await check("the Map button: ten items across five collections open the map with
     const y1 = await page.evaluate(() => window.scrollY);
     assert(Math.abs(y1 - y0) < 140, `${id}: back at ${y1}px, left from ${y0}px`);
   }
+  if (!half) return;
   // Clearing the selection: the outline goes and a layer switched on only for the visit goes back off.
   await open(page, "/?select=county:placer");
   await arrived(page, ITEMS[3]);

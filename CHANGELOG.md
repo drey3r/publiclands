@@ -3,6 +3,25 @@
 Changes to the California Public Lands Map, newest first. Data snapshots and
 counts are unchanged unless an entry says otherwise.
 
+## 2026-12-12 · Home pages: Explore, a front door for every collection, and a Map button
+
+**Data:** unchanged.
+
+- **Explore** (`/explore`, in the header beside About): one tile per collection with its count: Species, Counties,
+  Regional Water Boards, Coastal zone, Tahoe Region, Army Corps districts, Marine sanctuaries, State leases. Tiles
+  come from the layers themselves (a `home` block in a layer's manifest), not from a list.
+- **A home page for each collection** (`/counties`, `/agencies/water-boards`, `/agencies/army-corps` and so on):
+  every item as a card with what is inside it, Open page and Map; search; a count that equals the cards shown; a CSV
+  of the whole collection; a drawing of California with every outline, each a link to its card.
+- **The species home** (`/species`): all 225 animals and 305 plants on the State's lists as moving drawings, each
+  with a halo for its risk; animals or plants, in groups, rarest first; filters by risk; search. Species pages now
+  open with the drawing, and say "No published area in our data yet" where there is none.
+- **The Map button**, on every card and page: opens the map with that item selected and outlined as if it had been
+  tapped (its layer on, the view fitted, its card open), at an address that can be shared (`?select=county:placer`).
+  A "Back to Counties" chip returns to the same place in the list. Clearing the selection switches off whatever was
+  switched on only for it. A tapped county or agency area is now outlined while its card is open.
+- From the map: "Browse all" under a layer's row in the Layers panel, and "All counties" / "All species" on cards.
+
 ## 2026-12-12 · Every name is a door; arrange your own map
 
 **Data:** unchanged. New derived lists, built with the site: for each of the 58 counties and 19 agency areas, the

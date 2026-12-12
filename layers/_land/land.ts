@@ -157,7 +157,7 @@ const land: LayerModule = {
       m.setPaintProperty("access-fill", "fill-opacity", z([5, 0.62, 10, 0.55, 13, 0.45], k("opacity")));
       m.setPaintProperty("access-line", "line-opacity", z([5, 0, 9, 0.35, 12, 0.6], k("opacity")));
       // A quiet row's names are dropped.
-      m.setPaintProperty("access-label", "text-opacity", any ? X(["match", LAND_OF, ...looks.flatMap(([member, look]) => [member, look === "quiet" ? 0 : 1]), 1]) : 1);
+      m.setPaintProperty("access-label", "text-opacity", any ? X(["match", LAND_OF, ...looks.flatMap(([member, look]) => [member, look === "quiet" ? 0 : 1]), 1]) : undefined);
     }
     // The selection: outline (hidden while no unit is selected, so the three layers cost nothing per frame) and popup.
     const sp = st.selected;
