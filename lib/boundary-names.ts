@@ -97,8 +97,6 @@ class Names {
     const token = ++this.pass;
     if (m.isMoving()) return;
     let slice = performance.now();
-    // Phones: half the spots tried per name (a slowed phone pays four times as much for each look).
-    const few = m.getContainer().clientWidth < 600;
     const on = [...this.entries.values()].filter((e) => e.on && e.lines);
     if (!on.length) { for (const e of this.entries.values()) if (e.last !== "") this.write(e, []); return; }
     const z = m.getZoom();
@@ -250,7 +248,7 @@ class Names {
                 spots.push({ off, cls, a, b: bpt, chord, worst });
               }
               spots.sort((p, q) => p.cls - q.cls || p.off - q.off);
-              for (const sp of spots.slice(0, few ? 6 : 12)) {
+              for (const sp of spots.slice(0, 12)) {
                 if (performance.now() - slice > 6) {
                   await new Promise((r) => setTimeout(r, 0));
                   if (token !== this.pass || m.isMoving()) return;
