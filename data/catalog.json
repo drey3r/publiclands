@@ -499,6 +499,335 @@
     "context": "layers/agency-sanctuaries/data/context.geojson",
     "contextBytes": 94157
    }
+  },
+  {
+   "key": "species-cdfw-animals",
+   "title": "State and federally listed animals of California (CDFW list)",
+   "publisher": "California Department of Fish and Wildlife, CNDDB",
+   "url": "https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=109405&inline",
+   "licence": "State of California public document",
+   "edition": "October 2026",
+   "lastChecked": "2026-12-11",
+   "file": "data/species/raw/cdfw_animals.pdf",
+   "sha256": "dd205bc92e81f5b1226e140ffea41c40ce8951895424e5c18d842b8c34fa121a",
+   "bytes": 825352,
+   "checkHash": true,
+   "rebuild": "python scripts/species/build_species.py all --refresh && npm run species:layers",
+   "layers": [
+    "species-animals",
+    "species-plants"
+   ],
+   "features": 225,
+   "note": "180 listed taxa in this edition; the loader refuses a list whose counts differ from the PDF's own totals table.",
+   "built": {
+    "species-animals": {
+     "tiles": "layers/species-animals/data/species-animals.pmtiles",
+     "tilesSha256": "6264322e685c88cbccbba98847f8960fc2050ae3bec9eb5372935a342050826b"
+    },
+    "species-plants": {
+     "tiles": "layers/species-plants/data/species-plants.pmtiles",
+     "tilesSha256": "d1026a1cbfeb7b468c38f0e8e66ebb4737be072309a829ca3df69b16d917c54b"
+    }
+   }
+  },
+  {
+   "key": "species-cdfw-plants",
+   "title": "State and federally listed plants of California (CDFW list)",
+   "publisher": "California Department of Fish and Wildlife, CNDDB",
+   "url": "https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=109390&inline",
+   "licence": "State of California public document",
+   "edition": "October 2026",
+   "lastChecked": "2026-12-11",
+   "file": "data/species/raw/cdfw_plants.pdf",
+   "sha256": "b7182a27988695a4042797a0190377f44838e9664b3d1454c3a16de7849de588",
+   "bytes": 717090,
+   "checkHash": true,
+   "rebuild": "python scripts/species/build_species.py all --refresh && npm run species:layers",
+   "layers": [
+    "species-animals",
+    "species-plants"
+   ],
+   "features": 305,
+   "note": "291 listed taxa in this edition; the loader refuses a list whose counts differ from the PDF's own totals table.",
+   "built": {
+    "species-animals": {
+     "tiles": "layers/species-animals/data/species-animals.pmtiles",
+     "tilesSha256": "6264322e685c88cbccbba98847f8960fc2050ae3bec9eb5372935a342050826b"
+    },
+    "species-plants": {
+     "tiles": "layers/species-plants/data/species-plants.pmtiles",
+     "tilesSha256": "d1026a1cbfeb7b468c38f0e8e66ebb4737be072309a829ca3df69b16d917c54b"
+    }
+   }
+  },
+  {
+   "key": "species-chab-fws",
+   "title": "Critical habitat, final (USFWS)",
+   "publisher": "U.S. Fish and Wildlife Service",
+   "url": "https://services.arcgis.com/QVENGdaPbd4LUkLV/ArcGIS/rest/services/USFWS_Critical_Habitat/FeatureServer/0",
+   "licence": "U.S. Government work, public domain",
+   "edition": null,
+   "lastChecked": "2026-12-11",
+   "file": null,
+   "rebuild": "python scripts/species/build_species.py all --refresh && npm run species:layers",
+   "layers": [
+    "species-critical-habitat",
+    "species-animals",
+    "species-plants"
+   ],
+   "features": 139,
+   "upstream": {
+    "count": 139,
+    "bbox": [
+     -126,
+     32,
+     -114,
+     42.1
+    ]
+   },
+   "note": "The Federal Register rule is the legal boundary.",
+   "built": {
+    "species-critical-habitat": {
+     "tiles": "layers/species-critical-habitat/data/species-critical-habitat.pmtiles",
+     "tilesSha256": "50edb58ea7730cda82adb470c51334eb4e3bc5fcbc171d865a8efd4aed5a82cb"
+    },
+    "species-animals": {
+     "tiles": "layers/species-animals/data/species-animals.pmtiles",
+     "tilesSha256": "6264322e685c88cbccbba98847f8960fc2050ae3bec9eb5372935a342050826b"
+    },
+    "species-plants": {
+     "tiles": "layers/species-plants/data/species-plants.pmtiles",
+     "tilesSha256": "d1026a1cbfeb7b468c38f0e8e66ebb4737be072309a829ca3df69b16d917c54b"
+    }
+   }
+  },
+  {
+   "key": "species-chab-fws-proposed",
+   "title": "Critical habitat, proposed (USFWS)",
+   "publisher": "U.S. Fish and Wildlife Service",
+   "url": "https://services.arcgis.com/QVENGdaPbd4LUkLV/ArcGIS/rest/services/USFWS_Critical_Habitat/FeatureServer/2",
+   "licence": "U.S. Government work, public domain",
+   "edition": null,
+   "lastChecked": "2026-12-11",
+   "file": null,
+   "rebuild": "python scripts/species/build_species.py all --refresh && npm run species:layers",
+   "layers": [
+    "species-critical-habitat"
+   ],
+   "features": 12,
+   "upstream": {
+    "count": 12,
+    "bbox": [
+     -126,
+     32,
+     -114,
+     42.1
+    ]
+   },
+   "built": {
+    "species-critical-habitat": {
+     "tiles": "layers/species-critical-habitat/data/species-critical-habitat.pmtiles",
+     "tilesSha256": "50edb58ea7730cda82adb470c51334eb4e3bc5fcbc171d865a8efd4aed5a82cb"
+    }
+   }
+  },
+  {
+   "key": "species-chab-nmfs",
+   "title": "Critical habitat, polygons (NOAA Fisheries)",
+   "publisher": "NOAA Fisheries",
+   "url": "https://maps.fisheries.noaa.gov/server/rest/services/All_NMFS_Critical_Habitat/MapServer/226",
+   "licence": "U.S. Government work, public domain",
+   "edition": null,
+   "lastChecked": "2026-12-11",
+   "file": null,
+   "rebuild": "python scripts/species/build_species.py all --refresh && npm run species:layers",
+   "layers": [
+    "species-critical-habitat",
+    "species-animals"
+   ],
+   "features": 267,
+   "upstream": {
+    "count": 267,
+    "bbox": [
+     -126,
+     32,
+     -114,
+     42.1
+    ]
+   },
+   "note": "No spatial data for Southern Oregon/Northern California Coast coho; some exclusions are not clipped out. The Federal Register rule is the legal boundary.",
+   "built": {
+    "species-critical-habitat": {
+     "tiles": "layers/species-critical-habitat/data/species-critical-habitat.pmtiles",
+     "tilesSha256": "50edb58ea7730cda82adb470c51334eb4e3bc5fcbc171d865a8efd4aed5a82cb"
+    },
+    "species-animals": {
+     "tiles": "layers/species-animals/data/species-animals.pmtiles",
+     "tilesSha256": "6264322e685c88cbccbba98847f8960fc2050ae3bec9eb5372935a342050826b"
+    }
+   }
+  },
+  {
+   "key": "species-chab-nmfs-lines",
+   "title": "Critical habitat, rivers and coast (NOAA Fisheries)",
+   "publisher": "NOAA Fisheries",
+   "url": "https://maps.fisheries.noaa.gov/server/rest/services/All_NMFS_Critical_Habitat/MapServer/2",
+   "licence": "U.S. Government work, public domain",
+   "edition": null,
+   "lastChecked": "2026-12-11",
+   "file": null,
+   "rebuild": "python scripts/species/build_species.py all --refresh && npm run species:layers",
+   "layers": [
+    "species-critical-habitat"
+   ],
+   "features": 11073,
+   "upstream": {
+    "count": 11073,
+    "bbox": [
+     -126,
+     32,
+     -114,
+     42.1
+    ]
+   },
+   "built": {
+    "species-critical-habitat": {
+     "tiles": "layers/species-critical-habitat/data/species-critical-habitat.pmtiles",
+     "tilesSha256": "50edb58ea7730cda82adb470c51334eb4e3bc5fcbc171d865a8efd4aed5a82cb"
+    }
+   }
+  },
+  {
+   "key": "species-range-nmfs",
+   "title": "Salmon ESU and steelhead DPS boundaries (NOAA Fisheries)",
+   "publisher": "NOAA Fisheries, West Coast Region, Protected Resources Division",
+   "url": "https://maps.fisheries.noaa.gov/server/rest/services/WCR/ESA_Species_Ranges/MapServer",
+   "licence": "U.S. Government work, public domain",
+   "edition": null,
+   "lastChecked": "2026-12-11",
+   "file": null,
+   "rebuild": "python scripts/species/build_species.py all --refresh && npm run species:layers",
+   "layers": [
+    "species-animals"
+   ],
+   "features": 5131,
+   "upstream": {
+    "count": 5131,
+    "bbox": [
+     -126,
+     32,
+     -114,
+     42.1
+    ]
+   },
+   "note": "Ten layers, one per listed population in California.",
+   "built": {
+    "species-animals": {
+     "tiles": "layers/species-animals/data/species-animals.pmtiles",
+     "tilesSha256": "6264322e685c88cbccbba98847f8960fc2050ae3bec9eb5372935a342050826b"
+    }
+   }
+  },
+  {
+   "key": "species-range-fws",
+   "title": "Current range of listed species (USFWS)",
+   "publisher": "U.S. Fish and Wildlife Service",
+   "url": "https://ecos.fws.gov/docs/species/shapefiles/usfws_complete_species_current_range.zip",
+   "licence": "U.S. Government work, public domain",
+   "edition": "2026-12-10",
+   "lastChecked": "2026-12-11",
+   "file": null,
+   "rebuild": "python scripts/species/build_species.py all --refresh && npm run species:layers",
+   "layers": [
+    "species-animals",
+    "species-plants"
+   ],
+   "features": 324,
+   "note": "Read from USFWS's national download (2.7 GB, not kept); each listed taxon's range from it is kept under data/species/raw/range_fws/, generalised to about 100 m. Broad 'believed to or known to occur' areas.",
+   "built": {
+    "species-animals": {
+     "tiles": "layers/species-animals/data/species-animals.pmtiles",
+     "tilesSha256": "6264322e685c88cbccbba98847f8960fc2050ae3bec9eb5372935a342050826b"
+    },
+    "species-plants": {
+     "tiles": "layers/species-plants/data/species-plants.pmtiles",
+     "tilesSha256": "d1026a1cbfeb7b468c38f0e8e66ebb4737be072309a829ca3df69b16d917c54b"
+    }
+   }
+  },
+  {
+   "key": "species-cwhr",
+   "title": "CWHR range maps (CDFW)",
+   "publisher": "California Department of Fish and Wildlife, Biogeographic Data Branch",
+   "url": "https://www.wildlife.ca.gov/Data/CWHR",
+   "licence": "Creative Commons Attribution 4.0 (each dataset's own statement); credit California Department of Fish and Wildlife",
+   "edition": null,
+   "lastChecked": "2026-12-11",
+   "file": null,
+   "rebuild": "python scripts/species/build_species.py all --refresh && npm run species:layers",
+   "layers": [
+    "species-animals"
+   ],
+   "features": 43,
+   "note": "One dataset per species, each with its own revision date (shown on the species page). Drawn at about 1:1,000,000 and generous by design; species level only.",
+   "built": {
+    "species-animals": {
+     "tiles": "layers/species-animals/data/species-animals.pmtiles",
+     "tilesSha256": "6264322e685c88cbccbba98847f8960fc2050ae3bec9eb5372935a342050826b"
+    }
+   }
+  },
+  {
+   "key": "species-ecos",
+   "title": "ECOS species data: federal entities and counties (USFWS)",
+   "publisher": "U.S. Fish and Wildlife Service",
+   "url": "https://ecos.fws.gov/ecp/pullreports/catalog/species/report/species/export",
+   "licence": "U.S. Government work, public domain",
+   "edition": null,
+   "lastChecked": "2026-12-11",
+   "file": null,
+   "rebuild": "python scripts/species/build_species.py all --refresh && npm run species:layers",
+   "layers": [
+    "species-animals",
+    "species-plants"
+   ],
+   "features": null,
+   "built": {
+    "species-animals": {
+     "tiles": "layers/species-animals/data/species-animals.pmtiles",
+     "tilesSha256": "6264322e685c88cbccbba98847f8960fc2050ae3bec9eb5372935a342050826b"
+    },
+    "species-plants": {
+     "tiles": "layers/species-plants/data/species-plants.pmtiles",
+     "tilesSha256": "d1026a1cbfeb7b468c38f0e8e66ebb4737be072309a829ca3df69b16d917c54b"
+    }
+   }
+  },
+  {
+   "key": "species-photos",
+   "title": "Photos and short summaries (iNaturalist, Wikipedia)",
+   "publisher": "iNaturalist contributors; Wikipedia",
+   "url": "https://www.inaturalist.org/",
+   "licence": "Per photo: Creative Commons or public domain only, credited on each card",
+   "edition": null,
+   "lastChecked": "2026-12-11",
+   "file": null,
+   "rebuild": "python scripts/species/build_species.py all --refresh && npm run species:layers",
+   "layers": [
+    "species-animals",
+    "species-plants"
+   ],
+   "features": 457,
+   "built": {
+    "species-animals": {
+     "tiles": "layers/species-animals/data/species-animals.pmtiles",
+     "tilesSha256": "6264322e685c88cbccbba98847f8960fc2050ae3bec9eb5372935a342050826b"
+    },
+    "species-plants": {
+     "tiles": "layers/species-plants/data/species-plants.pmtiles",
+     "tilesSha256": "d1026a1cbfeb7b468c38f0e8e66ebb4737be072309a829ca3df69b16d917c54b"
+    }
+   }
   }
  ]
 }

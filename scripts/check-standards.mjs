@@ -131,7 +131,7 @@ export async function checkStandards(manifests) {
           const t = await largestTile(p);
           if (t.max > m.budget.tileBytes) bad(m, `largest tile in ${f} is ${t.max} bytes (budget ${m.budget.tileBytes})`);
         }
-        if (m.context?.file === f && bytes > MAX_CONTEXT_BYTES) bad(m, `${f} is ${bytes} bytes (context shapes: ${MAX_CONTEXT_BYTES} at most; raise "tolerance" in source.json)`);
+        if (m.context?.file === f && bytes > (m.budget.contextBytes ?? MAX_CONTEXT_BYTES)) bad(m, `${f} is ${bytes} bytes (context shapes: ${m.budget.contextBytes ?? MAX_CONTEXT_BYTES} at most; raise "tolerance" in source.json)`);
       }
       if (total > m.budget.bytes) bad(m, `data/ is ${total} bytes (budget ${m.budget.bytes})`);
       if (m.context?.file && !fs.existsSync(path.join(dir, m.context.file))) bad(m, `context file ${m.context.file} is missing from its data/ folder`);

@@ -1,0 +1,297 @@
+{
+  "id": "species-critical-habitat",
+  "title": "Critical habitat",
+  "group": "stack",
+  "panel": "species",
+  "kind": "designation",
+  "order": 410,
+  "urlName": "criticalhabitat",
+  "defaultOn": false,
+  "builds": [
+    "public",
+    "private"
+  ],
+  "lazy": true,
+  "zoom": [
+    4,
+    22
+  ],
+  "note": "Final and proposed critical habitat under the federal Endangered Species Act: areas where federal agencies must consult before acting. Rivers and coast as lines. The Federal Register rule is the legal boundary.",
+  "swatch": {
+    "kind": "hatch",
+    "color": "#8a4f7d"
+  },
+  "hatch": {
+    "color": "#8a4f7d",
+    "gap": 7
+  },
+  "legend": [
+    {
+      "swatch": {
+        "kind": "hatch",
+        "color": "#8a4f7d"
+      },
+      "label": "Final critical habitat"
+    },
+    {
+      "swatch": {
+        "kind": "line",
+        "color": "#8a4f7d",
+        "dashed": true
+      },
+      "label": "Proposed (dashed edge)"
+    },
+    {
+      "swatch": {
+        "kind": "line",
+        "color": "#6f3f8f"
+      },
+      "label": "Rivers and coast"
+    }
+  ],
+  "context": {
+    "group": "species",
+    "file": "context.geojson",
+    "edge": 500
+  },
+  "names": {
+    "lines": "{LAYER}/label-lines.geojson",
+    "source": "species-critical-habitat-names",
+    "layer": "species-critical-habitat-name",
+    "from": 7,
+    "every": 900,
+    "max": 8
+  },
+  "sources": {
+    "species-critical-habitat": {
+      "type": "vector",
+      "url": "pmtiles://{TILES}/reg/species-critical-habitat/species-critical-habitat.pmtiles",
+      "attribution": "Critical habitat: U.S. Fish and Wildlife Service, NOAA Fisheries"
+    },
+    "species-critical-habitat-names": {
+      "type": "geojson",
+      "data": {
+        "type": "FeatureCollection",
+        "features": []
+      }
+    }
+  },
+  "styleLayers": [
+    {
+      "id": "species-critical-habitat-fill",
+      "type": "fill",
+      "source": "species-critical-habitat",
+      "source-layer": "habitat",
+      "minzoom": 4,
+      "slot": "land",
+      "paint": {
+        "fill-pattern": "hatch:species-critical-habitat",
+        "fill-opacity": [
+          "case",
+          [
+            "==",
+            [
+              "get",
+              "st"
+            ],
+            "Final"
+          ],
+          0.5,
+          0.28
+        ]
+      }
+    },
+    {
+      "id": "species-critical-habitat-line",
+      "type": "line",
+      "source": "species-critical-habitat",
+      "source-layer": "habitat",
+      "minzoom": 4,
+      "slot": "lines",
+      "filter": [
+        "==",
+        [
+          "get",
+          "st"
+        ],
+        "Final"
+      ],
+      "layout": {
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#8a4f7d",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          5,
+          0.5,
+          9,
+          0.9,
+          13,
+          1.4
+        ],
+        "line-opacity": 0.7
+      }
+    },
+    {
+      "id": "species-critical-habitat-proposed",
+      "type": "line",
+      "source": "species-critical-habitat",
+      "source-layer": "habitat",
+      "minzoom": 4,
+      "slot": "lines",
+      "filter": [
+        "!=",
+        [
+          "get",
+          "st"
+        ],
+        "Final"
+      ],
+      "layout": {
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#8a4f7d",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          5,
+          0.6,
+          9,
+          1,
+          13,
+          1.5
+        ],
+        "line-opacity": 0.75,
+        "line-dasharray": [
+          4,
+          3
+        ]
+      }
+    },
+    {
+      "id": "species-critical-habitat-river",
+      "type": "line",
+      "source": "species-critical-habitat",
+      "source-layer": "habitat-lines",
+      "minzoom": 4,
+      "slot": "lines",
+      "layout": {
+        "line-join": "round",
+        "line-cap": "round"
+      },
+      "paint": {
+        "line-color": "#6f3f8f",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          5,
+          0.5,
+          9,
+          1.1,
+          13,
+          2.2
+        ],
+        "line-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          5,
+          0.45,
+          9,
+          0.7
+        ]
+      }
+    },
+    {
+      "id": "species-critical-habitat-name",
+      "type": "symbol",
+      "source": "species-critical-habitat-names",
+      "minzoom": 7,
+      "slot": "labels",
+      "layout": {
+        "text-field": [
+          "get",
+          "t"
+        ],
+        "text-rotate": [
+          "get",
+          "r"
+        ],
+        "text-rotation-alignment": "map",
+        "text-pitch-alignment": "viewport",
+        "text-font": [
+          "Noto Sans Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          7,
+          10,
+          12,
+          12
+        ],
+        "text-letter-spacing": 0.03,
+        "text-allow-overlap": true,
+        "text-ignore-placement": true
+      },
+      "paint": {
+        "text-color": "#8a4f7d",
+        "text-halo-color": "#f7f3ea",
+        "text-halo-width": 1.5,
+        "text-opacity": 0.9
+      }
+    }
+  ],
+  "interactive": {
+    "layers": [
+      "species-critical-habitat-fill",
+      "species-critical-habitat-river"
+    ],
+    "priority": 6
+  },
+  "describe": {
+    "title": "{n}: {st} critical habitat",
+    "subtitle": "{unit} · {by} · {fr}",
+    "page": "{pg}"
+  },
+  "precision": "Critical habitat as published by the U.S. Fish and Wildlife Service and NOAA Fisheries. The Federal Register rule is the legal boundary; the agencies' map data does not always show every exclusion.",
+  "budget": {
+    "tileBytes": 500000,
+    "bytes": 14000000,
+    "drawMs": 3,
+    "contextBytes": 1300000
+  },
+  "catalog": [
+    "species-chab-fws",
+    "species-chab-fws-proposed",
+    "species-chab-nmfs",
+    "species-chab-nmfs-lines"
+  ]
+}

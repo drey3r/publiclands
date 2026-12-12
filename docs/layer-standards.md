@@ -10,7 +10,7 @@ and CI) fails when a manifest breaks a rule marked **checked**. Draw time needs 
 |---|---|---|---|
 | `jurisdiction` | An agency's area of authority | Agencies | A line with its own style; a faint tint at most |
 | `designation` | A protected or special area | Designations | A light diagonal hatch |
-| `species` | A listed species' range or occurrence | Species | Reserved: the slot exists, the layers come with the species build |
+| `species` | Listed species: one general area per taxon | Species | A very light tint and a thin dashed edge, one hue for all animals and one for all plants; many areas overlap, so the tint adds up to a wash |
 | `plain` (or none) | Anything else | Lands, Leases, Water or Reference (`panel`) | Its manifest says |
 
 A jurisdiction carries its agency in the manifest: `agency.name`, `agency.role` (one plain line on what it regulates
@@ -28,7 +28,14 @@ A polygon layer with a `context` block answers "what applies here" whether or no
 - A place within the layer's `context.edge` metres of the line is "at the edge of" it, never a hard yes or no. The
   edge band is at least four times the tolerance the shapes were simplified to, and at least 250 m for a lease (one
   approximate point).
-- Answers are grouped: **Agencies**, **Designations**, **Species** (`context.group`).
+- Species areas are general, so their shapes are simplified much harder (animals to about 2 km; a listed population's
+  boundary and critical habitat to about 500 m) and their edge band is a little wider than that tolerance (2.7 km for
+  animals, 1 km for plants, 500 m for critical habitat) rather than four times it: wide enough that the simplified
+  line can never turn a no into a yes, not so wide that a salmon run is "at the edge" far outside its watershed.
+- Answers are grouped: **Agencies**, **Designations**, **Species** (`context.group`). A species line carries its own
+  text (status, and how its area was drawn) and links to its page; critical habitat comes first, then areas by rung,
+  then by name. A short list shows eight species and "Show all". Land units are joined against agencies and
+  designations only.
 - A context list is headed **Oversight**. It carries no caution sentence: the map's cautions are gathered on the
   Disclaimers page (`/disclaimers`), which says agency boundaries are published approximations, not legal
   determinations.
@@ -60,8 +67,12 @@ the pattern of the line, then by weight.
 | Army Corps districts | A federal permitting district. Dark slate, long dashes, the heaviest dashed line. | `#33415c` | 9 3, 2 to 3.6 px | none |
 | National marine sanctuaries | Federal waters under sanctuary rules. Indigo, short-short-long, tinted. | `#4a55a8` | 2 2 6 2, 1.6 to 3 px | 5% |
 
-Free, in the order `layer:new` hands them out: `#a8327e` fine dashes (1.5 1.5), `#8a4f7d` dash dot dot,
-`#3d5a6c` long dash and dot (12 2 2 2). Add to this list and to `STYLES` in `scripts/layer-new.mjs` together. A new
+| Animals (species) | One general area per listed animal. Plum, the finest dashes; the tint of many areas adds up to a wash. | `#a8327e` | 1.5 1.5, 0.4 to 1.3 px; a selected animal's area solid, 1.6 to 3 px | about 2% each |
+| Plants (species) | One general area per listed plant that has one. Slate, long dash and dot. | `#3d5a6c` | 12 2 2 2, 0.4 to 1.3 px | about 2% each |
+| Critical habitat (a designation, in the Species fold) | Where federal agencies must consult. Mauve hatch; proposed with a dashed edge; rivers and coast as violet lines. | `#8a4f7d` (hatch, edge), `#6f3f8f` (rivers) | solid 0.5 to 1.4 px; proposed 4 3; rivers solid 0.5 to 2.2 px | hatch |
+
+Free, in the order `layer:new` hands them out: `#2a7f9e` dash and dot (8 3 2 3), `#5c3d8f` dots (1 2.5),
+`#9e2a66` dashes (7 2). Add to this list and to `STYLES` in `scripts/layer-new.mjs` together. A new
 style must differ from every row above in hue or in pattern, not only in weight.
 
 - A jurisdiction is a **line**. Its own area may be tinted up to 8% and no more; never a heavy fill. **Checked.**
@@ -114,6 +125,8 @@ How today's layers follow it:
 | National marine sanctuaries | 1.6 px and tint, "Monterey Bay NMS" | 2.2 px | 3 px, "Monterey Bay National Marine Sanctuary · NOAA" |
 | Public land (state, federal, local) | Large units only, no outlines, no names | Outlines fade in (from zoom 5 to 9) | Every unit (from zoom 10), its name (from 10), who manages it on a second line (from 12.5), a firmer outline |
 | Lease marks | Clusters with counts | Single marks | Icons by kind (from zoom 11) |
+| Animals, Plants | A wash, deeper where many areas overlap | Each area's dashed edge; the names of the few largest in view (from zoom 7) | Firmer edges; for animals, the moving creatures (from zoom 8) |
+| Critical habitat | Hatch | Hatch, edges, river lines; names (from zoom 7) | The same, heavier lines |
 
 ## Budgets per layer
 
