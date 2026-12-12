@@ -3,6 +3,40 @@
 Changes to the California Public Lands Map, newest first. Data snapshots and
 counts are unchanged unless an entry says otherwise.
 
+## 2026-12-11 · A shorter "what is here", names on every boundary, two more agency layers
+
+**Data:** lease and land counts unchanged (4,206 leases, 17,930 public-land units). Two new boundary datasets, each
+from the agency itself: Army Corps of Engineers regulatory districts (3 cover California) and the five national
+marine sanctuaries off California (NOAA). BCDC's jurisdiction was looked for and left out: BCDC publishes no boundary
+for it (see DATA_SOURCES.md). County websites: 56 of 58 now link to the county's own site, each opened and confirmed;
+Glenn and Kern could not be confirmed and keep the general link. Who has a say for every land unit was rejoined
+against all six agency layers.
+
+- **"What is here" is short.** It shows only after a tap on empty map (a tap on a lease, a land unit or a well shows
+  that item's own card). It lists names only: the nearest place, then each agency. A + on a row opens it in place to
+  the agency's one-line role and a link to its website, and closes it again. The "may have a role here, not a legal
+  determination" sentence is there once, small, at the bottom. Land cards use the same list.
+- **On phones** the list is in the bottom sheet: under the selected item's buttons, or on its own after a tap on empty
+  map. Nothing floats over the map.
+- **Boundary names appear reliably.** The map places them itself: at least one name for every boundary whose line
+  crosses the screen where there is a free spot, repeated along the line when zoomed in, never on a place name or a
+  lease mark. A statewide view with all fifty-eight counties on has room for about half the county names.
+- **Agency lines are told apart at a glance.** Counties as permitting bodies are a soft wide band over the county
+  lines; water boards a strong blue dash-dot; the coastal zone a solid teal line with a tint; Tahoe violet dashes;
+  Army Corps districts dark long dashes; sanctuaries indigo. docs/layer-standards.md says what each means.
+- **Better as you zoom in** is now a written rule (docs/layer-standards.md): every layer shows more names, finer
+  lines and more attributes the closer you get. Boundary names say more from zoom 9.5; public land names add who
+  manages the land from zoom 12.5.
+- **Zooming in is a little quicker,** with the same hillshade: its elevation tiles are fetched eighteen at a time
+  instead of six (the same files under three names of the same bucket), and the next zoom level is fetched quietly
+  while the map rests.
+- **The cloud feed never keeps a visitor waiting:** it answers at once from the last saved copy and refreshes behind
+  the response.
+- **The OpenStreetMap credit** is small quiet text in the bottom corner on desktop, and inside the credits (the ⓘ) on
+  phones.
+- Own background map (`?basemap=own`, still not the default and not hosted): the statewide city names now match the
+  default's, the desert is no longer tinted warmer, and the extract's named peaks show from zoom 10.
+
 ## 2026-12-10 · Who has a say here; a Layers panel made for many layers; four agency layers
 
 **Data:** lease and land counts unchanged (4,206 leases, 17,930 public-land units). Four new boundary datasets, each

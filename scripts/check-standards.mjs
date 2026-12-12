@@ -104,12 +104,22 @@ export async function checkStandards(manifests) {
         if (r) bad(m, `line colour ${color} is in a reserved range: ${r}`);
       }
       if (m.hatch?.color && reservedHue(m.hatch.color)) bad(m, `hatch colour ${m.hatch.color} is in a reserved range: ${reservedHue(m.hatch.color)}`);
-      for (const l of layers.filter((x) => x.type === "symbol")) {
-        const lay = l.layout ?? {};
-        if (!["line", "line-center"].includes(lay["symbol-placement"])) bad(m, `label ${l.id}: a boundary's name runs along its line ("symbol-placement": "line")`);
-        if (lay["symbol-placement"] === "line" && !(lay["symbol-spacing"] >= 400)) bad(m, `label ${l.id}: "symbol-spacing" of at least 400, so a name shows about once per view`);
+      // Names: placed along the boundary by lib/boundary-names.ts (at least one per boundary on screen), drawn through
+      // one symbol layer in the "labels" band, under place names and lease marks.
+      const symbols = layers.filter((x) => x.type === "symbol");
+      for (const l of symbols) {
         if ((l.slot ?? m.slot) !== "labels") bad(m, `label ${l.id}: goes in the "labels" band, under place names and lease marks`);
+        if (!m.names || m.names.layer !== l.id || m.names.source !== l.source) bad(m, `label ${l.id}: a boundary's names are placed from the manifest's "names" block ({ lines, source, layer, from })`);
+        if (l.layout?.["symbol-placement"] && l.layout["symbol-placement"] !== "point") bad(m, `label ${l.id}: names are placed as points turned along the line ("text-rotate"), not by "symbol-placement": "line" (it drops names)`);
       }
+      if (layers.some((x) => x.type === "line") && !symbols.length) bad(m, "a boundary shows its name along its line (a symbol layer and a \"names\" block)");
+      if (m.names) {
+        if (!(m.names.from >= 5)) bad(m, `names start at zoom 5 or later ("names.from")`);
+        if (!fs.existsSync(path.join(root, "layers", m.id, "data", String(m.names.lines).replace("{LAYER}/", "")))) bad(m, `names file ${m.names.lines} is missing from its data/ folder`);
+      }
+      // Better as you zoom in: lines grow finer and names larger with zoom, never one fixed value.
+      for (const l of layers.filter((x) => x.type === "line")) if (!Array.isArray(l.paint?.["line-width"])) bad(m, `line ${l.id}: "line-width" must change with zoom (every layer shows more the closer you get)`);
+      for (const l of symbols) if (!Array.isArray(l.layout?.["text-size"])) bad(m, `label ${l.id}: "text-size" must change with zoom`);
     }
     if (m.budget) {
       const dir = path.join(root, "layers", m.id, "data");

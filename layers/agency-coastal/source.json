@@ -19,7 +19,12 @@
   "style": {
     "color": "#1f8a84",
     "dash": null,
-    "tint": 0.06
+    "tint": 0.06,
+    "width": [
+      1.6,
+      2.2,
+      3
+    ]
   },
   "zoom": [
     4,
@@ -35,5 +40,8 @@
   },
   "edition": "2025-01-23",
   "edge": 100,
+  "labelFar": "Coastal zone",
+  "labelNear": "Coastal zone · California Coastal Commission",
+  "labelToleranceFar": 1500,
   "rawFile": "data/raw/agency-coastal/2025-01-23.geojson.gz"
 }

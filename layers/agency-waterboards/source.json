@@ -37,12 +37,17 @@
   },
   "precision": "The nine regions follow watersheds (Calwater 2.2.1, about 1:24,000). The State Water Board, not shown, also acts statewide (water rights, statewide permits). Not a legal boundary.",
   "style": {
-    "color": "#2a6f97",
+    "color": "#1d5fa5",
     "dash": [
-      5,
+      6,
       2,
       1,
       2
+    ],
+    "width": [
+      1.8,
+      2.4,
+      3.2
     ]
   },
   "zoom": [
@@ -58,5 +63,7 @@
     "zoom": 5.6
   },
   "edge": 300,
+  "labelFar": "{rb_name} Water Board",
+  "labelNear": "{rb_name} Water Board · Region {rb}",
   "rawFile": "data/raw/agency-waterboards/2026-12-10.geojson.gz"
 }

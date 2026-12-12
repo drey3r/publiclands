@@ -2,7 +2,7 @@
 // and state, and sends every tap through the layers' hit groups in priority order. MapView owns one host.
 import type * as maplibregl from "maplibre-gl";
 import type { Map as MLMap, MapGeoJSONFeature, MapMouseEvent } from "maplibre-gl";
-import { ELEVATION_URL, TILES_URL, v } from "@/lib/config";
+import { ELEVATION_URL, ELEVATION_URLS, TILES_URL, v } from "@/lib/config";
 import type { LayerManifest as DataManifest } from "@/lib/types";
 import { EAGER, LAZY, SPECS } from "./code.gen";
 import { LAYERS, fill } from "./registry";
@@ -37,6 +37,7 @@ function declarative(l: Manifest): LayerModule {
     const title = fill(l.describe.title, p) || l.title;
     return { title, subtitle: l.describe.subtitle ? fill(l.describe.subtitle, p) || undefined : undefined, page: l.describe.page ? fill(l.describe.page, p) : undefined, key: `${l.id}:${f.id ?? title}`, precision: l.precision };
   };
+  let named: { setOn(id: string, on: boolean): void } | null = null;
   return {
     async add(ctx) {
       if (l.inBaseStyle) return;
@@ -45,7 +46,7 @@ function declarative(l: Manifest): LayerModule {
         if (ctx.map.getSource(sid)) continue;
         const s: Record<string, unknown> = { ...spec };
         for (const k of ["url", "data"]) if (typeof s[k] === "string") s[k] = ctx.url(s[k] as string);
-        if (Array.isArray(s.tiles)) s.tiles = (s.tiles as string[]).map((t) => ctx.url(t));
+        if (Array.isArray(s.tiles)) s.tiles = (s.tiles as string[]).flatMap((t) => (t === "{ELEVATION}" ? ELEVATION_URLS : [ctx.url(t)]));
         if (def) s.attribution = def.fixture ? "FIXTURE outlines" : def.source ?? undefined;
         if (typeof s.url === "string" && s.url.startsWith("pmtiles://")) await ctx.pmtiles();
         ctx.map.addSource(sid, s as unknown as maplibregl.SourceSpecification);
@@ -58,6 +59,12 @@ function declarative(l: Manifest): LayerModule {
       for (const sl of l.styleLayers ?? []) {
         const { slot, ...spec } = sl;
         ctx.addLayer({ ...spec, layout: { ...(spec as { layout?: object }).layout, visibility: "none" } } as maplibregl.LayerSpecification, slot ?? l.slot ?? "land");
+      }
+      // A boundary's names: placed each time the map rests (lib/boundary-names.ts).
+      if (l.names) {
+        const { boundaryNames } = await import("@/lib/boundary-names");
+        boundaryNames(ctx.map).add(l.id, l.names, ctx.url(l.names.lines));
+        named = boundaryNames(ctx.map);
       }
       if (l.describe) for (const id of l.interactive?.layers ?? []) {
         ctx.map.on("mousemove", id, (e) => {
@@ -73,6 +80,7 @@ function declarative(l: Manifest): LayerModule {
     sync(ctx) {
       const hide = ctx.quality() === "low" ? l.quality?.low?.hide ?? [] : [];
       for (const sl of l.styleLayers ?? []) if (ctx.map.getLayer(sl.id)) ctx.map.setLayoutProperty(sl.id, "visibility", ctx.on() && !hide.includes(sl.id) ? "visible" : "none");
+      named?.setOn(l.id, ctx.on());
     },
     // A manifest layer answers "what is here" but selects nothing of its own: the tap passes on.
     hits: l.interactive ? [{ layers: l.interactive.layers, priority: l.interactive.priority, near: l.interactive.near, hit: () => false, describe: (_c, f) => describe(f) }] : [],
@@ -266,6 +274,23 @@ export class LayerHost {
     return items;
   }
 
+  /** The nearest named town or city drawn within 140 px of a point (the "place" line of the what-is-here card). */
+  private placeNear(point: maplibregl.Point): string | null {
+    const layers = this.shown(["place-city", "place-town", "place-minor"]);
+    if (!layers.length) return null;
+    const R = 140;
+    let best: string | null = null, bestD = Infinity;
+    for (const f of this.m.queryRenderedFeatures([[point.x - R, point.y - R], [point.x + R, point.y + R]], { layers })) {
+      if (f.geometry.type !== "Point") continue;
+      const name = f.properties?.["name:en"] ?? f.properties?.name;
+      if (!name) continue;
+      const p = this.m.project(f.geometry.coordinates as [number, number]);
+      const d = Math.hypot(p.x - point.x, p.y - point.y);
+      if (d < bestD) { bestD = d; best = `${d < 18 ? "" : "Near "}${name}`; }
+    }
+    return best;
+  }
+
   private onClick = async (e: MapMouseEvent) => {
     const m = this.m;
     const touch = this.input().touch;
@@ -291,7 +316,7 @@ export class LayerHost {
     }
     if (this.dead) return;
     if (!taken) this.clear();
-    this.emit("*", "here", { at: [e.lngLat.lng, e.lngLat.lat], items, taken });
+    this.emit("*", "here", { at: [e.lngLat.lng, e.lngLat.lat], items, taken, near: taken ? null : this.placeNear(e.point) });
   };
 
   /** Nothing is selected any more (a tap on empty map, Esc). */

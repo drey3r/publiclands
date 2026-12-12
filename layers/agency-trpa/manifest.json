@@ -33,6 +33,12 @@
     "file": "context.geojson",
     "edge": 100
   },
+  "names": {
+    "lines": "{LAYER}/label-lines.geojson",
+    "source": "agency-trpa-names",
+    "layer": "agency-trpa-name",
+    "from": 5
+  },
   "sources": {
     "agency-trpa": {
       "type": "vector",
@@ -41,7 +47,10 @@
     },
     "agency-trpa-names": {
       "type": "geojson",
-      "data": "{LAYER}/label-lines.geojson"
+      "data": {
+        "type": "FeatureCollection",
+        "features": []
+      }
     }
   },
   "styleLayers": [
@@ -78,13 +87,13 @@
             "zoom"
           ],
           5,
-          1.3,
+          1.6,
           9,
-          1.8,
+          2.2,
           13,
-          2.4
+          3
         ],
-        "line-opacity": 0.9,
+        "line-opacity": 0.95,
         "line-dasharray": [
           3,
           2
@@ -95,15 +104,19 @@
       "id": "agency-trpa-name",
       "type": "symbol",
       "source": "agency-trpa-names",
-      "minzoom": 6,
+      "minzoom": 5,
       "slot": "labels",
       "layout": {
-        "symbol-placement": "line",
-        "symbol-spacing": 400,
         "text-field": [
           "get",
-          "n"
+          "t"
         ],
+        "text-rotate": [
+          "get",
+          "r"
+        ],
+        "text-rotation-alignment": "map",
+        "text-pitch-alignment": "viewport",
         "text-font": [
           "Noto Sans Regular"
         ],
@@ -115,23 +128,19 @@
           [
             "zoom"
           ],
-          6,
+          5,
           10,
           12,
-          12
+          12.5
         ],
-        "text-letter-spacing": 0.06,
-        "text-offset": [
-          0,
-          0.9
-        ],
-        "text-max-angle": 45,
-        "text-padding": 4
+        "text-letter-spacing": 0.05,
+        "text-allow-overlap": true,
+        "text-ignore-placement": true
       },
       "paint": {
         "text-color": "#7b4fa3",
         "text-halo-color": "#f7f3ea",
-        "text-halo-width": 1.5,
+        "text-halo-width": 1.6,
         "text-opacity": 0.95
       }
     }

@@ -209,10 +209,20 @@ A place within a few hundred metres of a line is listed as "at the edge of" it. 
 | Regional Water Boards | California State Water Resources Control Board | https://gispublic.waterboards.ca.gov/portalserver/rest/services/Hosted/Regional_Board_Boundary_Features/FeatureServer/1 | No licence stated; published for general mapping purposes only. Not a legal survey document (publisher’s statement). | none published (pulled 2026-12-10) | 9 | Nine regions, following watersheds (Calwater 2.2.1, about 1:24,000). The State Water Board also acts statewide and is not a layer. |
 | Coastal zone | California Coastal Commission, GIS/Mapping Unit | https://services9.arcgis.com/wwVnNW92ZHUIr0V0/arcgis/rest/services/Coastal_Zone_Boundary_Offshore_Polygon/FeatureServer/0 | No licence stated. The digital boundary has not been adopted by the Commission and does not supersede the official maps; not survey accuracy (publisher’s statement). | 2025-01-23 | 1 | The coastal zone is where the Coastal Act applies. It is not the same as where a coastal permit is required or who issues it. The digital boundary is not the adopted one; a formal boundary determination may still be needed. San Francisco Bay is outside the zone. |
 | Tahoe Regional Planning Agency | Tahoe Regional Planning Agency | https://maps.trpa.org/server/rest/services/Boundaries/MapServer/4 | CC BY-NC (publisher’s statement): credit TRPA; non-commercial use. | none published (pulled 2026-12-10) | 1 | The Tahoe Region in both states; this map covers the California side. Non-commercial licence. |
+| Army Corps districts | U.S. Army Corps of Engineers | https://services7.arcgis.com/n1YM8pTrFmm7L4hs/ArcGIS/rest/services/usace_regulatory_boundary/FeatureServer/0 | None stated; a work of the U.S. Government. | 2026-10-28 | 3 (of 39 nationwide: Sacramento, San Francisco, Los Angeles) | The Corps' regulatory districts (not its civil works districts, which differ). Each reaches beyond California. Whether a permit is needed depends on the water and the work, not only on the district. |
+| National marine sanctuaries | NOAA Office of National Marine Sanctuaries, served by NOAA Office for Coastal Management | https://coast.noaa.gov/arcgis/rest/services/Hosted/NationalMarineSanctuaries/FeatureServer/0 | None stated; a work of the U.S. Government. Not a legal representation of the boundaries. | 2026-07-29 | 6 (five sanctuaries; Channel Islands is two parts) | Channel Islands, Chumash Heritage, Cordell Bank, Greater Farallones, Monterey Bay. The legal boundaries are the descriptions in 15 CFR 922. |
 
-Agency roles on the map are this project's one-line summaries, not the agencies' own words. County website links
-are given only where the county's `.gov` address was confirmed (23 of 58); the rest link to the California State
-Association of Counties.
+Agency roles on the map are this project's one-line summaries, not the agencies' own words. County website links go
+to each county's own official site: 56 of 58 were opened and confirmed in a browser on 2026-12-11. Glenn
+(countyofglenn.net) and Kern (kerncounty.com) answer automated and scripted visits with a bot check or an empty page
+and could not be confirmed; those two link to the California State Association of Counties until someone confirms them
+by hand.
+
+**Not included: San Francisco Bay Conservation and Development Commission (BCDC) jurisdiction.** BCDC publishes no
+jurisdiction boundary as data: its Maps and Data page says the Regional Jurisdiction Map has no downloadable data, and
+none of the services on its open data site is the jurisdiction (the Suisun Marsh layer says of itself that it does not
+reflect BCDC's actual jurisdiction). The jurisdiction is defined in law by the shoreline and a 100-foot band, not by a
+published line. Left out rather than drawn from someone else's copy.
 
 ## County boundaries
 

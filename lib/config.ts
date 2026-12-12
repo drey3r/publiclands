@@ -69,3 +69,12 @@ export const TILES_URL = process.env.NEXT_PUBLIC_TILES_URL || "";
  * fly-in camera. Unset: the AWS open-data bucket. Set NEXT_PUBLIC_ELEVATION_URL to a self-hosted copy to move it.
  */
 export const ELEVATION_URL = process.env.NEXT_PUBLIC_ELEVATION_URL || "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
+/**
+ * The same elevation tiles under each name the open-data bucket answers to. The bucket speaks HTTP/1.1, where a browser
+ * opens at most six connections to one host; three names let the hillshade fetch eighteen tiles at a time instead of
+ * six. The bytes are identical (same bucket, same objects), so the relief is unchanged. A self-hosted copy
+ * (NEXT_PUBLIC_ELEVATION_URL) is used alone.
+ */
+export const ELEVATION_URLS = process.env.NEXT_PUBLIC_ELEVATION_URL
+  ? [ELEVATION_URL]
+  : [ELEVATION_URL, "https://elevation-tiles-prod.s3.amazonaws.com/terrarium/{z}/{x}/{y}.png", "https://s3.us-east-1.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"];

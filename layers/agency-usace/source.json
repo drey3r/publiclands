@@ -1,0 +1,56 @@
+{
+  "id": "agency-usace",
+  "title": "Army Corps districts",
+  "kind": "jurisdiction",
+  "urlName": "usace",
+  "from": "https://services7.arcgis.com/n1YM8pTrFmm7L4hs/ArcGIS/rest/services/usace_regulatory_boundary/FeatureServer/0",
+  "where": "AGENCY_CODE IN ('SPK','SPN','SPL')",
+  "expect": 3,
+  "publisher": "U.S. Army Corps of Engineers",
+  "licence": "None stated; a work of the U.S. Government. Regulatory district boundaries for general reference, not a legal boundary.",
+  "label": "Army Corps, {ENGINEER_REPORTING_ORG_NAME}",
+  "labelFar": "Corps: {DISTRICT} District",
+  "labelNear": "U.S. Army Corps of Engineers, {ENGINEER_REPORTING_ORG_NAME}",
+  "agency": {
+    "name": "U.S. Army Corps of Engineers, {ENGINEER_REPORTING_ORG_NAME}",
+    "role": "Federal permits for dredging, fill and structures in navigable waters, wetlands and other waters of the United States (Clean Water Act section 404, Rivers and Harbors Act section 10).",
+    "url": "https://www.usace.army.mil/Missions/Civil-Works/Regulatory-Program-and-Permits/",
+    "urlBy": {
+      "prop": "AGENCY_CODE",
+      "map": {
+        "SPK": "https://www.spk.usace.army.mil/Missions/Regulatory/",
+        "SPN": "https://www.spn.usace.army.mil/Missions/Regulatory/",
+        "SPL": "https://www.spl.usace.army.mil/Missions/Regulatory/"
+      }
+    },
+    "boundary": "U.S. Army Corps of Engineers, regulatory district boundaries"
+  },
+  "precision": "The Corps of Engineers' three regulatory districts that cover California (Sacramento, San Francisco, Los Angeles); each reaches beyond the state. Whether a permit is needed depends on the water and the work, not only on the district. Not a legal boundary.",
+  "style": {
+    "color": "#33415c",
+    "dash": [
+      9,
+      3
+    ],
+    "width": [
+      2,
+      2.8,
+      3.6
+    ]
+  },
+  "zoom": [
+    4,
+    10
+  ],
+  "tolerance": 100,
+  "view": {
+    "center": [
+      -119.6,
+      37.2
+    ],
+    "zoom": 5.6
+  },
+  "edition": "2026-10-28",
+  "edge": 400,
+  "rawFile": "data/raw/agency-usace/2026-10-28.geojson.gz"
+}

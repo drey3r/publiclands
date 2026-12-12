@@ -34,6 +34,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         {/* The map's other hosts: basemap tiles and fonts, elevation tiles, and (on a second deployment) clouds and ocean. */}
         <link rel="preconnect" href="https://tiles.openfreemap.org" crossOrigin="anonymous" />
+        {/* One early connection to the elevation host, as before. Its two other names (lib/config ELEVATION_URLS) are
+            opened by the tile requests themselves once the hillshade starts, after the map's own shapes are in. */}
         <link rel="preconnect" href="https://s3.amazonaws.com" crossOrigin="anonymous" />
         {/^https?:\/\//.test(CLOUDS_URL) && <link rel="preconnect" href={new URL(CLOUDS_URL).origin} crossOrigin="anonymous" />}
       </head>

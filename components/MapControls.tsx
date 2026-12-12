@@ -598,6 +598,7 @@ export function MapControls(p: Props) {
     <div
       ref={ref}
       id="view-panel"
+      data-map-cover
       data-compact={!open ? "1" : undefined}
       className={`pointer-events-auto absolute right-3 top-3 z-10 flex max-h-[calc(100%-24px)] ${tiny && !open ? "w-auto" : "w-[312px]"} max-w-[calc(100%-24px)] flex-col rounded-2xl border border-line bg-paper/95 shadow-[0_6px_24px_rgba(43,42,38,0.12)] backdrop-blur`}
       style={p.maxHeight ? { maxHeight: `min(${p.maxHeight}px, calc(100% - 24px))` } : undefined}

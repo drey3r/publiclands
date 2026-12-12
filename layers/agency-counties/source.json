@@ -16,29 +16,62 @@
     "urlBy": {
       "prop": "CDTFA_COUNTY",
       "map": {
+        "Alameda County": "https://www.acgov.org/",
+        "Alpine County": "https://www.alpinecountyca.gov/",
         "Amador County": "https://www.amadorcounty.gov/",
+        "Butte County": "https://www.buttecounty.net/",
         "Calaveras County": "https://www.calaverascounty.gov/",
         "Colusa County": "https://www.countyofcolusaca.gov/",
+        "Contra Costa County": "https://www.contracosta.ca.gov/",
+        "Del Norte County": "https://www.co.del-norte.ca.us/",
         "El Dorado County": "https://www.eldoradocounty.ca.gov/",
         "Fresno County": "https://www.fresnocountyca.gov/",
+        "Humboldt County": "https://humboldtgov.org/",
+        "Imperial County": "https://imperialcounty.org/",
+        "Inyo County": "https://www.inyocounty.us/",
+        "Kings County": "https://www.countyofkingsca.gov/",
+        "Lake County": "https://www.lakecountyca.gov/",
         "Lassen County": "https://www.lassencounty.gov/",
+        "Los Angeles County": "https://lacounty.gov/",
+        "Madera County": "https://www.maderacounty.com/",
+        "Marin County": "https://www.marincounty.gov/",
         "Mariposa County": "https://www.mariposacounty.gov/",
         "Mendocino County": "https://www.mendocinocounty.gov/",
+        "Merced County": "https://www.countyofmerced.com/",
         "Modoc County": "https://www.countyofmodoc.gov/",
         "Mono County": "https://www.monocounty.ca.gov/",
         "Monterey County": "https://www.countyofmonterey.gov/",
+        "Napa County": "https://www.napacounty.gov/",
+        "Nevada County": "https://www.nevadacountyca.gov/",
+        "Orange County": "https://www.ocgov.com/",
+        "Placer County": "https://www.placer.ca.gov/",
+        "Plumas County": "https://www.plumascounty.us/",
+        "Riverside County": "https://rivco.gov/",
+        "Sacramento County": "https://www.saccounty.gov/",
+        "San Benito County": "https://www.sanbenitocountyca.gov/",
+        "San Bernardino County": "https://www.sbcounty.gov/",
         "San Diego County": "https://www.sandiegocounty.gov/",
+        "San Francisco County": "https://www.sf.gov/",
+        "San Joaquin County": "https://www.sjgov.org/",
+        "San Luis Obispo County": "https://www.slocounty.ca.gov/",
+        "San Mateo County": "https://www.smcgov.org/",
         "Santa Barbara County": "https://www.santabarbaracounty.gov/",
+        "Santa Clara County": "https://www.santaclaracounty.gov/",
         "Santa Cruz County": "https://www.santacruzcountyca.gov/",
+        "Shasta County": "https://www.shastacounty.gov/",
         "Sierra County": "https://www.sierracounty.ca.gov/",
         "Siskiyou County": "https://www.siskiyoucounty.gov/",
         "Solano County": "https://www.solanocounty.gov/",
         "Sonoma County": "https://sonomacounty.gov/",
+        "Stanislaus County": "https://www.stancounty.com/",
         "Sutter County": "https://www.sutter.gov/",
         "Tehama County": "https://www.tehama.gov/",
         "Trinity County": "https://www.trinitycounty.ca.gov/",
+        "Tulare County": "https://tularecounty.ca.gov/",
+        "Tuolumne County": "https://www.tuolumnecounty.ca.gov/",
         "Ventura County": "https://venturacounty.gov/",
-        "Yolo County": "https://www.yolocounty.gov/"
+        "Yolo County": "https://www.yolocounty.gov/",
+        "Yuba County": "https://www.yuba.gov/"
       }
     },
     "boundary": "CDTFA county boundaries, as published by the California Department of Technology"
@@ -46,16 +79,13 @@
   "precision": "County boundaries from the State’s tax agency (CDTFA). The lines are drawn without each county’s offshore waters; the answers for a place include them. Inside a city, the city usually issues land-use permits, not the county. Not a legal boundary.",
   "style": {
     "color": "#5a4a3a",
-    "dash": [
-      3,
-      1.5
-    ],
+    "dash": null,
     "width": [
-      2.6,
-      3.4,
-      4.2
+      3.5,
+      5.5,
+      8
     ],
-    "opacity": 0.5
+    "opacity": 0.3
   },
   "zoom": [
     4,
@@ -72,5 +102,7 @@
   "contextFrom": "https://services3.arcgis.com/uknczv4rpevve42E/arcgis/rest/services/California_County_Boundaries_and_Identifiers_with_Coastal_Buffers/FeatureServer/1",
   "edition": "2026-12-01",
   "edge": 400,
+  "labelFar": "{CDT_NAME_SHORT} Co.",
+  "labelNear": "{CDTFA_COUNTY}",
   "rawFile": "data/raw/agency-counties/2026-12-01.geojson.gz"
 }

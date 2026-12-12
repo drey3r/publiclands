@@ -10,7 +10,7 @@
     "tiles:units": "node scripts/tiles/land-units.mjs",
     "predev": "node scripts/build-registry.mjs && node scripts/sync-data.mjs && node scripts/build-context.mjs && node scripts/build-search.mjs",
     "dev": "next dev -p 3100",
-    "prebuild": "node scripts/build-registry.mjs && node scripts/catalog.mjs && node scripts/sync-data.mjs && node scripts/build-context.mjs && node scripts/build-search.mjs",
+    "prebuild": "node scripts/build-registry.mjs && node scripts/catalog.mjs && node scripts/sync-data.mjs && node scripts/build-context.mjs && node scripts/build-search.mjs && node scripts/clouds-seed.mjs",
     "build": "next build",
     "start": "next start -p 3100",
     "typecheck": "node scripts/build-registry.mjs && tsc --noEmit",

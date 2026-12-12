@@ -322,7 +322,7 @@
    "url": "https://services3.arcgis.com/uknczv4rpevve42E/arcgis/rest/services/California_County_Boundaries_and_Identifiers_Blue_Version_view/FeatureServer/1",
    "licence": "Public domain (publisher’s statement). Boundary accuracy is not guaranteed; not a survey.",
    "edition": "2026-12-01",
-   "lastChecked": "2026-12-10",
+   "lastChecked": "2026-12-11",
    "file": "data/raw/agency-counties/2026-12-01.geojson.gz",
    "sha256": "45e1414a34abe81e745a6b1d1fac697f6602f19216ff64336f144837e362db4f",
    "bytes": 4486449,
@@ -349,10 +349,10 @@
    },
    "built": {
     "tiles": "layers/agency-counties/data/agency-counties.pmtiles",
-    "tilesSha256": "6909da05ed37c0b3d5002e1c6c0324d2728630d2433f81c1c8e54c2bbd308069",
-    "tilesBytes": 734110,
+    "tilesSha256": "ead73a62a2b8a90cbd8750faa578ee69727cedc120fd6ee7aeb08249a8e48fbd",
+    "tilesBytes": 746567,
     "context": "layers/agency-counties/data/context.geojson",
-    "contextBytes": 508236
+    "contextBytes": 508306
    }
   },
   {
@@ -362,7 +362,7 @@
    "url": "https://gispublic.waterboards.ca.gov/portalserver/rest/services/Hosted/Regional_Board_Boundary_Features/FeatureServer/1",
    "licence": "No licence stated; published for general mapping purposes only. Not a legal survey document (publisher’s statement).",
    "edition": null,
-   "lastChecked": "2026-12-10",
+   "lastChecked": "2026-12-11",
    "file": "data/raw/agency-waterboards/2026-12-10.geojson.gz",
    "sha256": "ab3214f8f5fa664d600e9b826f1822db1f4c2121598e063eb4431698bc7a8993",
    "bytes": 1442644,
@@ -391,7 +391,7 @@
    "url": "https://services9.arcgis.com/wwVnNW92ZHUIr0V0/arcgis/rest/services/Coastal_Zone_Boundary_Offshore_Polygon/FeatureServer/0",
    "licence": "No licence stated. The digital boundary has not been adopted by the Commission and does not supersede the official maps; not survey accuracy (publisher’s statement).",
    "edition": "2025-01-23",
-   "lastChecked": "2026-12-10",
+   "lastChecked": "2026-12-11",
    "file": "data/raw/agency-coastal/2025-01-23.geojson.gz",
    "sha256": "32c16b0bb61613f48f1364ade3206303c6bd90e0991e6333c300a7ce06c9cc8c",
    "bytes": 1352723,
@@ -420,7 +420,7 @@
    "url": "https://maps.trpa.org/server/rest/services/Boundaries/MapServer/4",
    "licence": "CC BY-NC (publisher’s statement): credit TRPA; non-commercial use.",
    "edition": null,
-   "lastChecked": "2026-12-10",
+   "lastChecked": "2026-12-11",
    "file": "data/raw/agency-trpa/2026-12-10.geojson.gz",
    "sha256": "316ea24583992bbaa273ea449cfd50d9fb27f1d006c495220e7e486695a65fba",
    "bytes": 23401,
@@ -440,6 +440,64 @@
     "tilesBytes": 20805,
     "context": "layers/agency-trpa/data/context.geojson",
     "contextBytes": 17313
+   }
+  },
+  {
+   "key": "agency-usace",
+   "title": "Army Corps districts",
+   "publisher": "U.S. Army Corps of Engineers",
+   "url": "https://services7.arcgis.com/n1YM8pTrFmm7L4hs/ArcGIS/rest/services/usace_regulatory_boundary/FeatureServer/0",
+   "licence": "None stated; a work of the U.S. Government. Regulatory district boundaries for general reference, not a legal boundary.",
+   "edition": "2026-10-28",
+   "lastChecked": "2026-12-11",
+   "file": "data/raw/agency-usace/2026-10-28.geojson.gz",
+   "sha256": "ef58b893ce338816984dac2aefe6d3f2eccb8fc986a42b49deda18b2c88ac966",
+   "bytes": 632973,
+   "rebuild": "npm run layer:new -- --spec layers/agency-usace/source.json --refresh",
+   "layers": [
+    "agency-usace"
+   ],
+   "features": 3,
+   "upstream": {
+    "service": "USACE Regulatory Boundary",
+    "count": 3,
+    "lastEdit": "2026-10-28"
+   },
+   "built": {
+    "tiles": "layers/agency-usace/data/agency-usace.pmtiles",
+    "tilesSha256": "bbea649a80ae5753869aa02cb213a532fad2f52783f7fe2917b7c3bf3c176912",
+    "tilesBytes": 261723,
+    "context": "layers/agency-usace/data/context.geojson",
+    "contextBytes": 188365
+   }
+  },
+  {
+   "key": "agency-sanctuaries",
+   "title": "National marine sanctuaries",
+   "publisher": "NOAA Office of National Marine Sanctuaries, served by NOAA Office for Coastal Management",
+   "url": "https://coast.noaa.gov/arcgis/rest/services/Hosted/NationalMarineSanctuaries/FeatureServer/0",
+   "licence": "None stated; a work of the U.S. Government. Not a legal representation of the boundaries (the legal ones are in 15 CFR 922).",
+   "edition": "2026-07-29",
+   "lastChecked": "2026-12-11",
+   "file": "data/raw/agency-sanctuaries/2026-07-29.geojson.gz",
+   "sha256": "a37a48fc34b810d25222cad3f6727052f7d10606a406b04f4f2fd18813e4d783",
+   "bytes": 390782,
+   "rebuild": "npm run layer:new -- --spec layers/agency-sanctuaries/source.json --refresh",
+   "layers": [
+    "agency-sanctuaries"
+   ],
+   "features": 6,
+   "upstream": {
+    "service": "National Marine Sanctuaries",
+    "count": 6,
+    "lastEdit": "2026-07-29"
+   },
+   "built": {
+    "tiles": "layers/agency-sanctuaries/data/agency-sanctuaries.pmtiles",
+    "tilesSha256": "cb957a1f8e3d87f998f29dc89625310f49ae335c62cafc437de58b2f4d794365",
+    "tilesBytes": 114509,
+    "context": "layers/agency-sanctuaries/data/context.geojson",
+    "contextBytes": 94157
    }
   }
  ]

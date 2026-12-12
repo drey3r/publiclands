@@ -1,6 +1,6 @@
 import type { LayerSpecification, StyleSpecification } from "maplibre-gl";
 import type { ExpressionSpecification } from "maplibre-gl";
-import { DATA_V, ELEVATION_URL, MASK_MODE, v, type MaskMode } from "./config";
+import { DATA_V, ELEVATION_URL, ELEVATION_URLS, MASK_MODE, v, type MaskMode } from "./config";
 import frame from "@/data/ref/ca-frame.json";
 import { LAYERS } from "@/layers/registry";
 import { BASEMAP_OWN_URL, type Basemap } from "./basemap";
@@ -142,7 +142,10 @@ const PM: Schema = {
   place: { layer: "places", minor: ["any", oneOf(DETAIL, ["village", "hamlet"]), ["all", ["any", oneOf(DETAIL, ["neighbourhood", "quarter"]), ["==", KIND, "neighbourhood"]], [">=", ["zoom"], 13]]], town: ["all", ["==", DETAIL, "town"], [">=", ["coalesce", ["get", "population_rank"], 0], ["step", ["zoom"], 7, 9, 5, 10.5, 0]]], city: ["==", DETAIL, "city"], cityRank: ["-", 20, ["coalesce", ["get", "population_rank"], 0]] },
   // Land cover is its own layer up to zoom 7; from there the same classes come from land use polygons.
   landcover: () => [
-    { id: "landcover", type: "fill", source: "omt", "source-layer": "landcover", maxzoom: 8, paint: { "fill-color": landFill(KIND, [[["forest"], C.wood], [["grassland", "farmland"], C.grass], [["scrub"], C.scrub], [["barren"], C.sand], [["glacier"], C.ice]]), "fill-opacity": LANDCOVER_OPACITY } },
+    // "barren" (most of the desert at these zooms) is left the plain land colour, as on the default, which has no such
+    // class statewide: tinted as sand it made the whole south-east read warmer than the default. Farmland likewise:
+    // the default's statewide tiles carry none, so the Central Valley stays the plain land colour until zoom 8.
+    { id: "landcover", type: "fill", source: "omt", "source-layer": "landcover", maxzoom: 8, paint: { "fill-color": landFill(KIND, [[["forest"], C.wood], [["grassland"], C.grass], [["scrub"], C.scrub], [["glacier"], C.ice]]), "fill-opacity": LANDCOVER_OPACITY } },
     { id: "landcover-near", type: "fill", source: "omt", "source-layer": "landuse", minzoom: 8, filter: X(oneOf(KIND, ["forest", "wood", "grass", "meadow", "farmland", "orchard", "scrub", "sand", "beach", "bare_rock", "wetland", "glacier"])), paint: { "fill-color": landFill(KIND, [[["forest", "wood"], C.wood], [["grass", "meadow", "farmland", "orchard"], C.grass], [["scrub"], C.scrub], [["sand", "beach", "bare_rock"], C.sand], [["wetland"], C.wetland], [["glacier"], C.ice]]), "fill-opacity": LANDCOVER_OPACITY } },
   ],
 };
@@ -438,9 +441,36 @@ function band(s: Slot, staged: boolean): LayerSpecification[] {
 const bands = (staged: boolean, ...ss: Slot[]) => ss.flatMap((s) => band(s, staged));
 const token = (x: string) => (x === "{ELEVATION}" ? ELEVATION_URL : x.startsWith("{DATA}") ? v(x.replace("{DATA}", "/data")) : x);
 /** Sources of the registry's first-style layers. */
-const baseSources = () => Object.fromEntries(LAYERS.filter((l) => l.inBaseStyle).flatMap((l) => Object.entries(l.sources ?? {}).map(([id, src]) => [id, Object.fromEntries(Object.entries(src).map(([k, x]) => [k, typeof x === "string" ? token(x) : Array.isArray(x) ? x.map((y) => (typeof y === "string" ? token(y) : y)) : x]))]))) as StyleSpecification["sources"];
+const baseSources = () => Object.fromEntries(LAYERS.filter((l) => l.inBaseStyle).flatMap((l) => Object.entries(l.sources ?? {}).map(([id, src]) => [id, Object.fromEntries(Object.entries(src).map(([k, x]) => [k, typeof x === "string" ? token(x) : Array.isArray(x) ? x.flatMap((y) => (y === "{ELEVATION}" ? ELEVATION_URLS : [typeof y === "string" ? token(y) : y])) : x]))]))) as StyleSpecification["sources"];
+
+/**
+ * ?basemap=own only: what the California extract (cut at zoom 12) lacks beside the default, from one small file
+ * (data/ref/own-basemap-extra.geojson). Below zoom 7 the cities named are the default's own statewide set, by its
+ * rank (the extract's low-zoom tiles carry a different selection); from zoom 10 to 12 the extract's named peaks show
+ * as they do on the default (in the extract they exist only in the zoom-12 tiles).
+ */
+function ownExtras(style: StyleSpecification): StyleSpecification {
+  const layers = [...style.layers];
+  const at = (id: string) => layers.findIndex((l) => l.id === id);
+  const city = layers[at("place-city")] as (LayerSpecification & { layout?: Record<string, unknown> }) | undefined;
+  if (city) {
+    const { "source-layer": _sl, ...rest } = city as unknown as Record<string, unknown>;
+    layers[at("place-city")] = { ...city, minzoom: 7 } as LayerSpecification;
+    layers.splice(at("place-city") + 1, 0, { ...rest, id: "place-city-far", source: "ownExtra", minzoom: 4, maxzoom: 7, filter: X(["all", ["==", ["get", "kind"], "city"], ["<=", ["get", "rank"], ["step", ["zoom"], 6, 6.2, 7]]]), layout: { ...city.layout, "symbol-sort-key": X(["get", "rank"]) } } as unknown as LayerSpecification);
+  }
+  const peak = layers[at("peak")];
+  if (peak) {
+    const { "source-layer": _sl, ...rest } = peak as unknown as Record<string, unknown>;
+    layers.splice(at("peak") + 1, 0, { ...rest, id: "peak-far", source: "ownExtra", minzoom: 10, maxzoom: 12, filter: X(["==", ["get", "kind"], "peak"]) } as unknown as LayerSpecification);
+  }
+  return { ...style, sources: { ...style.sources, ownExtra: { type: "geojson", data: v("/data/own-basemap-extra.geojson") } }, layers };
+}
 
 export function baseStyle(opts: { mask?: MaskMode; seaFloor?: boolean; staged?: boolean; basemap?: Basemap } = {}): StyleSpecification {
+  const st = baseStyleOf(opts);
+  return opts.basemap === "own" && !!BASEMAP_OWN_URL ? ownExtras(st) : st;
+}
+function baseStyleOf(opts: { mask?: MaskMode; seaFloor?: boolean; staged?: boolean; basemap?: Basemap } = {}): StyleSpecification {
   const mask = opts.mask ?? MASK_MODE;
   const own = opts.basemap === "own" && !!BASEMAP_OWN_URL;
   const S = own ? PM : OMT;

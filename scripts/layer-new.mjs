@@ -79,7 +79,7 @@ async function fromService(url, where0, tag) {
   const up = { service: meta.name ?? null, count, lastEdit: edit ? new Date(edit).toISOString().slice(0, 10) : null };
   if (!tag) spec.edition ??= up.lastEdit ?? undefined;
   const stamp = spec.edition && /^\d{4}-\d{2}-\d{2}$/.test(spec.edition) ? spec.edition : today;
-  const rawFile = path.join(rawDir, `${stamp}${tag}.geojson.gz`);
+  let rawFile = path.join(rawDir, `${stamp}${tag}.geojson.gz`);
   let got;
   if (fs.existsSync(rawFile) && !refresh) {
     console.log(`raw copy held: ${path.relative(root, rawFile)}`);
@@ -96,7 +96,12 @@ async function fromService(url, where0, tag) {
     }
     process.stdout.write("\n");
     got = { type: "FeatureCollection", features };
-    fs.writeFileSync(rawFile, zlib.gzipSync(JSON.stringify(got), { level: 9 }));
+    const text = JSON.stringify(got);
+    // A source with no published edition is stamped with the day it was pulled. If an earlier pull holds exactly the
+    // same data, that copy stays the raw copy (no new file for an unchanged source).
+    const same = fs.readdirSync(rawDir).filter((f) => f.endsWith(`${tag}.geojson.gz`) && (tag || !f.includes(".context."))).sort().find((f) => zlib.gunzipSync(fs.readFileSync(path.join(rawDir, f))).toString("utf8") === text);
+    if (same) { console.log(`unchanged since ${same}: that raw copy is kept`); rawFile = path.join(rawDir, same); }
+    else fs.writeFileSync(rawFile, zlib.gzipSync(text, { level: 9 }));
   }
   if (got.features.length !== count) die(`the service reports ${count} features but ${got.features.length} were read`);
   return { fc: got, rawFile: path.relative(root, rawFile), upstream: up };
@@ -174,15 +179,26 @@ if (isContext) {
   fs.writeFileSync(out, JSON.stringify({ type: "FeatureCollection", features: feats }));
   contextBytes = fs.statSync(out).size;
   spec.edge ??= Math.max(100, tol * 4);
-  // Names run along a smoothed copy of each boundary (the real line is too crooked for text to follow): outer rings
-  // simplified to about a kilometre, as lines. Only read while the layer is on.
+  // Names sit along a smoothed copy of each boundary (the real line is too crooked for text): outer rings as lines, at
+  // three levels of detail: z 0 smoothed to about 6 km (below zoom 7.5, where text needs long straight stretches),
+  // z 1 to about a kilometre (to zoom 9.5), z 2 to about 150 m (closer in, where a coarser copy would sit visibly off
+  // the drawn line). Each line carries the name for far zooms ("s", short) and
+  // for near ones ("l", fuller: more is said the closer the reader is). Only read while the layer is on.
   const lines = [];
-  for (const f of from) for (const poly of polygonsOf(f.geometry)) {
-    const ring = simplifyRing(poly[0], spec.labelTolerance ?? 1200).map(([x, y]) => [+x.toFixed(3), +y.toFixed(3)]);
-    let len = 0;
-    for (let i = 1; i < ring.length; i++) len += Math.hypot((ring[i][0] - ring[i - 1][0]) * Math.cos((ring[i][1] * Math.PI) / 180), ring[i][1] - ring[i - 1][1]);
-    if (ring.length >= 4 && len > 0.25) lines.push({ type: "Feature", properties: { n: f.properties.n }, geometry: { type: "LineString", coordinates: ring } });
-  }
+  // The names follow the shapes that are drawn (not a "contextFrom" stand-in, which may reach further).
+  named.forEach((f, fi) => {
+    const p = { ...(fc.features[fi]?.properties ?? {}), n: f.properties.n, a: f.properties.a };
+    // "labelFarReplace": [find, put]: a shorter name for far zooms from the same property ("National Marine Sanctuary" -> "NMS").
+    let s = spec.labelFar ? fill(spec.labelFar, p) : f.properties.n;
+    if (spec.labelFarReplace) s = s.replace(spec.labelFarReplace[0], spec.labelFarReplace[1]).trim();
+    const l = spec.labelNear ? fill(spec.labelNear, p) : f.properties.a && f.properties.a !== f.properties.n ? f.properties.a : f.properties.n;
+    for (const poly of polygonsOf(f.geometry)) for (const [z, tol, digits, min] of [[0, spec.labelToleranceFar ?? 6000, 2, 0.6], [1, spec.labelTolerance ?? 1200, 3, 0.25], [2, spec.labelToleranceNear ?? 150, 4, 0.04]]) {
+      const ring = simplifyRing(poly[0], tol).map(([x, y]) => [+x.toFixed(digits), +y.toFixed(digits)]);
+      let len = 0;
+      for (let i = 1; i < ring.length; i++) len += Math.hypot((ring[i][0] - ring[i - 1][0]) * Math.cos((ring[i][1] * Math.PI) / 180), ring[i][1] - ring[i - 1][1]);
+      if (ring.length >= 4 && len > min) lines.push({ type: "Feature", properties: { s, l, z }, geometry: { type: "LineString", coordinates: ring } });
+    }
+  });
   fs.writeFileSync(path.join(dataDir, "label-lines.geojson"), JSON.stringify({ type: "FeatureCollection", features: lines }));
 }
 
@@ -190,8 +206,8 @@ if (isContext) {
 // Line styles for boundaries: colour and dash together must be unique among context layers (the registry test checks),
 // and stay clear of the greens (public land), golds (leases) and reds (kept for flagged sites). docs/layer-standards.md lists them.
 const STYLES = [
-  { color: "#2a6f97", dash: [5, 2, 1, 2] }, { color: "#1f8a84", dash: null }, { color: "#7b4fa3", dash: [3, 2] }, { color: "#5a4a3a", dash: [7, 2] },
-  { color: "#35618f", dash: [1, 2] }, { color: "#8a4f7d", dash: [6, 2, 1, 2, 1, 2] }, { color: "#3d5a6c", dash: [9, 3] }, { color: "#5b5ea6", dash: [2, 2, 6, 2] },
+  { color: "#1d5fa5", dash: [6, 2, 1, 2] }, { color: "#1f8a84", dash: null }, { color: "#7b4fa3", dash: [3, 2] }, { color: "#5a4a3a", dash: null },
+  { color: "#a8327e", dash: [1.5, 1.5] }, { color: "#33415c", dash: [9, 3] }, { color: "#4a55a8", dash: [2, 2, 6, 2] }, { color: "#8a4f7d", dash: [6, 2, 1, 2, 1, 2] }, { color: "#3d5a6c", dash: [12, 2, 2, 2] },
 ];
 const manifests = fs.readdirSync(path.join(root, "layers")).map((n) => path.join(root, "layers", n, "manifest.json")).filter((p) => fs.existsSync(p)).map(readJson);
 const styleKey = (c, d) => `${String(c).toLowerCase()}|${d ? d.join(",") : "solid"}`;
@@ -204,8 +220,10 @@ const mfFile = path.join(layerDir, "manifest.json");
 const others = manifests.filter((m) => m.id !== spec.id && (m.panel ?? "") === (spec.panel ?? PANEL[spec.kind]));
 const order = spec.order ?? (fs.existsSync(mfFile) ? readJson(mfFile).order : 200 + others.length * 10 + (spec.kind === "designation" ? 200 : spec.kind === "plain" ? 400 : 0));
 const src = { type: "vector", url: `pmtiles://{TILES}/reg/${spec.id}/${spec.id}.pmtiles`, attribution: spec.publisher };
-const labelSrc = isContext ? { [`${spec.id}-names`]: { type: "geojson", data: "{LAYER}/label-lines.geojson" } } : {};
+const labelSrc = isContext && polygonal ? { [`${spec.id}-names`]: { type: "geojson", data: { type: "FeatureCollection", features: [] } } } : {};
 const z0 = zoom[0];
+/** Boundary names start at this zoom (docs/layer-standards.md). */
+const NAMES_FROM = 5;
 const styleLayers = [];
 if (polygonal) {
   if (spec.kind === "designation") styleLayers.push({ id: `${spec.id}-hatch`, type: "fill", source: spec.id, "source-layer": spec.id, minzoom: z0, slot: "land", paint: { "fill-pattern": `hatch:${spec.id}`, "fill-opacity": 0.55 } });
@@ -213,14 +231,15 @@ if (polygonal) {
   styleLayers.push({
     id: `${spec.id}-line`, type: "line", source: spec.id, "source-layer": spec.id, minzoom: z0, slot: "lines",
     layout: { "line-join": "round" },
-    paint: { "line-color": style.color, "line-width": ["interpolate", ["linear"], ["zoom"], 5, (style.width ?? [1.3, 1.8, 2.4])[0], 9, (style.width ?? [1.3, 1.8, 2.4])[1], 13, (style.width ?? [1.3, 1.8, 2.4])[2]], "line-opacity": style.opacity ?? 0.9, ...(style.dash ? { "line-dasharray": style.dash } : {}) },
+    paint: { "line-color": style.color, "line-width": ["interpolate", ["linear"], ["zoom"], 5, (style.width ?? [1.6, 2.2, 3])[0], 9, (style.width ?? [1.6, 2.2, 3])[1], 13, (style.width ?? [1.6, 2.2, 3])[2]], "line-opacity": style.opacity ?? 0.95, ...(style.dash ? { "line-dasharray": style.dash } : {}) },
   });
-  // The name runs along the boundary, on the inside, about once per screen; never scattered across the map. It sits in
-  // the band under place names and lease marks, so those always win a collision.
-  styleLayers.push({
-    id: `${spec.id}-name`, type: "symbol", source: isContext ? `${spec.id}-names` : spec.id, ...(isContext ? {} : { "source-layer": spec.id }), minzoom: Math.max(z0, 6), slot: "labels",
-    layout: { "symbol-placement": "line", "symbol-spacing": 400, "text-field": ["get", "n"], "text-font": ["Noto Sans Regular"], "text-size": ["interpolate", ["linear"], ["zoom"], 6, 10, 12, 12], "text-letter-spacing": 0.06, "text-offset": [0, 0.9], "text-max-angle": 45, "text-padding": 4 },
-    paint: { "text-color": style.color, "text-halo-color": "#f7f3ea", "text-halo-width": 1.5, "text-opacity": 0.95 },
+  // The name sits along the boundary, on the inside. Where it goes is worked out in the browser each time the map
+  // rests (lib/boundary-names.ts, from the manifest's "names" block): at least one per boundary on screen, repeated at
+  // intervals when zoomed in, never on a place name or a lease mark. The layer below only draws what that places.
+  if (isContext) styleLayers.push({
+    id: `${spec.id}-name`, type: "symbol", source: `${spec.id}-names`, minzoom: Math.max(z0, NAMES_FROM), slot: "labels",
+    layout: { "text-field": ["get", "t"], "text-rotate": ["get", "r"], "text-rotation-alignment": "map", "text-pitch-alignment": "viewport", "text-font": ["Noto Sans Regular"], "text-size": ["interpolate", ["linear"], ["zoom"], 5, 10, 12, 12.5], "text-letter-spacing": 0.05, "text-allow-overlap": true, "text-ignore-placement": true },
+    paint: { "text-color": style.color, "text-halo-color": "#f7f3ea", "text-halo-width": 1.6, "text-opacity": 0.95 },
   });
 } else if (pointy) {
   styleLayers.push({ id: `${spec.id}-pt`, type: "circle", source: spec.id, "source-layer": spec.id, minzoom: z0, slot: "above-marks", paint: { "circle-color": style.color, "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 3, 12, 6], "circle-stroke-color": "#faf7f0", "circle-stroke-width": 1.4 } });
@@ -244,6 +263,7 @@ const manifest = {
   ...(spec.kind === "designation" ? { hatch: { color: style.color, gap: 7 } } : {}),
   ...(spec.agency ? { agency: { name: spec.agency.name, role: spec.agency.role, url: spec.agency.url, boundary: spec.agency.boundary ?? `${spec.publisher}${spec.edition ? `, ${spec.edition}` : ""}` } } : {}),
   ...(isContext ? { context: { group: PANEL[spec.kind], file: "context.geojson", edge: spec.edge } } : {}),
+  ...(isContext && polygonal ? { names: { lines: "{LAYER}/label-lines.geojson", source: `${spec.id}-names`, layer: `${spec.id}-name`, from: Math.max(z0, NAMES_FROM), ...(spec.labelEvery ? { every: spec.labelEvery } : {}) } } : {}),
   sources: { [spec.id]: src, ...labelSrc },
   styleLayers,
   ...(pointy ? { interactive: { layers: [`${spec.id}-pt`], priority: 8, near: true }, describe: { title: "{n}" } } : {}),

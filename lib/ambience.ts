@@ -818,6 +818,7 @@ export function addAmbience(
   };
   m.on("styledata", keepOrder);
 
+  let staleTries = 0;
   async function loadClouds() {
     try {
       const res = await fetch(opts.cloudsUrl ?? "/api/clouds");
@@ -839,6 +840,8 @@ export function addAmbience(
         m.setLayoutProperty(CLOUD_LAYER, "visibility", cloudsOn ? "visible" : "none");
       }
       opts.onClouds?.(g.time);
+      // The feed answered from an older copy while it refreshes: ask again shortly (twice at most).
+      if ((g as CloudGrid & { stale?: boolean }).stale && staleTries++ < 2) setTimeout(() => { if (!dead) loadClouds(); }, 150_000);
       m.triggerRepaint();
       start();
     } catch (e) {

@@ -10,6 +10,8 @@ import { LOW_PIXEL_RATIO, forcedQuality, pickQuality, pixelRatioFor, type Qualit
 import { LayerHost, type HostInput } from "@/layers/host";
 import { basemap, type Basemap } from "@/lib/basemap";
 
+// The elevation host now answers on three names (lib/config ELEVATION_URLS): let that many downloads run at once.
+maplibregl.setMaxParallelImageRequests(24);
 // Served by scripts/sync-data.mjs (webpack can't bundle the v6 module worker).
 maplibregl.setWorkerUrl(v("/maplibre/maplibre-gl-worker.mjs"));
 
@@ -177,6 +179,8 @@ export default function MapView(props: Props) {
       m.once("idle", () => later(() => {
         if (!map.current || map.current !== m) return;
         host.current?.rest();
+        // While the map rests: the next zoom level's tiles, fetched early (lib/warm.ts). Off with ?warm=0 (for measuring without it).
+        if (!/[?&]warm=0/.test(location.search)) import("@/lib/warm").then(({ warmNextZoom }) => { if (map.current === m) warmNextZoom(m, () => !!cb.current.touch); });
         // A slow first two seconds (under 40 frames a second) caps the pixel ratio too, unless ?quality= says otherwise.
         if (q === "high" && !forcedQuality() && (window.devicePixelRatio || 1) > LOW_PIXEL_RATIO) {
           let frames = 0;

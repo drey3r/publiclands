@@ -1,0 +1,159 @@
+{
+  "id": "agency-sanctuaries",
+  "title": "National marine sanctuaries",
+  "group": "stack",
+  "panel": "agencies",
+  "kind": "jurisdiction",
+  "order": 250,
+  "urlName": "sanctuaries",
+  "defaultOn": false,
+  "builds": [
+    "public",
+    "private"
+  ],
+  "lazy": true,
+  "zoom": [
+    4,
+    22
+  ],
+  "note": "National Marine Sanctuaries Act: sanctuary permits for activities otherwise prohibited there, such as disturbing the seabed, discharges and placing structures or cables; consulted on other federal permits.",
+  "swatch": {
+    "kind": "line",
+    "color": "#4a55a8",
+    "dashed": true
+  },
+  "agency": {
+    "name": "NOAA, {sitename}",
+    "role": "National Marine Sanctuaries Act: sanctuary permits for activities otherwise prohibited there, such as disturbing the seabed, discharges and placing structures or cables; consulted on other federal permits.",
+    "url": "{siteurl}",
+    "boundary": "NOAA Office of National Marine Sanctuaries digital boundary files, drawn from the legal descriptions in 15 CFR 922"
+  },
+  "context": {
+    "group": "agencies",
+    "file": "context.geojson",
+    "edge": 200
+  },
+  "names": {
+    "lines": "{LAYER}/label-lines.geojson",
+    "source": "agency-sanctuaries-names",
+    "layer": "agency-sanctuaries-name",
+    "from": 5
+  },
+  "sources": {
+    "agency-sanctuaries": {
+      "type": "vector",
+      "url": "pmtiles://{TILES}/reg/agency-sanctuaries/agency-sanctuaries.pmtiles",
+      "attribution": "NOAA Office of National Marine Sanctuaries, served by NOAA Office for Coastal Management"
+    },
+    "agency-sanctuaries-names": {
+      "type": "geojson",
+      "data": {
+        "type": "FeatureCollection",
+        "features": []
+      }
+    }
+  },
+  "styleLayers": [
+    {
+      "id": "agency-sanctuaries-tint",
+      "type": "fill",
+      "source": "agency-sanctuaries",
+      "source-layer": "agency-sanctuaries",
+      "minzoom": 4,
+      "slot": "land",
+      "paint": {
+        "fill-color": "#4a55a8",
+        "fill-opacity": 0.05
+      }
+    },
+    {
+      "id": "agency-sanctuaries-line",
+      "type": "line",
+      "source": "agency-sanctuaries",
+      "source-layer": "agency-sanctuaries",
+      "minzoom": 4,
+      "slot": "lines",
+      "layout": {
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#4a55a8",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          5,
+          1.6,
+          9,
+          2.2,
+          13,
+          3
+        ],
+        "line-opacity": 0.95,
+        "line-dasharray": [
+          2,
+          2,
+          6,
+          2
+        ]
+      }
+    },
+    {
+      "id": "agency-sanctuaries-name",
+      "type": "symbol",
+      "source": "agency-sanctuaries-names",
+      "minzoom": 5,
+      "slot": "labels",
+      "layout": {
+        "text-field": [
+          "get",
+          "t"
+        ],
+        "text-rotate": [
+          "get",
+          "r"
+        ],
+        "text-rotation-alignment": "map",
+        "text-pitch-alignment": "viewport",
+        "text-font": [
+          "Noto Sans Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          5,
+          10,
+          12,
+          12.5
+        ],
+        "text-letter-spacing": 0.05,
+        "text-allow-overlap": true,
+        "text-ignore-placement": true
+      },
+      "paint": {
+        "text-color": "#4a55a8",
+        "text-halo-color": "#f7f3ea",
+        "text-halo-width": 1.6,
+        "text-opacity": 0.95
+      }
+    }
+  ],
+  "precision": "The five national marine sanctuaries off California, from NOAA's digital boundary files. The legal boundaries are the descriptions in 15 CFR 922, not these shapes.",
+  "budget": {
+    "tileBytes": 200000,
+    "bytes": 2500000,
+    "drawMs": 2
+  },
+  "catalog": [
+    "agency-sanctuaries"
+  ]
+}

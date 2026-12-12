@@ -46,17 +46,22 @@ Colours and patterns already spoken for:
 | High and low water lines | `#3f6075`, dash 4 2 | |
 
 Boundary lines taken (colour and dash together must be unique among jurisdictions, designations and species;
-**checked**):
+**checked**). Each must be told from the others, and from the plain county lines, at a glance: by hue first, then by
+the pattern of the line, then by weight.
 
-| Layer | Colour | Dash | Tint |
-|---|---|---|---|
-| Counties | `#5a4a3a` | 3 1.5, wide and soft (it rides on the county lines) | none |
-| Regional Water Boards | `#2a6f97` | 5 2 1 2 (dash, dot) | none |
-| Coastal zone | `#1f8a84` | solid | 6% |
-| Tahoe Regional Planning Agency | `#7b4fa3` | 3 2 | 5% |
+| Layer | What the style means | Colour | Line | Tint |
+|---|---|---|---|---|
+| County lines (reference, plain) | Where the counties are. No authority implied. | `#4d4538` | thin, solid, about 1 px | none |
+| Counties (agency) | The county as a permitting body. A soft wide band laid over the county lines, like a highlighter. | `#5a4a3a` at 30% | solid, wide: 3.5 to 8 px | none |
+| Regional Water Boards | Water. The only strong blue on land. | `#1d5fa5` | dash, dot (6 2 1 2), 1.8 to 3.2 px | none |
+| Coastal zone | The coast. The only solid coloured line, with its area faintly tinted. | `#1f8a84` | solid, 1.6 to 3 px | 6% |
+| Tahoe Regional Planning Agency | A regional planning body. Violet, short even dashes. | `#7b4fa3` | 3 2, 1.6 to 3 px | 5% |
+| Army Corps districts | A federal permitting district. Dark slate, long dashes, the heaviest dashed line. | `#33415c` | 9 3, 2 to 3.6 px | none |
+| National marine sanctuaries | Federal waters under sanctuary rules. Indigo, short-short-long, tinted. | `#4a55a8` | 2 2 6 2, 1.6 to 3 px | 5% |
 
-Free, in the order `layer:new` hands them out: `#35618f` dotted (1 2), `#8a4f7d` dash dot dot, `#3d5a6c` long dash
-(9 3), `#5b5ea6` (2 2 6 2). Add to this list and to `STYLES` in `scripts/layer-new.mjs` together.
+Free, in the order `layer:new` hands them out: `#a8327e` fine dashes (1.5 1.5), `#8a4f7d` dash dot dot,
+`#3d5a6c` long dash and dot (12 2 2 2). Add to this list and to `STYLES` in `scripts/layer-new.mjs` together. A new
+style must differ from every row above in hue or in pattern, not only in weight.
 
 - A jurisdiction is a **line**. Its own area may be tinted up to 8% and no more; never a heavy fill. **Checked.**
 - A designation is a **light hatch** (`fill-pattern: "hatch:<id>"` from the manifest's `hatch` block), never a solid
@@ -65,12 +70,49 @@ Free, in the order `layer:new` hands them out: `#35618f` dotted (1 2), `#8a4f7d`
 
 ## Labels
 
-- A boundary's name runs **along its line** (`symbol-placement: line`, spacing of 400 px or more), so it shows about
-  once per view and is never scattered across the map. **Checked.** The text follows a smoothed copy of the line
-  (`label-lines.geojson`, written by `layer:new`), because a real boundary is too crooked for text.
+- A boundary's name sits **along its line**, just inside it, turned to follow it. The map places the names itself
+  each time it comes to rest (`lib/boundary-names.ts`, from the manifest's `names` block), because the map library's
+  own line labels drop a name whenever the stretch of line inside one tile is short or crooked. **Checked** (a
+  boundary layer must have a `names` block and may not use `symbol-placement: line`).
+- **At least one name per boundary whose line crosses the screen**, and one more for about every 520 px of line on
+  screen, so the name repeats as the reader zooms in. A spot is used only if it is free: names keep off place names,
+  lease marks and each other. Only when no spot on screen is free does a boundary go unnamed (a statewide view with
+  fifty-eight counties on has room for about half of them; zoomed in, all of them).
+- A name follows a smoothed copy of the line (`label-lines.geojson`, written by `layer:new`), because a real boundary
+  is too crooked for text. Three copies: smoothed to about 6 km (below zoom 7.5), 1 km (to zoom 9.5) and 150 m (closer).
+- The pass runs only once the map has come to rest after a move, in breaths of about 6 ms, and stops the moment the
+  map moves again: it may never slow a pan, a zoom or the first load.
+- A shape too small on screen for text along its line (the Tahoe Region statewide) takes its name level beside it.
 - Priorities are the drawing bands: boundary names go in the `labels` band, **under** place names (`names`) and lease
-  marks (`marks`), so those always win a collision. **Checked.**
-- Names start at zoom 6.
+  marks (`marks`). **Checked.**
+- Names start at zoom 5. **Checked.**
+- `npm run check:ui` holds this: in the Permitting view at five places and zooms, every agency layer has a name on
+  screen, and at close zoom no boundary on screen is unnamed.
+
+## Better as you zoom in
+
+**Every layer shows more detail at closer zoom: more names, finer lines, more attributes.** A layer that looks the same
+at zoom 6 and zoom 12 is not finished. What that means, and how it is held:
+
+| | Far (statewide) | Near | Held by |
+|---|---|---|---|
+| Names | One per boundary where there is room; the short name ("Fresno Co.", "Lahontan Water Board") | Repeated along the line; the fuller name from zoom 9.5 ("Fresno County", "Lahontan Water Board · Region 6", "Coastal zone · California Coastal Commission") | `labelFar` and `labelNear` in `source.json`; `lib/boundary-names.ts` |
+| Lines | Generalized shapes, thinner lines | The full shape (tiles carry more points at each zoom to the layer's top zoom); wider lines; names follow a finer copy of the line | tippecanoe per zoom; `line-width` must be a zoom curve. **Checked.** |
+| Attributes | Name only | The agency behind the name on the map; role and website one tap away in the "what is here" card | `labelNear`; the card |
+| Text | Smaller | Larger | `text-size` must be a zoom curve. **Checked.** |
+
+How today's layers follow it:
+
+| Layer | Zoom 6 | Zoom 9 | Zoom 12 |
+|---|---|---|---|
+| Counties (agency) | 3.5 px band, "Fresno Co." where there is room | 5.5 px, every county on screen named | 8 px, "Fresno County" repeated along the line, finer line |
+| Regional Water Boards | 1.8 px, "Lahontan Water Board" | 2.4 px, named on each stretch | 3.2 px, "Lahontan Water Board · Region 6" |
+| Coastal zone | 1.6 px and tint, "Coastal zone" | 2.2 px, repeated along the coast | 3 px, "Coastal zone · California Coastal Commission" |
+| Tahoe Regional Planning Agency | too small for text along the line: "Tahoe Region" beside it | 2.2 px, "Tahoe Region" along the line | 3 px, "Tahoe Regional Planning Agency" |
+| Army Corps districts | 2 px, "Corps: Sacramento District" | 2.8 px | 3.6 px, "U.S. Army Corps of Engineers, Sacramento District" |
+| National marine sanctuaries | 1.6 px and tint, "Monterey Bay NMS" | 2.2 px | 3 px, "Monterey Bay National Marine Sanctuary · NOAA" |
+| Public land (state, federal, local) | Large units only, no outlines, no names | Outlines fade in (from zoom 5 to 9) | Every unit (from zoom 10), its name (from 10), who manages it on a second line (from 12.5), a firmer outline |
+| Lease marks | Clusters with counts | Single marks | Icons by kind (from zoom 11) |
 
 ## Budgets per layer
 
