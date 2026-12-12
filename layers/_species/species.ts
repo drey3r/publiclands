@@ -36,8 +36,7 @@ export function speciesLayer(): LayerModule {
         for (const id of [L.selFill, L.selLine]) if (m.getLayer(id)) m.setFilter(id, ["==", ["get", "id"], sel ?? ""]);
       }
       (base?.names?.() as { setOnly(id: string, name: string | null): void } | null)?.setOnly(ctx.id, sel ? st?.selectedName ?? "\u0000" : null);
-      // The creatures: animals only, fetched once the layer is first on.
-      if (ctx.id !== "species-animals") return;
+      // The creatures (animals that move, plants that stand and sway): fetched once the layer is first on.
       if (!creatures && on && !loading) {
         loading = true;
         import("@/lib/creatures/onmap").then((x) => { creatures = x.creaturesOn(ctx); loading = false; ctx.resync(); }).catch((e) => { loading = false; console.warn("[creatures]", e); });

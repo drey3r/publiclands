@@ -17,7 +17,10 @@ import shapely
 
 from build_species import DATA, RAW, ROOT, HERE, CFG, BBOX, TODAY, db, jload, jsave, name_key, species_key, slugify, LISTED
 
-LABEL = {1: "Listed population boundary", 2: "Agency range", 3: "Species range (CDFW)", 4: "Critical habitat only", 5: "Published model", 6: "County-level area", 7: "General area"}
+LABEL = {1: "Listed population boundary", 2: "Agency range", 3: "Species range (CDFW)", 4: "Critical habitat only", 5: "Published model", 6: "County-level area", 7: "General area",
+         # USFWS also holds ranges for taxa it does not list (former candidates, species under review). Rung 2 is the
+         # range "for the listed entity"; for a taxon with no federal status that range comes last, after every other rung.
+         8: "Agency range (USFWS, for a taxon it does not list)"}
 STOP = set("the and of in a an dps esu distinct population segment evolutionarily significant unit u s usa ca county wherever found".split())
 
 
@@ -363,7 +366,8 @@ def cmd_ladder(args):
         geoms = [g for g in geoms if g is not None]
         if geoms:
             pops = sorted({f["properties"]["POP_ABBREV"] for f in feats})
-            put(e, 2, unary_union(geoms), "range_fws", "USFWS current range: " + feats[0]["properties"]["SCINAME"] + (f" ({'; '.join(pops)})" if pops and pops != ["Wherever found"] else ""), f"https://ecos.fws.gov/ecp/species/{e['ecos'][0]}" if e.get("ecos") else "https://ecos.fws.gov/ecp/", fdate, note=note, features=len(geoms))
+            federal = bool(e["federal"] in ("FE", "FT", "FPE", "FPT", "FC") or e["federal_part"])
+            put(e, 2 if federal else 8, unary_union(geoms), "range_fws", "USFWS current range: " + feats[0]["properties"]["SCINAME"] + (f" ({'; '.join(pops)})" if pops and pops != ["Wherever found"] else ""), f"https://ecos.fws.gov/ecp/species/{e['ecos'][0]}" if e.get("ecos") else "https://ecos.fws.gov/ecp/", fdate, note=note, features=len(geoms))
 
     # ---- rung 3: CWHR
     for eid, rec in ranges["cwhr"].items():
@@ -495,7 +499,10 @@ def cmd_ladder(args):
             per_rung[(rung, r["source"])].append({"type": "Feature", "properties": {"id": e["id"], "n": e["common"], "rung": rung, "label": label}, "geometry": rounded(g)})
             c.execute("INSERT OR REPLACE INTO taxon_area_geom VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (tid[e["id"]], rung, label, r["source"], r["name"], r["url"], r["date"], f"areas/rung{rung}-{r['source']}.geojson.gz", r.get("features"), *b, round(km2(g))))
         if a:
-            rung = min(a)
+            federal = bool(e["federal"] in ("FE", "FT", "FPE", "FPT", "FC") or e["federal_part"])
+            order = sorted(a, key=lambda r: (r if federal or r not in (6, 7) else (6.5 if r == 6 else 5.5)))
+            rung = order[0]
+            e["areas"].sort(key=lambda x: order.index(x["rung"]))
             e["rung"], e["label"], e["bbox"], e["km2"] = rung, e["areas"][0]["label"], e["areas"][0]["bbox"], e["areas"][0]["km2"]
             best_feats[e["kingdom"]].append((e, a[rung]["geom"]))
         for fips, nm in (e.get("counties") or {}).items():

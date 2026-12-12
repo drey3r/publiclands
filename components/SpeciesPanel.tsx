@@ -1,7 +1,10 @@
 "use client";
 import Link from "next/link";
 import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
-import { creatureSvg } from "@/lib/creatures/art";
+import ids from "@/lib/creatures/ids.json";
+import { makeAnimal } from "@/lib/creatures/studio/studio.js";
+import "@/lib/creatures/studio/studio.css";
+import "@/lib/creatures/onmap.css";
 import { chips, fedCode, loadSpecies, stateCode, STATUS, usfwsUrl, type Species } from "@/lib/species";
 
 const GROUPS = ["Mammals", "Birds", "Reptiles", "Amphibians", "Fishes", "Invertebrates", "Plants"];
@@ -22,7 +25,28 @@ function matches(s: Species, f: F, q: string) {
   return norm(s.n).includes(q) || norm(s.sci).includes(q) || (s.aka ?? []).some((a) => norm(a).includes(q));
 }
 
-/** Photo with its credit, or the drawing that stands for the animal (a leaf mark for a plant with no photo). */
+/** The studio's drawing of one taxon, standing still. */
+function Drawing({ s, size }: { s: Species; size: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const host = ref.current;
+    if (!host) return;
+    let live = true;
+    (s.k === "a" ? import("@/lib/creatures/studio/animals.js").then((x) => x.ANIMALS) : import("@/lib/creatures/studio/plants.js").then((x) => x.PLANTS)).then((list) => {
+      const id = (ids as Record<string, string>)[s.id] ?? s.id;
+      const rec = list.find((a) => a.id === id);
+      if (!live || !rec) return;
+      host.replaceChildren();
+      const el = makeAnimal(rec, { seed: 1, halo: false, drift: false, reach: 0, scale: Math.min(1.6, size / 46) });
+      el.classList.add("cr-still");
+      host.appendChild(el);
+    });
+    return () => { live = false; };
+  }, [s.id, s.k, size]);
+  return <span ref={ref} className="relative block h-0 w-0" />;
+}
+
+/** Photo with its credit, or the studio's drawing that stands for the animal or plant. */
 export function SpeciesPicture({ s, size = 64 }: { s: Species; size?: number }) {
   if (s.photo) {
     return (
@@ -32,9 +56,7 @@ export function SpeciesPicture({ s, size = 64 }: { s: Species; size?: number }) 
   }
   return (
     <span aria-hidden className="flex shrink-0 items-center justify-center rounded-xl border border-line bg-sand/60" style={{ width: size, height: size }}>
-      {s.k === "a"
-        ? <span dangerouslySetInnerHTML={{ __html: creatureSvg(s.cr, size * 0.62) }} />
-        : <svg viewBox="0 0 24 24" width={size * 0.5} height={size * 0.5} fill="none" stroke="#2b2a26" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22 V9 M12 14 C8 14 5 11.5 4.5 7 C9 7 12 9.5 12 14 Z M12 11 C12 6.5 14.5 3.5 19.5 3 C19.5 8 16.5 11 12 11 Z" fill="#b9c4a6" /></svg>}
+      <Drawing s={s} size={size} />
     </span>
   );
 }

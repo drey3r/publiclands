@@ -1,0 +1,9 @@
+/* The creatures as map markers: the marker stays where the map puts it; the creature moves inside it. */
+.cr-holder { width: 0; height: 0; pointer-events: none; }
+.cr-holder .cr { transition: opacity 0.6s ease; }
+.cr-holder .cr.cr-leave { opacity: 0 !important; animation: none; }
+/* The tab is hidden: nothing animates. */
+.cr-hidden .cr, .cr-hidden .cr * { animation-play-state: paused !important; }
+/* A drawing standing still (a card, a list row). */
+.cr-still, .cr-still * { animation: none !important; }
+.cr-still { position: relative; }

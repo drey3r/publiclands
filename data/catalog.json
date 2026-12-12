@@ -522,11 +522,11 @@
    "built": {
     "species-animals": {
      "tiles": "layers/species-animals/data/species-animals.pmtiles",
-     "tilesSha256": "6264322e685c88cbccbba98847f8960fc2050ae3bec9eb5372935a342050826b"
+     "tilesSha256": "2c417e66adb970c370099387a1d7063493e27449bdaf00b767b9b7ba8928fb0f"
     },
     "species-plants": {
      "tiles": "layers/species-plants/data/species-plants.pmtiles",
-     "tilesSha256": "d1026a1cbfeb7b468c38f0e8e66ebb4737be072309a829ca3df69b16d917c54b"
+     "tilesSha256": "24aa77ca281f9703b67a8661fe2ca6180ee30b1df33030ed25e49c748755229d"
     }
    }
   },
@@ -552,11 +552,11 @@
    "built": {
     "species-animals": {
      "tiles": "layers/species-animals/data/species-animals.pmtiles",
-     "tilesSha256": "6264322e685c88cbccbba98847f8960fc2050ae3bec9eb5372935a342050826b"
+     "tilesSha256": "2c417e66adb970c370099387a1d7063493e27449bdaf00b767b9b7ba8928fb0f"
     },
     "species-plants": {
      "tiles": "layers/species-plants/data/species-plants.pmtiles",
-     "tilesSha256": "d1026a1cbfeb7b468c38f0e8e66ebb4737be072309a829ca3df69b16d917c54b"
+     "tilesSha256": "24aa77ca281f9703b67a8661fe2ca6180ee30b1df33030ed25e49c748755229d"
     }
    }
   },
@@ -593,11 +593,11 @@
     },
     "species-animals": {
      "tiles": "layers/species-animals/data/species-animals.pmtiles",
-     "tilesSha256": "6264322e685c88cbccbba98847f8960fc2050ae3bec9eb5372935a342050826b"
+     "tilesSha256": "2c417e66adb970c370099387a1d7063493e27449bdaf00b767b9b7ba8928fb0f"
     },
     "species-plants": {
      "tiles": "layers/species-plants/data/species-plants.pmtiles",
-     "tilesSha256": "d1026a1cbfeb7b468c38f0e8e66ebb4737be072309a829ca3df69b16d917c54b"
+     "tilesSha256": "24aa77ca281f9703b67a8661fe2ca6180ee30b1df33030ed25e49c748755229d"
     }
    }
   },
@@ -663,7 +663,7 @@
     },
     "species-animals": {
      "tiles": "layers/species-animals/data/species-animals.pmtiles",
-     "tilesSha256": "6264322e685c88cbccbba98847f8960fc2050ae3bec9eb5372935a342050826b"
+     "tilesSha256": "2c417e66adb970c370099387a1d7063493e27449bdaf00b767b9b7ba8928fb0f"
     }
    }
   },
@@ -724,7 +724,7 @@
    "built": {
     "species-animals": {
      "tiles": "layers/species-animals/data/species-animals.pmtiles",
-     "tilesSha256": "6264322e685c88cbccbba98847f8960fc2050ae3bec9eb5372935a342050826b"
+     "tilesSha256": "2c417e66adb970c370099387a1d7063493e27449bdaf00b767b9b7ba8928fb0f"
     }
    }
   },
@@ -747,11 +747,11 @@
    "built": {
     "species-animals": {
      "tiles": "layers/species-animals/data/species-animals.pmtiles",
-     "tilesSha256": "6264322e685c88cbccbba98847f8960fc2050ae3bec9eb5372935a342050826b"
+     "tilesSha256": "2c417e66adb970c370099387a1d7063493e27449bdaf00b767b9b7ba8928fb0f"
     },
     "species-plants": {
      "tiles": "layers/species-plants/data/species-plants.pmtiles",
-     "tilesSha256": "d1026a1cbfeb7b468c38f0e8e66ebb4737be072309a829ca3df69b16d917c54b"
+     "tilesSha256": "24aa77ca281f9703b67a8661fe2ca6180ee30b1df33030ed25e49c748755229d"
     }
    }
   },
@@ -768,12 +768,12 @@
    "layers": [
     "species-animals"
    ],
-   "features": 43,
+   "features": 49,
    "note": "One dataset per species, each with its own revision date (shown on the species page). Drawn at about 1:1,000,000 and generous by design; species level only.",
    "built": {
     "species-animals": {
      "tiles": "layers/species-animals/data/species-animals.pmtiles",
-     "tilesSha256": "6264322e685c88cbccbba98847f8960fc2050ae3bec9eb5372935a342050826b"
+     "tilesSha256": "2c417e66adb970c370099387a1d7063493e27449bdaf00b767b9b7ba8928fb0f"
     }
    }
   },
@@ -795,11 +795,11 @@
    "built": {
     "species-animals": {
      "tiles": "layers/species-animals/data/species-animals.pmtiles",
-     "tilesSha256": "6264322e685c88cbccbba98847f8960fc2050ae3bec9eb5372935a342050826b"
+     "tilesSha256": "2c417e66adb970c370099387a1d7063493e27449bdaf00b767b9b7ba8928fb0f"
     },
     "species-plants": {
      "tiles": "layers/species-plants/data/species-plants.pmtiles",
-     "tilesSha256": "d1026a1cbfeb7b468c38f0e8e66ebb4737be072309a829ca3df69b16d917c54b"
+     "tilesSha256": "24aa77ca281f9703b67a8661fe2ca6180ee30b1df33030ed25e49c748755229d"
     }
    }
   },
@@ -821,11 +821,11 @@
    "built": {
     "species-animals": {
      "tiles": "layers/species-animals/data/species-animals.pmtiles",
-     "tilesSha256": "6264322e685c88cbccbba98847f8960fc2050ae3bec9eb5372935a342050826b"
+     "tilesSha256": "2c417e66adb970c370099387a1d7063493e27449bdaf00b767b9b7ba8928fb0f"
     },
     "species-plants": {
      "tiles": "layers/species-plants/data/species-plants.pmtiles",
-     "tilesSha256": "d1026a1cbfeb7b468c38f0e8e66ebb4737be072309a829ca3df69b16d917c54b"
+     "tilesSha256": "24aa77ca281f9703b67a8661fe2ca6180ee30b1df33030ed25e49c748755229d"
     }
    }
   }

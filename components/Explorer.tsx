@@ -370,7 +370,7 @@ export default function Explorer() {
   const landState = useMemo<LandState>(() => ({ openOnly, selected: selPlace }), [openOnly, selPlace]);
   // One species selected: its own layer shows it alone; the other species layer keeps its wash.
   const animalsState = useMemo<SpeciesState>(() => ({ selected: species?.k === "a" ? species.id : null, selectedName: species?.k === "a" ? species.n : null, moving }), [species, moving]);
-  const plantsState = useMemo<SpeciesState>(() => ({ selected: species?.k === "p" ? species.id : null, selectedName: species?.k === "p" ? species.n : null }), [species]);
+  const plantsState = useMemo<SpeciesState>(() => ({ selected: species?.k === "p" ? species.id : null, selectedName: species?.k === "p" ? species.n : null, moving }), [species, moving]);
   const layerState = useMemo(() => ({ leases: leasesState, [LAND_FAMILY]: landState, oilgas: ogState, "species-animals": animalsState, "species-plants": plantsState }), [leasesState, landState, ogState, animalsState, plantsState]);
   const counties = useMemo(() => [...new Set(all.map((l) => l.c).filter(Boolean) as string[])].sort(), [all]);
   const waterbodies = useMemo(() => {
@@ -872,11 +872,23 @@ export default function Explorer() {
     setOpenOnly(!!x.openOnly);
     if (x.frame) fit(x.frame, 10);
   };
-  const stackNote = openOnly ? (
-    <p className="text-[11.5px] text-ink-soft">
-      Only land open to the public (CPAD access).{" "}
-      <button type="button" className="font-semibold underline underline-offset-2" onClick={() => setOpenOnly(false)}>Show all</button>
-    </p>
+  const speciesOn = !!(show["species-animals"] || show["species-plants"]);
+  const stackNote = openOnly || speciesOn ? (
+    <>
+      {openOnly && (
+        <p className="text-[11.5px] text-ink-soft">
+          Only land open to the public (CPAD access).{" "}
+          <button type="button" className="font-semibold underline underline-offset-2" onClick={() => setOpenOnly(false)}>Show all</button>
+        </p>
+      )}
+      {/* The creatures can be switched off while the areas stay. */}
+      {speciesOn && (
+        <label id="moving-switch" className="flex min-h-7 cursor-pointer items-center justify-between gap-2 rounded-lg border border-line/70 bg-paper/60 px-2.5 py-1 text-[12px] text-ink" title="Small animals move and plants stand inside their areas once the map is zoomed in. Decoration, placed at random: they do not show where any animal or plant is.">
+          <span><b className="font-semibold">Moving animals</b> <span className="text-ink-faint">· zoom in to see them</span></span>
+          <input type="checkbox" role="switch" checked={moving} onChange={(e) => setMoving(e.target.checked)} aria-label="Moving animals" />
+        </label>
+      )}
+    </>
   ) : null;
 
   const setTerrain3D = (t: boolean) => {

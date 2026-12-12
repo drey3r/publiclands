@@ -63,7 +63,7 @@ for (const [id, name] of [["species-animals", "animals"], ["species-plants", "pl
   // smoothed copy of each outline (about 3 km): a general area's name does not need a finer line to follow.
   fs.writeFileSync(path.join(dir, "label-lines.geojson"), JSON.stringify(labelLines(fc.features.filter((f) => f.properties.rung !== 7), (f) => f.properties.n, { levels: [[1, 3000, 2, 0.6]] })));
   // What the creatures and the "fit to its area" need without reading tiles: one line per taxon.
-  fs.writeFileSync(path.join(dir, "index.json"), JSON.stringify(fc.features.map((f) => ({ id: f.properties.id, n: f.properties.n, cr: f.properties.cr, md: f.properties.md, km2: f.properties.km2, rung: f.properties.rung }))));
+  fs.writeFileSync(path.join(dir, "index.json"), JSON.stringify(fc.features.map((f) => ({ id: f.properties.id, n: f.properties.n, md: f.properties.md, st: f.properties.st, km2: f.properties.km2, rung: f.properties.rung }))));
   said.push(`${id}: ${fc.features.length} areas, tiles ${Math.round(fs.statSync(out).size / 1024)} kB, context ${Math.round(fs.statSync(path.join(dir, "context.geojson")).size / 1024)} kB, names ${Math.round(fs.statSync(path.join(dir, "label-lines.geojson")).size / 1024)} kB`);
 }
 {

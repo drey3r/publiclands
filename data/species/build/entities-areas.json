@@ -3579,21 +3579,6 @@
   },
   "areas": [
    {
-    "rung": 2,
-    "label": "Agency range",
-    "source": "range_fws",
-    "name": "USFWS current range: Catostomus microps",
-    "url": "https://ecos.fws.gov/ecp/species/289",
-    "date": "2026-12-10",
-    "km2": 11065,
-    "bbox": [
-     -121.457,
-     41.183,
-     -119.979,
-     42.015
-    ]
-   },
-   {
     "rung": 6,
     "label": "County-level area",
     "source": "ecos",
@@ -3607,17 +3592,32 @@
      -119.999,
      41.997
     ]
+   },
+   {
+    "rung": 8,
+    "label": "Agency range (USFWS, for a taxon it does not list)",
+    "source": "range_fws",
+    "name": "USFWS current range: Catostomus microps",
+    "url": "https://ecos.fws.gov/ecp/species/289",
+    "date": "2026-12-10",
+    "km2": 11065,
+    "bbox": [
+     -121.457,
+     41.183,
+     -119.979,
+     42.015
+    ]
    }
   ],
-  "rung": 2,
-  "label": "Agency range",
+  "rung": 6,
+  "label": "County-level area",
   "bbox": [
    -121.457,
-   41.183,
-   -119.979,
-   42.015
+   41.184,
+   -119.999,
+   41.997
   ],
-  "km2": 11065
+  "km2": 10895
  },
  {
   "sci": "Pantosteus santaanae",
@@ -4091,21 +4091,6 @@
   },
   "areas": [
    {
-    "rung": 2,
-    "label": "Agency range",
-    "source": "range_fws",
-    "name": "USFWS current range: Spirinchus thaleichthys (San Francisco Bay-Delta DPS)",
-    "url": "https://ecos.fws.gov/ecp/species/10012",
-    "date": "2026-12-10",
-    "km2": 4242,
-    "bbox": [
-     -123.165,
-     37.415,
-     -121.152,
-     38.678
-    ]
-   },
-   {
     "rung": 6,
     "label": "County-level area",
     "source": "ecos",
@@ -4119,17 +4104,32 @@
      -120.388,
      38.925
     ]
+   },
+   {
+    "rung": 8,
+    "label": "Agency range (USFWS, for a taxon it does not list)",
+    "source": "range_fws",
+    "name": "USFWS current range: Spirinchus thaleichthys (San Francisco Bay-Delta DPS)",
+    "url": "https://ecos.fws.gov/ecp/species/10012",
+    "date": "2026-12-10",
+    "km2": 4242,
+    "bbox": [
+     -123.165,
+     37.415,
+     -121.152,
+     38.678
+    ]
    }
   ],
-  "rung": 2,
-  "label": "Agency range",
+  "rung": 6,
+  "label": "County-level area",
   "bbox": [
-   -123.165,
-   37.415,
-   -121.152,
-   38.678
+   -123.534,
+   36.893,
+   -120.388,
+   38.925
   ],
-  "km2": 4242
+  "km2": 31190
  },
  {
   "sci": "Spirinchus thaleichthys pop. 2",
@@ -7261,21 +7261,6 @@
   },
   "areas": [
    {
-    "rung": 2,
-    "label": "Agency range",
-    "source": "range_fws",
-    "name": "USFWS current range: Rana boylii (North Feather Distinct Population Segment (North Feather DPS); South Sierra Distinct Population Segment (South Sierra DPS))",
-    "url": "https://ecos.fws.gov/ecp/species/11685",
-    "date": "2026-12-10",
-    "km2": 32056,
-    "bbox": [
-     -121.774,
-     35.042,
-     -117.986,
-     40.474
-    ]
-   },
-   {
     "rung": 3,
     "label": "Species range (CDFW), wider than the listed population",
     "source": "cwhr_ranges",
@@ -7304,17 +7289,32 @@
      -117.616,
      41.185
     ]
+   },
+   {
+    "rung": 8,
+    "label": "Agency range (USFWS, for a taxon it does not list)",
+    "source": "range_fws",
+    "name": "USFWS current range: Rana boylii (North Feather Distinct Population Segment (North Feather DPS); South Sierra Distinct Population Segment (South Sierra DPS))",
+    "url": "https://ecos.fws.gov/ecp/species/11685",
+    "date": "2026-12-10",
+    "km2": 32056,
+    "bbox": [
+     -121.774,
+     35.042,
+     -117.986,
+     40.474
+    ]
    }
   ],
-  "rung": 2,
-  "label": "Agency range",
+  "rung": 3,
+  "label": "Species range (CDFW), wider than the listed population",
   "bbox": [
-   -121.774,
-   35.042,
-   -117.986,
-   40.474
+   -124.41,
+   34.202,
+   -117.633,
+   42.009
   ],
-  "km2": 32056
+  "km2": 136651
  },
  {
   "sci": "Rana boylii pop. 4",
@@ -9923,21 +9923,6 @@
   "counties": {},
   "areas": [
    {
-    "rung": 2,
-    "label": "Agency range, all listed populations of the species together",
-    "source": "range_fws",
-    "name": "USFWS current range: Haliaeetus leucocephalus (Sonoran Desert DPS; Southwest DPS; lower 48 States)",
-    "url": "https://ecos.fws.gov/ecp/species/8384",
-    "date": "2026-12-10",
-    "km2": 726,
-    "bbox": [
-     -114.733,
-     32.698,
-     -114.111,
-     35.03
-    ]
-   },
-   {
     "rung": 3,
     "label": "Species range (CDFW)",
     "source": "cwhr_ranges",
@@ -9951,17 +9936,32 @@
      -114.131,
      42.01
     ]
+   },
+   {
+    "rung": 8,
+    "label": "Agency range (USFWS, for a taxon it does not list), all listed populations of the species together",
+    "source": "range_fws",
+    "name": "USFWS current range: Haliaeetus leucocephalus (Sonoran Desert DPS; Southwest DPS; lower 48 States)",
+    "url": "https://ecos.fws.gov/ecp/species/8384",
+    "date": "2026-12-10",
+    "km2": 726,
+    "bbox": [
+     -114.733,
+     32.698,
+     -114.111,
+     35.03
+    ]
    }
   ],
-  "rung": 2,
-  "label": "Agency range, all listed populations of the species together",
+  "rung": 3,
+  "label": "Species range (CDFW)",
   "bbox": [
-   -114.733,
-   32.698,
-   -114.111,
-   35.03
+   -124.41,
+   32.534,
+   -114.131,
+   42.01
   ],
-  "km2": 726
+  "km2": 305219
  },
  {
   "sci": "Laterallus jamaicensis coturniculus",
@@ -10768,21 +10768,6 @@
   },
   "areas": [
    {
-    "rung": 2,
-    "label": "Agency range",
-    "source": "range_fws",
-    "name": "USFWS current range: Synthliboramphus hypoleucus",
-    "url": "https://ecos.fws.gov/ecp/species/6618",
-    "date": "2026-12-10",
-    "km2": 843,
-    "bbox": [
-     -120.376,
-     32.801,
-     -118.303,
-     34.08
-    ]
-   },
-   {
     "rung": 6,
     "label": "County-level area",
     "source": "ecos",
@@ -10796,17 +10781,32 @@
      -117.646,
      35.115
     ]
+   },
+   {
+    "rung": 8,
+    "label": "Agency range (USFWS, for a taxon it does not list)",
+    "source": "range_fws",
+    "name": "USFWS current range: Synthliboramphus hypoleucus",
+    "url": "https://ecos.fws.gov/ecp/species/6618",
+    "date": "2026-12-10",
+    "km2": 843,
+    "bbox": [
+     -120.376,
+     32.801,
+     -118.303,
+     34.08
+    ]
    }
   ],
-  "rung": 2,
-  "label": "Agency range",
+  "rung": 6,
+  "label": "County-level area",
   "bbox": [
-   -120.376,
-   32.801,
-   -118.303,
-   34.08
+   -120.672,
+   32.8,
+   -117.646,
+   35.115
   ],
-  "km2": 843
+  "km2": 22577
  },
  {
   "sci": "Coccyzus americanus occidentalis",
@@ -12679,21 +12679,6 @@
   },
   "areas": [
    {
-    "rung": 2,
-    "label": "Agency range",
-    "source": "range_fws",
-    "name": "USFWS current range: Spermophilus mohavensis",
-    "url": "https://ecos.fws.gov/ecp/species/5996",
-    "date": "2026-12-10",
-    "km2": 10328,
-    "bbox": [
-     -118.188,
-     34.437,
-     -116.438,
-     36.5
-    ]
-   },
-   {
     "rung": 3,
     "label": "Species range (CDFW)",
     "source": "cwhr_ranges",
@@ -12722,17 +12707,32 @@
      -114.131,
      37.465
     ]
+   },
+   {
+    "rung": 8,
+    "label": "Agency range (USFWS, for a taxon it does not list)",
+    "source": "range_fws",
+    "name": "USFWS current range: Spermophilus mohavensis",
+    "url": "https://ecos.fws.gov/ecp/species/5996",
+    "date": "2026-12-10",
+    "km2": 10328,
+    "bbox": [
+     -118.188,
+     34.437,
+     -116.438,
+     36.5
+    ]
    }
   ],
-  "rung": 2,
-  "label": "Agency range",
+  "rung": 3,
+  "label": "Species range (CDFW)",
   "bbox": [
-   -118.188,
-   34.437,
-   -116.438,
-   36.5
+   -118.227,
+   34.393,
+   -116.453,
+   36.541
   ],
-  "km2": 10328
+  "km2": 20832
  },
  {
   "sci": "Dipodomys heermanni morroensis",
@@ -13923,21 +13923,6 @@
   },
   "areas": [
    {
-    "rung": 2,
-    "label": "Agency range",
-    "source": "range_fws",
-    "name": "USFWS current range: Urocyon littoralis littoralis (wherever found)",
-    "url": "https://ecos.fws.gov/ecp/species/1236",
-    "date": "2026-12-10",
-    "km2": 6634,
-    "bbox": [
-     -120.67,
-     34.374,
-     -119.44,
-     35.115
-    ]
-   },
-   {
     "rung": 3,
     "label": "Species range (CDFW), wider than the listed population",
     "source": "cwhr_ranges",
@@ -13966,17 +13951,32 @@
      -119.028,
      35.115
     ]
+   },
+   {
+    "rung": 8,
+    "label": "Agency range (USFWS, for a taxon it does not list)",
+    "source": "range_fws",
+    "name": "USFWS current range: Urocyon littoralis littoralis (wherever found)",
+    "url": "https://ecos.fws.gov/ecp/species/1236",
+    "date": "2026-12-10",
+    "km2": 6634,
+    "bbox": [
+     -120.67,
+     34.374,
+     -119.44,
+     35.115
+    ]
    }
   ],
-  "rung": 2,
-  "label": "Agency range",
+  "rung": 3,
+  "label": "Species range (CDFW), wider than the listed population",
   "bbox": [
-   -120.67,
-   34.374,
-   -119.44,
-   35.115
+   -120.452,
+   32.801,
+   -118.303,
+   34.078
   ],
-  "km2": 6634
+  "km2": 908
  },
  {
   "sci": "Urocyon littoralis santacruzae",
@@ -14008,21 +14008,6 @@
   },
   "areas": [
    {
-    "rung": 2,
-    "label": "Agency range",
-    "source": "range_fws",
-    "name": "USFWS current range: Urocyon littoralis santacruzae (wherever found)",
-    "url": "https://ecos.fws.gov/ecp/species/1238",
-    "date": "2026-12-10",
-    "km2": 6634,
-    "bbox": [
-     -120.67,
-     34.374,
-     -119.44,
-     35.115
-    ]
-   },
-   {
     "rung": 3,
     "label": "Species range (CDFW), wider than the listed population",
     "source": "cwhr_ranges",
@@ -14051,17 +14036,32 @@
      -119.028,
      35.115
     ]
+   },
+   {
+    "rung": 8,
+    "label": "Agency range (USFWS, for a taxon it does not list)",
+    "source": "range_fws",
+    "name": "USFWS current range: Urocyon littoralis santacruzae (wherever found)",
+    "url": "https://ecos.fws.gov/ecp/species/1238",
+    "date": "2026-12-10",
+    "km2": 6634,
+    "bbox": [
+     -120.67,
+     34.374,
+     -119.44,
+     35.115
+    ]
    }
   ],
-  "rung": 2,
-  "label": "Agency range",
+  "rung": 3,
+  "label": "Species range (CDFW), wider than the listed population",
   "bbox": [
-   -120.67,
-   34.374,
-   -119.44,
-   35.115
+   -120.452,
+   32.801,
+   -118.303,
+   34.078
   ],
-  "km2": 6634
+  "km2": 908
  },
  {
   "sci": "Urocyon littoralis santarosae",
@@ -14093,21 +14093,6 @@
   },
   "areas": [
    {
-    "rung": 2,
-    "label": "Agency range",
-    "source": "range_fws",
-    "name": "USFWS current range: Urocyon littoralis santarosae (wherever found)",
-    "url": "https://ecos.fws.gov/ecp/species/1239",
-    "date": "2026-12-10",
-    "km2": 6634,
-    "bbox": [
-     -120.67,
-     34.374,
-     -119.44,
-     35.115
-    ]
-   },
-   {
     "rung": 3,
     "label": "Species range (CDFW), wider than the listed population",
     "source": "cwhr_ranges",
@@ -14136,17 +14121,32 @@
      -119.028,
      35.115
     ]
+   },
+   {
+    "rung": 8,
+    "label": "Agency range (USFWS, for a taxon it does not list)",
+    "source": "range_fws",
+    "name": "USFWS current range: Urocyon littoralis santarosae (wherever found)",
+    "url": "https://ecos.fws.gov/ecp/species/1239",
+    "date": "2026-12-10",
+    "km2": 6634,
+    "bbox": [
+     -120.67,
+     34.374,
+     -119.44,
+     35.115
+    ]
    }
   ],
-  "rung": 2,
-  "label": "Agency range",
+  "rung": 3,
+  "label": "Species range (CDFW), wider than the listed population",
   "bbox": [
-   -120.67,
-   34.374,
-   -119.44,
-   35.115
+   -120.452,
+   32.801,
+   -118.303,
+   34.078
   ],
-  "km2": 6634
+  "km2": 908
  },
  {
   "sci": "Vulpes macrotis mutica",
@@ -15880,21 +15880,6 @@
   },
   "areas": [
    {
-    "rung": 2,
-    "label": "Agency range",
-    "source": "range_fws",
-    "name": "USFWS current range: Acmispon dendroideus var. traskiae",
-    "url": "https://ecos.fws.gov/ecp/species/760",
-    "date": "2026-12-10",
-    "km2": 2879,
-    "bbox": [
-     -118.945,
-     32.801,
-     -118.08,
-     34.818
-    ]
-   },
-   {
     "rung": 6,
     "label": "County-level area",
     "source": "ecos",
@@ -15908,17 +15893,32 @@
      -117.646,
      34.822
     ]
+   },
+   {
+    "rung": 8,
+    "label": "Agency range (USFWS, for a taxon it does not list)",
+    "source": "range_fws",
+    "name": "USFWS current range: Acmispon dendroideus var. traskiae",
+    "url": "https://ecos.fws.gov/ecp/species/760",
+    "date": "2026-12-10",
+    "km2": 2879,
+    "bbox": [
+     -118.945,
+     32.801,
+     -118.08,
+     34.818
+    ]
    }
   ],
-  "rung": 2,
-  "label": "Agency range",
+  "rung": 6,
+  "label": "County-level area",
   "bbox": [
    -118.945,
-   32.801,
-   -118.08,
-   34.818
+   32.8,
+   -117.646,
+   34.822
   ],
-  "km2": 2879
+  "km2": 10618
  },
  {
   "sci": "Allium munzii",
@@ -18734,21 +18734,6 @@
   },
   "areas": [
    {
-    "rung": 2,
-    "label": "Agency range",
-    "source": "range_fws",
-    "name": "USFWS current range: Calochortus persistens",
-    "url": "https://ecos.fws.gov/ecp/species/6765",
-    "date": "2026-12-10",
-    "km2": 16441,
-    "bbox": [
-     -123.719,
-     40.875,
-     -121.524,
-     42.029
-    ]
-   },
-   {
     "rung": 6,
     "label": "County-level area",
     "source": "ecos",
@@ -18762,17 +18747,32 @@
      -121.32,
      42.009
     ]
+   },
+   {
+    "rung": 8,
+    "label": "Agency range (USFWS, for a taxon it does not list)",
+    "source": "range_fws",
+    "name": "USFWS current range: Calochortus persistens",
+    "url": "https://ecos.fws.gov/ecp/species/6765",
+    "date": "2026-12-10",
+    "km2": 16441,
+    "bbox": [
+     -123.719,
+     40.875,
+     -121.524,
+     42.029
+    ]
    }
   ],
-  "rung": 2,
-  "label": "Agency range",
+  "rung": 6,
+  "label": "County-level area",
   "bbox": [
-   -123.719,
-   40.875,
-   -121.524,
-   42.029
+   -124.41,
+   39.977,
+   -121.32,
+   42.009
   ],
-  "km2": 16441
+  "km2": 46758
  },
  {
   "sci": "Calochortus tiburonensis",
@@ -19383,21 +19383,6 @@
   },
   "areas": [
    {
-    "rung": 2,
-    "label": "Agency range",
-    "source": "range_fws",
-    "name": "USFWS current range: Castilleja grisea",
-    "url": "https://ecos.fws.gov/ecp/species/657",
-    "date": "2026-12-10",
-    "km2": 2879,
-    "bbox": [
-     -118.945,
-     32.801,
-     -118.08,
-     34.818
-    ]
-   },
-   {
     "rung": 6,
     "label": "County-level area",
     "source": "ecos",
@@ -19411,17 +19396,32 @@
      -117.646,
      34.822
     ]
+   },
+   {
+    "rung": 8,
+    "label": "Agency range (USFWS, for a taxon it does not list)",
+    "source": "range_fws",
+    "name": "USFWS current range: Castilleja grisea",
+    "url": "https://ecos.fws.gov/ecp/species/657",
+    "date": "2026-12-10",
+    "km2": 2879,
+    "bbox": [
+     -118.945,
+     32.801,
+     -118.08,
+     34.818
+    ]
    }
   ],
-  "rung": 2,
-  "label": "Agency range",
+  "rung": 6,
+  "label": "County-level area",
   "bbox": [
    -118.945,
-   32.801,
-   -118.08,
-   34.818
+   32.8,
+   -117.646,
+   34.822
   ],
-  "km2": 2879
+  "km2": 10618
  },
  {
   "sci": "Castilleja mollis",
@@ -20343,21 +20343,6 @@
   },
   "areas": [
    {
-    "rung": 2,
-    "label": "Agency range",
-    "source": "range_fws",
-    "name": "USFWS current range: Chorizanthe parryi var. fernandina ()",
-    "url": "https://ecos.fws.gov/ecp/species/1632",
-    "date": "2026-12-10",
-    "km2": 3187,
-    "bbox": [
-     -118.877,
-     34.125,
-     -118.08,
-     34.82
-    ]
-   },
-   {
     "rung": 6,
     "label": "County-level area",
     "source": "ecos",
@@ -20371,17 +20356,32 @@
      -117.616,
      35.798
     ]
+   },
+   {
+    "rung": 8,
+    "label": "Agency range (USFWS, for a taxon it does not list)",
+    "source": "range_fws",
+    "name": "USFWS current range: Chorizanthe parryi var. fernandina ()",
+    "url": "https://ecos.fws.gov/ecp/species/1632",
+    "date": "2026-12-10",
+    "km2": 3187,
+    "bbox": [
+     -118.877,
+     34.125,
+     -118.08,
+     34.82
+    ]
    }
   ],
-  "rung": 2,
-  "label": "Agency range",
+  "rung": 6,
+  "label": "County-level area",
   "bbox": [
-   -118.877,
-   34.125,
-   -118.08,
-   34.82
+   -120.194,
+   32.8,
+   -117.616,
+   35.798
   ],
-  "km2": 3187
+  "km2": 36627
  },
  {
   "sci": "Chorizanthe pungens var. hartwegiana",
@@ -22122,21 +22122,6 @@
   },
   "areas": [
    {
-    "rung": 2,
-    "label": "Agency range",
-    "source": "range_fws",
-    "name": "USFWS current range: Delphinium variegatum ssp. kinkiense",
-    "url": "https://ecos.fws.gov/ecp/species/694",
-    "date": "2026-12-10",
-    "km2": 2879,
-    "bbox": [
-     -118.945,
-     32.801,
-     -118.08,
-     34.818
-    ]
-   },
-   {
     "rung": 6,
     "label": "County-level area",
     "source": "ecos",
@@ -22150,17 +22135,32 @@
      -117.646,
      34.822
     ]
+   },
+   {
+    "rung": 8,
+    "label": "Agency range (USFWS, for a taxon it does not list)",
+    "source": "range_fws",
+    "name": "USFWS current range: Delphinium variegatum ssp. kinkiense",
+    "url": "https://ecos.fws.gov/ecp/species/694",
+    "date": "2026-12-10",
+    "km2": 2879,
+    "bbox": [
+     -118.945,
+     32.801,
+     -118.08,
+     34.818
+    ]
    }
   ],
-  "rung": 2,
-  "label": "Agency range",
+  "rung": 6,
+  "label": "County-level area",
   "bbox": [
    -118.945,
-   32.801,
-   -118.08,
-   34.818
+   32.8,
+   -117.646,
+   34.822
   ],
-  "km2": 2879
+  "km2": 10618
  },
  {
   "sci": "Dieteria asteroides var. lagunensis",
@@ -22659,21 +22659,6 @@
   },
   "areas": [
    {
-    "rung": 2,
-    "label": "Agency range",
-    "source": "range_fws",
-    "name": "USFWS current range: Dudleya nesiotica",
-    "url": "https://ecos.fws.gov/ecp/species/543",
-    "date": "2026-12-10",
-    "km2": 9,
-    "bbox": [
-     -119.929,
-     34.049,
-     -119.867,
-     34.078
-    ]
-   },
-   {
     "rung": 6,
     "label": "County-level area",
     "source": "ecos",
@@ -22687,17 +22672,32 @@
      -119.028,
      35.115
     ]
+   },
+   {
+    "rung": 8,
+    "label": "Agency range (USFWS, for a taxon it does not list)",
+    "source": "range_fws",
+    "name": "USFWS current range: Dudleya nesiotica",
+    "url": "https://ecos.fws.gov/ecp/species/543",
+    "date": "2026-12-10",
+    "km2": 9,
+    "bbox": [
+     -119.929,
+     34.049,
+     -119.867,
+     34.078
+    ]
    }
   ],
-  "rung": 2,
-  "label": "Agency range",
+  "rung": 6,
+  "label": "County-level area",
   "bbox": [
-   -119.929,
-   34.049,
-   -119.867,
-   34.078
+   -120.672,
+   33.465,
+   -119.028,
+   35.115
   ],
-  "km2": 9
+  "km2": 7134
  },
  {
   "sci": "Dudleya parva",
@@ -23689,21 +23689,6 @@
   },
   "areas": [
    {
-    "rung": 2,
-    "label": "Agency range",
-    "source": "range_fws",
-    "name": "USFWS current range: Eriogonum kelloggii",
-    "url": "https://ecos.fws.gov/ecp/species/1970",
-    "date": "2026-12-10",
-    "km2": 9112,
-    "bbox": [
-     -124.023,
-     38.758,
-     -122.821,
-     40.002
-    ]
-   },
-   {
     "rung": 6,
     "label": "County-level area",
     "source": "ecos",
@@ -23717,17 +23702,32 @@
      -122.818,
      40.002
     ]
+   },
+   {
+    "rung": 8,
+    "label": "Agency range (USFWS, for a taxon it does not list)",
+    "source": "range_fws",
+    "name": "USFWS current range: Eriogonum kelloggii",
+    "url": "https://ecos.fws.gov/ecp/species/1970",
+    "date": "2026-12-10",
+    "km2": 9112,
+    "bbox": [
+     -124.023,
+     38.758,
+     -122.821,
+     40.002
+    ]
    }
   ],
-  "rung": 2,
-  "label": "Agency range",
+  "rung": 6,
+  "label": "County-level area",
   "bbox": [
    -124.023,
    38.758,
-   -122.821,
+   -122.818,
    40.002
   ],
-  "km2": 9112
+  "km2": 9111
  },
  {
   "sci": "Eriogonum kennedyi var. austromontanum",
@@ -24811,21 +24811,6 @@
   },
   "areas": [
    {
-    "rung": 2,
-    "label": "Agency range",
-    "source": "range_fws",
-    "name": "USFWS current range: Galium buxifolium",
-    "url": "https://ecos.fws.gov/ecp/species/552",
-    "date": "2026-12-10",
-    "km2": 148,
-    "bbox": [
-     -120.376,
-     33.981,
-     -119.643,
-     34.078
-    ]
-   },
-   {
     "rung": 6,
     "label": "County-level area",
     "source": "ecos",
@@ -24839,17 +24824,32 @@
      -119.028,
      35.115
     ]
+   },
+   {
+    "rung": 8,
+    "label": "Agency range (USFWS, for a taxon it does not list)",
+    "source": "range_fws",
+    "name": "USFWS current range: Galium buxifolium",
+    "url": "https://ecos.fws.gov/ecp/species/552",
+    "date": "2026-12-10",
+    "km2": 148,
+    "bbox": [
+     -120.376,
+     33.981,
+     -119.643,
+     34.078
+    ]
    }
   ],
-  "rung": 2,
-  "label": "Agency range",
+  "rung": 6,
+  "label": "County-level area",
   "bbox": [
-   -120.376,
-   33.981,
-   -119.643,
-   34.078
+   -120.672,
+   33.465,
+   -119.028,
+   35.115
   ],
-  "km2": 148
+  "km2": 7134
  },
  {
   "sci": "Galium californicum ssp. sierrae",
@@ -25165,21 +25165,6 @@
   },
   "areas": [
    {
-    "rung": 2,
-    "label": "Agency range",
-    "source": "range_fws",
-    "name": "USFWS current range: Hazardia orcuttii",
-    "url": "https://ecos.fws.gov/ecp/species/3618",
-    "date": "2026-12-10",
-    "km2": 67,
-    "bbox": [
-     -117.305,
-     33.0,
-     -117.187,
-     33.063
-    ]
-   },
-   {
     "rung": 6,
     "label": "County-level area",
     "source": "ecos",
@@ -25193,17 +25178,32 @@
      -116.081,
      33.505
     ]
+   },
+   {
+    "rung": 8,
+    "label": "Agency range (USFWS, for a taxon it does not list)",
+    "source": "range_fws",
+    "name": "USFWS current range: Hazardia orcuttii",
+    "url": "https://ecos.fws.gov/ecp/species/3618",
+    "date": "2026-12-10",
+    "km2": 67,
+    "bbox": [
+     -117.305,
+     33.0,
+     -117.187,
+     33.063
+    ]
    }
   ],
-  "rung": 2,
-  "label": "Agency range",
+  "rung": 6,
+  "label": "County-level area",
   "bbox": [
-   -117.305,
-   33.0,
-   -117.187,
-   33.063
+   -117.596,
+   32.534,
+   -116.081,
+   33.505
   ],
-  "km2": 67
+  "km2": 11077
  },
  {
   "sci": "Helianthus niveus ssp. tephrodes",
@@ -26861,21 +26861,6 @@
   },
   "areas": [
    {
-    "rung": 2,
-    "label": "Agency range",
-    "source": "range_fws",
-    "name": "USFWS current range: Malacothamnus clementinus",
-    "url": "https://ecos.fws.gov/ecp/species/762",
-    "date": "2026-12-10",
-    "km2": 2879,
-    "bbox": [
-     -118.945,
-     32.801,
-     -118.08,
-     34.818
-    ]
-   },
-   {
     "rung": 6,
     "label": "County-level area",
     "source": "ecos",
@@ -26889,17 +26874,32 @@
      -117.646,
      34.822
     ]
+   },
+   {
+    "rung": 8,
+    "label": "Agency range (USFWS, for a taxon it does not list)",
+    "source": "range_fws",
+    "name": "USFWS current range: Malacothamnus clementinus",
+    "url": "https://ecos.fws.gov/ecp/species/762",
+    "date": "2026-12-10",
+    "km2": 2879,
+    "bbox": [
+     -118.945,
+     32.801,
+     -118.08,
+     34.818
+    ]
    }
   ],
-  "rung": 2,
-  "label": "Agency range",
+  "rung": 6,
+  "label": "County-level area",
   "bbox": [
    -118.945,
-   32.801,
-   -118.08,
-   34.818
+   32.8,
+   -117.646,
+   34.822
   ],
-  "km2": 2879
+  "km2": 10618
  },
  {
   "sci": "Malacothamnus fasciculatus var. nesioticus",
@@ -27725,21 +27725,6 @@
   },
   "areas": [
    {
-    "rung": 2,
-    "label": "Agency range",
-    "source": "range_fws",
-    "name": "USFWS current range: Neviusia cliftonii ()",
-    "url": "https://ecos.fws.gov/ecp/species/11576",
-    "date": "2026-12-10",
-    "km2": 9976,
-    "bbox": [
-     -123.069,
-     40.285,
-     -121.32,
-     41.185
-    ]
-   },
-   {
     "rung": 6,
     "label": "County-level area",
     "source": "ecos",
@@ -27753,17 +27738,32 @@
      -121.32,
      41.185
     ]
+   },
+   {
+    "rung": 8,
+    "label": "Agency range (USFWS, for a taxon it does not list)",
+    "source": "range_fws",
+    "name": "USFWS current range: Neviusia cliftonii ()",
+    "url": "https://ecos.fws.gov/ecp/species/11576",
+    "date": "2026-12-10",
+    "km2": 9976,
+    "bbox": [
+     -123.069,
+     40.285,
+     -121.32,
+     41.185
+    ]
    }
   ],
-  "rung": 2,
-  "label": "Agency range",
+  "rung": 6,
+  "label": "County-level area",
   "bbox": [
    -123.069,
    40.285,
    -121.32,
    41.185
   ],
-  "km2": 9976
+  "km2": 9985
  },
  {
   "sci": "Nitrophila mohavensis",
@@ -27947,21 +27947,6 @@
   },
   "areas": [
    {
-    "rung": 2,
-    "label": "Agency range",
-    "source": "range_fws",
-    "name": "USFWS current range: Oenothera avita ssp. eurekensis ()",
-    "url": "https://ecos.fws.gov/ecp/species/783",
-    "date": "2026-12-10",
-    "km2": 464,
-    "bbox": [
-     -117.875,
-     37.0,
-     -117.625,
-     37.25
-    ]
-   },
-   {
     "rung": 6,
     "label": "County-level area",
     "source": "ecos",
@@ -27975,17 +27960,32 @@
      -115.648,
      37.465
     ]
+   },
+   {
+    "rung": 8,
+    "label": "Agency range (USFWS, for a taxon it does not list)",
+    "source": "range_fws",
+    "name": "USFWS current range: Oenothera avita ssp. eurekensis ()",
+    "url": "https://ecos.fws.gov/ecp/species/783",
+    "date": "2026-12-10",
+    "km2": 464,
+    "bbox": [
+     -117.875,
+     37.0,
+     -117.625,
+     37.25
+    ]
    }
   ],
-  "rung": 2,
-  "label": "Agency range",
+  "rung": 6,
+  "label": "County-level area",
   "bbox": [
-   -117.875,
-   37.0,
-   -117.625,
-   37.25
+   -118.79,
+   35.787,
+   -115.648,
+   37.465
   ],
-  "km2": 464
+  "km2": 26523
  },
  {
   "sci": "Oenothera deltoides ssp. howellii",
@@ -30113,18 +30113,18 @@
   },
   "areas": [
    {
-    "rung": 2,
-    "label": "Agency range",
-    "source": "range_fws",
-    "name": "USFWS current range: Rorippa subumbellata",
-    "url": "https://ecos.fws.gov/ecp/species/4579",
-    "date": "2026-12-10",
-    "km2": 9236,
+    "rung": 7,
+    "label": "General area",
+    "source": "curated",
+    "name": "The shore of Lake Tahoe as a whole (California side). Conservation Strategy for Tahoe Yellow Cress (Rorippa subumbellata), Tahoe Regional Planning Agency and partners, 2002, updated 2015: the species grows only on the sandy shore of Lake Tahoe",
+    "url": "https://www.trpa.gov/programs/tahoe-yellow-cress/",
+    "date": "2026-12-11",
+    "km2": 111,
     "bbox": [
-     -121.484,
-     38.502,
-     -119.328,
-     41.994
+     -120.17,
+     38.922,
+     -119.944,
+     39.245
     ]
    },
    {
@@ -30143,30 +30143,30 @@
     ]
    },
    {
-    "rung": 7,
-    "label": "General area",
-    "source": "curated",
-    "name": "The shore of Lake Tahoe as a whole (California side). Conservation Strategy for Tahoe Yellow Cress (Rorippa subumbellata), Tahoe Regional Planning Agency and partners, 2002, updated 2015: the species grows only on the sandy shore of Lake Tahoe",
-    "url": "https://www.trpa.gov/programs/tahoe-yellow-cress/",
-    "date": "2026-12-11",
-    "km2": 111,
+    "rung": 8,
+    "label": "Agency range (USFWS, for a taxon it does not list)",
+    "source": "range_fws",
+    "name": "USFWS current range: Rorippa subumbellata",
+    "url": "https://ecos.fws.gov/ecp/species/4579",
+    "date": "2026-12-10",
+    "km2": 9236,
     "bbox": [
-     -120.17,
-     38.922,
-     -119.944,
-     39.245
+     -121.484,
+     38.502,
+     -119.328,
+     41.994
     ]
    }
   ],
-  "rung": 2,
-  "label": "Agency range",
+  "rung": 7,
+  "label": "General area",
   "bbox": [
-   -121.484,
-   38.502,
-   -119.328,
-   41.994
+   -120.17,
+   38.922,
+   -119.944,
+   39.245
   ],
-  "km2": 9236
+  "km2": 111
  },
  {
   "sci": "Rosa minutifolia",

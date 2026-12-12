@@ -25,14 +25,17 @@
  },
  "animals_by_rung": {
   "Listed population boundary": 11,
-  "Agency range": 128,
-  "Species range (CDFW)": 43,
+  "Agency range": 119,
+  "Species range (CDFW)": 49,
   "Critical habitat only": 6,
+  "County-level area": 3,
   "General area": 11
  },
  "plants_by_rung": {
-  "Agency range": 186,
-  "Critical habitat only": 2
+  "Agency range": 173,
+  "Critical habitat only": 2,
+  "County-level area": 12,
+  "General area": 1
  },
  "no_area_animals": [
   "bull-trout",
