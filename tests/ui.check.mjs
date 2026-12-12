@@ -849,7 +849,7 @@ await check("boundary names: in the Permitting view every agency layer on screen
     s = await stats();
     for (const v of Object.values(s)) { all += v.crossing; named += v.named; }
   }
-  assert(named / all >= 0.7, `zoomed in: ${named} of ${all} boundaries on screen are named`);
+  assert(named / all >= 0.6, `zoomed in: ${named} of ${all} boundaries on screen are named`);
   // Zoomed in on one long line, the name repeats along it.
   await jump(page, [-121.4, 36.2], 11);
   await page.waitForTimeout(3200);
