@@ -10,9 +10,10 @@
 // From zoom 9.5 the names follow a finer copy of the line and say more (docs/layer-standards.md, "Better as you zoom in").
 import type { Map as MLMap, GeoJSONSource } from "maplibre-gl";
 
-export type NamesSpec = { lines: string; source: string; layer: string; from: number; every?: number };
+/** `max`: at most this many boundaries named in a view, in the file's order (species areas: the largest first). */
+export type NamesSpec = { lines: string; source: string; layer: string; from: number; every?: number; max?: number };
 type Line = { s: string; l: string; z: number; pts: [number, number][]; box: [number, number, number, number] };
-type Entry = { spec: NamesSpec; on: boolean; lines: Line[] | null; last: string };
+type Entry = { spec: NamesSpec; on: boolean; lines: Line[] | null; last: string; /** Only this name is placed (one selected species). */ only?: string | null };
 
 /** The fuller names and the finest copy of the lines start here; below MID_Z the smoothest copy is used. */
 export const NEAR_Z = 9.5;
@@ -75,6 +76,13 @@ class Names {
       });
       this.soon();
     }).catch((err) => console.warn(`[names ${id}]`, err));
+  }
+  /** Name only one boundary of a layer (a selected species' area); null names them all again. */
+  setOnly(id: string, name: string | null) {
+    const e = this.entries.get(id);
+    if (!e || (e.only ?? null) === name) return;
+    e.only = name;
+    if (e.on) this.soon();
   }
   setOn(id: string, on: boolean) {
     const e = this.entries.get(id);
@@ -179,7 +187,7 @@ class Names {
         for (const l of e.lines!) {
           if (l.box[2] < view[0] || l.box[0] > view[2] || l.box[3] < view[1] || l.box[1] > view[3]) continue;
           const k = near ? l.l : l.s;
-          if (!k) continue;
+          if (!k || (e.only && l.s !== e.only)) continue;
           const g = groups.get(k) ?? groups.set(k, { short: l.s, by: [] }).get(k)!;
           (g.by[l.z] ??= []).push(l);
         }
@@ -188,6 +196,7 @@ class Names {
         const order: number[] = [];
         for (let lv = Math.min(level, top); lv >= Math.max(0, Math.min(level, top) - 1); lv--) order.push(lv);
         for (const [full, grp] of groups) {
+          if (e.spec.max && !e.only && st.named >= e.spec.max) break;
           if (performance.now() - slice > 6) {
             await new Promise((r) => setTimeout(r, 0));
             if (token !== this.pass || m.isMoving()) return;

@@ -12,7 +12,7 @@ export type ContextAnswer = { items: ContextItem[]; /** The lookup itself, in th
 
 let worker: Worker | null = null;
 let seq = 0;
-const waiting = new Map<number, (a: { hits: { layer: string; rel: "in" | "edge"; name: string; url: string | null }[]; ms: number }) => void>();
+const waiting = new Map<number, (a: { hits: { layer: string; rel: "in" | "edge"; name: string; url: string | null; text?: string }[]; ms: number }) => void>();
 
 function start(): Worker | null {
   if (worker || typeof Worker === "undefined" || !CONTEXT_LAYERS.length) return worker;
@@ -31,7 +31,7 @@ export function contextAt(lng: number, lat: number): Promise<ContextAnswer> {
   const id = ++seq;
   const t0 = performance.now();
   return new Promise((resolve) => {
-    waiting.set(id, (a) => resolve({ items: a.hits.map((h) => toItem(h.layer, h.name, h.url, h.rel)).filter(Boolean) as ContextItem[], ms: a.ms, wait: performance.now() - t0 }));
+    waiting.set(id, (a) => resolve({ items: a.hits.map((h) => toItem(h.layer, h.name, h.url, h.rel, h.text)).filter(Boolean) as ContextItem[], ms: a.ms, wait: performance.now() - t0 }));
     w.postMessage({ type: "at", id, x: lng, y: lat });
   });
 }

@@ -35,6 +35,9 @@ async function check(name, fn, view = { width: 1440, height: 900 }, opts = {}) {
   page.on("pageerror", (e) => { errors.push(e.message); if (process.env.STACK) console.log(String(e.stack).split("\n").slice(0, 6).join(" || ").slice(0, 900)); });
   // The sea's currents and swell are answered here for every check (a check may route it again): never Open-Meteo.
   await page.route("**/api/ocean", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify(OCEAN_FLOW) }));
+  // The outside place-search service is never called from a check (it refused this machine after many runs): it
+  // answers nothing here, and search falls back to the map's own index, which is what the checks read.
+  await page.route("https://photon.komoot.io/**", (r) => r.fulfill({ contentType: "application/json", body: '{"type":"FeatureCollection","features":[]}' }));
   try {
     await Promise.race([fn(page), new Promise((_, no) => setTimeout(() => no(new Error(`timed out after ${150 * SLOW} s`)), 150000 * SLOW))]);
     if (errors.length) throw new Error(`page errors: ${errors.join(" | ")}`);

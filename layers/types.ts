@@ -85,9 +85,9 @@ export type Manifest = {
    * and `layer` the empty source and the symbol layer the placed names are drawn through, `from` the first zoom with
    * names, `every` the pixels of line per name (lib/boundary-names.ts).
    */
-  names?: { lines: string; source: string; layer: string; from: number; every?: number };
+  names?: { lines: string; source: string; layer: string; from: number; every?: number; max?: number };
   /** Limits the registry test holds the layer to: bytes per tile, bytes in all, milliseconds added to a frame. */
-  budget?: { tileBytes: number; bytes: number; drawMs: number };
+  budget?: { tileBytes: number; bytes: number; drawMs: number; /** Its context shapes, if it may exceed the usual 600 kB (critical habitat: a regulatory boundary wants finer answers). */ contextBytes?: number };
   /** A light diagonal hatch, available to this layer's fills as the pattern "hatch:<id>" (designations). */
   hatch?: { color: string; gap?: number };
   /** Rank inside a drawing band (higher draws on top). Defaults to `order`. */
@@ -198,6 +198,8 @@ export type HitGroup = {
 };
 
 export type LayerModule = {
+  /** A manifest layer's placed names, once added (lib/boundary-names.ts). */
+  names?(): unknown;
   /** Add sources, images and style layers. Called once, the first time the layer is on (or at its stage). */
   add(ctx: Ctx): void | Promise<void>;
   /** Apply on/off and the page's state. Called after add and on every change. */

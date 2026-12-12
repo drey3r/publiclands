@@ -8,3 +8,4 @@ export function simplifyGeometry(g: unknown, tolM: number, decimals?: number): {
 export function polygonsOf(g: unknown): number[][][][];
 export const metresToDeg: (m: number) => number;
 export function sameName(hits: Hit[]): Hit[];
+export const cellFor: (edgeM: number) => number;

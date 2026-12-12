@@ -29,8 +29,8 @@ export function resolveUrl(u: string): string {
   return v(u);
 }
 
-/** A layer that is only a manifest: its sources and style layers, shown while it is on. */
-function declarative(l: Manifest): LayerModule {
+/** A layer that is only a manifest: its sources and style layers, shown while it is on. (A layer with code may build on it.) */
+export function declarative(l: Manifest): LayerModule {
   const describe = (f: MapGeoJSONFeature) => {
     if (!l.describe) return null;
     const p = f.properties ?? {};
@@ -39,6 +39,7 @@ function declarative(l: Manifest): LayerModule {
   };
   let named: { setOn(id: string, on: boolean): void } | null = null;
   return {
+    names: () => named,
     async add(ctx) {
       if (l.inBaseStyle) return;
       const def = l.requires ? ctx.dataManifest()?.[l.requires as keyof DataManifest] : null;

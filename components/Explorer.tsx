@@ -26,6 +26,9 @@ import { FixtureBadge, whatLabel } from "./ui";
 import { MobileSheet } from "./MobileSheet";
 import { noteLeaving, saveView, savedViewFor } from "@/lib/mapReturn";
 import { loadSearch, unitById, unitLink } from "@/lib/search";
+import { speciesById, type Species } from "@/lib/species";
+import type { SpeciesState } from "@/layers/_species/species";
+import speciesCounts from "@/data/species/counts.json";
 import type { Bounds, ColorBy } from "./MapView";
 import type * as maplibregl from "maplibre-gl";
 import { AUTO_PITCH, AUTO_ZOOM, bearingWithin, type Camera, type CameraOverride } from "@/lib/camera";
@@ -37,6 +40,8 @@ import type { OgSel } from "./MapView";
 import { MarkIcon } from "./KindIcon";
 import { FootprintCard, FormerTable, OgKey, TerminalCard, WatchSummary, WatersKey, WatersSwatch, WellCard, WellDot, recordsFor } from "./OgPanel";
 
+// The Species tab: its list, cards and drawings are fetched the first time the tab is opened.
+const SpeciesPanel = dynamic(() => import("./SpeciesPanel"), { ssr: false, loading: () => <div className="card h-[120px] animate-pulse bg-sand/40" /> });
 const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: () => <div className="absolute inset-0 animate-pulse bg-sand" /> });
 
 const PAGE = 40;
@@ -46,8 +51,10 @@ const LAND_KEYS = LAYERS.filter((l) => l.family === LAND_FAMILY).map((l) => l.id
 const listLabel = (tab: string, fallback: string) => LAYERS.find((l) => l.list?.tab === tab)?.list?.label ?? fallback;
 type Sheet = "peek" | "half" | "full";
 /** Left panel: one list at a time (?tab=). Oil & gas appears while that family is on. */
-type ListTab = "leases" | "lands" | "oilgas";
-const LIST_TABS: ListTab[] = ["leases", "lands", "oilgas"];
+type ListTab = "leases" | "lands" | "oilgas" | "species";
+const LIST_TABS: ListTab[] = ["leases", "lands", "oilgas", "species"];
+/** The two species area layers: one row each, by kingdom (a animal, p plant). */
+const SPECIES_LAYER = { a: "species-animals", p: "species-plants" } as const;
 
 /** Is the screen phone-sized; null until the page has mounted and can tell. */
 function useIsMobileKnown() {
@@ -175,6 +182,10 @@ export default function Explorer() {
   // ---- State oil & gas (fetched the first time the family is switched on)
   const [ogParts, setOgParts] = useState<Record<OgPart, boolean>>({ ...OG_DEFAULT });
   const [ogSel, setOgSel] = useState<OgSel | null>(null);
+  /** One species shown alone on the map (its area, stronger), from the Species list, a card or a creature. */
+  const [species, setSpecies] = useState<Species | null>(null);
+  /** The "Moving animals" switch of the Layers panel (the areas stay either way). */
+  const [moving, setMoving] = useState(true);
   const [og, setOg] = useState<{ data: OgData; former: FormerLease[]; records: Record<string, OgRecord[]>; terminalsCaveat: string } | null>(null);
   const ogLoading = useRef(false);
 
@@ -191,6 +202,10 @@ export default function Explorer() {
     if (place0) loadSearch().then((ix) => { const pl = ix && unitById(ix, place0); if (pl) selectPlaceRef.current(pl, { fit: !backView.current }); });
     const og0 = initial.current.get("og")?.split(":");
     if (og0?.length === 2 && ["well", "terminal", "footprint"].includes(og0[0])) setOgSel({ kind: og0[0] as OgSel["kind"], id: og0[1] });
+    // A shared link's species (?species=<id>): its area alone, its layer switched on.
+    const sp0 = initial.current.get("species");
+    if (sp0) speciesById(sp0).then((s) => s && selectSpeciesRef.current(s, { fit: !backView.current, tab: false }));
+    if (initial.current.get("moving") === "0") setMoving(false);
     setFilters(fromQuery(initial.current));
     // ?layers= (the stack), ?ref= and each layer's own parameter. Clouds start off for readers who prefer reduced motion.
     const v0 = onFromQuery(initial.current, reduceMotion());
@@ -253,11 +268,13 @@ export default function Explorer() {
     if (tab !== "leases") next.set("tab", tab);
     if (selectedPlace) next.set("place", selectedPlace);
     if (ogSel && show.oilgas) next.set("og", `${ogSel.kind}:${ogSel.id}`);
+    if (species) next.set("species", species.id);
+    if (!moving) next.set("moving", "0");
     if (viewStr) next.set("view", viewStr);
     if (terrain) next.set("3d", "1");
     const q = next.toString().replace(/%2C/gi, ","); // readable deep links: ?layers=state,leases,federal,local
     history.replaceState(null, "", `${location.pathname}${q ? `?${q}` : ""}`);
-  }, [filters, selected, show, openOnly, tab, selectedPlace, ogSel, viewStr, terrain]);
+  }, [filters, selected, show, openOnly, tab, selectedPlace, ogSel, viewStr, terrain, species, moving]);
 
   const all = data?.leases ?? [];
   const hasPlaces = !!manifest?.access;
@@ -351,7 +368,10 @@ export default function Explorer() {
   // a second).
   const leasesState = useMemo<LeasesState>(() => ({ leases: filtered, colorBy, hover, selected }), [filtered, colorBy, hover, selected]);
   const landState = useMemo<LandState>(() => ({ openOnly, selected: selPlace }), [openOnly, selPlace]);
-  const layerState = useMemo(() => ({ leases: leasesState, [LAND_FAMILY]: landState, oilgas: ogState }), [leasesState, landState, ogState]);
+  // One species selected: its own layer shows it alone; the other species layer keeps its wash.
+  const animalsState = useMemo<SpeciesState>(() => ({ selected: species?.k === "a" ? species.id : null, selectedName: species?.k === "a" ? species.n : null, moving }), [species, moving]);
+  const plantsState = useMemo<SpeciesState>(() => ({ selected: species?.k === "p" ? species.id : null, selectedName: species?.k === "p" ? species.n : null }), [species]);
+  const layerState = useMemo(() => ({ leases: leasesState, [LAND_FAMILY]: landState, oilgas: ogState, "species-animals": animalsState, "species-plants": plantsState }), [leasesState, landState, ogState, animalsState, plantsState]);
   const counties = useMemo(() => [...new Set(all.map((l) => l.c).filter(Boolean) as string[])].sort(), [all]);
   const waterbodies = useMemo(() => {
     const n = new Map<string, number>();
@@ -686,6 +706,25 @@ export default function Explorer() {
   };
 
   const sel = selected ? byPrc.get(selected) : null;
+  /** Show one species alone (its layer comes on, the map fits to its area), or null for the wash again. */
+  const selectSpecies = useCallback((s: Species | null, o: { fit?: boolean; tab?: boolean } = {}) => {
+    setSpecies(s);
+    if (!s) return;
+    if (s.rung) setShow((v) => (v[SPECIES_LAYER[s.k]] ? v : { ...v, [SPECIES_LAYER[s.k]]: true }));
+    if (o.tab !== false && (!mobile || sheetRef.current !== "peek")) setTab("species");
+    if (o.fit !== false && s.bbox) {
+      // A shared link asks before the map exists: fit once it does.
+      const go = (tries: number) => (map.current?.loaded() ? void fit(s.bbox!, 9.5) : tries > 0 ? void setTimeout(() => go(tries - 1), 300) : undefined);
+      go(40);
+    }
+  }, [fit, mobile]);
+  const selectSpeciesRef = useRef(selectSpecies);
+  selectSpeciesRef.current = selectSpecies;
+  const onSpeciesPick = useCallback((s: Species | null) => selectSpecies(s), [selectSpecies]);
+  /** A species by id (a row of the "what is here" card, a creature on the map). */
+  const showSpecies = useCallback((id: string, fit = true) => { speciesById(id).then((s) => s && selectSpeciesRef.current(s, { fit })); }, []);
+  // Switching a species layer off lets go of a species selected in it.
+  useEffect(() => { if (species && !show[SPECIES_LAYER[species.k]] && species.rung) setSpecies(null); }, [show, species]);
   const selectFly = useCallback((p: string) => select(p, true), [select]);
   const selectPlaceFit = useCallback((pl: Place) => selectPlace(pl, { fit: true }), [selectPlace]);
   const flyPlace = useCallback((pl: Place) => {
@@ -716,6 +755,7 @@ export default function Explorer() {
     "land:fly": (pl: Place) => flyPlace(pl),
     "og:select": (x: OgSel | null) => (x ? selectOg(x) : setOgSel(null)),
     "clouds:time": (t: string | null) => setCloudsAt(t),
+    "species:select": (id: string | null) => (id ? showSpecies(id, false) : setSpecies(null)),
     here: (h: Here) => {
       setHere(h);
       setHereCtx(null);
@@ -884,6 +924,7 @@ export default function Explorer() {
     { key: "leases", label: listLabel("leases", "Leases"), count: loaded.leases ? inView.length : null, on: show.leases },
     { key: "lands", label: listLabel("lands", "Public lands"), count: landLoaded ? placesInView.length : null, on: spacesOn },
     ...(show.oilgas ? [{ key: "oilgas" as ListTab, label: listLabel("oilgas", "Oil & gas"), count: loaded.oilgas ? ogCount : null, on: true }] : []),
+    { key: "species", label: "Species", count: speciesCounts.shown, on: true },
   ];
   const curTab: ListTab = tab === "oilgas" && !show.oilgas ? "leases" : tab;
   const tabBar = (
@@ -993,6 +1034,7 @@ export default function Explorer() {
           </section>
         )}
 
+        {curTab === "species" && <SpeciesPanel selected={species?.id ?? null} onSelect={onSpeciesPick} edition={speciesCounts.edition} />}
         {curTab === "oilgas" && ogCard}
         {curTab === "oilgas" && show.oilgas && (
           <section id="sec-og" aria-label="State oil and gas in view" className="mb-6">
@@ -1066,7 +1108,7 @@ export default function Explorer() {
           {here.items.slice(0, 6).map((it) => <PlusRow key={it.key} name={it.title} text={it.subtitle} sub={it.layerTitle} href={it.page} link="Open" tall={tall} />)}
         </div>
       )}
-      {hereCtx && hereCtx.items.length > 0 && <div className={here.items.length ? "border-t border-line/60" : ""}><ContextList items={hereCtx.items} variant="rows" tall={tall} /></div>}
+      {hereCtx && hereCtx.items.length > 0 && <div className={here.items.length ? "border-t border-line/60" : ""}><ContextList items={hereCtx.items} variant="rows" tall={tall} onSpecies={showSpecies} /></div>}
     </>
   );
   // Phones: oversight, in the sheet under the selected item's card (its own joined answer; for a well or a
@@ -1075,7 +1117,7 @@ export default function Explorer() {
   const sayUnder = sheetSay.length > 0 && (
     <div id="sheet-say" className="border-t border-line/70 px-4 pb-2 pt-1.5">
       <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-faint">{CONTEXT_HEADING}</p>
-      <ContextList items={sheetSay} variant="rows" tall />
+      <ContextList items={sheetSay} variant="rows" tall onSpecies={showSpecies} />
     </div>
   );
   const hereOnly = mobile && here && !here.taken && (here.items.length > 0 || (hereCtx?.items.length ?? 0) > 0);
@@ -1195,7 +1237,7 @@ export default function Explorer() {
               <div className="flex items-start gap-2 px-4 pb-2">
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[15px] font-semibold leading-snug text-ink">{here.near ?? "What is here"}</p>
-                  <p className="truncate text-[13px] text-ink-soft">{[...here.items.map((i) => i.title), ...(hereCtx?.items ?? []).map((i) => i.name)].join(" · ") || "…"}</p>
+                  <p className="truncate text-[13px] text-ink-soft">{[...here.items.map((i) => i.title), ...(hereCtx?.items ?? []).filter((i) => i.group !== "species").map((i) => i.name), ...((hereCtx?.items ?? []).some((i) => i.group === "species") ? [`${(hereCtx?.items ?? []).filter((i) => i.group === "species").length} species`] : [])].join(" · ") || "…"}</p>
                 </div>
                 <button type="button" onClick={() => setHere(null)} className="-mr-2 -mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[17px] text-ink-soft" aria-label="Close">✕</button>
               </div>

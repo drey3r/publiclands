@@ -283,6 +283,8 @@ fs.writeFileSync(path.join(root, "public/data/cameras.json"), JSON.stringify(cam
 
 // MapLibre v6's ESM worker can't be resolved by webpack; serve it statically.
 mkdirp(path.join(root, "public/maplibre"));
+// Listed species: the list the Species tab and cards read (built by scripts/species/; data/species/species.json).
+if (fs.existsSync(path.join(root, "data/species/species.json"))) fs.copyFileSync(path.join(root, "data/species/species.json"), path.join(root, "public/data/species.json"));
 fs.copyFileSync(path.join(root, "node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs"), path.join(root, "public/maplibre/maplibre-gl-worker.mjs"));
 
 console.log(`sync: ${isFixture ? "FIXTURE" : "snapshot"} ${rel(snapshot)}: ${min.length} leases, ${L.candidates.length} candidates for review (${L.candidates.map((c) => c.prc).join(", ")})`);
