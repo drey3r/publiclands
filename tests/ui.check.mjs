@@ -838,7 +838,7 @@ await check("the OpenStreetMap credit on desktop: small quiet text in the bottom
 });
 
 await check("boundary names: in the Permitting view every agency layer on screen has names; zoomed in, boundaries on screen are named and the name repeats; each line style is told from the others", async (page) => {
-  const stats = async () => { await page.waitForTimeout(2200); return page.evaluate(() => window.__names.stats); };
+  const stats = async () => { await page.waitForTimeout(3200); return page.evaluate(() => window.__names.stats); };
   await open(page, "/?preset=permitting");
   let s = await stats();
   for (const id of ["agency-waterboards-name", "agency-coastal-name", "agency-counties-name", "agency-usace-name", "agency-sanctuaries-name"]) assert(s[id]?.named >= 1, `statewide: no name for ${id}: ${JSON.stringify(s[id])}`);
@@ -852,7 +852,7 @@ await check("boundary names: in the Permitting view every agency layer on screen
   assert(named / all >= 0.7, `zoomed in: ${named} of ${all} boundaries on screen are named`);
   // Zoomed in on one long line, the name repeats along it.
   await jump(page, [-121.4, 36.2], 11);
-  await page.waitForTimeout(2200);
+  await page.waitForTimeout(3200);
   const reps = await page.evaluate(() => window.__map.querySourceFeatures("agency-coastal-names").length + window.__map.querySourceFeatures("agency-sanctuaries-names").length);
   assert(reps >= 2, `a long boundary carries ${reps} name(s) at zoom 11`);
   // Told apart at a glance: no two boundary lines share a colour, and the agency counties are a wide soft band, not the thin county line.

@@ -80,6 +80,8 @@ style must differ from every row above in hue or in pattern, not only in weight.
   fifty-eight counties on has room for about half of them; zoomed in, all of them).
 - A name follows a smoothed copy of the line (`label-lines.geojson`, written by `layer:new`), because a real boundary
   is too crooked for text. Three copies: smoothed to about 6 km (below zoom 7.5), 1 km (to zoom 9.5) and 150 m (closer).
+- The pass runs only once the map has come to rest after a move, in breaths of about 6 ms, and stops the moment the
+  map moves again: it may never slow a pan, a zoom or the first load.
 - A shape too small on screen for text along its line (the Tahoe Region statewide) takes its name level beside it.
 - Priorities are the drawing bands: boundary names go in the `labels` band, **under** place names (`names`) and lease
   marks (`marks`). **Checked.**
