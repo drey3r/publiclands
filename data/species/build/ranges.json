@@ -1,0 +1,3447 @@
+{
+ "fws": {
+  "acanthomintha ilicifolia": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "acanthomintha obovata duttonii": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "acmispon dendroideus traskiae": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "actinemys marmorata": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "actinemys pallida": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "allium munzii": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "alopecurus aequalis sonomensis": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "ambrosia pumila": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "ambystoma californiense": {
+   "features": 3,
+   "entities": [
+    "U.S.A. (Central CA DPS)",
+    "U.S.A. (CA - Santa Barbara County)",
+    "U.S.A. (CA - Sonoma County)"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "ambystoma macrodactylum croceum": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "amsinckia grandiflora": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "anaxyrus californicus": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "anaxyrus canorus": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "aplodontia rufa nigra": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "apodemia mormo langei": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "arabis hoffmannii": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "arabis mcdonaldiana": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "arctostaphylos confertiflora": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "arctostaphylos franciscana": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "arctostaphylos glandulosa crassifolia": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "arctostaphylos hookeri ravenii": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "arctostaphylos morroensis": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "arctostaphylos myrtifolia": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "arctostaphylos pallida": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "arenaria paludicola": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "arenaria ursina": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "astragalus albens": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "astragalus brauntonii": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "astragalus clarianus": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "astragalus jaegerianus": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "astragalus lentiginosus coachellae": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "astragalus lentiginosus piscinensis": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "astragalus magdalenae peirsonii": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "astragalus pycnostachyus lanosissimus": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "astragalus tener titi": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "astragalus tricarinatus": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "atriplex coronata notatior": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "baccharis vanessae": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "batrachoseps aridus": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "batrachoseps relictus": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "batrachoseps simatus": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "berberis nevinii": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "berberis pinnata insularis": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "blennosperma bakeri": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "bombus franklini": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "bombus suckleyi": {
+   "features": 1,
+   "entities": [
+    ""
+   ],
+   "fetched": "2026-12-11"
+  },
+  "brachyramphus marmoratus": {
+   "features": 1,
+   "entities": [
+    "U.S.A. (CA, OR, WA)"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "branchinecta conservatio": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "branchinecta longiantenna": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "branchinecta lynchi": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "branchinecta sandiegonensis": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "brodiaea filifolia": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "brodiaea pallida": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "callophrys mossii bayensis": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "calochortus persistens": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "calochortus tiburonensis": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "calyptridium pulchellum": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "calystegia stebbinsii": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "canis lupus": {
+   "features": 2,
+   "entities": [
+    "44 States and Mexico",
+    "Northern Rocky Mountain DPS"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "carex albida": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "castilleja affinis neglecta": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "castilleja campestris succulenta": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "castilleja cinerea": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "castilleja grisea": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "castilleja mollis": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "catostomus microps": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "catostomus santaanae": {
+   "features": 1,
+   "entities": [
+    "3 CA river basins"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "caulanthus californicus": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "ceanothus ferrisae": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "ceanothus ophiochilus": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "ceanothus roderickii": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "centaurium namophilum": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "centrocercus urophasianus": {
+   "features": 2,
+   "entities": [
+    "Wherever found",
+    "Bi-State"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "cercocarpus traskiae": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "chamaesyce hooveri": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "charadrius nivosus nivosus": {
+   "features": 1,
+   "entities": [
+    "Pacific Coast population DPS-U.S.A. (CA, OR, WA), Mexico (within 50 miles of Pacific coast)"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "chasmistes brevirostris": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "chelonia mydas": {
+   "features": 1,
+   "entities": [
+    "East Pacific DPS"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "chorizanthe howellii": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "chorizanthe orcuttiana": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "chorizanthe parryi fernandina": {
+   "features": 1,
+   "entities": [
+    ""
+   ],
+   "fetched": "2026-12-11"
+  },
+  "chorizanthe pungens hartwegiana": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "chorizanthe pungens pungens": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "chorizanthe robusta hartwegii": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "chorizanthe robusta robusta": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "chorizanthe valida": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "cicindela ohlone": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "cirsium fontinale fontinale": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "cirsium fontinale obispoense": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "cirsium hydrophilum hydrophilum": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "cirsium loncholepis": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "clarkia franciscana": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "clarkia imbricata": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "clarkia speciosa immaculata": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "clarkia springvillensis": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "coccyzus americanus occidentalis": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "cordylanthus maritimus maritimus": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "cordylanthus mollis mollis": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "cordylanthus palmatus": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "cordylanthus tenuis capillaris": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "cupressus goveniana goveniana": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "cyprinodon macularius": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "cyprinodon radiosus": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "danaus plexippus": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "deinandra conjugens": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "deinandra increscens villosa": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "delphinium bakeri": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "delphinium luteum": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "delphinium variegatum kinkiense": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "deltistes luxatus": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "desmocerus californicus dimorphus": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "dinacoma caseyi": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "diplacus vandenbergensis": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "dipodomys heermanni morroensis": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "dipodomys ingens": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "dipodomys merriami parvus": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "dipodomys nitratoides exilis": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "dipodomys nitratoides nitratoides": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "dipodomys stephensi": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "dodecahema leptoceras": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "dudleya abramsii parva": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "dudleya cymosa marcescens": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "dudleya cymosa ovatifolia": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "dudleya nesiotica": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "dudleya setchellii": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "dudleya stolonifera": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "dudleya traskiae": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "dudleya verityi": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "elaphrus viridis": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "empidonax traillii extimus": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "enceliopsis nudicaulis corrugata": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "enhydra lutris nereis": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "eremalche kernensis": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "eriastrum densifolium sanctorum": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "erigeron parishii": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "eriodictyon altissimum": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "eriodictyon capitatum": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "eriogonum kelloggii": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "eriogonum kennedyi austromontanum": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "eriogonum ovalifolium vineum": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "eriophyllum latilobum": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "eryngium aristulatum parishii": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "eryngium constancei": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "erysimum capitatum angustatum": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "erysimum menziesii": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "erysimum teretifolium": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "eucyclogobius newberryi": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "euphilotes battoides allyni": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "euphilotes enoptes smithi": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "euphydryas editha bayensis": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "euphydryas editha quino": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "euproserpinus euterpe": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "fremontodendron mexicanum": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "fritillaria gentneri": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "galium buxifolium": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "galium californicum sierrae": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "gambelia silus": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "gasterosteus aculeatus williamsoni": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "gila bicolor mohavensis": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "gila bicolor snyderi": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "gila elegans": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "gilia tenuiflora arenaria": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "gilia tenuiflora hoffmannii": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "glaucopsyche lygdamus palosverdesensis": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "gopherus agassizii": {
+   "features": 2,
+   "entities": [
+    "Wherever found, except AZ south and east of Colorado R., and Mexico",
+    "AZ south and east of Colorado R., and Mexico, when found outside of Mexico or said range in AZ"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "grindelia fraxinipratensis": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "gymnogyps californianus": {
+   "features": 3,
+   "entities": [
+    "Wherever found, except where listed as an experimental population",
+    "U.S.A. (specific portions of Arizona, Nevada, and Utah)",
+    "Pacific Northwest NEP"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "haliaeetus leucocephalus": {
+   "features": 3,
+   "entities": [
+    "lower 48 States",
+    "Southwest DPS",
+    "Sonoran Desert DPS"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "hazardia orcuttii": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "helianthemum greenei": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "helminthoglypta walkeriana": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "hesperolinon congestum": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "holocarpha macradenia": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "hypomesus transpacificus": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "icaricia icarioides missionensis": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "ivesia webberi": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "lanius ludovicianus mearnsi": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "lasthenia burkei": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "lasthenia conjugens": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "lavinia exilicauda chi": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "layia carnosa": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "lepidurus packardi": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "lesquerella kingii bernardina": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "lessingia germanorum": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "lilium occidentale": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "lilium pardalinum pitkinense": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "limnanthes floccosa californica": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "limnanthes vinculans": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "lithophragma maximum": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "lupinus constancei": {
+   "features": 1,
+   "entities": [
+    ""
+   ],
+   "fetched": "2026-12-11"
+  },
+  "lupinus nipomensis": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "lupinus tidestromii": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "lycaeides argyrognomon lotis": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "lycaena hermes": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "malacothamnus clementinus": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "malacothamnus fasciculatus nesioticus": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "malacothrix indecora": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "malacothrix squalida": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "masticophis lateralis euryxanthus": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "melozone crissalis eremophilus": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "microtus californicus scirpensis": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "monardella viminea": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "monolopia congdonii": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "navarretia fossalis": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "navarretia leucocephala pauciflora": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "navarretia leucocephala plieantha": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "neostapfia colusana": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "neotoma fuscipes riparia": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "neviusia cliftonii": {
+   "features": 1,
+   "entities": [
+    ""
+   ],
+   "fetched": "2026-12-11"
+  },
+  "nitrophila mohavensis": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "oenothera avita eurekensis": {
+   "features": 1,
+   "entities": [
+    ""
+   ],
+   "fetched": "2026-12-11"
+  },
+  "oenothera deltoides howellii": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "oncorhynchus aguabonita whitei": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "oncorhynchus clarkii henshawi": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "oncorhynchus clarkii seleniris": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "opuntia treleasei": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "orcuttia californica": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "orcuttia inaequalis": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "orcuttia pilosa": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "orcuttia tenuis": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "orcuttia viscida": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "ovis canadensis nelsoni": {
+   "features": 1,
+   "entities": [
+    "Peninsular CA pop."
+   ],
+   "fetched": "2026-12-11"
+  },
+  "ovis canadensis sierrae": {
+   "features": 1,
+   "entities": [
+    "Sierra Nevada"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "oxytheca parishii goodmaniana": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "pacifastacus fortis": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "parvisedum leiocarpum": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "pekania pennanti": {
+   "features": 2,
+   "entities": [
+    "SSN DPS",
+    "NCSO DPS"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "pentachaeta bellidiflora": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "pentachaeta lyonii": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "perognathus longimembris pacificus": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "phacelia argentea": {
+   "features": 1,
+   "entities": [
+    ""
+   ],
+   "fetched": "2026-12-11"
+  },
+  "phacelia insularis insularis": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "phlox hirsuta": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "phoebastria albatrus": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "pinus albicaulis": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "piperia yadonii": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "plagiobothrys strictus": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "poa atropurpurea": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "poa napensis": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "pogogyne abramsii": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "pogogyne nudiuscula": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "polioptila californica californica": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "polygonum hickmanii": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "polyphylla barbata": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "potentilla hickmanii": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "pseudobahia bahiifolia": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "pseudobahia peirsonii": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "pseudocopaeodes eunus obscurus": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "pyrgus ruralis lagunae": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "rallus obsoletus levipes": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "rallus obsoletus obsoletus": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "rallus obsoletus yumanensis": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "rana boylii": {
+   "features": 4,
+   "entities": [
+    "South Sierra Distinct Population Segment (South Sierra DPS)",
+    "North Feather Distinct Population Segment (North Feather DPS)",
+    "Central Coast Distinct Population Segment (Central Coast DPS)",
+    "South Coast Distinct Population Segment (South Coast DPS)"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "rana draytonii": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "rana muscosa": {
+   "features": 2,
+   "entities": [
+    "Southern California DPS",
+    "Northern California DPS"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "rana pretiosa": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "rana sierrae": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "reithrodontomys raviventris": {
+   "features": 1,
+   "entities": [
+    "wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "rhaphiomidas terminatus abdominalis": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "rorippa gambellii": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "rorippa subumbellata": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "salvelinus confluentus": {
+   "features": 1,
+   "entities": [
+    "U.S.A., coterminous, lower 48 states"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "senecio layneae": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "sibara filifolia": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "sidalcea keckii": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "sidalcea oregana valida": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "sidalcea pedata": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "sorex ornatus relictus": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "spea hammondii": {
+   "features": 2,
+   "entities": [
+    "Northern DPS",
+    "Southern DPS"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "spermophilus mohavensis": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "speyeria callippe callippe": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "speyeria zerene behrensii": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "speyeria zerene hippolyta": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "speyeria zerene myrtleae": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "spirinchus thaleichthys": {
+   "features": 1,
+   "entities": [
+    "San Francisco Bay-Delta DPS"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "sternula antillarum browni": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "streptanthus albidus albidus": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "streptanthus niger": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "streptocephalus woottoni": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "strix occidentalis caurina": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "strix occidentalis occidentalis": {
+   "features": 2,
+   "entities": [
+    "Coastal-Southern California",
+    "Sierra Nevada"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "suaeda californica": {
+   "features": 1,
+   "entities": [
+    ""
+   ],
+   "fetched": "2026-12-11"
+  },
+  "swallenia alexandrae": {
+   "features": 1,
+   "entities": [
+    ""
+   ],
+   "fetched": "2026-12-11"
+  },
+  "sylvilagus bachmani riparius": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "syncaris pacifica": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "synthliboramphus hypoleucus": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "taraxacum californicum": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "thamnophis gigas": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "thamnophis sirtalis tetrataenia": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "thelypodium stenopetalum": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "thysanocarpus conchuliferus": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "trifolium amoenum": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "trifolium trichocalyx": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "trimerotropis infantilis": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "tuctoria greenei": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "tuctoria mucronata": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "uma inornata": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "urocyon littoralis catalinae": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "urocyon littoralis littoralis": {
+   "features": 1,
+   "entities": [
+    "wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "urocyon littoralis santacruzae": {
+   "features": 1,
+   "entities": [
+    "wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "urocyon littoralis santarosae": {
+   "features": 1,
+   "entities": [
+    "wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "verbena californica": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "verbesina dissita": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "vireo bellii pusillus": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "vulpes macrotis mutica": {
+   "features": 1,
+   "entities": [
+    "wherever found"
+   ],
+   "fetched": "2026-12-11"
+  },
+  "vulpes vulpes necator": {
+   "features": 2,
+   "entities": [
+    "Wherever found",
+    ""
+   ],
+   "fetched": "2026-12-11"
+  },
+  "xyrauchen texanus": {
+   "features": 1,
+   "entities": [
+    "Wherever found"
+   ],
+   "fetched": "2026-12-11"
+  }
+ },
+ "cwhr": {
+  "california-tiger-salamander": {
+   "match": "Ambystoma californiense",
+   "code": "A001",
+   "ds": 588,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds588_fpu/FeatureServer/0",
+   "title": "California Tiger Salamander Range - CWHR A001 [ds588]",
+   "modified": "2023-11-01",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "california-tiger-salamander-central-california-dps": {
+   "match": "Ambystoma californiense",
+   "code": "A001",
+   "ds": 588,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds588_fpu/FeatureServer/0",
+   "title": "California Tiger Salamander Range - CWHR A001 [ds588]",
+   "modified": "2023-11-01",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "california-tiger-salamander-santa-barbara-county-dps": {
+   "match": "Ambystoma californiense",
+   "code": "A001",
+   "ds": 588,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds588_fpu/FeatureServer/0",
+   "title": "California Tiger Salamander Range - CWHR A001 [ds588]",
+   "modified": "2023-11-01",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "california-tiger-salamander-sonoma-county-dps": {
+   "match": "Ambystoma californiense",
+   "code": "A001",
+   "ds": 588,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds588_fpu/FeatureServer/0",
+   "title": "California Tiger Salamander Range - CWHR A001 [ds588]",
+   "modified": "2023-11-01",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "santa-cruz-long-toed-salamander": {
+   "match": "Ambystoma macrodactylum",
+   "code": "A003",
+   "ds": 1132,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1132_fpu/FeatureServer/0",
+   "title": "Long-Toed Salamander Range - CWHR A003 [ds1132]",
+   "modified": "2025-10-24",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "desert-slender-salamander": {
+   "match": "Batrachoseps major",
+   "code": "A013",
+   "ds": 1142,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1142_fpu/FeatureServer/0",
+   "title": "Southern California Slender Salamander Range - CWHR A013 [ds1142]",
+   "modified": "2025-02-10",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "kern-canyon-slender-salamander": {
+   "match": "Batrachoseps simatus",
+   "code": "A017",
+   "ds": 1146,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1146_fpu/FeatureServer/0",
+   "title": "Kern Canyon Slender Salamander Range - CWHR A017 [ds1146]",
+   "modified": "2025-02-10",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "relictual-slender-salamander": {
+   "match": "Batrachoseps relictus",
+   "code": "A049",
+   "ds": 1168,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1168_fpu/FeatureServer/0",
+   "title": "Relictual Slender Salamander Range - CWHR A049 [ds1168]",
+   "modified": "2025-02-12",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "tehachapi-slender-salamander": {
+   "match": "Batrachoseps stebbinsi",
+   "code": "A018",
+   "ds": 1147,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1147_fpu/FeatureServer/0",
+   "title": "Tehachapi Slender Salamander Range - CWHR A018 [ds1147]",
+   "modified": "2025-02-10",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "shasta-salamander-shastae": {
+   "match": "Hydromantes shastae",
+   "code": "A024",
+   "ds": 1153,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1153_fpu/FeatureServer/0",
+   "title": "Shasta Salamander Range - CWHR A024 [ds1153]",
+   "modified": "2025-02-10",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "shasta-salamander-shastae-2": {
+   "match": "Hydromantes shastae",
+   "code": "A024",
+   "ds": 1153,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1153_fpu/FeatureServer/0",
+   "title": "Shasta Salamander Range - CWHR A024 [ds1153]",
+   "modified": "2025-02-10",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "wintu-shasta-salamander": {
+   "match": "Hydromantes shastae",
+   "code": "A024",
+   "ds": 1153,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1153_fpu/FeatureServer/0",
+   "title": "Shasta Salamander Range - CWHR A024 [ds1153]",
+   "modified": "2025-02-10",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "samwel-shasta-salamander": {
+   "match": "Hydromantes shastae",
+   "code": "A024",
+   "ds": 1153,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1153_fpu/FeatureServer/0",
+   "title": "Shasta Salamander Range - CWHR A024 [ds1153]",
+   "modified": "2025-02-10",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "limestone-salamander": {
+   "match": "Hydromantes brunus",
+   "code": "A025",
+   "ds": 1154,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1154_fpu/FeatureServer/0",
+   "title": "Limestone Salamander Range - CWHR A025 [ds1154]",
+   "modified": "2025-02-10",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "scott-bar-salamander": {
+   "match": "Plethodon asupak",
+   "code": "A067",
+   "ds": 1181,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1181_fpu/FeatureServer/0",
+   "title": "Scott Bar Salamander Range - CWHR A067 [ds1181]",
+   "modified": "2025-02-12",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "siskiyou-mountains-salamander": {
+   "match": "Plethodon stormi",
+   "code": "A011",
+   "ds": 1140,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1140_fpu/FeatureServer/0",
+   "title": "Siskiyou Mountains Salamander Range - CWHR A011 [ds1140]",
+   "modified": "2025-02-10",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "western-spadefoot": {
+   "match": "Spea hammondii",
+   "code": "A028",
+   "ds": 590,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds590_fpu/FeatureServer/0",
+   "title": "Western Spadefoot Range - CWHR A028 [ds590]",
+   "modified": "2023-11-01",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "arroyo-toad": {
+   "match": "Anaxyrus californicus",
+   "code": "A035",
+   "ds": 612,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds612_fpu/FeatureServer/0",
+   "title": "Arroyo Toad Range - CWHR A035 [ds612]",
+   "modified": "2023-11-03",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "yosemite-toad": {
+   "match": "Anaxyrus canorus",
+   "code": "A033",
+   "ds": 1161,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1161_fpu/FeatureServer/0",
+   "title": "Yosemite Toad Range - CWHR A033 [ds1161]",
+   "modified": "2025-02-11",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "black-toad": {
+   "match": "Anaxyrus exsul",
+   "code": "A031",
+   "ds": 1159,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1159_fpu/FeatureServer/0",
+   "title": "Black Toad Range - CWHR A031 [ds1159]",
+   "modified": "2025-10-27",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "foothill-yellow-legged-frog-feather-river-dps": {
+   "match": "Rana boylii",
+   "code": "A043",
+   "ds": 589,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds589_fpu/FeatureServer/0",
+   "title": "Foothill Yellow-legged Frog Range - CWHR A043 [ds589]",
+   "modified": "2023-11-01",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "foothill-yellow-legged-frog-north-sierra-dps": {
+   "match": "Rana boylii",
+   "code": "A043",
+   "ds": 589,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds589_fpu/FeatureServer/0",
+   "title": "Foothill Yellow-legged Frog Range - CWHR A043 [ds589]",
+   "modified": "2023-11-01",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "foothill-yellow-legged-frog-central-coast-dps": {
+   "match": "Rana boylii",
+   "code": "A043",
+   "ds": 589,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds589_fpu/FeatureServer/0",
+   "title": "Foothill Yellow-legged Frog Range - CWHR A043 [ds589]",
+   "modified": "2023-11-01",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "foothill-yellow-legged-frog-south-sierra-dps": {
+   "match": "Rana boylii",
+   "code": "A043",
+   "ds": 589,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds589_fpu/FeatureServer/0",
+   "title": "Foothill Yellow-legged Frog Range - CWHR A043 [ds589]",
+   "modified": "2023-11-01",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "foothill-yellow-legged-frog-south-coast-dps": {
+   "match": "Rana boylii",
+   "code": "A043",
+   "ds": 589,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds589_fpu/FeatureServer/0",
+   "title": "Foothill Yellow-legged Frog Range - CWHR A043 [ds589]",
+   "modified": "2023-11-01",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "cascades-frog": {
+   "match": "Rana cascadae",
+   "code": "A042",
+   "ds": 591,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds591_fpu/FeatureServer/0",
+   "title": "Cascades Frog Range - CWHR A042 [ds591]",
+   "modified": "2025-10-27",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "california-red-legged-frog": {
+   "match": "Rana draytonii",
+   "code": "A071",
+   "ds": 587,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds587_fpu/FeatureServer/0",
+   "title": "California Red-Legged Frog Range - CWHR A071 [ds587]",
+   "modified": "2023-11-01",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "southern-mountain-yellow-legged-frog": {
+   "match": "Rana muscosa",
+   "code": "A044",
+   "ds": 613,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds613_fpu/FeatureServer/0",
+   "title": "Southern Mountain Yellow-Legged Frog Range - CWHR A044 [ds613]",
+   "modified": "2026-05-20",
+   "features": 2,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "mountain-yellow-legged-frog-southern-california-dps": {
+   "match": "Rana muscosa",
+   "code": "A044",
+   "ds": 613,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds613_fpu/FeatureServer/0",
+   "title": "Southern Mountain Yellow-Legged Frog Range - CWHR A044 [ds613]",
+   "modified": "2026-05-20",
+   "features": 2,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "mountain-yellow-legged-frog-northern-california-dps": {
+   "match": "Rana muscosa",
+   "code": "A044",
+   "ds": 613,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds613_fpu/FeatureServer/0",
+   "title": "Southern Mountain Yellow-Legged Frog Range - CWHR A044 [ds613]",
+   "modified": "2026-05-20",
+   "features": 2,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "oregon-spotted-frog": {
+   "match": "Rana pretiosa",
+   "code": "A041",
+   "ds": 597,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds597_fpu/FeatureServer/0",
+   "title": "Oregon Spotted Frog Range - CWHR A041 [ds597]",
+   "modified": "2023-11-01",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "sierra-nevada-yellow-legged-frog": {
+   "match": "Rana sierrae",
+   "code": "A070",
+   "ds": 592,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds592_fpu/FeatureServer/0",
+   "title": "Sierra Nevada Yellow-legged Frog Range - CWHR A070 [ds592]",
+   "modified": "2023-11-01",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "loggerhead-sea-turtle-north-pacific-dps": {
+   "match": null
+  },
+  "green-turtle": {
+   "match": null
+  },
+  "olive-pacific-ridley-sea-turtle": {
+   "match": null
+  },
+  "leatherback-sea-turtle": {
+   "match": null
+  },
+  "northwestern-pond-turtle": {
+   "match": "Actinemys marmorata",
+   "code": "R004",
+   "ds": 598,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds598_fpu/FeatureServer/0",
+   "title": "Western Pond Turtle Range - CWHR R004 [ds598]",
+   "modified": "2026-05-26",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "southwestern-pond-turtle": {
+   "match": null
+  },
+  "mojave-desert-tortoise": {
+   "match": "Gopherus agassizii",
+   "code": "R005",
+   "ds": 905,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds905_fpu/FeatureServer/0",
+   "title": "Mohave Desert Tortoise Range - CWHR R005 [ds905]",
+   "modified": "2026-05-26",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "barefoot-banded-gecko": {
+   "match": "Coleonyx switaki",
+   "code": "R007",
+   "ds": 1715,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1715_fpu/FeatureServer/0",
+   "title": "Switak's Banded Gecko Range - CWHR R007 [ds1715]",
+   "modified": "2026-03-03",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "blunt-nosed-leopard-lizard": {
+   "match": "Gambelia sila",
+   "code": "R019",
+   "ds": 1726,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1726_fpu/FeatureServer/0",
+   "title": "Blunt-Nosed Leopard Lizard Range - CWHR R019 [ds1726]",
+   "modified": "2026-07-08",
+   "features": 2,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "coachella-valley-fringe-toed-lizard": {
+   "match": "Uma inornata",
+   "code": "R014",
+   "ds": 1722,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1722_fpu/FeatureServer/0",
+   "title": "Coachella Valley Fringe-toed Lizard Range - CWHR R014 [ds1722]",
+   "modified": "2026-04-14",
+   "features": 2,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "temblor-legless-lizard": {
+   "match": null
+  },
+  "southern-rubber-boa": {
+   "match": "Charina bottae",
+   "code": "R046",
+   "ds": 3315,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds3315_fpu/FeatureServer/0",
+   "title": "Rubber Boa Range - CWHR R046 [ds3315]",
+   "modified": "2026-04-17",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "alameda-whipsnake": {
+   "match": "Coluber lateralis",
+   "code": "R053",
+   "ds": 1760,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1760_fpu/FeatureServer/0",
+   "title": "Striped Racer Range - CWHR R053 [ds1760]",
+   "modified": "2026-03-04",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "giant-gartersnake": {
+   "match": "Thamnophis gigas",
+   "code": "R079",
+   "ds": 599,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds599_fpu/FeatureServer/0",
+   "title": "Giant Gartersnake Range - CWHR R079 [ds599]",
+   "modified": "2023-11-01",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "san-francisco-gartersnake": {
+   "match": "Thamnophis sirtalis",
+   "code": "R061",
+   "ds": 1767,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1767_fpu/FeatureServer/0",
+   "title": "Common Gartersnake Range - CWHR R061 [ds1767]",
+   "modified": "2026-05-21",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "trumpeter-swan": {
+   "match": null
+  },
+  "greater-sage-grouse": {
+   "match": "Centrocercus urophasianus",
+   "code": "B137",
+   "ds": 926,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds926_fpu/FeatureServer/0",
+   "title": "Greater Sage-grouse Range - CWHR B137 [ds926]",
+   "modified": "2025-10-30",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "short-tailed-albatross": {
+   "match": null
+  },
+  "california-condor": {
+   "match": "Gymnogyps californianus",
+   "code": "B109",
+   "ds": 916,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds916_fpu/FeatureServer/0",
+   "title": "California Condor Range - CWHR B109 [ds916]",
+   "modified": "2025-11-07",
+   "features": 2,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "golden-eagle": {
+   "match": "Aquila chrysaetos",
+   "code": "B126",
+   "ds": 960,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds960_fpu/FeatureServer/0",
+   "title": "Golden Eagle Range - CWHR B126 [ds960]",
+   "modified": "2025-12-16",
+   "features": 2,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "swainsons-hawk": {
+   "match": "Buteo swainsoni",
+   "code": "B121",
+   "ds": 1447,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1447_fpu/FeatureServer/0",
+   "title": "Swainson's Hawk Range - CWHR B121 [ds1447]",
+   "modified": "2026-01-09",
+   "features": 2,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "white-tailed-kite": {
+   "match": "Elanus leucurus",
+   "code": "B111",
+   "ds": 1442,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1442_fpu/FeatureServer/0",
+   "title": "White-Tailed Kite Range - CWHR B111 [ds1442]",
+   "modified": "2026-01-09",
+   "features": 2,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "bald-eagle": {
+   "match": "Haliaeetus leucocephalus",
+   "code": "B113",
+   "ds": 600,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds600_fpu/FeatureServer/0",
+   "title": "Bald Eagle Range - CWHR B113 [ds600]",
+   "modified": "2023-11-02",
+   "features": 2,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "california-black-rail": {
+   "match": "Laterallus jamaicensis",
+   "code": "B143",
+   "ds": 595,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds595_fpu/FeatureServer/0",
+   "title": "Black Rail Range - CWHR B143 [ds595]",
+   "modified": "2025-10-27",
+   "features": 2,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "light-footed-ridgways-rail": {
+   "match": "Rallus longirostris",
+   "code": "B144",
+   "ds": 928,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds928_fpu/FeatureServer/0",
+   "title": "Ridgway's Rail Range - CWHR B144 [ds928]",
+   "modified": "2026-04-07",
+   "features": 2,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "california-ridgways-rail": {
+   "match": "Rallus longirostris",
+   "code": "B144",
+   "ds": 928,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds928_fpu/FeatureServer/0",
+   "title": "Ridgway's Rail Range - CWHR B144 [ds928]",
+   "modified": "2026-04-07",
+   "features": 2,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "yuma-ridgways-rail": {
+   "match": "Rallus longirostris",
+   "code": "B144",
+   "ds": 928,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds928_fpu/FeatureServer/0",
+   "title": "Ridgway's Rail Range - CWHR B144 [ds928]",
+   "modified": "2026-04-07",
+   "features": 2,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "greater-sandhill-crane": {
+   "match": "Grus canadensis",
+   "code": "B150",
+   "ds": 1459,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1459_fpu/FeatureServer/0",
+   "title": "Sandhill Crane Range - CWHR B150 [ds1459]",
+   "modified": "2025-10-27",
+   "features": 2,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "western-snowy-plover": {
+   "match": "Charadrius nivosus",
+   "code": "B154",
+   "ds": 929,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds929_fpu/FeatureServer/0",
+   "title": "Snowy Plover Range - CWHR B154 [ds929]",
+   "modified": "2026-03-19",
+   "features": 3,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "california-least-tern": {
+   "match": "Sternula antillarum",
+   "code": "B234",
+   "ds": 1507,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1507_fpu/FeatureServer/0",
+   "title": "Least Tern Range - CWHR B234 [ds1507]",
+   "modified": "2026-03-27",
+   "features": 2,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "marbled-murrelet": {
+   "match": "Brachyramphus marmoratus",
+   "code": "B240",
+   "ds": 930,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds930_fpu/FeatureServer/0",
+   "title": "Marbled Murrelet Range - CWHR B240 [ds930]",
+   "modified": "2026-06-12",
+   "features": 4,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "scrippss-murrelet": {
+   "match": "Synthliboramphus scrippsi",
+   "code": "B241",
+   "ds": 1510,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1510_fpu/FeatureServer/0",
+   "title": "Scripps's Murrelet Range - CWHR B241 [ds1510]",
+   "modified": "2026-02-12",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "guadalupe-murrelet": {
+   "match": null
+  },
+  "western-yellow-billed-cuckoo": {
+   "match": "Coccyzus americanus",
+   "code": "B259",
+   "ds": 940,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds940_fpu/FeatureServer/0",
+   "title": "Yellow-billed Cuckoo Range - CWHR B259 [ds940]",
+   "modified": "2026-01-22",
+   "features": 2,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "burrowing-owl": {
+   "match": "Athene cunicularia",
+   "code": "B269",
+   "ds": 907,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds907_fpu/FeatureServer/0",
+   "title": "Burrowing Owl Range - CWHR B269 [ds907]",
+   "modified": "2025-10-24",
+   "features": 3,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "elf-owl": {
+   "match": "Micrathene whitneyi",
+   "code": "B268",
+   "ds": 1525,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1525_fpu/FeatureServer/0",
+   "title": "Elf Owl Range - CWHR B268 [ds1525]",
+   "modified": "2025-10-27",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "great-gray-owl": {
+   "match": "Strix nebulosa",
+   "code": "B271",
+   "ds": 898,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds898_fpu/FeatureServer/0",
+   "title": "Great Gray Owl Range - CWHR B271 [ds898]",
+   "modified": "2025-10-27",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "northern-spotted-owl": {
+   "match": "Strix occidentalis",
+   "code": "B270",
+   "ds": 897,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds897_fpu/FeatureServer/0",
+   "title": "Spotted Owl Range - CWHR B270 [ds897]",
+   "modified": "2026-01-14",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "california-spotted-owl-coastal-southern-california-dps": {
+   "match": "Strix occidentalis",
+   "code": "B270",
+   "ds": 897,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds897_fpu/FeatureServer/0",
+   "title": "Spotted Owl Range - CWHR B270 [ds897]",
+   "modified": "2026-01-14",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "california-spotted-owl-sierra-nevada-dps": {
+   "match": "Strix occidentalis",
+   "code": "B270",
+   "ds": 897,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds897_fpu/FeatureServer/0",
+   "title": "Spotted Owl Range - CWHR B270 [ds897]",
+   "modified": "2026-01-14",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "gilded-flicker": {
+   "match": "Colaptes chrysoides",
+   "code": "B549",
+   "ds": 1685,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1685_fpu/FeatureServer/0",
+   "title": "Gilded Flicker Range - CWHR B549 [ds1685]",
+   "modified": "2026-03-03",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "gila-woodpecker": {
+   "match": "Melanerpes uropygialis",
+   "code": "B297",
+   "ds": 1544,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1544_fpu/FeatureServer/0",
+   "title": "Gila Woodpecker Range - CWHR B297 [ds1544]",
+   "modified": "2026-02-25",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "willow-flycatcher": {
+   "match": "Empidonax traillii",
+   "code": "B315",
+   "ds": 594,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds594_fpu/FeatureServer/0",
+   "title": "Willow Flycatcher Range - CWHR B315 [ds594]",
+   "modified": "2025-05-14",
+   "features": 2,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "southwestern-willow-flycatcher": {
+   "match": "Empidonax traillii",
+   "code": "B315",
+   "ds": 594,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds594_fpu/FeatureServer/0",
+   "title": "Willow Flycatcher Range - CWHR B315 [ds594]",
+   "modified": "2025-05-14",
+   "features": 2,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "san-clemente-loggerhead-shrike": {
+   "match": "Lanius ludovicianus",
+   "code": "B410",
+   "ds": 979,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds979_fpu/FeatureServer/0",
+   "title": "Loggerhead Shrike Range - CWHR B410 [ds979]",
+   "modified": "2026-01-09",
+   "features": 2,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "arizona-bells-vireo": {
+   "match": "Vireo bellii",
+   "code": "B413",
+   "ds": 900,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds900_fpu/FeatureServer/0",
+   "title": "Bell's Vireo Range - CWHR B413 [ds900]",
+   "modified": "2025-11-17",
+   "features": 3,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "least-bells-vireo": {
+   "match": "Vireo bellii",
+   "code": "B413",
+   "ds": 900,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds900_fpu/FeatureServer/0",
+   "title": "Bell's Vireo Range - CWHR B413 [ds900]",
+   "modified": "2025-11-17",
+   "features": 3,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "bank-swallow": {
+   "match": "Riparia riparia",
+   "code": "B342",
+   "ds": 606,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds606_fpu/FeatureServer/0",
+   "title": "Bank Swallow Range - CWHR B342 [ds606]",
+   "modified": "2023-11-02",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "coastal-california-gnatcatcher": {
+   "match": "Polioptila californica",
+   "code": "B553",
+   "ds": 1689,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1689_fpu/FeatureServer/0",
+   "title": "California Gnatcatcher Range - CWHR B553 [ds1689]",
+   "modified": "2026-03-03",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "bendires-thrasher": {
+   "match": "Toxostoma bendirei",
+   "code": "B396",
+   "ds": 966,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds966_fpu/FeatureServer/0",
+   "title": "Bendire's Thrasher Range - CWHR B396 [ds966]",
+   "modified": "2025-11-05",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "le-contes-thrasher": {
+   "match": "Toxostoma lecontei",
+   "code": "B400",
+   "ds": 978,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds978_fpu/FeatureServer/0",
+   "title": "Le Conte's Thrasher Range - CWHR B400 [ds978]",
+   "modified": "2026-01-09",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "inyo-california-towhee": {
+   "match": "Pipilo crissalis",
+   "code": "B484",
+   "ds": 1645,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1645_fpu/FeatureServer/0",
+   "title": "California Towhee Range - CWHR B484 [ds1645]",
+   "modified": "2025-12-16",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "beldings-savannah-sparrow": {
+   "match": "Passerculus sandwichensis",
+   "code": "B499",
+   "ds": 1655,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1655_fpu/FeatureServer/0",
+   "title": "Savannah Sparrow Range - CWHR B499 [ds1655]",
+   "modified": "2026-02-25",
+   "features": 3,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "tricolored-blackbird": {
+   "match": "Agelaius tricolor",
+   "code": "B520",
+   "ds": 942,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds942_fpu/FeatureServer/0",
+   "title": "Tricolored Blackbird Range - CWHR B520 [ds942]",
+   "modified": "2025-11-04",
+   "features": 3,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "buena-vista-lake-ornate-shrew": {
+   "match": "Sorex ornatus",
+   "code": "M006",
+   "ds": 1804,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1804_fpu/FeatureServer/0",
+   "title": "Ornate Shrew Range - CWHR M006 [ds1804]",
+   "modified": "2026-03-04",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "riparian-brush-rabbit": {
+   "match": "Sylvilagus bachmani",
+   "code": "M045",
+   "ds": 1839,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1839_fpu/FeatureServer/0",
+   "title": "Brush Rabbit Range - CWHR M045 [ds1839]",
+   "modified": "2025-10-28",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "point-arena-mountain-beaver": {
+   "match": "Aplodontia rufa",
+   "code": "M052",
+   "ds": 1844,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1844_fpu/FeatureServer/0",
+   "title": "Mountain Beaver Range - CWHR M052 [ds1844]",
+   "modified": "2026-03-04",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "nelsons-san-joaquin-antelope-squirrel": {
+   "match": "Ammospermophilus nelsoni",
+   "code": "M068",
+   "ds": 1860,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1860_fpu/FeatureServer/0",
+   "title": "Nelson's Antelope Ground Squirrel Range - CWHR M068 [ds1860]",
+   "modified": "2026-03-04",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "mohave-ground-squirrel": {
+   "match": "Xerospermophilus mohavensis",
+   "code": "M073",
+   "ds": 908,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds908_fpu/FeatureServer/0",
+   "title": "Mohave Ground Squirrel Range - CWHR M073 [ds908]",
+   "modified": "2026-05-21",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "morro-bay-kangaroo-rat": {
+   "match": "Dipodomys heermanni",
+   "code": "M104",
+   "ds": 1891,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1891_fpu/FeatureServer/0",
+   "title": "Heermann's Kangaroo Rat Range - CWHR M104 [ds1891]",
+   "modified": "2026-03-04",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "giant-kangaroo-rat": {
+   "match": "Dipodomys ingens",
+   "code": "M106",
+   "ds": 1893,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1893_fpu/FeatureServer/0",
+   "title": "Giant Kangaroo Rat Range - CWHR M106 [ds1893]",
+   "modified": "2026-03-04",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "san-bernardino-kangaroo-rat": {
+   "match": "Dipodomys merriami",
+   "code": "M110",
+   "ds": 1897,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1897_fpu/FeatureServer/0",
+   "title": "Merriam's Kangaroo Rat Range - CWHR M110 [ds1897]",
+   "modified": "2026-03-04",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "fresno-kangaroo-rat": {
+   "match": "Dipodomys nitratoides",
+   "code": "M111",
+   "ds": 1898,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1898_fpu/FeatureServer/0",
+   "title": "San Joaquin Valley Kangaroo Rat Range - CWHR M111 [ds1898]",
+   "modified": "2026-05-21",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "tipton-kangaroo-rat": {
+   "match": "Dipodomys nitratoides",
+   "code": "M111",
+   "ds": 1898,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1898_fpu/FeatureServer/0",
+   "title": "San Joaquin Valley Kangaroo Rat Range - CWHR M111 [ds1898]",
+   "modified": "2026-05-21",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "stephens-kangaroo-rat": {
+   "match": "Dipodomys stephensi",
+   "code": "M108",
+   "ds": 1895,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1895_fpu/FeatureServer/0",
+   "title": "Stephens' Kangaroo Rat Range - CWHR M108 [ds1895]",
+   "modified": "2026-03-04",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "pacific-pocket-mouse": {
+   "match": "Perognathus longimembris",
+   "code": "M086",
+   "ds": 909,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds909_fpu/FeatureServer/0",
+   "title": "Little Pocket Mouse Range - CWHR M086 [ds909]",
+   "modified": "2025-10-24",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "amargosa-vole": {
+   "match": "Microtus californicus",
+   "code": "M134",
+   "ds": 1921,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1921_fpu/FeatureServer/0",
+   "title": "California Vole Range - CWHR M134 [ds1921]",
+   "modified": "2026-03-04",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "riparian-san-joaquin-valley-woodrat": {
+   "match": "Neotoma fuscipes",
+   "code": "M127",
+   "ds": 790,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds790_fpu/FeatureServer/0",
+   "title": "Dusky-footed Woodrat Range - CWHR M127 [ds790]",
+   "modified": "2023-11-16",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "salt-marsh-harvest-mouse": {
+   "match": "Reithrodontomys raviventris",
+   "code": "M114",
+   "ds": 943,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds943_fpu/FeatureServer/0",
+   "title": "Salt-Marsh Harvest Mouse Range - CWHR M114 [ds943]",
+   "modified": "2026-03-27",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "gray-wolf": {
+   "match": null
+  },
+  "island-fox": {
+   "match": "Urocyon littoralis",
+   "code": "M150",
+   "ds": 1934,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1934_fpu/FeatureServer/0",
+   "title": "Island Fox Range - CWHR M150 [ds1934]",
+   "modified": "2026-03-30",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "santa-catalina-island-fox": {
+   "match": "Urocyon littoralis",
+   "code": "M150",
+   "ds": 1934,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1934_fpu/FeatureServer/0",
+   "title": "Island Fox Range - CWHR M150 [ds1934]",
+   "modified": "2026-03-30",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "san-miguel-island-fox": {
+   "match": "Urocyon littoralis",
+   "code": "M150",
+   "ds": 1934,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1934_fpu/FeatureServer/0",
+   "title": "Island Fox Range - CWHR M150 [ds1934]",
+   "modified": "2026-03-30",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "santa-cruz-island-fox": {
+   "match": "Urocyon littoralis",
+   "code": "M150",
+   "ds": 1934,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1934_fpu/FeatureServer/0",
+   "title": "Island Fox Range - CWHR M150 [ds1934]",
+   "modified": "2026-03-30",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "santa-rosa-island-fox": {
+   "match": "Urocyon littoralis",
+   "code": "M150",
+   "ds": 1934,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1934_fpu/FeatureServer/0",
+   "title": "Island Fox Range - CWHR M150 [ds1934]",
+   "modified": "2026-03-30",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "san-joaquin-kit-fox": {
+   "match": "Vulpes macrotis",
+   "code": "M148",
+   "ds": 911,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds911_fpu/FeatureServer/0",
+   "title": "Kit Fox Range - CWHR M148 [ds911]",
+   "modified": "2025-10-24",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "sierra-nevada-red-fox-southern-cascades-dps": {
+   "match": "Vulpes vulpes",
+   "code": "M147",
+   "ds": 904,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds904_fpu/FeatureServer/0",
+   "title": "Red Fox Range - CWHR M147 [ds904]",
+   "modified": "2026-08-21",
+   "features": 2,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "sierra-nevada-red-fox-sierra-nevada-dps": {
+   "match": "Vulpes vulpes",
+   "code": "M147",
+   "ds": 904,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds904_fpu/FeatureServer/0",
+   "title": "Red Fox Range - CWHR M147 [ds904]",
+   "modified": "2026-08-21",
+   "features": 2,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "ringtail": {
+   "match": "Bassariscus astutus",
+   "code": "M152",
+   "ds": 1935,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1935_fpu/FeatureServer/0",
+   "title": "Ringtail Range - CWHR M152 [ds1935]",
+   "modified": "2026-03-04",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "southern-sea-otter": {
+   "match": "Enhydra lutris",
+   "code": "M164",
+   "ds": 1946,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1946_fpu/FeatureServer/0",
+   "title": "Sea Otter Range - CWHR M164 [ds1946]",
+   "modified": "2026-10-16",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "wolverine": {
+   "match": "Gulo gulo",
+   "code": "M159",
+   "ds": 1942,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1942_fpu/FeatureServer/0",
+   "title": "Wolverine Range - CWHR M159 [ds1942]",
+   "modified": "2026-06-12",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "humboldt-marten": {
+   "match": "Martes caurina",
+   "code": "M154",
+   "ds": 1937,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1937_fpu/FeatureServer/0",
+   "title": "Pacific Marten Range - CWHR M154 [ds1937]",
+   "modified": "2026-05-21",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "fisher-southern-sierra-nevada-esu": {
+   "match": "Pekania pennanti",
+   "code": "M155",
+   "ds": 1938,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1938_fpu/FeatureServer/0",
+   "title": "Fisher Range - CWHR M155 [ds1938]",
+   "modified": "2026-03-04",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "mountain-lion-central-coast-southern-california-dps": {
+   "match": "Puma concolor",
+   "code": "M165",
+   "ds": 793,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds793_fpu/FeatureServer/0",
+   "title": "Mountain Lion Range - CWHR M165 [ds793]",
+   "modified": "2023-11-16",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "guadalupe-fur-seal": {
+   "match": "Arctocephalus townsendi",
+   "code": "M168",
+   "ds": 1948,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1948_fpu/FeatureServer/0",
+   "title": "Guadalupe Fur-Seal Range - CWHR M168 [ds1948]",
+   "modified": "2026-12-09",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "northern-elephant-seal": {
+   "match": "Mirounga angustirostris",
+   "code": "M173",
+   "ds": 1952,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds1952_fpu/FeatureServer/0",
+   "title": "Northern Elephant Seal Range - CWHR M173 [ds1952]",
+   "modified": "2026-12-09",
+   "features": 1,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "bighorn-sheep": {
+   "match": "Ovis canadensis",
+   "code": "M183",
+   "ds": 913,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds913_fpu/FeatureServer/0",
+   "title": "Bighorn Sheep Range - CWHR M183 [ds913]",
+   "modified": "2026-08-21",
+   "features": 2,
+   "fetched": "2026-12-11",
+   "exact": true
+  },
+  "peninsular-bighorn-sheep-dps": {
+   "match": "Ovis canadensis",
+   "code": "M183",
+   "ds": 913,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds913_fpu/FeatureServer/0",
+   "title": "Bighorn Sheep Range - CWHR M183 [ds913]",
+   "modified": "2026-08-21",
+   "features": 2,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "sierra-nevada-bighorn-sheep": {
+   "match": "Ovis canadensis",
+   "code": "M183",
+   "ds": 913,
+   "url": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds913_fpu/FeatureServer/0",
+   "title": "Bighorn Sheep Range - CWHR M183 [ds913]",
+   "modified": "2026-08-21",
+   "features": 2,
+   "fetched": "2026-12-11",
+   "exact": false
+  },
+  "sei-whale": {
+   "match": null
+  },
+  "blue-whale": {
+   "match": null
+  },
+  "fin-whale": {
+   "match": null
+  },
+  "north-pacific-right-whale": {
+   "match": null
+  },
+  "humpback-whale-central-america-dps": {
+   "match": null
+  },
+  "humpback-whale-mexico-dps": {
+   "match": null
+  },
+  "killer-whale-southern-resident-dps": {
+   "match": null
+  },
+  "sperm-whale": {
+   "match": null
+  }
+ }
+}

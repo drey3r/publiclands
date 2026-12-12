@@ -1,0 +1,730 @@
+STATE AND FEDERALLY LISTED ENDANGERED,
+THREATENED, AND RARE PLANTS OF
+CALIFORNIA
+October 2026
+State of California
+Natural Resources Agency
+Department of Fish and Wildlife
+Biogeographic Data Branch
+California Natural Diversity Database (CNDDB)
+Recommended Citation:
+California Natural Diversity Database (CNDDB). October 2026. State and Federally
+Listed Endangered, Threatened, and Rare Plants of California. California Department of
+Fish and Wildlife. Sacramento, CA.
+Table of Contents
+Introduction .......................................................................................................................... i
+Listing Status Summary Table ............................................................................................. iii
+Abbreviations ...................................................................................................................... iv
+Additional Resources .......................................................................................................... iv
+Introduction
+This document contains a list of California plant taxa that have been officially classified
+as endangered, threatened, or rare by the California Fish & Game Commission (state
+listed) or by the U.S. Secretary of the Interior or the U.S. Secretary of Commerce
+(federally listed). This list also includes taxa that are official candidates for state or
+federal listing, or have been officially proposed for federal listing, as well as taxa that
+were once listed but have since been delisted.
+State listing is pursuant to the Native Plant Protection Act (NPPA) of 1977 (Fish & G.
+Code, § 1900 et seq.) and/or the California Endangered Species Act (CESA) of 1984 (Fish
+& G. Code, § 2050 et seq.). Up through 1984, all state listed plants were listed as either
+endangered or rare under the NPPA. After 1984, all plants were state listed as either
+endangered or threatened under CESA. Plants listed as endangered under the NPPA are
+considered endangered under CESA (Fish & G. Code, 2062). The official California listing
+of endangered, threatened, and rare plants is contained in the California Code of
+Regulations, title 14, section 670.2.
+Federal listing is pursuant to the Federal Endangered Species Act (ESA) of 1973, as
+amended (16 USC §§1531-1544; 50 CFR §§17.1-17.108). The federal agency responsible
+for listing plants is the United States Fish and Wildlife Service (USFWS). Under the ESA
+plants are listed as threatened or endangered. The official federal listing of endangered
+and threatened plants is published in the Federal Register (50 CFR §17.12).
+Common and scientific names are shown as they are in current usage, typically based on
+the NatureServe Natural Heritage Network. If the current scientific name differs from
+that in state and federal listing documents, the scientific name at the time of listing is
+provided in the notes. Synonyms are included when state, federal, and/or CNDDB usage
+i
+differs. Name changes and other clarifying points are also noted. Where state and
+federal listings apply to different ranges, subspecies, or populations, each taxon is
+included in a separate row. Where state and federal listings differ in name, but
+represent the same biological unit, the common name from the California state listing is
+used.
+“State Status” and “Federal Status” indicate current listing status. “State Status Date”
+and “Federal Status Date” is the date the listing status became effective. “Federal Status
+Date is typically not the date of publication of the rule in the Federal Register; it is
+usually about 30 days after publication, but may be longer.
+Former listing statuses and dates they became effective are in the notes. If a plant was
+previously listed and no longer has a state and/or federal listing status, the entry text is
+shown in grey. If a plant was previously proposed or a candidate for listing, but the
+listing was not warranted or was revoked, the record has been removed from the table.
+All dates are in the “YYYYMMDD” format.
+ii
+Listing Status Summary Table
+Abbreviation Designation Totals
+SE1 State Listed – CESA Endangered, no NPPA status 41
+SE2 State Listed – CESA Endangered and NPPA Endangered 99
+ST State Listed – CESA Threatened 22
+SR State Listed – NPPA Rare 64
+SC State Candidate for Listing 3
+SD State Delisted 8
+FE Federally Listed - Endangered 131
+FT Federally Listed - Threatened 51
+FPE Federally Proposed - Endangered 0
+FPT Federally Proposed - Threatened 0
+FC Federal Candidate for Listing 0
+FD Federally Delisted 12
+# Plant Taxa State Listed Under CESA 162
+# Plant Taxa State Listed Under NPPA 163
+# Plant Taxa State Listed and not Federally Listed 109
+# Plant Taxa Federally Listed and not State Listed 65
+# Plant Taxa State Listed AND Federally Listed 117
+Total # State Listed Taxa (SE, ST, SR) 226
+Total # Federally Listed Taxa (FE, FT) 182
+Total # Listed Plant Taxa 291
+iii
+Abbreviations
+CCR: California Code of Regulations
+CDFW: California Department of Fish and Wildlife (previously Department of Fish and
+Game (DFG))
+CESA: California Endangered Species Act
+ESA: Endangered Species Act (Federal)
+FGC: California Fish and Game Commission
+USFWS: United States Fish and Wildlife Service
+Additional Resources
+The California Fish and Game Commission publishes notices related to changes to Title
+14 of the California Code of Regulations.
+Title 14 of the California Code of Regulations can be accessed through the Office of
+Administrative Law.
+The U.S. Fish and Wildlife Service is responsible for protecting Endangered and
+Threatened species, and conserving candidate species and at-risk species so that ESA
+listing is not necessary.
+iv
+State and Federally Listed Endangered, Threatened, and Rare Plants of California – October 2026
+Taxon Common Name State State Federal Federal Notes
+Status Status Status Status
+Date Date
+Acanthomintha duttonii San Mateo thorn-mint SE2 19790711 FE 19851018 Scientific name at time of NPPA and
+ESA listing: Acanthomintha obovata
+ssp. duttonii.
+Acanthomintha ilicifolia San Diego thorn-mint SE2 19820117 FT 19981112
+Acanthoscyphus parishii var. Cushenbury oxytheca FE 19940923 Scientific name at time of ESA listing:
+goodmaniana Oxytheca parishii var. goodmaniana.
+Acmispon argophyllus var. San Clemente Island SE2 19820212 Scientific name at time of NPPA
+adsurgens bird's-foot trefoil listing: Lotus argophyllus var.
+adsurgens.
+Acmispon argophyllus var. Santa Cruz Island bird's- SE2 19791116 Scientific name at time of NPPA
+niveus foot trefoil listing: Lotus argophyllus var. niveus.
+Acmispon dendroideus var. San Clemente Island lotus SE2 19820416 FD 20230224 FE on 19770912. FT on 20130826. FD
+traskiae due to recovery. Scientific name at
+time of NPPA and ESA listing: Lotus
+dendroideus var. traskiae.
+Agrostis blasdalei var. Blasdale's bent grass SD 20081004 SR on 19781110. Current taxonomic
+marinensis treatment no longer recognizes
+varieties within A. blasdalei.
+Allium munzii Munz's onion ST 19901108 FE 19981112 Scientific name at time of CESA
+listing: Allium fimbriatum var. munzii.
+Allium yosemitense Yosemite onion SR 19820704
+Alopecurus aequalis var. Sonoma alopecurus FE 19971121
+sonomensis
+Ambrosia pumila San Diego ambrosia FE 20020801
+Amsinckia grandiflora large-flowered fiddleneck SE2 19810815 FE 19850607 SR on 19781110.
+Arabis mcdonaldiana McDonald's rockcress SE2 19790711 FE 19781029
+Arctostaphylos bakeri ssp. Baker's manzanita SR 19790909 NPPA listing status includes the
+bakeri entire species, A. bakeri.
+October 19, 2026 Page 1 of 20
+State and Federally Listed Endangered, Threatened, and Rare Plants of California – October 2026
+Taxon Common Name State State Federal Federal Notes
+Status Status Status Status
+Date Date
+Arctostaphylos bakeri ssp. The Cedars manzanita SR 19790909 NPPA listing status includes the
+sublaevis entire species, A. bakeri.
+Arctostaphylos confertiflora Santa Rosa Island FE 19970902
+manzanita
+Arctostaphylos densiflora Vine Hill manzanita SE2 19810815 SR on 19781110.
+Arctostaphylos edmundsii var. Little Sur manzanita SD 20081004 NPPA Endangered on 19791116. SR
+parvifolia on 19810815. Current taxonomic
+treatment no longer recognizes
+varieties within A. edmundsii.
+Arctostaphylos franciscana Franciscan manzanita FE 20121005
+Arctostaphylos glandulosa Del Mar manzanita FE 19961106
+ssp. crassifolia
+Arctostaphylos hookeri ssp. Hearsts' manzanita SE2 19790909
+hearstiorum
+Arctostaphylos imbricata San Bruno Mountain SE2 19790909
+manzanita
+Arctostaphylos montana ssp. Presidio manzanita SE2 19781110 FE 19791128 Scientific name at time of NPPA and
+ravenii ESA listing: Arctostaphylos hookeri
+ssp. ravenii.
+Arctostaphylos morroensis Morro manzanita SC 20250516 FT 19950117 SC on 19911205, removed from SC
+on 199308XX.
+Arctostaphylos myrtifolia Ione manzanita FT 19990625
+Arctostaphylos pacifica Pacific manzanita SE2 19790909
+Arctostaphylos pallida pallid manzanita SE2 19791116 FT 19980522
+Arenaria paludicola marsh sandwort SE1 19901108 FE 19930803
+Astragalus agnicidus Humboldt County milk- SE2 19820416
+vetch
+Astragalus albens Cushenbury milk-vetch FE 19940923
+October 19, 2026 Page 2 of 20
+State and Federally Listed Endangered, Threatened, and Rare Plants of California – October 2026
+Taxon Common Name State State Federal Federal Notes
+Status Status Status Status
+Date Date
+Astragalus brauntonii Braunton's milk-vetch FE 19970228
+Astragalus claranus Clara Hunt's milk-vetch SE1 20211206 FE 19971121 ST on 19901108. Scientific name at
+time of CESA and ESA listing:
+Astragalus clarianus.
+Astragalus jaegerianus Lane Mountain milk-vetch FE 19981105
+Astragalus johannis-howellii Long Valley milk-vetch SR 19820704
+Astragalus lentiginosus var. Coachella Valley milk- FE 19981105
+coachellae vetch
+Astragalus lentiginosus var. Fish Slough milk-vetch FT 19981105
+piscinensis
+Astragalus lentiginosus var. Sodaville milk-vetch SE2 19790909
+sesquimetralis
+Astragalus magdalenae var. Peirson's milk-vetch SE2 19791116 FT 19981105
+peirsonii
+Astragalus monoensis Mono milk-vetch SR 19820704
+Astragalus pycnostachyus var. Ventura Marsh milk-vetch SE1 20001207 FE 20010620
+lanosissimus
+Astragalus tener var. titi coastal dunes milk-vetch SE2 19820212 FE 19980911
+Astragalus traskiae Trask's milk-vetch SR 19791116
+Astragalus tricarinatus triple-ribbed milk-vetch FE 19981105
+Atriplex coronata var. notatior San Jacinto Valley FE 19981112
+crownscale
+Atriplex tularensis Bakersfield smallscale SE1 19870116
+Baccharis vanessae Encinitas baccharis SE1 19870116 FT 19961106 SR on 19820704.
+Bensoniella oregona bensoniella SR 19820704
+October 19, 2026 Page 3 of 20
+State and Federally Listed Endangered, Threatened, and Rare Plants of California – October 2026
+Taxon Common Name State State Federal Federal Notes
+Status Status Status Status
+Date Date
+Berberis sonnei Truckee barberry SD 20081004 FD 20031001 NPPA Endangered on 19790711. FE
+on 19791206. Synonym: Mahonia
+sonnei. Current taxonomic treatment
+considers this a form of the common
+B. aquifolium var. repens, not a
+separate taxon.
+Berberis nevinii Nevin's barberry SE1 19870116 FE 19981112 Scientific name at time of CESA
+listing: Mahonia nevinii.
+Berberis pinnata ssp. insularis island barberry SE2 19791116 FE 19970902
+Blennosperma bakeri Sonoma sunshine SE1 19920507 FE 19920102
+Blennosperma nanum var. Point Reyes SR 19781110
+robustum blennosperma
+Bloomeria humilis dwarf goldenstar SR 19781110
+Boechera hoffmannii Hoffmann's rockcress FE 19970902 Scientific name at time of ESA listing:
+Arabis hoffmannii.
+Brodiaea filifolia thread-leaved brodiaea SE2 19820117 FT 19981112
+Brodiaea insignis Kaweah brodiaea SE2 19791116
+Brodiaea pallida Chinese Camp brodiaea SE2 19781110 FT 19981014
+Brodiaea rosea Indian Valley brodiaea SE2 19790909 Scientific name at time of NPPA
+listing: Brodiaea coronaria ssp. rosea.
+Calamagrostis foliosa leafy reed grass SR 19791116
+Calochortus dunnii Dunn's mariposa-lily SR 19791116
+Calochortus persistens Siskiyou mariposa-lily SR 19820704 FC on 20040504; removed from FC
+list on 20151008.
+Calochortus tiburonensis Tiburon mariposa-lily ST 19880327 FT 19950306 NPPA Endangered on 19781110.
+Calyptridium pulchellum Mariposa pussypaws FT 19981014
+Calystegia stebbinsii Stebbins' morning-glory SE2 19810815 FE 19961118 SR on 19791116.
+October 19, 2026 Page 4 of 20
+State and Federally Listed Endangered, Threatened, and Rare Plants of California – October 2026
+Taxon Common Name State State Federal Federal Notes
+Status Status Status Status
+Date Date
+Camissonia benitensis San Benito evening- FD 20220307 FT on 19850314. FD due to recovery.
+primrose
+Carex albida white sedge SE2 19791116 FE 19971121 Current taxonomic treatment
+considers Carex albida a synonym of
+Carex lemmonii, a common taxon.
+Proposed for federal delisting on
+20240702. Not currently tracked by
+the CNDDB.
+Carex tompkinsii Tompkins' sedge SR 19791116
+Carpenteria californica tree-anemone ST 19901108
+Castilleja affinis var. neglecta Tiburon paintbrush ST 19901108 FE 19950306 Scientific name at time of CESA
+listing: Castilleja neglecta.
+Castilleja campestris var. succulent owl's-clover SE2 19790909 FT 19970425 Scientific name at time of NPPA
+succulenta listing: Orthocarpus succulentus.
+Castilleja cinerea ash-gray paintbrush FT 19981014
+Castilleja gleasoni Mt. Gleason paintbrush SR 19820704
+Castilleja grisea San Clemente Island SE2 19820212 FD 20230224 FE on 19770912. FT on 20130826. FD
+paintbrush due to recovery.
+Castilleja mollis soft-leaved paintbrush FE 19970902
+Castilleja uliginosa Pitkin Marsh paintbrush SE2 19781110
+Caulanthus californicus California jewelflower SE1 19870116 FE 19900820
+Caulanthus stenocarpus slender-pod jewelflower SD 20081004 SR on 19791116. Current taxonomic
+treatment considers Caulanthus
+stenocarpus as a synonym of
+Caulanthus heterophyllus, a common
+taxon.
+Ceanothus ferrisiae Coyote ceanothus FE 19950306 Scientific name at time of ESA listing:
+Ceanothus ferrisae.
+Ceanothus hearstiorum Hearsts' ceanothus SR 19810815 NPPA Endangered on 19791116.
+Ceanothus maritimus maritime ceanothus SR 19781110
+October 19, 2026 Page 5 of 20
+State and Federally Listed Endangered, Threatened, and Rare Plants of California – October 2026
+Taxon Common Name State State Federal Federal Notes
+Status Status Status Status
+Date Date
+Ceanothus masonii Mason's ceanothus SR 19781110
+Ceanothus ophiochilus Vail Lake ceanothus SE1 19940127 FT 19981112
+Ceanothus roderickii Pine Hill ceanothus SR 19820704 FE 19961118
+Cercocarpus traskiae Catalina Island mountain- SE2 19820416 FE 19970908
+mahogany
+Chloropyron maritimum ssp. salt marsh bird's-beak SE2 19790711 FE 19781029 Scientific name at time of NPPA and
+maritimum ESA listing: Cordylanthus maritimus
+ssp. maritimus.
+Chloropyron molle ssp. molle soft bird's-beak SR 19790711 FE 19971222 Scientific name at time of NPPA and
+ESA listing: Cordylanthus mollis ssp.
+mollis.
+Chloropyron palmatum palmate-bracted bird's- SE2 19840520 FE 19860731 Scientific name at time of NPPA and
+beak ESA listing: Cordylanthus palmatus.
+Chorizanthe howellii Howell's spineflower ST 19870116 FE 19920622
+Chorizanthe orcuttiana Orcutt's spineflower SE2 19791116 FE 19961106
+Chorizanthe parryi var. San Fernando Valley SE1 20020908 FC on 20040504. FPT on 20160915.
+fernandina spineflower Proposed Rule withdrawn on
+20180315.
+Chorizanthe pungens var. Ben Lomond spineflower FE 19940307
+hartwegiana
+Chorizanthe pungens var. Monterey spineflower FT 19940307
+pungens
+Chorizanthe robusta var. Scotts Valley spineflower FE 19940307 USFWS listed the entire species,
+hartwegii Chorizanthe robusta.
+Chorizanthe robusta var. robust spineflower FE 19940307 USFWS listed the entire species,
+robusta Chorizanthe robusta.
+Chorizanthe valida Sonoma spineflower SE1 19901108 FE 19920622
+Cirsium ciliolatum Ashland thistle SE2 19820416
+October 19, 2026 Page 6 of 20
+State and Federally Listed Endangered, Threatened, and Rare Plants of California – October 2026
+Taxon Common Name State State Federal Federal Notes
+Status Status Status Status
+Date Date
+Cirsium fontinale var. fountain thistle SE2 19790711 FE 19950306
+fontinale
+Cirsium fontinale var. Chorro Creek bog thistle SE1 19930712 FE 19950117
+obispoense
+Cirsium hydrophilum var. Suisun thistle FE 19971222
+hydrophilum
+Cirsium rhothophilum surf thistle ST 19901108
+Cirsium scariosum var. La Graciosa thistle ST 19901108 FE 20000419 Scientific name at time of CESA and
+loncholepis ESA listing: Cirsium loncholepis.
+Clarkia franciscana Presidio clarkia SE2 19781110 FE 19950306
+Clarkia imbricata Vine Hill clarkia SE2 19781110 FE 19971121
+Clarkia lingulata Merced clarkia SE1 19870116 SR on 19820704.
+Clarkia speciosa ssp. Pismo clarkia SR 19781110 FE 19950117
+immaculata
+Clarkia springvillensis Springville clarkia SE2 19790909 FT 19981014
+Cordylanthus eremicus var. San Bernardino bird's- SD 19870116 NPPA Endangered on 19781110.
+pubescens beak Current taxonomic treatments no
+longer recognize this taxon.
+Cordylanthus nidularius Mt. Diablo bird's-beak SR 19781110
+Cordylanthus rigidus ssp. seaside bird's-beak SE2 19820117
+littoralis
+Cordylanthus tenuis ssp. Pennell's bird's-beak SR 19781110 FE 19950306
+capillaris
+Crocanthemum greenei island rush-rose FT 19970902 Scientific name at time of ESA listing:
+Helianthemum greenei.
+Croton wigginsii Wiggins' croton SR 19810815 NPPA Endangered on 19790909.
+Dedeckera eurekensis July gold SR 19781110
+October 19, 2026 Page 7 of 20
+State and Federally Listed Endangered, Threatened, and Rare Plants of California – October 2026
+Taxon Common Name State State Federal Federal Notes
+Status Status Status Status
+Date Date
+Deinandra arida Red Rock tarplant SR 19820704 Scientific name at time of NPPA
+listing: Hemizonia arida.
+Deinandra bacigalupii Livermore tarplant SE1 20171001
+Deinandra conjugens Otay tarplant SE2 19791116 FT 19981112 Scientific name at time of NPPA and
+ESA listing: Hemizonia conjugens.
+Deinandra increscens ssp. Gaviota tarplant SE1 19901108 FE 20000419 Scientific name at time of CESA and
+villosa ESA listing: Hemizonia increscens ssp.
+villosa.
+Deinandra minthornii Santa Susana tarplant SR 19781110 Scientific name at time of NPPA
+listing: Hemizonia minthornii.
+Deinandra mohavensis Mojave tarplant SE2 19820117 Scientific name at time of NPPA
+listing: Hemizonia mohavensis.
+Delphinium bakeri Baker's larkspur SE1 20061105 FE 20000225 SR on 19791116.
+Delphinium hesperium ssp. Cuyamaca larkspur SR 19820704
+cuyamacae
+Delphinium luteum golden larkspur SR 19790909 FE 20000225
+Delphinium variegatum ssp. San Clemente Island SE2 19820212 FD 20230224 FE on 19770912. FD due to recovery.
+kinkiense larkspur Scientific name at time of NPPA and
+ESA listing: Delphinium kinkiense.
+Dieteria asteroides var. Mount Laguna aster SR 19790909 Scientific name at time of NPPA
+lagunensis listing: Machaeranthera lagunensis.
+Diplacus vandenbergensis Vandenberg FE 20140925
+monkeyflower
+Dithyrea maritima beach spectaclepod ST 19901108
+Dodecahema leptoceras slender-horned SE1 19870116 FE 19871028 Scientific name at time of CESA and
+spineflower ESA listing: Centrostegia leptoceras.
+Downingia concolor var. Cuyamaca Lake SE2 19820212
+brevior downingia
+October 19, 2026 Page 8 of 20
+State and Federally Listed Endangered, Threatened, and Rare Plants of California – October 2026
+Taxon Common Name State State Federal Federal Notes
+Status Status Status Status
+Date Date
+Dudleya abramsii ssp. Santa Clara Valley FE 19950306 Scientific name at time of ESA listing:
+setchellii dudleya Dudleya setchellii.
+Dudleya brevifolia short-leaved dudleya SE2 19820117
+Dudleya cymosa ssp. Agoura Hills dudleya FT 19970228 USFWS listed the more
+agourensis encompassing Dudleya cymosa ssp.
+ovatifolia from which ssp. agourensis
+was split.
+Dudleya cymosa ssp. marcescent dudleya SR 19781110 FT 19970228
+marcescens
+Dudleya cymosa ssp. ovatifolia Santa Monica dudleya FT 19970228
+Dudleya nesiotica Santa Cruz Island dudleya SR 19791116 FD 20231207 FT on 19970902. FD due to recovery.
+Dudleya parva Conejo dudleya FT 19970228 Scientific name at time of ESA listing:
+Dudleya abramsii ssp. parva.
+Dudleya stolonifera Laguna Beach dudleya ST 19870116 FT 19981112 SR on 19790909.
+Dudleya traskiae Santa Barbara Island SE2 19791116 FE 19780527
+dudleya
+Dudleya verityi Verity's dudleya FT 19970228
+Enceliopsis nudicaulis var. Ash Meadows daisy FT 19850619
+corrugata
+Eremalche parryi ssp. Kern mallow FE 19900820 Scientific name at time of ESA listing:
+kernensis Eremalche kernensis.
+Eremogone ursina Big Bear Valley sandwort FT 19981014 Scientific name at time of ESA listing:
+Arenaria ursina.
+Eriastrum densifolium ssp. Santa Ana River SE1 19870116 FE 19871028
+sanctorum woollystar
+Eriastrum ertterae Lime Ridge eriastrum SE1 20241105
+Eriastrum hooveri Hoover's woolly-star FD 20031007 FT on 19900820. FD due to recovery.
+Eriastrum tracyi Tracy's eriastrum SR 19820704
+October 19, 2026 Page 9 of 20
+State and Federally Listed Endangered, Threatened, and Rare Plants of California – October 2026
+Taxon Common Name State State Federal Federal Notes
+Status Status Status Status
+Date Date
+Erigeron parishii Parish's daisy FT 19940923
+Eriodictyon altissimum Indian Knob SE2 19790711 FE 19950117
+mountainbalm
+Eriodictyon capitatum Lompoc yerba santa SR 19790909 FE 20000419
+Eriogonum alpinum Trinity buckwheat SE2 19790711
+Eriogonum apricum var. Ione buckwheat SE2 19810815 FE 19990625 SR on 19790711. USFWS listed the
+apricum entire species, Eriogonum apricum.
+Eriogonum apricum var. Irish Hill buckwheat SE1 19870116 FE 19990625 NPPA Endangered on 19790711. SR
+prostratum on 19810815. USFWS listed the
+entire species, Eriogonum apricum.
+Eriogonum butterworthianum Butterworth's buckwheat SR 19791116
+Eriogonum crocatum Conejo buckwheat SR 19790909
+Eriogonum giganteum var. Santa Barbara Island SR 19791116
+compactum buckwheat
+Eriogonum grande var. San Nicolas Island SE2 19791116 Scientific name at time of NPPA
+timorum buckwheat listing: Eriogonum grande ssp.
+timorum.
+Eriogonum kelloggii Kellogg's buckwheat SE2 19820416 FC on 20040504; removed from FC
+list on 20140918.
+Eriogonum kennedyi var. southern mountain FT 19981014
+austromontanum buckwheat
+Eriogonum microtheca var. Bear Lake buckwheat SE1 20260610
+lacus-ursi
+Eriogonum ovalifolium var. Cushenbury buckwheat FE 19940923
+vineum
+Eriogonum thornei Thorne's buckwheat SE2 19791116 Scientific name at time of NPPA
+listing: Eriogonum ericifolium var.
+thornei.
+Eriogonum twisselmannii Twisselmann's buckwheat SR 19820704
+October 19, 2026 Page 10 of 20
+State and Federally Listed Endangered, Threatened, and Rare Plants of California – October 2026
+Taxon Common Name State State Federal Federal Notes
+Status Status Status Status
+Date Date
+Eriophyllum congdonii Congdon's woolly SR 19820704
+sunflower
+Eriophyllum latilobum San Mateo woolly SE1 19921231 FE 19950306
+sunflower
+Eryngium aristulatum var. San Diego button-celery SE2 19790711 FE 19930803
+parishii
+Eryngium constancei Loch Lomond button- SE1 19870116 FE 19870122 Emergency FE listing on 19850801;
+celery formal FE status on 19870122.
+Eryngium racemosum Delta button-celery SE2 19820117
+Erysimum capitatum var. Contra Costa wallflower SE2 19781110 FE 19780527
+angustatum
+Erysimum menziesii Menzies' wallflower SE2 19840902 FE 19920622
+Erysimum teretifolium Santa Cruz wallflower SE2 19810815 FE 19940307 SR on 19791116.
+Erythranthe arenicola Beach monkeyflower SD 19820704 NPPA Endangered on 19791116.
+Scientific name at time of NPPA
+listing: Mimulus guttatus ssp.
+arenicola.
+Euphorbia hooveri Hoover's spurge FT 19970425 Scientific name at time of ESA listing:
+Chamaesyce hooveri.
+Fremontodendron decumbens Pine Hill flannelbush SR 19790711 FE 19961118
+Fremontodendron mexicanum Mexican flannelbush SR 19820704 FE 19981112
+Fritillaria gentneri Gentner's fritillary FE 20000110
+Fritillaria roderickii Roderick's fritillary SE2 19791116
+Fritillaria striata striped adobe-lily ST 19870116
+Galium acrispum San Clemente Island SE2 19820416 Scientific name at time of NPPA
+bedstraw listing: Galium catalinense ssp.
+acrispum.
+Galium angustifolium ssp. Borrego bedstraw SR 19791116
+borregoense
+October 19, 2026 Page 11 of 20
+State and Federally Listed Endangered, Threatened, and Rare Plants of California – October 2026
+Taxon Common Name State State Federal Federal Notes
+Status Status Status Status
+Date Date
+Galium buxifolium box bedstraw SR 19791116 FD 20231207 FE on 19970902. FD due to recovery.
+Galium californicum ssp. El Dorado bedstraw SR 19791116 FE 19961118
+sierrae
+Gilia tenuiflora ssp. arenaria Monterey gilia ST 19870116 FE 19920622
+Gilia tenuiflora ssp. Hoffmann's slender- FE 19970902
+hoffmannii flowered gilia
+Gratiola heterosepala Boggs Lake hedge-hyssop SE2 19781110
+Grindelia fraxinipratensis Ash Meadows gumplant FT 19850619 Scientific name at time of ESA listing:
+Grindelia fraxino-pratensis.
+Hazardia orcuttii Orcutt's hazardia ST 20030125 FC on 20040504; removed from FC
+list on 20131122.
+Helianthus niveus ssp. Algodones Dunes SE2 19791116
+tephrodes sunflower
+Hesperocyparis abramsiana Santa Cruz cypress SE2 19791116 FT 20160321 Scientific name at time of NPPA
+var. abramsiana listing included the entire species:
+Cupressus abramsiana. USFWS listed
+the entire species, Cupressus
+abramsiana, as FE on 19870209.
+Hesperocyparis abramsiana Butano Ridge cypress SE2 19791116 FT 20160321 Scientific name at time of NPPA
+var. butanoensis listing included the entire species:
+Cupressus abramsiana. USFWS listed
+the entire species, Cupressus
+abramsiana, as FE on 19870209.
+Hesperocyparis goveniana Gowen cypress FT 19980911 Scientific name at time of ESA listing:
+Cupressus goveniana ssp. goveniana.
+Hesperolinon congestum Marin western flax ST 19921231 FT 19950306
+Hesperolinon didymocarpum Lake County western flax SE2 19810815 SR on 19781110.
+October 19, 2026 Page 12 of 20
+State and Federally Listed Endangered, Threatened, and Rare Plants of California – October 2026
+Taxon Common Name State State Federal Federal Notes
+Status Status Status Status
+Date Date
+Holmgrenanthe petrophila rock lady SR 19820704 Scientific name at time of NPPA
+listing: Maurandya petrophila.
+Holocarpha macradenia Santa Cruz tarplant SE2 19790909 FT 20000419
+Hooveria purpurea var. Santa Lucia purple amole FT 20000419 Scientific name at time of ESA listing:
+purpurea Chlorogalum purpureum var.
+purpureum. USFWS listed the entire
+species, Chlorogalum purpureum.
+Hooveria purpurea var. Camatta Canyon amole SR 19781110 FT 20000419 Scientific name at time of NPPA
+reducta listing: Chlorogalum purpureum var.
+reductum. USFWS listed the entire
+species, Chlorogalum purpureum.
+Howellia aquatilis water howellia FD 20210716 FT on 19940815. FD due to recovery.
+Ivesia callida Tahquitz ivesia SR 19820704
+Ivesia webberi Webber's ivesia FT 20140703
+Laphamia inyoensis Inyo rock daisy ST 20240424 Scientific name at time of CESA
+listing: Perityle inyoensis.
+Lasthenia burkei Burke's goldfields SE2 19790909 FE 19920102
+Lasthenia conjugens Contra Costa goldfields FE 19970718
+Layia carnosa beach layia SE1 19901108 FT 20220502 FE on 19920622.
+Leptosiphon croceus coast yellow leptosiphon SE1 20190401
+Lessingia germanorum San Francisco lessingia SE1 19901108 FE 19970721
+Lewisia congdonii Congdon's lewisia SR 19820704
+Lilaeopsis masonii Mason's lilaeopsis SR 19791116
+Lilium occidentale western lily SE2 19820117 FE 19940916
+Lilium pardalinum ssp. Pitkin Marsh lily SE2 19781110 FE 19971121 Scientific name at time of NPPA
+pitkinense listing: Lilium pitkinense.
+October 19, 2026 Page 13 of 20
+State and Federally Listed Endangered, Threatened, and Rare Plants of California – October 2026
+Taxon Common Name State State Federal Federal Notes
+Status Status Status Status
+Date Date
+Limnanthes alba ssp. parishii Parish's meadowfoam SE2 19790711 Scientific name at time of NPPA
+listing: Limnanthes gracilis var.
+parishii.
+Limnanthes bakeri Baker's meadowfoam SR 19781110
+Limnanthes douglasii ssp. Point Reyes meadowfoam SE2 19820416 Scientific name at time of NPPA
+sulphurea listing: Limnanthes douglasii var.
+sulphurea.
+Limnanthes floccosa ssp. Butte County SE2 19820212 FE 19920608
+californica meadowfoam
+Limnanthes vinculans Sebastopol meadowfoam SE2 19791116 FE 19920102
+Lithophragma maximum San Clemente Island SE2 19820212 FE 19970908
+woodland star
+Lomatium ravenii Lassen parsley SD 19840520 NPPA Endangered on 19790909.
+Lupinus citrinus var. deflexus Mariposa lupine ST 19901108 Scientific name at time of CESA
+listing: Lupinus deflexus.
+Lupinus constancei Lassics lupine SE1 20190401 FE 20231106
+Lupinus milobakeri Milo Baker's lupine SE1 20240904 SR on 19781110. ST on 19870116.
+Scientific name at time of CESA and
+NPPA listing: Lupinus milo-bakeri.
+Lupinus nipomensis Nipomo Mesa lupine SE1 19870116 FE 20000419
+Lupinus padrecrowleyi Father Crowley's lupine SR 19810815 NPPA Endangered on 19791116.
+Scientific name at time of NPPA
+listing: Lupinus dedeckerae.
+Lupinus tidestromii Tidestrom's lupine SE1 19870116 FE 19920622 Federally listed at the species level;
+CESA listed as Lupinus tidestromii
+var. tidestromii (plants of L.
+tidestromii from Monterey County
+only).
+October 19, 2026 Page 14 of 20
+State and Federally Listed Endangered, Threatened, and Rare Plants of California – October 2026
+Taxon Common Name State State Federal Federal Notes
+Status Status Status Status
+Date Date
+Malacothamnus clementinus San Clemente Island SE2 19820212 FD 20230224 FE on 19770912. FD due to recovery.
+bushmallow
+Malacothamnus fasciculatus Santa Cruz Island SE2 19791116 FE 19970902 Scientific name at time of ESA listing:
+var. nesioticus bushmallow Malacothamnus fasciculatus ssp.
+nesioticus.
+Malacothrix indecora Santa Cruz Island FE 19970902
+malacothrix
+Malacothrix squalida island malacothrix FE 19970902
+Monardella sinuata ssp. gerryi Gerry's curly-leaved SC 20251024
+monardella
+Monardella viminea willowy monardella SE2 19791116 FE 19981112 Scientific name at time of NPPA and
+ESA listing: Monardella linoides ssp.
+viminea.
+Monolopia congdonii San Joaquin FE 19900820 Scientific name at time of ESA listing:
+woollythreads Lembertia congdonii.
+Nasturtium gambelii Gambel's water cress ST 19901108 FE 19930803 Scientific name at time of CESA and
+ESA listing: Rorippa gambellii.
+Navarretia fossalis spreading navarretia FT 19981112
+Navarretia leucocephala ssp. few-flowered navarretia ST 19901108 FE 19970718 Scientific name at time of CESA
+pauciflora listing: Navarretia pauciflora.
+Navarretia leucocephala ssp. many-flowered navarretia SE2 19791116 FE 19970718 Scientific name at time of NPPA
+plieantha listing: Navarretia plieantha.
+Nemacladus twisselmannii Twisselmann's SR 19820704 Scientific name at time of NPPA
+var. twisselmannii nemacladus listing: Nemacladus twisselmannii.
+Neostapfia colusana Colusa grass SE2 19791116 FT 19970425
+Neviusia cliftonii Shasta snow-wreath ST 20230404 Federal 90-day finding published on
+20210324.
+Nitrophila mohavensis Amargosa nitrophila SE2 19791116 FE 19850619
+October 19, 2026 Page 15 of 20
+State and Federally Listed Endangered, Threatened, and Rare Plants of California – October 2026
+Taxon Common Name State State Federal Federal Notes
+Status Status Status Status
+Date Date
+Noccaea fendleri ssp. Kneeland Prairie FE 20000310 Scientific name at time of ESA listing:
+californica pennycress Thlapsi californicum.
+Nolina interrata Dehesa nolina SE2 19791116
+Oenothera avita ssp. Eureka Dunes evening- SR 19781110 FD 20180329 FE on 19780527. FD due to recovery.
+eurekensis primrose Synonym: Oenothera californica ssp.
+eurekensis.
+Oenothera deltoides ssp. Antioch Dunes evening- SE2 19781110 FE 19780527 Scientific name at time of NPPA
+howellii primrose listing: Oenothera deltoides var.
+howellii.
+Opuntia basilaris var. treleasei Bakersfield cactus SE1 19901108 FE 19900820 Scientific name at time of CESA and
+ESA listing: Opuntia treleasei.
+Orcuttia californica California Orcutt grass SE2 19790909 FE 19930803 Scientific name at time of NPPA
+listing: Orcuttia californica var.
+californica.
+Orcuttia inaequalis San Joaquin Valley Orcutt SE2 19790909 FT 19970425 Scientific name at time of NPPA
+grass listing: Orcuttia californica var.
+inaequalis.
+Orcuttia pilosa hairy Orcutt grass SE2 19790909 FE 19970425
+Orcuttia tenuis slender Orcutt grass SE2 19790909 FT 19970425
+Orcuttia viscida Sacramento Orcutt grass SE2 19790711 FE 19970425 Scientific name at time of NPPA
+listing: Orcuttia californica var.
+viscida.
+Oreocarya roosiorum bristlecone cryptantha SR 19820704 Scientific name at time of NPPA
+listing: Cryptantha roosiorum.
+Ornithostaphylos oppositifolia Baja California birdbush SE1 20020404
+Packera ganderi Gander's ragwort SR 19820704 Scientific name at time of NPPA
+listing: Senecio ganderi.
+Packera layneae Layne's ragwort SR 19791116 FT 19961118 Scientific name at time of NPPA and
+ESA listing: Senecio layneae.
+October 19, 2026 Page 16 of 20
+State and Federally Listed Endangered, Threatened, and Rare Plants of California – October 2026
+Taxon Common Name State State Federal Federal Notes
+Status Status Status Status
+Date Date
+Panicum acuminatum var. Geysers panicum SE2 19790909 Scientific name at time of NPPA
+thermale listing: Panicum thermale.
+Pedicularis dudleyi Dudley's lousewort SR 19790909
+Pentachaeta bellidiflora white-rayed pentachaeta SE1 19921231 FE 19950306
+Pentachaeta lyonii Lyon's pentachaeta SE1 19901108 FE 19970228
+Phacelia argentea sand dune phacelia FT 20230921
+Phacelia insularis var. insularis northern Channel Islands FE 19970902 Scientific name at time of ESA listing:
+phacelia Phacelia insularis ssp. insularis.
+Phlox hirsuta Yreka phlox SE1 19870116 FE 20000306
+Physaria kingii ssp. bernardina San Bernardino FE 19940923 Scientific name at time of ESA listing:
+Mountains bladderpod Lesquerella kingii ssp. bernardina.
+Pinus albicaulis whitebark pine FT 20230117 Not currently tracked by the CNDDB.
+Plagiobothrys diffusus San Francisco SE2 19790909
+popcornflower
+Plagiobothrys strictus Calistoga popcornflower ST 19901108 FE 19971121
+Platanthera yadonii Yadon's rein orchid FE 19980911 Scientific name at time of ESA listing:
+Piperia yadonii
+Pleuropogon hooverianus North Coast semaphore ST 20030129 SR on 19791116.
+grass
+Poa atropurpurea San Bernardino blue grass FE 19981014
+Poa napensis Napa blue grass SE2 19790711 FE 19971121
+Pogogyne abramsii San Diego mesa mint SE2 19790711 FE 19781029
+Pogogyne clareana Santa Lucia mint SE2 19791116
+Pogogyne nudiuscula Otay Mesa mint SE1 19870116 FE 19930803
+Polygonum hickmanii Scotts Valley polygonum SE1 20050519 FE 20030508
+Potentilla hickmanii Hickman's cinquefoil SE2 19790909 FE 19980911
+October 19, 2026 Page 17 of 20
+State and Federally Listed Endangered, Threatened, and Rare Plants of California – October 2026
+Taxon Common Name State State Federal Federal Notes
+Status Status Status Status
+Date Date
+Pseudobahia bahiifolia Hartweg's golden SE2 19820117 FE 19970310
+sunburst
+Pseudobahia peirsonii San Joaquin adobe SE1 19870116 FT 19970310
+sunburst
+Rorippa subumbellata Tahoe yellow cress SE2 19820416 FC on 20040504; removed from FC
+list on 20151008.
+Rosa minutifolia small-leaved rose SE1 19891122
+Sanicula maritima adobe sanicle SR 19810815 NPPA Endangered on 19791116.
+Sanicula saxatilis rock sanicle SR 19820704
+Sedella leiocarpa Lake County stonecrop SE1 19901108 FE 19970718 Scientific name at time of CESA and
+ESA listing: Parvisedum leiocarpum.
+Sibara filifolia Santa Cruz Island winged- FE 19970908
+rockcress
+Sidalcea covillei Owens Valley SE2 19790711
+checkerbloom
+Sidalcea hickmanii ssp. Cuesta Pass SR 19791116 Scientific name at time of NPPA
+anomala checkerbloom listing: Sidalcea hickmanii var.
+anomala.
+Sidalcea hickmanii ssp. parishii Parish's checkerbloom SR 19791116 Scientific name at time of NPPA
+listing: Sidalcea hickmanii var.
+parishii.
+Sidalcea keckii Keck's checkerbloom FE 20000317
+Sidalcea oregana ssp. valida Kenwood Marsh SE2 19820117 FE 19971121
+checkerbloom
+Sidalcea pedata bird-foot checkerbloom SE2 19820117 FE 19841001
+Sidalcea stipularis Scadden Flat SE2 19820212
+checkerbloom
+Silene greenei ssp. angustifolia Red Mountain catchfly SE2 19820416 Scientific name at time of NPPA
+listing: Silene campanulata ssp.
+campanulata.
+October 19, 2026 Page 18 of 20
+State and Federally Listed Endangered, Threatened, and Rare Plants of California – October 2026
+Taxon Common Name State State Federal Federal Notes
+Status Status Status Status
+Date Date
+Stipa lemmonii var. pubescens pubescent needle grass SD 19870116 SR on 19790909.
+Streptanthus albidus ssp. Metcalf Canyon FE 19950306
+albidus jewelflower
+Streptanthus glandulosus ssp. Tiburon jewelflower SE1 19901108 FE 19950306 Scientific name at time of CESA and
+niger ESA listing: Streptanthus niger.
+Suaeda californica California seablite FE 19950117
+Swallenia alexandrae Eureka Valley dune grass SR 19810815 FT 20180329 NPPA Endangered on 19790711. FE
+on 19780527.
+Taraxacum californicum California dandelion FE 19981014
+Thelypodium stenopetalum slender-petaled SE2 19820212 FE 19841001
+thelypodium
+Thermopsis macrophylla Santa Ynez false lupine SR 19810815 NPPA Endangered on 19791116.
+Scientific name at time of NPPA
+listing: Thermopsis macrophylla var.
+agnina.
+Thysanocarpus conchuliferus Santa Cruz Island FE 19970902
+fringepod
+Trichostema austromontanum Hidden Lake bluecurls FD 20180702 FT on 19981014. FD due to recovery.
+ssp. compactum
+Trifolium amoenum showy rancheria clover FE 19971121
+Trifolium polyodon Pacific Grove clover SR 19790909
+Trifolium trichocalyx Monterey clover SE2 19791116 FE 19980911
+Tuctoria greenei Greene's tuctoria SR 19790909 FE 19970425 Scientific name at time of NPPA
+listing: Orcuttia greenei.
+Tuctoria mucronata Crampton's tuctoria or SE2 19790711 FE 19781029 Scientific name at time of NPPA and
+Solano grass ESA listing: Orcuttia mucronata.
+Verbena californica Red Hills vervain ST 19940815 FT 19981014
+Verbesina dissita big-leaved crownbeard ST 19901108 FT 19961106
+October 19, 2026 Page 19 of 20
+State and Federally Listed Endangered, Threatened, and Rare Plants of California – October 2026
+Taxon Common Name State State Federal Federal Notes
+Status Status Status Status
+Date Date
+Yucca brevifolia western Joshua tree SC 20201009
+Zeltnera namophila spring-loving centaury FT 19850619 Scientific name at time of ESA listing:
+Centaurium namophilum.
+October 19, 2026 Page 20 of 20

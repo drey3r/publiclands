@@ -1,0 +1,14 @@
+State and Federally Listed Endangered, Threatened, and Rare Plants of California
+Fixture sample, not a real edition
+
+Acanthomintha duttonii                       San Mateo thorn-mint                     SE2   19790711   FE   19851018
+Acanthomintha ilicifolia                     San Diego thorn-mint                     SE2   19820117   FT   19981112
+Acanthoscyphus parishii var. goodmaniana     Cushenbury oxytheca                                       FE   19940923
+Acmispon argophyllus var. adsurgens          San Clemente Island bird's-foot trefoil  SE2   19820212
+Acmispon argophyllus var. niveus             Santa Cruz Island bird's-foot trefoil    SE2   19791116
+Acmispon dendroideus var. traskiae           San Clemente Island lotus                SE2   19820416   FD   20230224
+Agrostis blasdalei var. marinensis           Blasdale's bent grass                    SD    20081004
+Allium munzii                                Munz's onion                             ST    19901108   FE   19981112
+Allium yosemitense                           Yosemite onion                           SR    19820704
+Alopecurus aequalis var. sonomensis          Sonoma alopecurus                                         FE   19971121
+Rorippa subumbellata                         Tahoe yellow cress                       SE2   19820416                    Federal candidate 20040504; removed 20151008

@@ -1,0 +1,257 @@
+[
+ {
+  "id": "black-abalone",
+  "sci": "Haliotis cracherodii",
+  "why": "no ECOS row has this name (often a NOAA Fisheries species, or a newer name)"
+ },
+ {
+  "id": "white-abalone",
+  "sci": "Haliotis sorenseni",
+  "why": "no ECOS row has this name (often a NOAA Fisheries species, or a newer name)"
+ },
+ {
+  "id": "sunflower-sea-star",
+  "sci": "Pycnopodia helianthoides",
+  "why": "no ECOS row has this name (often a NOAA Fisheries species, or a newer name)"
+ },
+ {
+  "id": "green-sturgeon-southern-dps",
+  "sci": "Acipenser medirostris pop. 1",
+  "why": "no ECOS row has this name (often a NOAA Fisheries species, or a newer name)"
+ },
+ {
+  "id": "colorado-pikeminnow",
+  "sci": "Ptychocheilus lucius",
+  "why": "no ECOS row has this name (often a NOAA Fisheries species, or a newer name)"
+ },
+ {
+  "id": "eulachon",
+  "sci": "Thaleichthys pacificus",
+  "why": "no ECOS row has this name (often a NOAA Fisheries species, or a newer name)"
+ },
+ {
+  "id": "coho-salmon-southern-oregon-northern-california-esu",
+  "sci": "Oncorhynchus kisutch pop. 2",
+  "why": "no ECOS row has this name (often a NOAA Fisheries species, or a newer name)"
+ },
+ {
+  "id": "coho-salmon-central-california-coast-esu",
+  "sci": "Oncorhynchus kisutch pop. 4",
+  "why": "no ECOS row has this name (often a NOAA Fisheries species, or a newer name)"
+ },
+ {
+  "id": "steelhead-central-california-coast-dps",
+  "sci": "Oncorhynchus mykiss irideus pop. 8",
+  "why": "4 ECOS entities and nothing to tell them apart: none taken",
+  "candidates": [
+   "1479 Catlow Valley",
+   "6815 Goose Lake",
+   "5669 McCloud R.",
+   "4721 Wherever found"
+  ]
+ },
+ {
+  "id": "steelhead-south-central-california-coast-dps",
+  "sci": "Oncorhynchus mykiss irideus pop. 9",
+  "why": "4 ECOS entities and nothing to tell them apart: none taken",
+  "candidates": [
+   "1479 Catlow Valley",
+   "6815 Goose Lake",
+   "5669 McCloud R.",
+   "4721 Wherever found"
+  ]
+ },
+ {
+  "id": "steelhead-southern-california-dps",
+  "sci": "Oncorhynchus mykiss irideus pop. 10",
+  "why": "4 ECOS entities and nothing to tell them apart: none taken",
+  "candidates": [
+   "1479 Catlow Valley",
+   "6815 Goose Lake",
+   "5669 McCloud R.",
+   "4721 Wherever found"
+  ]
+ },
+ {
+  "id": "steelhead-northern-california-dps-summer-run",
+  "sci": "Oncorhynchus mykiss irideus pop. 48",
+  "why": "4 ECOS entities and nothing to tell them apart: none taken",
+  "candidates": [
+   "1479 Catlow Valley",
+   "6815 Goose Lake",
+   "5669 McCloud R.",
+   "4721 Wherever found"
+  ]
+ },
+ {
+  "id": "steelhead-northern-california-dps-winter-run",
+  "sci": "Oncorhynchus mykiss irideus pop. 49",
+  "why": "4 ECOS entities and nothing to tell them apart: none taken",
+  "candidates": [
+   "1479 Catlow Valley",
+   "6815 Goose Lake",
+   "5669 McCloud R.",
+   "4721 Wherever found"
+  ]
+ },
+ {
+  "id": "chinook-salmon-sacramento-river-winter-run-esu",
+  "sci": "Oncorhynchus tshawytscha pop. 7",
+  "why": "no ECOS row has this name (often a NOAA Fisheries species, or a newer name)"
+ },
+ {
+  "id": "chinook-salmon-central-valley-spring-run-esu",
+  "sci": "Oncorhynchus tshawytscha pop. 11",
+  "why": "no ECOS row has this name (often a NOAA Fisheries species, or a newer name)"
+ },
+ {
+  "id": "chinook-salmon-california-coastal-esu",
+  "sci": "Oncorhynchus tshawytscha pop. 17",
+  "why": "no ECOS row has this name (often a NOAA Fisheries species, or a newer name)"
+ },
+ {
+  "id": "chinook-salmon-upper-klamath-and-trinity-rivers-esu",
+  "sci": "Oncorhynchus tshawytscha pop. 30",
+  "why": "no ECOS row has this name (often a NOAA Fisheries species, or a newer name)"
+ },
+ {
+  "id": "bull-trout",
+  "sci": "Salvelinus confluentus",
+  "why": "no ECOS row has this name (often a NOAA Fisheries species, or a newer name)"
+ },
+ {
+  "id": "oceanic-whitetip-shark",
+  "sci": "Carcharhinus longimanus",
+  "why": "no ECOS row has this name (often a NOAA Fisheries species, or a newer name)"
+ },
+ {
+  "id": "scalloped-hammerhead",
+  "sci": "Sphyrna lewini",
+  "why": "no ECOS row has this name (often a NOAA Fisheries species, or a newer name)"
+ },
+ {
+  "id": "oregon-spotted-frog",
+  "sci": "Rana pretiosa",
+  "why": "no ECOS row has this name (often a NOAA Fisheries species, or a newer name)"
+ },
+ {
+  "id": "loggerhead-sea-turtle-north-pacific-dps",
+  "sci": "Caretta caretta",
+  "why": "no ECOS row has this name (often a NOAA Fisheries species, or a newer name)"
+ },
+ {
+  "id": "olive-pacific-ridley-sea-turtle",
+  "sci": "Lepidochelys olivacea",
+  "why": "no ECOS row has this name (often a NOAA Fisheries species, or a newer name)"
+ },
+ {
+  "id": "wolverine",
+  "sci": "Gulo gulo",
+  "why": "no ECOS row has this name (often a NOAA Fisheries species, or a newer name)"
+ },
+ {
+  "id": "humboldt-marten",
+  "sci": "Martes caurina humboldtensis",
+  "why": "no ECOS row has this name (often a NOAA Fisheries species, or a newer name)"
+ },
+ {
+  "id": "guadalupe-fur-seal",
+  "sci": "Arctocephalus townsendi",
+  "why": "no ECOS row has this name (often a NOAA Fisheries species, or a newer name)"
+ },
+ {
+  "id": "sei-whale",
+  "sci": "Balaenoptera borealis",
+  "why": "no ECOS row has this name (often a NOAA Fisheries species, or a newer name)"
+ },
+ {
+  "id": "blue-whale",
+  "sci": "Balaenoptera musculus",
+  "why": "no ECOS row has this name (often a NOAA Fisheries species, or a newer name)"
+ },
+ {
+  "id": "fin-whale",
+  "sci": "Balaenoptera physalus",
+  "why": "no ECOS row has this name (often a NOAA Fisheries species, or a newer name)"
+ },
+ {
+  "id": "north-pacific-right-whale",
+  "sci": "Eubalaena japonica",
+  "why": "no ECOS row has this name (often a NOAA Fisheries species, or a newer name)"
+ },
+ {
+  "id": "humpback-whale-central-america-dps",
+  "sci": "Megaptera novaeangliae",
+  "why": "no ECOS row has this name (often a NOAA Fisheries species, or a newer name)"
+ },
+ {
+  "id": "humpback-whale-mexico-dps",
+  "sci": "Megaptera novaeangliae",
+  "why": "no ECOS row has this name (often a NOAA Fisheries species, or a newer name)"
+ },
+ {
+  "id": "killer-whale-southern-resident-dps",
+  "sci": "Orcinus orca",
+  "why": "no ECOS row has this name (often a NOAA Fisheries species, or a newer name)"
+ },
+ {
+  "id": "sperm-whale",
+  "sci": "Physeter macrocephalus",
+  "why": "no ECOS row has this name (often a NOAA Fisheries species, or a newer name)"
+ },
+ {
+  "id": "agoura-hills-dudleya",
+  "sci": "Dudleya cymosa ssp. agourensis",
+  "why": "no ECOS row has this name (often a NOAA Fisheries species, or a newer name)"
+ },
+ {
+  "id": "ash-meadows-daisy",
+  "sci": "Enceliopsis nudicaulis var. corrugata",
+  "why": "no ECOS row has this name (often a NOAA Fisheries species, or a newer name)"
+ },
+ {
+  "id": "ione-buckwheat",
+  "sci": "Eriogonum apricum var. apricum",
+  "why": "no ECOS row has this name (often a NOAA Fisheries species, or a newer name)"
+ },
+ {
+  "id": "irish-hill-buckwheat",
+  "sci": "Eriogonum apricum var. prostratum",
+  "why": "no ECOS row has this name (often a NOAA Fisheries species, or a newer name)"
+ },
+ {
+  "id": "pine-hill-flannelbush",
+  "sci": "Fremontodendron decumbens",
+  "why": "no ECOS row has this name (often a NOAA Fisheries species, or a newer name)"
+ },
+ {
+  "id": "ash-meadows-gumplant",
+  "sci": "Grindelia fraxinipratensis",
+  "why": "no ECOS row has this name (often a NOAA Fisheries species, or a newer name)"
+ },
+ {
+  "id": "santa-cruz-cypress",
+  "sci": "Hesperocyparis abramsiana var. abramsiana",
+  "why": "no ECOS row has this name (often a NOAA Fisheries species, or a newer name)"
+ },
+ {
+  "id": "butano-ridge-cypress",
+  "sci": "Hesperocyparis abramsiana var. butanoensis",
+  "why": "no ECOS row has this name (often a NOAA Fisheries species, or a newer name)"
+ },
+ {
+  "id": "santa-lucia-purple-amole",
+  "sci": "Hooveria purpurea var. purpurea",
+  "why": "no ECOS row has this name (often a NOAA Fisheries species, or a newer name)"
+ },
+ {
+  "id": "camatta-canyon-amole",
+  "sci": "Hooveria purpurea var. reducta",
+  "why": "no ECOS row has this name (often a NOAA Fisheries species, or a newer name)"
+ },
+ {
+  "id": "amargosa-nitrophila",
+  "sci": "Nitrophila mohavensis",
+  "why": "no ECOS row has this name (often a NOAA Fisheries species, or a newer name)"
+ }
+]

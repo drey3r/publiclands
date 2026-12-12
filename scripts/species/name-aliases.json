@@ -1,0 +1,65 @@
+{
+ "_about": "Names under which another source holds a taxon of CDFW's list, where CDFW's own notes do not already give the name. Two names are joined only on the basis written here. Read by `build_species.py list`.",
+ "aliases": [
+  {
+   "id": "mohave-tui-chub",
+   "name": "Gila bicolor ssp. mohavensis",
+   "used_by": "USFWS",
+   "basis": "USFWS lists the Mohave tui chub under this name; CDFW's note says the State listed it as Gila bicolor mohavensis."
+  },
+  {
+   "id": "santa-ana-sucker",
+   "name": "Catostomus santaanae",
+   "used_by": "USFWS",
+   "basis": "USFWS lists the Santa Ana sucker (Los Angeles, San Gabriel and Santa Ana River basins, the same three basins as CDFW's note) under this name; Pantosteus is the revised genus."
+  },
+  {
+   "id": "lahontan-cutthroat-trout",
+   "name": "Oncorhynchus clarkii henshawi",
+   "used_by": "USFWS",
+   "basis": "USFWS lists the Lahontan cutthroat trout under this name (same common name and subspecies; CDFW's note: listed as Salmo clarki henshawi)."
+  },
+  {
+   "id": "paiute-cutthroat-trout",
+   "name": "Oncorhynchus clarkii seleniris",
+   "used_by": "USFWS",
+   "basis": "USFWS lists the Paiute cutthroat trout under this name (same common name and subspecies; CDFW's note: listed as Salmo clarki seleniris)."
+  },
+  {
+   "id": "little-kern-golden-trout",
+   "name": "Oncorhynchus aguabonita whitei",
+   "used_by": "USFWS",
+   "basis": "CDFW's note: the name became Oncorhynchus aguabonita whitei before it was treated as a rainbow trout subspecies; USFWS still uses it."
+  },
+  {
+   "id": "western-snowy-plover",
+   "name": "Charadrius nivosus nivosus",
+   "used_by": "USFWS, CDFW CWHR",
+   "basis": "USFWS lists the western snowy plover (Pacific Coast population) under this name; Anarhynchus is the revised genus."
+  },
+  {
+   "id": "greater-sandhill-crane",
+   "name": "Grus canadensis",
+   "used_by": "CDFW CWHR",
+   "basis": "CWHR's Sandhill Crane range uses the older genus; Antigone canadensis is the same species. The range is for the species, wider than the listed subspecies."
+  },
+  {
+   "id": "wintu-shasta-salamander",
+   "name": "Hydromantes shastae",
+   "used_by": "CDFW CWHR",
+   "basis": "Split from the Shasta salamander; CDFW's list carries it under the Shasta salamander's State listing. CWHR's Shasta Salamander range was drawn before the split and covers all three."
+  },
+  {
+   "id": "samwel-shasta-salamander",
+   "name": "Hydromantes shastae",
+   "used_by": "CDFW CWHR",
+   "basis": "Split from the Shasta salamander; CDFW's list carries it under the Shasta salamander's State listing. CWHR's Shasta Salamander range was drawn before the split and covers all three."
+  },
+  {
+   "id": "kneeland-prairie-pennycress",
+   "name": "Thlaspi californicum",
+   "used_by": "USFWS",
+   "basis": "CDFW's note gives the name at the time of federal listing as 'Thlapsi californicum', a misspelling of Thlaspi californicum, the name USFWS uses for Kneeland Prairie penny-cress."
+  }
+ ]
+}

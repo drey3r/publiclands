@@ -28,7 +28,9 @@
     "data:check": "node scripts/data-check.mjs",
     "check:standards": "node scripts/check-standards.mjs",
     "context": "node scripts/build-context.mjs",
-    "context:units": "node scripts/context-units.mjs"
+    "context:units": "node scripts/context-units.mjs",
+    "species:layers": "node scripts/species/build-layers.mjs",
+    "species:refresh": "python3 scripts/species/build_species.py all --refresh && node scripts/species/build-layers.mjs"
   },
   "dependencies": {
     "earcut": "^3.2.4",

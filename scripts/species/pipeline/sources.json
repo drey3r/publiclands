@@ -1,0 +1,236 @@
+{
+  "_about": "Every outside dataset the species pipeline reads. 'checked' says what was confirmed on 2026-12-08 from a chat session that could read pages but not download data. Anything marked false must be confirmed by the build before it is relied on.",
+  "california_bbox": [
+    -126.0,
+    32.0,
+    -114.0,
+    42.1
+  ],
+  "sources": {
+    "cdfw_animals": {
+      "name": "State and Federally Listed Endangered and Threatened Animals of California",
+      "publisher": "California Department of Fish and Wildlife, CNDDB",
+      "url": "https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=109405&inline",
+      "format": "pdf",
+      "license": "State of California public document",
+      "cadence": "quarterly (January, April, July, October)",
+      "checked": true,
+      "checked_note": "Edition read was October 2026. Stable DocumentID; the same link serves each new edition.",
+      "expected_totals": {
+        "edition": "October 2026",
+        "SE": 57,
+        "ST": 43,
+        "SC": 15,
+        "FE": 90,
+        "FT": 52,
+        "FPE": 4,
+        "FPT": 9,
+        "FC": 2,
+        "state_listed": 100,
+        "federally_listed": 142,
+        "total_listed_taxa": 180,
+        "state_fully_protected": 34
+      }
+    },
+    "cdfw_plants": {
+      "name": "State and Federally Listed Endangered, Threatened, and Rare Plants of California",
+      "publisher": "California Department of Fish and Wildlife, CNDDB",
+      "url": "https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=109390&inline",
+      "format": "pdf",
+      "license": "State of California public document",
+      "cadence": "quarterly",
+      "checked": true,
+      "checked_note": "Edition read was October 2026.",
+      "expected_totals": {
+        "edition": "October 2026",
+        "SE1": 41,
+        "SE2": 99,
+        "ST": 22,
+        "SR": 64,
+        "SC": 3,
+        "FE": 131,
+        "FT": 51,
+        "state_listed": 226,
+        "federally_listed": 182,
+        "total_listed_taxa": 291
+      }
+    },
+    "ecos": {
+      "name": "ECOS species data (Threatened and Endangered Species System)",
+      "publisher": "U.S. Fish and Wildlife Service",
+      "url": "https://ecos.fws.gov/ecp/pullreports/catalog/species/report/species/export",
+      "format": "json",
+      "query": {
+        "format": "json",
+        "filter": "/species/range_state@abbrev = 'CA'"
+      },
+      "license": "U.S. Government work, public domain",
+      "cadence": "continuous",
+      "checked": true,
+      "checked_note": "The California filter returned 1,984 rows with columns cn, sn, status, desc, listing_date. That total includes species of concern and other non-listed statuses; the pipeline keeps all and flags the listed ones. Name cells may carry a link to the species page. Confirmed 2026-12-11: extra columns gn (taxonomic group) and id (species page id) on /species, and /species/current_range_county@name,state_abbrev,fips for counties. There is no family column."
+    },
+    "chab_fws": {
+      "name": "USFWS Critical Habitat (final and proposed)",
+      "publisher": "U.S. Fish and Wildlife Service",
+      "url": "https://services.arcgis.com/QVENGdaPbd4LUkLV/ArcGIS/rest/services/USFWS_Critical_Habitat/FeatureServer",
+      "format": "arcgis",
+      "layers": {
+        "chab_fws_final": 0,
+        "chab_fws_proposed": 2
+      },
+      "page_size": 100,
+      "license": "U.S. Government work, public domain",
+      "cadence": "weekly to monthly",
+      "checked": true,
+      "checked_note": "Layers 0 (final) and 2 (proposed) are polygons. Service reports max 1,000 records and JSON output only, so the pipeline converts Esri JSON itself. Line-type critical habitat is in a separate service; see chab_fws_lines. Confirmed 2026-12-11: fields sciname, comname, entity_id, listing_status, fedreg, effectdate; 139 final and 12 proposed features inside the California box (each a multi-part unit)."
+    },
+    "chab_fws_lines": {
+      "name": "USFWS Critical Habitat, linear features",
+      "publisher": "U.S. Fish and Wildlife Service",
+      "url": "https://ecos.fws.gov/arcgis/rest/services/crithab/usfwsCriticalHabitat/MapServer",
+      "format": "arcgis",
+      "layers": {},
+      "license": "U.S. Government work, public domain",
+      "cadence": "weekly to monthly",
+      "checked": false,
+      "checked_note": "Service exists. Layer numbers for final and proposed lines were not confirmed; list the layers first and fill them in."
+    },
+    "chab_nmfs": {
+      "name": "NMFS Critical Habitat (salmon, steelhead, sturgeon, abalone, whales, turtles)",
+      "publisher": "NOAA Fisheries",
+      "url": "https://maps.fisheries.noaa.gov/server/rest/services/All_NMFS_Critical_Habitat/MapServer",
+      "format": "arcgis",
+      "layers": {
+        "chab_nmfs_poly": 226,
+        "chab_nmfs_line": 2
+      },
+      "page_size": 100,
+      "license": "U.S. Government work, public domain",
+      "cadence": "irregular",
+      "checked": true,
+      "checked_note": "Layers 226 (all polygons) and 2 (all lines) overlap and are meant to be used together. No spatial data for Southern Oregon/Northern California Coast coho. Exclusions are not always clipped out; the Federal Register rule is the legal boundary. Confirmed 2026-12-11: fields SCIENAME, LISTENTITY, CHSTATUS, ECFR, FR, EFFECTDATE; 267 polygons and 11,073 lines inside the California box."
+    },
+    "range_fws": {
+      "name": "USFWS current species range",
+      "publisher": "U.S. Fish and Wildlife Service",
+      "url": "https://maps.ecosphere.fws.gov/server/rest/services/Datawarehouse/Species_Range/MapServer",
+      "format": "arcgis",
+      "layers": {
+        "range_fws": 0
+      },
+      "page_size": 50,
+      "license": "U.S. Government work, public domain",
+      "cadence": "continuous",
+      "checked": true,
+      "checked_note": "Confirmed 2026-12-11. The map service (layer 0) answers one species in about half a minute and times out on more, so the build reads USFWS's own national download of the same data ('download', 2.7 GB, two shapefiles: 2,299 ranges with SCINAME, POP_ABBREV (the listed entity), STATUS_ABB, ENTITY_ID) and keeps only the ranges of taxa on California's list, cut to California's box and generalised to about 100 m. Ranges are broad 'believed to or known to occur' areas, not survey results.",
+      "download": "https://ecos.fws.gov/docs/species/shapefiles/usfws_complete_species_current_range.zip"
+    },
+    "ace_rare": {
+      "name": "Terrestrial Rare Species Richness Summary, ACE [ds2709]",
+      "publisher": "California Department of Fish and Wildlife",
+      "url": "https://data-cdfw.opendata.arcgis.com/datasets/CDFW::terrestrial-rare-species-richness-summary-ace-ds2709",
+      "format": "arcgis-hub",
+      "layers": {},
+      "license": "CDFW BIOS public dataset; cite per BIOS citation guidance",
+      "cadence": "occasional (ACE version 3.0 at time of writing)",
+      "checked": false,
+      "checked_note": "Dataset page and GeoJSON download exist. Resolve the feature service address from the hub page. 2.5 square mile hexagons with a rare species count; names of some at-risk species are suppressed by CDFW. Aquatic companion is ds2748, by HUC12 watershed."
+    },
+    "inat": {
+      "name": "iNaturalist taxa (photos, short summaries)",
+      "publisher": "iNaturalist",
+      "url": "https://api.inaturalist.org/v1/taxa",
+      "format": "json",
+      "license": "Per photo; only Creative Commons or public domain photos are kept, with attribution",
+      "cadence": "continuous",
+      "checked": false,
+      "checked_note": "Send a User-Agent naming the project. Keep to about one request a second. Observation coordinates for threatened taxa are deliberately blurred to a 0.2 degree cell; do not try to undo that."
+    },
+    "cwhr_ranges": {
+      "name": "CWHR range maps (California Wildlife Habitat Relationships)",
+      "publisher": "California Department of Fish and Wildlife, Biogeographic Data Branch",
+      "url": "https://www.wildlife.ca.gov/Data/CWHR",
+      "format": "arcgis-per-species",
+      "service_pattern": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/biosds{DS}_fpu/FeatureServer/0",
+      "example": {
+        "taxon": "California condor",
+        "cwhr_code": "B109",
+        "ds": 916
+      },
+      "layers": {},
+      "license": "Creative Commons Attribution 4.0 (each dataset's own statement); credit California Department of Fish and Wildlife",
+      "cadence": "revised species by species; see the CWHR revision tracking table",
+      "checked": true,
+      "checked_note": "Confirmed 2026-12-11: range maps for more than 700 amphibians, reptiles, birds and mammals, one public dataset per species, each with a feature service and GeoJSON download. No fish or invertebrates. Drawn at about 1:1,000,000 and deliberately generous (CDFW errs toward including area). Species level only: for a listed subspecies or population the range is wider than the listed entity and must be labelled so. Get the species-to-dataset lookup table from the CWHR page; the pipeline has no command for this source yet, add one. The lookup, confirmed 2026-12-11: the CWHR page's own table reads CWHR_Species/FeatureServer/1 (scientific name to CWHR code, 709 species); the dataset number for a code is in each range dataset's title ('California Condor Range - CWHR B109 [ds916]'), listed by ArcGIS Online search of CDFW's organisation (790 items).",
+      "species_table": "https://services2.arcgis.com/Uq9r85Potqm3MfRV/arcgis/rest/services/CWHR_Species/FeatureServer/1",
+      "search": "orgid:Uq9r85Potqm3MfRV AND title:\"Range - CWHR\""
+    },
+    "published_models": {
+      "name": "Published species models and planning areas (case by case)",
+      "publisher": "Various (for example the DRECP California condor model on Data Basin)",
+      "url": "https://databasin.org/",
+      "format": "manual",
+      "layers": {},
+      "license": "Check each dataset's own licence before use; record it",
+      "cadence": "static",
+      "checked": false,
+      "checked_note": "Use only where no range exists or the model is clearly better. Take the area polygon only, never the underlying observation points. The DRECP condor model is a 20 km buffer of 2011 to 2013 locations clipped to the plan area; it shows where condors were known to visit, not where they are absent."
+    },
+    "range_nmfs": {
+      "name": "ESA species ranges, West Coast salmon and steelhead (ESU and DPS boundaries)",
+      "publisher": "NOAA Fisheries, West Coast Region, Protected Resources Division",
+      "url": "https://maps.fisheries.noaa.gov/server/rest/services/WCR/ESA_Species_Ranges/MapServer",
+      "format": "arcgis",
+      "layers": {
+        "esu_coho_sonc": 84,
+        "esu_coho_ccc": 87,
+        "esu_chinook_cc": 90,
+        "esu_chinook_srwr": 93,
+        "esu_chinook_cvsr": 96,
+        "dps_steelhead_nc": 99,
+        "dps_steelhead_ccc": 102,
+        "dps_steelhead_ccv": 105,
+        "dps_steelhead_sccc": 108,
+        "dps_steelhead_sc": 111
+      },
+      "license": "U.S. Government work, public domain",
+      "cadence": "irregular",
+      "checked": true,
+      "checked_note": "Found 2026-12-11 (not in the first research). Salmon ESUs and steelhead DPSs drawn as ranges from watershed polygons that circumscribe spawning, rearing and migration habitat: the listed population's own boundary. Ten layers cover California."
+    },
+    "curated": {
+      "name": "General areas drawn by hand for this map",
+      "publisher": "California Public Lands Map",
+      "url": "https://github.com/drey3r/publiclands/blob/main/scripts/species/curated-areas.json",
+      "format": "manual",
+      "license": "CC0",
+      "cadence": "by hand",
+      "checked": true,
+      "checked_note": "One general area per taxon, each cited to a published document. Never a site."
+    },
+    "counties": {
+      "name": "California county boundaries (for county-level areas)",
+      "publisher": "California Department of Tax and Fee Administration and California Department of Technology",
+      "url": "https://gis.data.ca.gov/",
+      "format": "local",
+      "license": "Public domain",
+      "cadence": "with the county layer",
+      "checked": true,
+      "checked_note": "The map's own county layer (layers/agency-counties); merged by the federal county list for a taxon."
+    }
+  },
+  "not_ingested": {
+    "cnddb_occurrences": "Subscription and licence required. Public maps may not show occurrence polygons at scales more detailed than 1:350,000. Do not ingest without a subscription and a read of the licence (DocumentID 75516) and data use guidelines (DocumentID 27285).",
+    "cnddb_quickview": "Free quad and county species lists, but delivered as a web tool. No documented API was found. Check for a public service and its terms before automating.",
+    "cnps_rare_plant_inventory": "Terms limit use to personal use without written permission. Link out to the species page; ask CNPS before ingesting.",
+    "google_or_commercial_imagery": "Not a species source."
+  },
+  "allowed_photo_licenses": [
+    "cc0",
+    "cc-by",
+    "cc-by-sa",
+    "cc-by-nc",
+    "cc-by-nc-sa",
+    "pd"
+  ]
+}
