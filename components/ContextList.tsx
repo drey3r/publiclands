@@ -1,35 +1,8 @@
 import { grouped } from "@/lib/context-shared";
 import { CONTEXT_NOTE, CONTEXT_TITLE, type ContextItem } from "@/layers/types";
+import { PlusRow } from "./PlusRow";
 
-/**
- * One name with a + that opens it in place (and closes it again): the pattern for every short list of agencies,
- * designations and things under a tap. Closed, it is the name only. A <details>, so it needs no script.
- */
-export function PlusRow({ name, edge, text, href, link = "Website", sub, tall }: { name: string; edge?: boolean; /** The one line shown when open. */ text?: string; href?: string | null; link?: string; /** A quiet second line when open (which layer it is from). */ sub?: string; /** Phones: a finger-sized row. */ tall?: boolean }) {
-  const open = !!(text || href || sub);
-  const label = (
-    <span className="min-w-0 flex-1 text-[12.5px] font-semibold leading-snug text-ink">
-      {name}
-      {edge && <span className="font-normal text-ink-soft"> (at the edge)</span>}
-    </span>
-  );
-  if (!open) return <li data-row className={`flex items-center ${tall ? "min-h-9" : "min-h-6"}`}>{label}</li>;
-  return (
-    <li data-row>
-      <details className="group/row">
-        <summary className={`flex cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden ${tall ? "min-h-9" : "min-h-6"}`}>
-          {label}
-          <span aria-hidden className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-line text-[13px] leading-none text-ink-soft after:content-['+'] group-open/row:after:content-['−']" />
-        </summary>
-        <p className="pb-1.5 pr-7 text-[12px] leading-snug text-ink-soft">
-          {text}
-          {sub && <span className="block text-[11px] text-ink-faint">{sub}</span>}
-          {href && <a href={href} target="_blank" rel="noopener noreferrer" className="mt-0.5 block font-medium text-water underline underline-offset-2">{link} ↗</a>}
-        </p>
-      </details>
-    </li>
-  );
-}
+export { PlusRow };
 
 /**
  * Context for a place. "rows" (the "what is here" card, the phone sheet, land cards): names only, each
@@ -41,9 +14,9 @@ export function ContextList({ items, variant = "full", note = true, tall }: { it
   if (variant === "rows") {
     return (
       <div data-context="rows">
-        <ul className="divide-y divide-line/60">
+        <div role="list" className="divide-y divide-line/60">
           {items.map((i) => <PlusRow key={i.layer + i.name} name={i.name} edge={i.rel === "edge"} text={i.role} href={i.url} tall={tall} />)}
-        </ul>
+        </div>
         {note && <p className="mt-1.5 text-[10.5px] leading-snug text-ink-faint">{CONTEXT_NOTE}</p>}
       </div>
     );

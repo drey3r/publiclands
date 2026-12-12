@@ -1063,9 +1063,9 @@ export default function Explorer() {
   const hereRows = (tall: boolean) => here && (
     <>
       {here.items.length > 0 && (
-        <ul data-here-items className="divide-y divide-line/60">
+        <div data-here-items role="list" className="divide-y divide-line/60">
           {here.items.slice(0, 6).map((it) => <PlusRow key={it.key} name={it.title} text={it.subtitle} sub={it.layerTitle} href={it.page} link="Open" tall={tall} />)}
-        </ul>
+        </div>
       )}
       {hereCtx && hereCtx.items.length > 0 && <div className={here.items.length ? "border-t border-line/60" : ""}><ContextList items={hereCtx.items} variant="rows" tall={tall} /></div>}
     </>

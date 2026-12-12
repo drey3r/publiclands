@@ -709,6 +709,7 @@ await check("what is here: a tap lists what is under it from every layer that is
   // Names only until a row is opened; the + shows which layer it is from.
   assert(!/CSLC granted lands/.test(text), "the row is open before its + is pressed");
   await page.locator("#here-card [data-here-items] summary").first().click();
+  await page.locator("#here-card [data-here-items] details p").first().waitFor({ timeout: 3000 });
   assert(/CSLC granted lands/.test(await page.locator("#here-card").innerText()), "the layer's name is not shown when the row is opened");
   await page.locator("#here-card button[aria-label=Close]").click();
   assert((await page.locator("#here-card").count()) === 0, "card did not close");
@@ -741,9 +742,11 @@ await check("context: a tap lists the agencies for that point with every agency 
   assert((await page.locator("#here-card").evaluate((e) => e.getBoundingClientRect().height)) < 260, "the closed card is tall");
   const row = page.locator("#here-card [data-row]", { hasText: "Tahoe Regional Planning Agency" });
   await row.locator("summary").click();
+  await row.locator("p").waitFor({ timeout: 3000 });
   assert(/Bi-state regional plan/.test(await row.innerText()), "the + did not open the row's one-line role");
   assert(await row.locator("a[href^='https://www.trpa.gov']").isVisible(), "the agency's website is not linked in the open row");
   await row.locator("summary").click();
+  await page.waitForTimeout(250);
   assert(!/Bi-state regional plan/.test(await row.innerText()), "the row did not close again");
   // Once the shapes are loaded: the lookup itself and the whole round trip.
   const pt2 = await toScreen(page, [-120.03, 39.05]);
@@ -790,9 +793,10 @@ await check("context on pages and cards: the lease page's 'Who has a say here', 
   await jump(page, [-117.0, 36.4], 7);
   await page.waitForSelector("#list-scroll li[id^=place-] [data-say]", { timeout: 15000 });
   const card = await page.locator("#list-scroll li[id^=place-]", { hasText: "Death Valley National Park" }).first().innerText();
-  assert(/Who has a say[\s\S]*Inyo County[\s\S]*Lahontan Regional Water Quality Control Board/i.test(card) && !/Water quality: permits/.test(card), `land card (names only, each with a +): ${card.replace(/\n/g, " / ")}`);
+  assert(/Inyo County[\s\S]*Lahontan Regional Water Quality Control Board/i.test(card) && !/Water quality: permits/.test(card) && /Who has a say/i.test(await page.locator("#list-scroll li[id^=place-] [data-say]").first().evaluate((e) => getComputedStyle(e, "::before").content)), `land card (names only, each with a +): ${card.replace(/\n/g, " / ")}`);
   const lrow = page.locator("#list-scroll li[id^=place-]", { hasText: "Death Valley National Park" }).first().locator("[data-row]", { hasText: "Inyo County" });
   await lrow.locator("summary").click();
+  await lrow.locator("p").waitFor({ timeout: 3000 });
   assert(/Land use, zoning/.test(await lrow.innerText()) && (await lrow.locator("a[href^='https://www.inyocounty.us']").isVisible()), "a land card's row did not open to the role and the county's own website");
   assert((await page.locator("#list-scroll").innerText()).includes(NOTE), "the required wording is not above the land cards");
 });

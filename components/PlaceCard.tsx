@@ -49,8 +49,7 @@ export const PlaceCard = memo(function PlaceCard({ p, selected, onSelect, onFly,
       )}
       {p.visit && <p className="relative z-[1] mt-1.5 text-[12px] text-ink-soft">{p.visit}</p>}
       {say && say.length > 0 && (
-        <div data-say className="relative z-10 mt-2 border-t border-line/70 pt-1.5">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-faint">Who has a say</p>
+        <div data-say className="relative z-10 mt-2 border-t border-line/70 pt-1.5 before:block before:text-[11px] before:font-semibold before:uppercase before:tracking-wide before:text-ink-faint before:content-['Who_has_a_say']">
           <ContextList items={say} variant="rows" note={false} />
         </div>
       )}
