@@ -2,7 +2,8 @@
 // Fails if: a colour or font is hard-coded outside themes/ (beyond what themes/baseline.json records as not yet
 // moved); a role the code or a layer manifest uses is missing from a theme; or text falls below normal reading
 // contrast (4.5 to 1) on its background, in any theme.
-//   --update   rewrite themes/baseline.json to today's counts (only ever to make them smaller)
+//   --update          rewrite themes/baseline.json to today's counts (only ever to make them smaller)
+//   --update --extra  on a branch with files of its own: record those in themes/baseline.extra.json instead
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -26,11 +27,22 @@ for (const f of files) {
   if (/font-family:(?!\s*(var\(|inherit))/.test(text) && f.endsWith(".css")) problems.push(`${rel(f)}: a font family is written in CSS; use var(--font-sans) or var(--font-serif)`);
 }
 const baseFile = path.join(root, "themes/baseline.json");
-const base = fs.existsSync(baseFile) ? JSON.parse(fs.readFileSync(baseFile, "utf8")).files : {};
+// A site built from another branch has files of its own: their counts are kept beside the shared list, in
+// themes/baseline.extra.json (written by --update on that branch; absent here).
+const extraFile = path.join(root, "themes/baseline.extra.json");
+const shared = fs.existsSync(baseFile) ? JSON.parse(fs.readFileSync(baseFile, "utf8")).files : {};
+const hasExtra = fs.existsSync(extraFile);
+const base = { ...shared, ...(hasExtra ? JSON.parse(fs.readFileSync(extraFile, "utf8")).files : {}) };
 const total = Object.values(counts).reduce((a, b) => a + b, 0);
 if (process.argv.includes("--update")) {
-  fs.writeFileSync(baseFile, JSON.stringify({ about: "Colours still written in code rather than in a theme, by file: the count theme:check holds each file to. It may only go down. The creature studio's drawings (lib/creatures/studio) are art, not theme, and are not counted.", total, files: Object.fromEntries(Object.entries(counts).sort()) }, null, 1) + "\n");
-  console.log(`theme:check: baseline rewritten (${total} colours in ${Object.keys(counts).length} files still outside themes/)`);
+  if (process.argv.includes("--extra")) {
+    const own = Object.fromEntries(Object.entries(counts).filter(([f, n]) => !(f in shared) || n > shared[f]).sort());
+    fs.writeFileSync(extraFile, JSON.stringify({ about: "This branch's own files (and any it has changed) with colours still written in code. See themes/baseline.json.", files: own }, null, 1) + "\n");
+    console.log(`theme:check: ${Object.keys(own).length} files of this branch recorded in themes/baseline.extra.json`);
+  } else {
+    fs.writeFileSync(baseFile, JSON.stringify({ about: "Colours still written in code rather than in a theme, by file: the count theme:check holds each file to. It may only go down. The creature studio's drawings (lib/creatures/studio) are art, not theme, and are not counted.", total, files: Object.fromEntries(Object.entries(counts).sort()) }, null, 1) + "\n");
+    console.log(`theme:check: baseline rewritten (${total} colours in ${Object.keys(counts).length} files still outside themes/)`);
+  }
 }
 else for (const [f, n] of Object.entries(counts)) {
   if (!(f in base)) problems.push(`${f}: ${n} colour${n > 1 ? "s" : ""} written in code; name a role of the theme instead (THEME.… or a CSS variable)`);
