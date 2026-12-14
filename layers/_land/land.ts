@@ -168,8 +168,7 @@ const land: LayerModule = {
       m.setFilter(id, sel);
       m.setLayoutProperty(id, "visibility", sp ? "visible" : "none");
     }
-    // Phones show the selection in the sheet, not in a popup over the map.
-    if (!sp || ctx.touch()) return ctx.unpin();
+    if (!sp) return ctx.unpin();
     const at: [number, number] = clickedAt?.id === sp.id ? clickedAt.at : [(sp.bbox[0] + sp.bbox[2]) / 2, (sp.bbox[1] + sp.bbox[3]) / 2];
     const el = document.createElement("div");
     el.className = "pop-body";

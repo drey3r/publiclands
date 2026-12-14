@@ -14,7 +14,7 @@ import { LeaseCard } from "./LeaseCard";
 import { MapControls, type PanelModule } from "./MapControls";
 import { forgetModules, isAside, switchModule } from "@/lib/modules";
 import { ContextList, PlusRow } from "./ContextList";
-import { contextAt, loadSites, siteContext, warmContext } from "@/lib/context";
+import { contextAt, loadSites, warmContext } from "@/lib/context";
 import { resolveSite, type SiteFile } from "@/lib/context-shared";
 import { Swatch } from "./Swatch";
 import { BY_MODULE, LAYERS, PROVENANCE, STACK, defaultsOn, layerById, onFromQuery, onToQuery, type OnState } from "@/layers/registry";
@@ -22,9 +22,10 @@ import { PRESETS, presetByKey, presetOn } from "@/layers/presets";
 import type { LeasesState } from "@/layers/leases";
 import { LAND_FAMILY, placeExtent as landExtent, type LandState } from "@/layers/_land/land";
 import type { OgState } from "@/layers/oilgas";
-import { CONTEXT_HEADING, MODULES, MODULE_INFO, type ContextItem, type HereItem, type NameHit } from "@/layers/types";
+import { MODULES, MODULE_INFO, type ContextItem, type HereItem, type NameHit } from "@/layers/types";
 import { NameCard } from "./NameCard";
 import { MapCard } from "./MapCard";
+import { setCardCover } from "@/lib/card-place";
 import { SheetCtx, type SheetApi } from "./sheet/ctx";
 import { BROWSE_PARAMS, hereNow } from "./home/PlaceHome";
 import { Icon } from "./icons";
@@ -35,7 +36,7 @@ import { highlightPlace } from "@/lib/place-highlight";
 import { LAND, NONPROFIT_COLOR, landOf, type LandKey } from "@/lib/legend";
 import { PlaceCard, type Place } from "./PlaceCard";
 import { SearchBox, type Suggestion } from "./SearchBox";
-import { FixtureBadge, whatLabel } from "./ui";
+import { FixtureBadge } from "./ui";
 import { MobileSheet } from "./MobileSheet";
 import { saveView, savedViewFor } from "@/lib/mapReturn";
 import { loadSearch, unitById, unitLink } from "@/lib/search";
@@ -91,15 +92,10 @@ function useIsMobileKnown() {
 
 /** Width the view panel takes on the right of the map, plus a margin (desktop). */
 const VIEW_W = 296;
-/** Bottom-sheet height at peek on phones (handle and one summary line), plus room for a card when one is selected. */
+/** Zoom levels past the statewide view at which the map counts as "zoomed in" (the Layers panel may then run to the foot of the map). */
+const PAST_STATE = 0.3;
+/** Bottom-sheet height at peek on phones: the handle and one summary line. */
 const PEEK = 72;
-const PEEK_CARD = 132;
-/** A picked species: its drawing, names, status, one line on its area, and Open file. */
-const PEEK_SPECIES = 216;
-/** Phones: the peek after a tap on empty map (the place and its oversight, in two lines). */
-const PEEK_HERE = 92;
-/** A tapped name's card: tall enough for what is inside it and its buttons. */
-const PEEK_NAME = 236;
 /** A tap on the map: where, what the layers that are on found under it, whether one of them took it as a selection, and the nearest named place. */
 type Here = { at: [number, number]; items: HereItem[]; taken: boolean; near?: string | null; /** A name was tapped (a county, an agency area, a peak): its card shows instead. */ name?: NameHit | null; /** The name came from an Oversight row, not from a label. */ byName?: boolean };
 function viewPanelRight() {
@@ -224,7 +220,7 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
   const [layersOpen, setLayersOpen] = useState(false);
   const [layersPos, setLayersPos] = useState<Sheet>("half");
   const sheetVisible = useRef(PEEK);
-  const onSheetVisible = useCallback((px: number) => (sheetVisible.current = px), []);
+  const onSheetVisible = useCallback((px: number) => { sheetVisible.current = px; setCardCover({ bottom: px + 8 }); }, []);
   const mobileKnown = useIsMobileKnown();
   const mobile = mobileKnown === true;
   const [findParam, setFindParam] = useState<string | null>(null);
@@ -495,16 +491,6 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
   }, [all]);
 
   useEffect(() => setLimit(PAGE), [filters, bounds, tab]);
-  // Phones: oversight for the selected lease or land unit (its own joined answer), shown in the sheet under its card.
-  const [selSay, setSelSay] = useState<{ key: string; items: ContextItem[] } | null>(null);
-  const selKey = selected ? `leases:${selected}` : selectedPlace ? `units:${selectedPlace}` : "";
-  useEffect(() => {
-    if (!mobile || !selKey) return void setSelSay(null);
-    let live = true;
-    const [kind, ...rest] = selKey.split(":");
-    siteContext(kind, rest.join(":")).then((items) => { if (live) setSelSay({ key: selKey, items }); });
-    return () => { live = false; };
-  }, [mobile, selKey]);
   // Oversight, per land unit: one small file, fetched the first time the Public lands list is shown.
   useEffect(() => {
     if (tab === "lands" && !unitsCtx) loadSites("units").then((f) => f && setUnitsCtx(f));
@@ -523,7 +509,9 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
     const pad = phone ? { top: 12, bottom: PEEK + 8, left: 50, right: 58 } : { top: 18, bottom: 26, left: 58, right: 18 };
     const cam = homeCamera(m, pad);
     limitToHome(m, cam);
-    // The view panel floats over Nevada: it ends above California's border, and scrolls inside.
+    homeZoom.current = cam.zoom;
+    // The view panel floats over Nevada: at the statewide view it ends above California's border, and scrolls
+    // inside. Zoomed in past the whole state there is no border to keep clear of: it runs to the foot of the map.
     if (!phone) {
       const W = m.getContainer().clientWidth;
       const top = 12;
@@ -532,6 +520,8 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
     return cam;
   }, []);
   const [panelMaxH, setPanelMaxH] = useState<number | null>(null);
+  const homeZoom = useRef(0);
+  const [zoomedIn, setZoomedIn] = useState(false);
   /** The file sheet's width on the map right now (0 when no file is open), for framing things beside it. */
   const sheetW = useRef(0);
   const wideRef = useRef(false);
@@ -574,7 +564,7 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
         prevView.current = { center: [c.lng, c.lat], zoom: m.getZoom(), pitch: m.getPitch(), bearing: m.getBearing(), terrain };
       }
       if (mobile) setSheet("peek");
-      const pad = mobile ? { top: 70, bottom: PEEK_CARD + 16, left: 20, right: 20 } : padding();
+      const pad = mobile ? { top: 70, bottom: PEEK + 16, left: 20, right: 20 } : padding();
       const ov = { ...opts.camera, ...cameras[key] };
       let center = ov.center;
       let zoom = ov.zoom;
@@ -636,7 +626,7 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
         setOgSel(null);
         setSelectedPlace(null);
         setSelPlace(null);
-        // Phones: the selection shows as a card in the peek; a reader browsing a list keeps their tab.
+        // Phones: a reader browsing a list keeps their tab.
         if (!mobile || sheetRef.current === "peek") setTab("leases");
         setShow((v) => ({ ...v, leases: true }));
         const l = byPrc.get(p);
@@ -735,6 +725,9 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
       };
       m.on("movestart", () => { if (!quiet) away.current = true; });
       jumpHome();
+      const zoomed = () => setZoomedIn(m.getZoom() > homeZoom.current + PAST_STATE);
+      m.on("zoom", zoomed);
+      m.on("resize", zoomed);
       // Resizes are handled here (trackResize is off): lift the limits so the old ones can't pin the
       // view, resize, then re-frame Home if the visitor hasn't moved, else just reset the limits.
       const ro = new ResizeObserver(() => {
@@ -1130,7 +1123,7 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
       preset={preset}
       onPreset={onPreset}
       stackNote={stackNote}
-      maxHeight={variant === "panel" ? panelMaxH : null}
+      maxHeight={variant === "panel" && !zoomedIn ? panelMaxH : null}
       datasets={meta?.datasets ?? []}
       kinds={{
         counts: nKinds,
@@ -1317,7 +1310,7 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
     </div>
   );
 
-  // ---- phones: the sheet's peek line, or the selected item's card in its place
+  // ---- phones: the sheet's peek line (a selected item's card is on the map, at the tap)
   const sheetTitle =
     [
       show.leases ? `Leases ${loaded.leases ? counts.leases.toLocaleString() : "…"}` : "",
@@ -1495,39 +1488,14 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
       {hereCtx && hereCtx.items.length > 0 && <div className={here.items.length ? "border-t border-line/60" : ""}><ContextList items={hereCtx.items} variant="rows" tall={tall} onSpecies={showSpecies} onPlace={openPlace} /></div>}
     </>
   );
-  // Phones: oversight, in the sheet under the selected item's card (its own joined answer; for a well or a
-  // terminal, the answer at the tap), or on its own after a tap on empty map.
-  const sheetSay: ContextItem[] = !mobile ? [] : selKey ? (selSay?.key === selKey ? selSay.items : []) : ogSel ? (here?.taken ? hereCtx?.items ?? [] : []) : [];
-  const sayUnder = sheetSay.length > 0 && (
-    <div id="sheet-say" className="border-t border-line/70 px-4 pb-2 pt-1.5">
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-faint">{CONTEXT_HEADING}</p>
-      <ContextList items={sheetSay} variant="rows" tall onSpecies={showSpecies} />
-    </div>
-  );
   /** Where the card of a tap opens: at the tap (a place chosen by name: in view, at its middle if that is in view). */
   const hereAt = useMemo(() => (here ? anchorAt(here.name?.at ?? here.at) : null), [here, anchorAt]);
-  const hereOnly = mobile && here && (here.name ? true : !here.taken && (here.items.length > 0 || (hereCtx?.items.length ?? 0) > 0));
   /** The card of a tapped name (a county, an agency area, a landmark), in place of "what is here". */
   const nameCard = (tall: boolean) => here?.name && (
     <NameCard hit={here.name} byName={here.byName} tall={tall} onClose={() => setHere(null)} onFly={(b) => fit(b, 11)} onPlace={onCardPlace}>{hereRows(tall)}</NameCard>
   );
-  const peekCard = !mobile ? null : species ? (
-    <div id="species-peek"><SpeciesCard s={species} onClose={clearSel} compact /></div>
-  ) : sel ? (
-    <PeekCard title={sel.n} sub={`PRC ${sel.p} · ${whatLabel(sel.t, sel.k, sel.og)}`} onClose={clearSel}>
-      <Link href={`/lease/${encodeURIComponent(sel.p)}`} prefetch={false} className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-primary text-[14px] font-semibold text-on-primary">Open file</Link>
-      <button type="button" onClick={() => details("leases")} className="flex min-h-11 flex-1 items-center justify-center rounded-full border border-line bg-paper text-[14px] font-medium text-ink">Details ▴</button>
-    </PeekCard>
-  ) : selPlace ? (
-    <PeekCard title={selPlace.name} sub={selPlace.manager ?? "Manager not recorded"} onClose={clearSel}>
-      <button type="button" onClick={() => flyPlace(selPlace)} className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-primary text-[14px] font-semibold text-on-primary">Fly in</button>
-      <button type="button" onClick={() => details("lands")} className="flex min-h-11 flex-1 items-center justify-center rounded-full border border-line bg-paper text-[14px] font-medium text-ink">Details ▴</button>
-    </PeekCard>
-  ) : ogSel && show.oilgas ? (
-    <PeekCard title={ogSel.kind === "well" ? `Well API ${ogSel.id}` : ogSel.kind === "terminal" ? `Marine oil terminal, berth ${ogSel.id}` : `Offshore lease PRC ${ogSel.id}`} sub="State oil & gas" onClose={clearSel}>
-      <button type="button" onClick={() => details("oilgas")} className="flex min-h-11 flex-1 items-center justify-center rounded-full border border-line bg-paper text-[14px] font-medium text-ink">Details ▴</button>
-    </PeekCard>
-  ) : null;
+  /** Phones: a well, a terminal or an offshore lease has no card of its own on the map; this one, at the tap, leads to its details. */
+  const ogAt = useMemo(() => (mobile && ogSel && show.oilgas ? anchorAt(ogSel.coords ?? (here?.taken ? here.at : null)) : null), [mobile, ogSel, show.oilgas, here, anchorAt]);
 
   // The file sheet: from the left panel's edge, as wide as its content needs (920 px at most), always leaving a strip
   // of map (96 px) before the right panel. Where there is no room for that, the right panel tucks away meanwhile.
@@ -1676,22 +1644,34 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
           {/* One card for everything on the map: it opens at the place clicked, with a pointer (a lease's card is
               drawn the same way by its layer). A picked species: its area shows only while its card is open. */}
           {species && speciesAt && !(mobile && route) && (
-            <MapCard map={mapObj} at={speciesAt} id="species-card" label={species.n} className={mobile ? "w-[260px] p-2.5" : "w-[288px] p-3"}><SpeciesCard s={species} onClose={clearSel} /></MapCard>
+            <MapCard map={mapObj} at={speciesAt} id="species-card" label={species.n} phone={mobile} className={mobile ? "w-[260px] p-2.5" : "w-[288px] p-3"}><SpeciesCard s={species} onClose={clearSel} /></MapCard>
           )}
           {/* A county, an agency area or a landmark tapped by its name or outline. */}
           {!species && here?.name && hereAt && !(mobile && route) && (
-            <MapCard map={mapObj} at={hereAt} id="name-card" label={here.name.text} className={`max-h-[60vh] overflow-y-auto overscroll-contain px-3 pb-2.5 pt-2 ${mobile ? "w-[250px]" : "w-[264px]"}`}>{nameCard(false)}</MapCard>
+            <MapCard map={mapObj} at={hereAt} id="name-card" label={here.name.text} phone={mobile} className={`max-h-[60vh] overflow-y-auto overscroll-contain px-3 pb-2.5 pt-2 ${mobile ? "w-[250px]" : "w-[264px]"}`}>{nameCard(false)}</MapCard>
           )}
           {/* What is here: only after a tap on empty map (a tap that selects a lease, a land unit or a well shows that
               item's own card instead). Names only: the place, anything a reference layer has under the tap, then each
-              agency or designation; a + opens a row in place. Phones show the same in the bottom sheet. */}
-          {!mobile && !species && here && hereAt && !here.name && !here.taken && (here.items.length > 0 || (hereCtx?.items.length ?? 0) > 0) && (
-            <MapCard map={mapObj} at={hereAt} id="here-card" label="What is here" attrs={{ "data-context-ms": hereCtx ? hereCtx.ms.toFixed(2) : undefined, "data-context-wait": hereCtx ? String(Math.round(hereCtx.wait)) : undefined }} className="max-h-[60vh] w-[264px] overflow-y-auto overscroll-contain px-3 pb-2 pt-1.5">
+              agency or designation; a + opens a row in place. Phones show the same card. */}
+          {!(mobile && route) && !species && here && hereAt && !here.name && !here.taken && (here.items.length > 0 || (hereCtx?.items.length ?? 0) > 0) && (
+            <MapCard map={mapObj} at={hereAt} id="here-card" label="What is here" attrs={{ "data-context-ms": hereCtx ? hereCtx.ms.toFixed(2) : undefined, "data-context-wait": hereCtx ? String(Math.round(hereCtx.wait)) : undefined }} phone={mobile} className={`max-h-[60vh] overflow-y-auto overscroll-contain px-3 pb-2 pt-1.5 ${mobile ? "w-[250px]" : "w-[264px]"}`}>
               <div className="flex items-center justify-between gap-2">
                 <h2 className="min-w-0 truncate text-[11px] font-semibold uppercase tracking-wide text-ink-faint">What is here{here.near ? <span className="normal-case tracking-normal text-ink-soft"> · {here.near}</span> : null}</h2>
                 <button type="button" onClick={() => setHere(null)} className="-mr-1.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[13px] text-ink-faint hover:bg-sand hover:text-ink" aria-label="Close">✕</button>
               </div>
               {hereRows(false)}
+            </MapCard>
+          )}
+          {ogSel && ogAt && !route && (
+            <MapCard map={mapObj} at={ogAt} id="og-card" label={selName ?? "State oil & gas"} phone className="w-[230px] px-3 pb-2.5 pt-2">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <h2 className="text-[14.5px] font-semibold leading-snug text-ink">{selName}</h2>
+                  <p className="text-[12.5px] text-ink-soft">State oil &amp; gas</p>
+                </div>
+                <button type="button" onClick={clearSel} className="-mr-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[15px] text-ink-faint" aria-label="Close">✕</button>
+              </div>
+              <button type="button" onClick={() => details("oilgas")} className="mt-2 flex min-h-9 w-full items-center justify-center rounded-full bg-primary text-[13px] font-semibold text-on-primary">Details</button>
             </MapCard>
           )}
           {/* View controls on the right of the map (over Nevada); content on the left. */}
@@ -1712,22 +1692,9 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
           </button>
         )}
         {mobile && (
-          <MobileSheet pos={sheet} setPos={setSheet} peekPx={peekCard ? (species ? PEEK_SPECIES : PEEK_CARD) : hereOnly ? (here?.name ? PEEK_NAME : PEEK_HERE) : PEEK} label="Results" onVisible={onSheetVisible} hidden={layersOpen} header={peekCard ? <>{peekCard}{sayUnder}</> : hereOnly && here?.name ? (
-            <div id="name-peek" className="px-4 pb-2" role="region" aria-label={here.name.text}>{nameCard(true)}</div>
-          ) : hereOnly && here ? (
-            <div id="here-card" data-context-ms={hereCtx ? hereCtx.ms.toFixed(2) : undefined} data-context-wait={hereCtx ? Math.round(hereCtx.wait) : undefined} role="region" aria-label="What is here">
-              <div className="flex items-start gap-2 px-4 pb-2">
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[15px] font-semibold leading-snug text-ink">{here.near ?? "What is here"}</p>
-                  <p className="truncate text-[13px] text-ink-soft">{[...here.items.map((i) => i.title), ...(hereCtx?.items ?? []).filter((i) => i.group !== "species").map((i) => i.name), ...((hereCtx?.items ?? []).some((i) => i.group === "species") ? [`${(hereCtx?.items ?? []).filter((i) => i.group === "species").length} species`] : [])].join(" · ") || "…"}</p>
-                </div>
-                <button type="button" onClick={() => setHere(null)} className="-mr-2 -mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[17px] text-ink-soft" aria-label="Close">✕</button>
-              </div>
-              <div className="border-t border-line/70 px-4 pb-2 pt-1">{hereRows(true)}</div>
-            </div>
-          ) : (
+          <MobileSheet pos={sheet} setPos={setSheet} peekPx={PEEK} label="Results" onVisible={onSheetVisible} hidden={layersOpen} header={
             <p className="truncate px-4 pb-3 text-center text-[14px] font-semibold text-ink" aria-live="polite">{sheetTitle}</p>
-          )}>{panel}</MobileSheet>
+          }>{panel}</MobileSheet>
         )}
         {mobile && (route || waiting) && (
           <>
@@ -1789,22 +1756,6 @@ function SourceNote({ meta, manifest, overlays }: { meta?: LeasesPayload["meta"]
       </p>
       <p>Basemap © OpenMapTiles © OpenStreetMap contributors via OpenFreeMap. Terrain: AWS Terrain Tiles.</p>
     </footer>
-  );
-}
-
-/** Phones: the selected item in the sheet's peek (no popup over the map). */
-function PeekCard({ title, sub, onClose, children }: { title: string; sub: string; onClose: () => void; children: React.ReactNode }) {
-  return (
-    <div className="px-4 pb-3">
-      <div className="flex items-start gap-2">
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-[15px] font-semibold leading-snug text-ink">{title}</p>
-          <p className="truncate text-[13px] text-ink-soft">{sub}</p>
-        </div>
-        <button type="button" onClick={onClose} className="-mr-2 -mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[17px] text-ink-soft" aria-label="Clear the selection">✕</button>
-      </div>
-      <div className="mt-2 flex gap-2">{children}</div>
-    </div>
   );
 }
 

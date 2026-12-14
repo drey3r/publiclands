@@ -200,7 +200,7 @@ const leases: LayerModule = {
     }
     (m.getSource("hl") as GeoJSONSource).setData({ type: "FeatureCollection", features: feats });
     // The selection's card: at the marker, with its pointer; it stays open until a click elsewhere or Esc.
-    // (Phones show it at the tap too; the sheet has the details.)
+    // (Phones show it at the tap too; the file has the rest.)
     const l = st.selected ? byPrc.get(st.selected) : null;
     if (!l) return ctx.unpin();
     const el = document.createElement("div");

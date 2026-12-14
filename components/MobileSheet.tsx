@@ -6,7 +6,7 @@ export type SheetPos = "peek" | "half" | "full";
 const ORDER: SheetPos[] = ["peek", "half", "full"];
 
 /**
- * The phone bottom sheet: peek (a summary line, or the selected item's card), half (the top of the list) and full
+ * The phone bottom sheet: peek (a summary line), half (the top of the list) and full
  * (the list scrolls). It is always full height and slides with a transform, so moving it never lays the page out.
  *
  * - Drag the handle or the header (anything in `header`) to move it; at peek and half the whole sheet drags.
@@ -29,7 +29,7 @@ export function MobileSheet({
 }: {
   pos: SheetPos;
   setPos: (p: SheetPos) => void;
-  /** Height of the peek position without the safe-area inset (grows when a card shows there). */
+  /** Height of the peek position without the safe-area inset. */
   peekPx: number;
   header: React.ReactNode;
   children?: React.ReactNode;

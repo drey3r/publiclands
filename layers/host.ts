@@ -8,6 +8,7 @@ import { EAGER, LAZY, SPECS } from "./code.gen";
 import { LAYERS, fill } from "./registry";
 import { slotId, type Ctx, type HereItem, type HitGroup, type LayerModule, type Manifest, type NameHit, type Slot } from "./types";
 import KINDS from "@/places/kinds.json";
+import { keepCardInView } from "@/lib/card-place";
 import { LOOKS, LOOK_PROPS, scalePaint, type Arrangement } from "@/lib/arrange";
 
 export type HostInput = { on: Record<string, boolean>; state: Record<string, unknown>; touch: boolean; data: DataManifest | null; quality: "high" | "low"; /** Looks and order the reader chose (lib/arrange.ts); absent = the calibrated map. */ arrange?: Arrangement };
@@ -103,6 +104,7 @@ export class LayerHost {
   private ctxs = new Map<string, Ctx>();
   private hover: maplibregl.Popup | null = null;
   private pinned: { owner: string; popup: maplibregl.Popup } | null = null;
+  private keep: ReturnType<typeof keepCardInView> | null = null;
   private rested = false;
   private started = false;
   private dead = false;
@@ -309,6 +311,9 @@ export class LayerHost {
         const popup = this.pinned?.popup ?? new this.gl.Popup({ closeButton: true, closeOnClick: false, closeOnMove: false, offset: 14, className: "sel-pop", maxWidth: "260px", focusAfterOpen: false });
         this.pinned = { owner: l.id, popup };
         popup.setLngLat(at).setDOMContent(el).addTo(m);
+        // A phone: above the tap, or below it, wherever the card fits and the sheet does not cover it.
+        if (this.input().touch) (this.keep ??= keepCardInView(m, popup)).fix();
+        else if (this.keep) { this.keep.stop(); this.keep = null; }
         // The close button clears the selection too (Esc and a click on empty map do the same).
         popup.getElement()?.querySelector(".maplibregl-popup-close-button")?.addEventListener("click", onClose, { once: true });
       },
@@ -444,6 +449,7 @@ export class LayerHost {
     this.m.off("click", this.onClick);
     for (const [id, mod] of this.mods) mod.destroy?.(this.ctx(this.layers.find((x) => x.id === id)!));
     this.hover?.remove();
+    this.keep?.stop();
     this.pinned?.popup.remove();
   }
 }

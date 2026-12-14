@@ -32,12 +32,12 @@ function Moving({ s, size }: { s: Species; size: number }) {
  * The small card of a picked species, on the map: its moving drawing, names, status and "Open file". Its area is
  * drawn only while this card is open; closing it removes the area as if it had never been clicked.
  */
-export function SpeciesCard({ s, onClose, compact }: { s: Species; onClose: () => void; compact?: boolean }) {
+export function SpeciesCard({ s, onClose }: { s: Species; onClose: () => void }) {
   const general = generalAreaNote(s);
   return (
-    <div className={compact ? "px-4 pb-3" : ""}>
+    <div>
       <div className="flex items-start gap-3">
-        <Moving s={s} size={compact ? 52 : 64} />
+        <Moving s={s} size={64} />
         <div className="min-w-0 flex-1">
           <p className="text-[15px] font-semibold leading-snug text-ink">{s.n}</p>
           <p className="truncate text-[12.5px] italic leading-snug text-ink-soft">{s.sci}</p>
@@ -47,7 +47,7 @@ export function SpeciesCard({ s, onClose, compact }: { s: Species; onClose: () =
             ))}
           </p>
         </div>
-        <button type="button" onClick={onClose} aria-label={`Close ${s.n} and remove its area`} title="Close (Esc)" className={`-mr-1.5 -mt-1 flex shrink-0 items-center justify-center rounded-full text-ink-soft hover:bg-sand hover:text-ink ${compact ? "h-11 w-11 text-[17px]" : "h-8 w-8 text-[13px]"}`}>✕</button>
+        <button type="button" onClick={onClose} aria-label={`Close ${s.n} and remove its area`} title="Close (Esc)" className={`-mr-1.5 -mt-1 flex shrink-0 items-center justify-center rounded-full text-ink-soft hover:bg-sand hover:text-ink h-8 w-8 text-[13px]`}>✕</button>
       </div>
       <p data-area-note className="mt-2 text-[12px] leading-snug text-ink-soft">
         {s.rung
@@ -55,7 +55,7 @@ export function SpeciesCard({ s, onClose, compact }: { s: Species; onClose: () =
           : "No published area for this species in our data, so nothing is drawn on the map."}
       </p>
       <div className="mt-2 flex gap-2">
-        <Link href={`/species/${s.id}`} prefetch={false} data-open-file className={`flex flex-1 items-center justify-center rounded-full bg-primary font-semibold text-on-primary hover:bg-primary-hover ${compact ? "min-h-11 text-[14px]" : "min-h-9 text-[13px]"}`}>Open file</Link>
+        <Link href={`/species/${s.id}`} prefetch={false} data-open-file className={`flex flex-1 items-center justify-center rounded-full bg-primary font-semibold text-on-primary hover:bg-primary-hover min-h-9 text-[13px]`}>Open file</Link>
       </div>
     </div>
   );
