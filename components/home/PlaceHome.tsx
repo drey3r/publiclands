@@ -8,7 +8,7 @@ export type HomeItem = { slug: string; kind: string; href: string; name: string;
 const csvCell = (v: string | number | null) => { const s = v == null ? "" : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 /** Where the reader is on this home page (address with its filters), for the map's "Back to" chip. */
 /** A collection's own filters in the address (the map's own settings share the address and are left out). */
-export const BROWSE_PARAMS = ["k", "t", "bq"];
+export const BROWSE_PARAMS = ["k", "t", "bq", "g"];
 export const browseSearch = () => { if (typeof window === "undefined") return ""; const sp = new URLSearchParams(window.location.search); const out = new URLSearchParams(); for (const k of BROWSE_PARAMS) if (sp.get(k)) out.set(k, sp.get(k)!); const q = out.toString(); return q ? `?${q}` : ""; };
 export const hereNow = () => (typeof window === "undefined" ? "" : window.location.pathname + browseSearch());
 /** The map's address for one item, selected and outlined as if it had been tapped; `from` brings the reader back. */
