@@ -254,7 +254,7 @@ export function MapControls(p: Props) {
           : (
             <span className="flex shrink-0 items-center gap-1">
               <input id="save-view-name" value={keep} onChange={(e) => setKeep(e.target.value)} aria-label="Name for this view" className="min-h-9 w-24 rounded-lg border border-line bg-paper px-2 text-[12.5px] text-ink" />
-              <button type="button" id="save-view-ok" onClick={() => { if (keep.trim()) p.arrange!.onSave(keep.trim()); setKeep(null); }} className="min-h-9 rounded-lg bg-ink px-2 text-[12px] font-semibold text-paper">Save</button>
+              <button type="button" id="save-view-ok" onClick={() => { if (keep.trim()) p.arrange!.onSave(keep.trim()); setKeep(null); }} className="min-h-9 rounded-lg bg-primary px-2 text-[12px] font-semibold text-on-primary">Save</button>
             </span>
           )
       )}
@@ -289,7 +289,7 @@ export function MapControls(p: Props) {
             <SwitchMark on={t.on} />
           </button>
           {!sheet && <button type="button" data-only={t.id} aria-pressed={only} onClick={() => p.onSet(onlyLayer(mod, t.id, p.on))} title={only ? "Bring back the other layers" : `Only ${t.label}: every other layer in this module off`} className={`absolute right-[70px] top-1/2 -translate-y-1/2 rounded-md bg-paper px-1.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide shadow-sm ${only ? "text-primary" : "text-ink-soft opacity-0 hover:text-ink focus-visible:opacity-100 group-hover/row:opacity-100"}`}>{only ? "all" : "only"}</button>}
-          {t.sources.length > 0 && <button type="button" onClick={() => setInfo(info === t.id ? null : t.id)} aria-expanded={info === t.id} aria-label={`${t.label}: source, licence and download`} title="Source, licence and download" className={`flex ${sheet ? "w-10" : "w-5"} shrink-0 items-center justify-center rounded-md text-[11.5px] font-semibold ${info === t.id ? "bg-ink text-paper" : "text-ink-faint hover:bg-sand hover:text-ink"}`}>i</button>}
+          {t.sources.length > 0 && <button type="button" onClick={() => setInfo(info === t.id ? null : t.id)} aria-expanded={info === t.id} aria-label={`${t.label}: source, licence and download`} title="Source, licence and download" className={`flex ${sheet ? "w-10" : "w-5"} shrink-0 items-center justify-center rounded-md text-[11.5px] font-semibold ${info === t.id ? "bg-primary text-on-primary" : "text-ink-faint hover:bg-sand hover:text-ink"}`}>i</button>}
         </div>
         {(t.home || t.filters || (t.legend && t.on)) && (
           <p className={`flex flex-wrap gap-x-3 pl-9 text-[11.5px] text-ink-faint ${sheet ? "min-h-8 items-center" : ""}`}>
@@ -425,7 +425,7 @@ export function MapControls(p: Props) {
   );
 
   const H = ({ children }: { children: React.ReactNode }) => <h3 className="text-[12.5px] font-semibold text-ink">{children}</h3>;
-  const seg = (on: boolean) => `min-h-8 flex-1 rounded-md px-1 text-[12px] font-medium ${on ? "bg-ink text-paper" : "text-ink-soft hover:text-ink"}`;
+  const seg = (on: boolean) => `min-h-8 flex-1 rounded-md px-1 text-[12px] font-medium ${on ? "bg-primary text-on-primary" : "text-ink-soft hover:text-ink"}`;
   const colorBy = (
     <div>
       <p className="mb-1 text-[12px] font-semibold text-ink-soft">Color lease sites by</p>
@@ -500,7 +500,7 @@ export function MapControls(p: Props) {
       <ul className="grid grid-cols-2 gap-x-2 gap-y-1 text-[12px]">
         {[...ERAS.map((e) => <Row key={e.key} color={e.color} label={e.label} />), <Row key="u" color={ERA_UNKNOWN} label="Unknown" />]}
       </ul>
-      <button type="button" aria-pressed={p.colorBy === "era"} onClick={() => p.setColorBy(p.colorBy === "era" ? "lease" : "era")} className={`min-h-8 rounded-full border px-3 text-[12.5px] font-medium ${p.colorBy === "era" ? "border-ink bg-ink text-paper" : "border-line bg-paper text-ink-soft hover:border-ink-soft"}`}>
+      <button type="button" aria-pressed={p.colorBy === "era"} onClick={() => p.setColorBy(p.colorBy === "era" ? "lease" : "era")} className={`min-h-8 rounded-full border px-3 text-[12.5px] font-medium ${p.colorBy === "era" ? "border-primary bg-primary text-on-primary" : "border-line bg-paper text-ink-soft hover:border-ink-soft"}`}>
         {p.colorBy === "era" ? "Coloring lease sites by era" : "Color lease sites by era"}
       </button>
     </div>

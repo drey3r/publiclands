@@ -10,7 +10,7 @@ import { Timeline, type TimelineEvent } from "./Timeline";
 import { SECTION_ORDER, fmtDate, mergeEvents, type Badge, type LeaseFile } from "./model";
 
 const TONE: Record<Badge["tone"], string> = {
-  ink: "bg-ink text-paper", clay: "bg-clay/15 text-clay", gold: "bg-gold/25 text-ink", sage: "bg-sage-deep text-paper", quiet: "bg-sand text-ink-soft",
+  ink: "bg-primary text-on-primary", clay: "bg-clay/15 text-clay", gold: "bg-gold/25 text-ink", sage: "bg-sage-deep text-paper", quiet: "bg-sand text-ink-soft",
 };
 
 export function FileShell({ file }: { file: LeaseFile }) {

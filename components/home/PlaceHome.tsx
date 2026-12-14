@@ -63,7 +63,7 @@ export function PlaceHome({ items, facts, one, title, csvName, extraLabels = {} 
             {i.url && <a href={i.url} target="_blank" rel="noopener noreferrer" className="mt-1 text-[12.5px] text-water underline underline-offset-2">{i.kind === "county" ? "County website" : "Agency website"} ↗</a>}
             <p className="mt-auto flex gap-2 pt-3">
               <Link href={i.href} prefetch={false} className="flex min-h-11 flex-1 items-center justify-center rounded-full border border-line bg-paper text-[13.5px] font-medium text-ink hover:border-ink-soft">Open file</Link>
-              <a href={mapHref(i.kind, i.slug, "")} data-map className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-ink text-[13.5px] font-semibold text-paper hover:bg-ink-soft">Map</a>
+              <a href={mapHref(i.kind, i.slug, "")} data-map className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-primary text-[13.5px] font-semibold text-on-primary hover:bg-primary-hover">Map</a>
             </p>
           </li>
         ))}

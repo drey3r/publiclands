@@ -24,7 +24,7 @@ function toggle<T>(arr: T[], v: T) {
 
 const INFRA_TYPES = TYPES.filter((t) => t.key !== "other");
 export const chip = (on: boolean) =>
-  `rounded-full border px-3 py-1.5 text-[12.5px] font-medium transition-colors ${on ? "border-ink bg-ink text-paper" : "border-line bg-paper text-ink-soft hover:border-ink-soft"}`;
+  `rounded-full border px-3 py-1.5 text-[12.5px] font-medium transition-colors ${on ? "border-primary bg-primary text-on-primary" : "border-line bg-paper text-ink-soft hover:border-ink-soft"}`;
 function Legend({ text, label }: { text: string; label: React.ReactNode }) {
   return (
     <legend className="mb-1.5 text-[12.5px] font-semibold text-ink">

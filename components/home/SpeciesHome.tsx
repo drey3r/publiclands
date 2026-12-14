@@ -67,7 +67,7 @@ export function SpeciesHome({ joins }: { joins: Join[] }) {
     return out;
   }, [shown]);
   const n = (t: number) => all.filter((x) => !t || x.j.tier === t).length;
-  const btn = (on: boolean) => `min-h-11 rounded-full border px-3.5 text-[13px] font-semibold sm:min-h-9 ${on ? "border-ink bg-ink text-paper" : "border-line bg-paper text-ink-soft hover:border-ink-soft"}`;
+  const btn = (on: boolean) => `min-h-11 rounded-full border px-3.5 text-[13px] font-semibold sm:min-h-9 ${on ? "border-primary bg-primary text-on-primary" : "border-line bg-paper text-ink-soft hover:border-ink-soft"}`;
   return (
     <section className={`mt-6 ${halos ? "" : "cr-layer-nohalo"}`} aria-label="Species" id="species-home">
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Show">
@@ -100,7 +100,7 @@ export function SpeciesHome({ joins }: { joins: Join[] }) {
                   <p className="mt-auto flex gap-1.5 pt-2">
                     <Link href={`/species/${j.id}`} prefetch={false} className="flex min-h-11 flex-1 items-center justify-center rounded-full border border-line bg-paper text-[12.5px] font-medium text-ink hover:border-ink-soft sm:min-h-9">Open file</Link>
                     {j.area
-                      ? <a href={mapHref("species", j.id, "")} onClick={(e) => { e.preventDefault(); window.location.href = mapHref("species", j.id); }} data-map className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-ink text-[12.5px] font-semibold text-paper hover:bg-ink-soft sm:min-h-9">Map</a>
+                      ? <a href={mapHref("species", j.id, "")} onClick={(e) => { e.preventDefault(); window.location.href = mapHref("species", j.id); }} data-map className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-primary text-[12.5px] font-semibold text-on-primary hover:bg-primary-hover sm:min-h-9">Map</a>
                       : <span data-noarea className="flex min-h-11 flex-1 items-center text-[11px] leading-tight text-ink-faint sm:min-h-9">No published area in our data yet</span>}
                   </p>
                 </div>

@@ -45,7 +45,7 @@ export function NotFound() {
             placeholder="PRC number or place (e.g. 1579, Monterey)"
             className="h-11 min-w-0 flex-1 rounded-full border border-line bg-paper px-4 text-[14px] text-ink placeholder:text-ink-faint focus:border-ink-soft focus:outline-none"
           />
-          <button type="submit" className="rounded-full bg-ink px-5 text-[14px] font-semibold text-paper hover:bg-ink-soft">Search</button>
+          <button type="submit" className="rounded-full bg-primary px-5 text-[14px] font-semibold text-on-primary hover:bg-primary-hover">Search</button>
         </form>
         <Link href="/" className="mt-4 inline-block rounded-full border border-line bg-paper px-4 py-2 text-[14px] font-medium text-ink hover:border-ink-soft">← Back to map</Link>
       </main>

@@ -25,7 +25,7 @@ const A = ({ href, children }: { href: string; children: React.ReactNode }) => (
 // ---------------------------------------------------------------- key (legend as control)
 function Switch({ on }: { on: boolean }) {
   return (
-    <span aria-hidden className={`relative h-[12px] w-5 shrink-0 rounded-full transition-colors ${on ? "bg-ink" : "bg-line"}`}>
+    <span aria-hidden className={`relative h-[12px] w-5 shrink-0 rounded-full transition-colors ${on ? "bg-primary" : "bg-line"}`}>
       <span className={`absolute top-[2px] h-[8px] w-[8px] rounded-full bg-paper transition-[left] ${on ? "left-[10px]" : "left-[2px]"}`} />
     </span>
   );

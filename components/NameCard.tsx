@@ -60,7 +60,7 @@ export function NameCard({ hit, byName, onClose, onFly, onPlace, tall, children 
       )}
       {(place.role || place.url) && <div className="mt-1 border-t border-line/60"><PlusRow name={place.kind === "county" ? "As a permitting body" : "What it does"} text={place.role ?? undefined} href={place.url} tall={tall} /></div>}
       <p className="mt-1.5 flex gap-2">
-        <Link href={place.href} prefetch={false} className={`flex flex-1 items-center justify-center rounded-full bg-ink font-semibold text-paper ${tall ? "min-h-11 text-[14px]" : "min-h-8 text-[12.5px]"}`}>Open file</Link>
+        <Link href={place.href} prefetch={false} className={`flex flex-1 items-center justify-center rounded-full bg-primary font-semibold text-on-primary ${tall ? "min-h-11 text-[14px]" : "min-h-8 text-[12.5px]"}`}>Open file</Link>
         {place.home && <Link href={place.home.path} prefetch={false} data-all className={`flex flex-1 items-center justify-center rounded-full border border-line bg-paper font-medium text-ink ${tall ? "min-h-11 text-[14px]" : "min-h-8 text-[12.5px]"}`}>All {place.home.title.toLowerCase().replace("regional water boards", "water boards").replace("army corps districts", "districts").replace("marine sanctuaries", "sanctuaries")}</Link>}
         {place.bbox && <button type="button" onClick={() => onFly(place.bbox!)} className={`flex flex-1 items-center justify-center rounded-full border border-line bg-paper font-medium text-ink ${tall ? "min-h-11 text-[14px]" : "min-h-8 text-[12.5px]"}`}>Fly in</button>}
       </p>

@@ -55,7 +55,7 @@ export function SpeciesCard({ s, onClose, compact }: { s: Species; onClose: () =
           : "No published area for this species in our data, so nothing is drawn on the map."}
       </p>
       <div className="mt-2 flex gap-2">
-        <Link href={`/species/${s.id}`} prefetch={false} data-open-file className={`flex flex-1 items-center justify-center rounded-full bg-ink font-semibold text-paper hover:bg-ink-soft ${compact ? "min-h-11 text-[14px]" : "min-h-9 text-[13px]"}`}>Open file</Link>
+        <Link href={`/species/${s.id}`} prefetch={false} data-open-file className={`flex flex-1 items-center justify-center rounded-full bg-primary font-semibold text-on-primary hover:bg-primary-hover ${compact ? "min-h-11 text-[14px]" : "min-h-9 text-[13px]"}`}>Open file</Link>
       </div>
     </div>
   );

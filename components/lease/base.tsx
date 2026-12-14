@@ -170,7 +170,7 @@ export function baseFile(l: FullLease, meta: DataMeta, { review, records, near }
     fixture: meta.fixture,
     after: (
       <>
-        <section className="mt-8 rounded-2xl bg-ink p-5 text-paper sm:p-6" aria-labelledby="help">
+        <section className="mt-8 rounded-2xl bg-primary p-5 text-on-primary sm:p-6" aria-labelledby="help">
           <h2 id="help" className="display text-[22px]">{l.completed ? "How this one was resolved" : "The official record"}</h2>
           <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-paper/80">
             {l.completed

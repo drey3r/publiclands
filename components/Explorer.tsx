@@ -1084,7 +1084,7 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
           className={`-mb-px flex min-h-11 items-center gap-2 whitespace-nowrap rounded-t-xl border font-semibold transition-colors ${tabs.length > 2 ? (mobile ? "min-w-0 flex-1 flex-col justify-center gap-0.5 px-1 py-1 text-[13px]" : "px-2.5 text-[13.5px]") : "px-3.5 text-[14.5px]"} ${curTab === t.key ? "border-line border-b-cream bg-cream text-ink" : "border-transparent text-ink-soft hover:text-ink"} ${t.on ? "" : "opacity-60"}`}
         >
           {t.label}
-          <span className={`rounded-full px-2 py-0.5 text-[12px] tabular-nums ${curTab === t.key ? "bg-ink text-paper" : "bg-sand text-ink-soft"}`} aria-live="polite">{t.count == null ? "…" : tabs.length > 2 && mobile && t.count >= 10000 ? `${Math.round(t.count / 1000)}k` : t.count.toLocaleString()}</span>
+          <span className={`rounded-full px-2 py-0.5 text-[12px] tabular-nums ${curTab === t.key ? "bg-primary text-on-primary" : "bg-sand text-ink-soft"}`} aria-live="polite">{t.count == null ? "…" : tabs.length > 2 && mobile && t.count >= 10000 ? `${Math.round(t.count / 1000)}k` : t.count.toLocaleString()}</span>
         </button>
       ))}
     </div>
@@ -1410,12 +1410,12 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
     <div id="species-card"><SpeciesCard s={species} onClose={clearSel} compact /></div>
   ) : sel ? (
     <PeekCard title={sel.n} sub={`PRC ${sel.p} · ${whatLabel(sel.t, sel.k, sel.og)}`} onClose={clearSel}>
-      <Link href={`/lease/${encodeURIComponent(sel.p)}`} prefetch={false} className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-ink text-[14px] font-semibold text-paper">Open file</Link>
+      <Link href={`/lease/${encodeURIComponent(sel.p)}`} prefetch={false} className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-primary text-[14px] font-semibold text-on-primary">Open file</Link>
       <button type="button" onClick={() => details("leases")} className="flex min-h-11 flex-1 items-center justify-center rounded-full border border-line bg-paper text-[14px] font-medium text-ink">Details ▴</button>
     </PeekCard>
   ) : selPlace ? (
     <PeekCard title={selPlace.name} sub={selPlace.manager ?? "Manager not recorded"} onClose={clearSel}>
-      <button type="button" onClick={() => flyPlace(selPlace)} className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-ink text-[14px] font-semibold text-paper">Fly in</button>
+      <button type="button" onClick={() => flyPlace(selPlace)} className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-primary text-[14px] font-semibold text-on-primary">Fly in</button>
       <button type="button" onClick={() => details("lands")} className="flex min-h-11 flex-1 items-center justify-center rounded-full border border-line bg-paper text-[14px] font-medium text-ink">Details ▴</button>
     </PeekCard>
   ) : ogSel && show.oilgas ? (
@@ -1505,7 +1505,7 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
             </section>
           )}
           {undo && (
-            <div id="fresh-toast" role="status" data-map-cover className="absolute bottom-12 left-1/2 z-30 flex -translate-x-1/2 items-center gap-3 rounded-full border border-ink/20 bg-ink px-4 py-2 text-[13px] font-medium text-paper shadow-[var(--shadow-sheet)]">
+            <div id="fresh-toast" role="status" data-map-cover className="absolute bottom-12 left-1/2 z-30 flex -translate-x-1/2 items-center gap-3 rounded-full border border-ink/20 bg-primary px-4 py-2 text-[13px] font-medium text-on-primary shadow-[var(--shadow-sheet)]">
               Started fresh.
               <button type="button" id="fresh-undo" onClick={undoFresh} className="font-semibold underline underline-offset-2">Undo</button>
             </div>
@@ -1584,7 +1584,7 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
             aria-label={`Layers and filters${nActive ? `, ${nActive} filters on` : ""}`}
           >
             <LayersGlyph />
-            Layers{nActive ? <span className="rounded-full bg-ink px-1.5 text-[11px] text-paper">{nActive}</span> : null}
+            Layers{nActive ? <span className="rounded-full bg-primary px-1.5 text-[11px] text-on-primary">{nActive}</span> : null}
           </button>
         )}
         {mobile && (

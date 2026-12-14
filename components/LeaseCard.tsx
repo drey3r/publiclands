@@ -80,7 +80,7 @@ export const LeaseCard = memo(function LeaseCard({ l, active, selected, onHover,
           <button
             type="button"
             onClick={() => onFly(l.p)}
-            className="min-h-8 rounded-full bg-ink px-3 text-[12.5px] font-semibold text-paper hover:bg-ink-soft"
+            className="min-h-8 rounded-full bg-primary px-3 text-[12.5px] font-semibold text-on-primary hover:bg-primary-hover"
             aria-label={`Fly in to PRC ${l.p}, ${l.n}`}
           >
             Fly in

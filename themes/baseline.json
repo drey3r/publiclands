@@ -2,8 +2,8 @@
  "about": "Colours still written in code rather than in a theme, by file: the count theme:check holds each file to. It may only go down. The creature studio's drawings (lib/creatures/studio) are art, not theme, and are not counted.",
  "total": 203,
  "files": {
+  "app/(map)/lease/[prc]/opengraph-image.tsx": 15,
   "app/globals.css": 9,
-  "app/lease/[prc]/opengraph-image.tsx": 15,
   "components/Explorer.tsx": 12,
   "components/FilterPanel.tsx": 3,
   "components/MapControls.tsx": 2,

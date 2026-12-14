@@ -8,9 +8,9 @@ body { background: var(--cream); color: var(--ink); overflow-wrap: break-word; }
 
 .display { font-family: var(--font-serif); font-weight: 500; letter-spacing: -0.015em; line-height: 1.1; text-wrap: balance; }
 .kicker { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--sage-deep); font-weight: 600; }
-.card { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; }
+.card { background: var(--paper); border: var(--border) solid var(--line); border-radius: var(--radius-md); }
 
-:focus-visible { outline: 2px solid var(--water); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 
 /* MapLibre chrome in the site palette */
 .maplibregl-ctrl-group { background: var(--paper) !important; border: 1px solid var(--line); box-shadow: none !important; border-radius: 10px !important; }

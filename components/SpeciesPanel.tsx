@@ -90,7 +90,7 @@ const Card = memo(function Card({ s, selected, onShow, onClear }: { s: Species; 
         {s.rung ? (
           selected
             ? <button type="button" onClick={onClear} className="rounded-full border border-line bg-paper px-3 py-1.5 text-[12.5px] font-semibold text-ink hover:border-ink-soft">Clear from map</button>
-            : <button type="button" onClick={() => onShow(s)} className="rounded-full bg-ink px-3 py-1.5 text-[12.5px] font-semibold text-paper hover:bg-ink-soft">Show on map</button>
+            : <button type="button" onClick={() => onShow(s)} className="rounded-full bg-primary px-3 py-1.5 text-[12.5px] font-semibold text-on-primary hover:bg-primary-hover">Show on map</button>
         ) : <span className="text-[12px] text-ink-faint">{s.delisted ? "Delisted · no area" : "No area mapped yet"}</span>}
         <Link href={`/species/${s.id}`} prefetch={false} className="rounded-full border border-line bg-paper px-3 py-1.5 text-[12.5px] font-medium text-ink hover:border-ink-soft">Open file</Link>
         <Link href="/species" prefetch={false} className="text-[12px] text-water underline underline-offset-2">All species</Link>
@@ -140,11 +140,11 @@ export default function SpeciesPanel({ selected, onSelect, edition, onCount }: {
       </p>
       <div className="mb-2 flex items-center gap-2">
         <input type="search" value={f.q} onChange={(e) => setF((v) => ({ ...v, q: e.target.value }))} placeholder="Search species by name" aria-label="Search species by common or scientific name" className="min-w-0 flex-1 rounded-full border border-line bg-paper px-3.5 py-2 text-[13.5px] text-ink placeholder:text-ink-faint focus:border-ink-soft focus:outline-none" />
-        <button type="button" onClick={() => setMore((v) => !v)} aria-expanded={more} className={`shrink-0 rounded-full border px-3 py-2 text-[12.5px] font-semibold ${active ? "border-ink bg-ink text-paper" : "border-line bg-paper text-ink"}`}>Filters{active ? " ·" : ""}</button>
+        <button type="button" onClick={() => setMore((v) => !v)} aria-expanded={more} className={`shrink-0 rounded-full border px-3 py-2 text-[12.5px] font-semibold ${active ? "border-primary bg-primary text-on-primary" : "border-line bg-paper text-ink"}`}>Filters{active ? " ·" : ""}</button>
       </div>
       <div className="mb-2 flex gap-1.5" role="group" aria-label="Animals or plants">
         {([["", `All ${all ? all.length : ""}`], ["a", `Animals ${all ? n.a : ""}`], ["p", `Plants ${all ? n.p : ""}`]] as const).map(([k, label]) => (
-          <button key={k} type="button" aria-pressed={f.kind === k} onClick={() => setF((v) => ({ ...v, kind: k, group: k === "p" ? "" : v.group === "Plants" && k === "a" ? "" : v.group }))} className={`rounded-full border px-3 py-1 text-[12.5px] font-semibold ${f.kind === k ? "border-ink bg-ink text-paper" : "border-line bg-paper text-ink-soft hover:border-ink-soft"}`}>{label}</button>
+          <button key={k} type="button" aria-pressed={f.kind === k} onClick={() => setF((v) => ({ ...v, kind: k, group: k === "p" ? "" : v.group === "Plants" && k === "a" ? "" : v.group }))} className={`rounded-full border px-3 py-1 text-[12.5px] font-semibold ${f.kind === k ? "border-primary bg-primary text-on-primary" : "border-line bg-paper text-ink-soft hover:border-ink-soft"}`}>{label}</button>
         ))}
       </div>
       {more && (
