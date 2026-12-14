@@ -18,6 +18,7 @@
   --clay: #a4553f;
   --gold: #c49a4a;
   --mist: #dfe5e0;
+  --poppy: #e37b2c;
 }
 
 @theme inline {
@@ -37,6 +38,7 @@
   --color-clay: var(--clay);
   --color-gold: var(--gold);
   --color-mist: var(--mist);
+  --color-poppy: var(--poppy);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-serif4), ui-serif, Georgia, serif;
 }

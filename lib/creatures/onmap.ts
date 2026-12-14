@@ -6,8 +6,11 @@
 // Positions are decoration, random on purpose: a point comes from the taxon's id and a coarse grid cell, never from
 // a sighting, a survey or any location data (the Disclaimers page says so). Nothing is shown for an area smaller than
 // about 5 km across. Fetched the first time a species layer is switched on.
+//
+// On the map they are quiet: a handful at most (CAP), only zoomed in (FROM_Z), one of a species, the rarest first and
+// of different kinds, kept apart from each other and off the lease marks, and always the same ones in the same view.
 import type { Map as MLMap, Marker } from "maplibre-gl";
-import type { Ctx } from "@/layers/types";
+import { slotId, type Ctx } from "@/layers/types";
 import ids from "./ids.json";
 import { makeAnimal, rng, type StudioAnimal } from "./studio/studio.js";
 import "./studio/studio.css";
@@ -17,12 +20,14 @@ type Area = { id: string; n: string; box: [number, number, number, number]; poly
 type Info = { id: string; n: string; md?: string; km2: number; rung: number };
 type Shown = { marker: Marker; el: HTMLElement; id: string };
 
-/** From this zoom inward. */
-const FROM_Z = 8;
-/** The most on screen at once: desktop, and the low drawing tier (phones). */
-const CAP = { high: 24, low: 10 };
-/** How often the selection turns over when more are in view than the cap allows. */
-const TURN_MS = 45000;
+/** From this zoom inward: town-and-valley scale and closer. None at the statewide or regional view. */
+export const FROM_Z = 9;
+/** The most on screen at once, animals and plants together: desktop, and the low drawing tier (phones). */
+export const CAP = { high: 6, low: 4 };
+/** Screen distance kept between two creatures, and the clear box kept around lease marks and clusters (px). */
+const GAP = 120, MARK_BOX = 30;
+/** On the map they are smaller than in the browser and the files. */
+const MAP_SCALE = 0.66;
 const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 
 function inRing(x: number, y: number, ring: number[][]) {
@@ -43,18 +48,52 @@ function tierOf(st: string): number {
   return 4;
 }
 
+/** One species that could be shown in this view: ranked first, its point worked out only if it is reached. */
+type Cand = { a: Area; tier: number; group: string; rank: number; point(): { x: number; y: number; key: string } | null };
+type Member = { cands: Cand[]; render(chosen: Map<string, { a: Area; x: number; y: number }>): void };
+/** Both species layers of one map choose together, so the cap and the variety hold across animals and plants. */
+const pools = new WeakMap<MLMap, Map<string, Member>>();
+
+function choose(m: MLMap, cap: number, selected: string | null) {
+  const pool = pools.get(m);
+  if (!pool) return;
+  const all = [...pool.entries()].flatMap(([layer, mem]) => mem.cands.map((c) => ({ c, layer })));
+  // Rarest first; within a level, an order that belongs to the species (the same every visit).
+  all.sort((p, q) => p.c.tier - q.c.tier || p.c.rank - q.c.rank);
+  const picked: { layer: string; a: Area; x: number; y: number; key: string; px: { x: number; y: number } }[] = [];
+  const groups = new Set<string>();
+  const take = (variety: boolean) => {
+    for (const { c, layer } of all) {
+      if (picked.length >= cap) return;
+      if (picked.some((p) => p.a.id === c.a.id)) continue;
+      if (variety && groups.has(c.group)) continue;
+      const pt = c.point();
+      if (!pt) continue;
+      const px = m.project([pt.x, pt.y]);
+      if (picked.some((p) => Math.hypot(p.px.x - px.x, p.px.y - px.y) < GAP)) continue;
+      picked.push({ layer, a: c.a, ...pt, px });
+      groups.add(c.group);
+    }
+  };
+  // The selected species always has its place; then one of each kind (a bird, a fish, a plant); then whoever is left.
+  if (selected) { const s = all.find((x) => x.c.a.id === selected); const pt = s?.c.point(); if (s && pt) { picked.push({ layer: s.layer, a: s.c.a, ...pt, px: m.project([pt.x, pt.y]) }); groups.add(s.c.group); } }
+  take(true);
+  take(false);
+  for (const [layer, mem] of pool) mem.render(new Map(picked.filter((p) => p.layer === layer).map((p) => [p.key, { a: p.a, x: p.x, y: p.y }])));
+}
+
 export function creaturesOn(ctx: Ctx) {
   const m: MLMap = ctx.map;
   const plants = ctx.id === "species-plants";
   let areas: Area[] | null = null;
   let info = new Map<string, Info & { st: string }>();
   let studio = new Map<string, StudioAnimal>();
-  let on = false, selected: string | null = null, moving = true;
+  let on = false, selected: string | null = null, anySelected = false;
   const shown = new Map<string, Shown>();
-  let paused: HTMLElement | null = null;
   let timer: ReturnType<typeof setTimeout> | null = null;
-  let turn: ReturnType<typeof setInterval> | null = null;
   let dead = false;
+  if (!pools.has(m)) pools.set(m, new Map());
+  const pool = pools.get(m)!;
 
   const load = async () => {
     const [ctxShapes, list, roster] = await Promise.all([
@@ -82,76 +121,87 @@ export function creaturesOn(ctx: Ctx) {
     if (!hit.length) return "land";
     return hit[0].layer.id === "water-ocean" ? "sea" : "fresh";
   };
+  /** The style layers of the marks bands (lease sites, clusters, any other site marks): a creature never sits on one. */
+  const markLayers = () => {
+    const order = m.getLayersOrder();
+    const lo = order.indexOf(slotId("under-marks")), hi = order.indexOf(slotId("above-marks"));
+    return lo < 0 || hi < 0 ? [] : order.slice(lo + 1, hi).filter((id) => { const t = m.getLayer(id)?.type; return (t === "circle" || t === "symbol") && !id.startsWith("slot-"); });
+  };
+  const onMark = (lng: number, lat: number, layers: string[]) => {
+    if (!layers.length) return false;
+    const p = m.project([lng, lat]);
+    return m.queryRenderedFeatures([[p.x - MARK_BOX, p.y - MARK_BOX], [p.x + MARK_BOX, p.y + MARK_BOX]], { layers }).length > 0;
+  };
 
-  const clear = () => { for (const s of shown.values()) s.marker.remove(); shown.clear(); paused = null; };
+  const clear = () => { for (const s of shown.values()) s.marker.remove(); shown.clear(); };
   const soon = (ms = 500) => { if (timer) clearTimeout(timer); timer = setTimeout(place, ms); };
+
+  /** This layer's species with an area in view, each with a way to find its one point. */
+  function candidates(): Cand[] {
+    if (!areas) return [];
+    const z = m.getZoom();
+    const b = m.getBounds();
+    const [w, s, e, n] = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()];
+    // The grid a point is seeded from: about a fifth of the screen, snapped to whole zoom levels so a small zoom keeps it.
+    const cell = 360 / 2 ** (Math.floor(z) + 1.6);
+    const cx0 = Math.floor(w / cell), cx1 = Math.floor(e / cell), cy0 = Math.floor(s / cell), cy1 = Math.floor(n / cell);
+    // Kept off the very edge of the view, so a small pan does not drop it.
+    const mx = (e - w) * 0.06, my = (n - s) * 0.08;
+    let marks: string[] | null = null;
+    const out: Cand[] = [];
+    for (const a of areas) {
+      if (a.box[2] < w || a.box[0] > e || a.box[3] < s || a.box[1] > n) continue;
+      if (a.km2 && Math.sqrt(a.km2) < 5) continue; // never a point at a small place
+      const i = info.get(a.id);
+      const rec = studio.get((ids as Record<string, string>)[a.id] ?? a.id);
+      if (!rec) continue;
+      const md = plants ? "land" : i?.md ?? "land";
+      let memo: { x: number; y: number; key: string } | null | undefined;
+      const point = () => {
+        if (memo !== undefined) return memo;
+        memo = null;
+        marks ??= markLayers();
+        // The cells of the view in an order that belongs to the species: the first that works is its place, and it
+        // stays its place while that cell is on screen.
+        const cells: [number, number, number][] = [];
+        for (let cx = cx0; cx <= cx1; cx++) for (let cy = cy0; cy <= cy1; cy++) cells.push([cx, cy, hash(`${a.id}:${cx}:${cy}`)]);
+        cells.sort((p, q) => p[2] - q[2]);
+        for (const [cx, cy] of cells.slice(0, 10)) {
+          const r = rng(hash(`${a.id}:${cx}:${cy}`));
+          let fallback: [number, number] | null = null;
+          for (let t = 0; t < 4 && !memo; t++) {
+            const x = (cx + 0.12 + r() * 0.76) * cell, y = (cy + 0.12 + r() * 0.76) * cell;
+            if (x < w + mx || x > e - mx || y < s + my || y > n - my || !inside(a, x, y)) continue;
+            if (onMark(x, y, marks)) continue;
+            const wt = waterAt(x, y);
+            // Sea creatures on the sea, land creatures (and plants) on land; freshwater ones on or beside inland water
+            // where one is at hand, else anywhere inside the area; air anywhere.
+            const ok = wt == null || md === "air" || (md === "sea" ? wt === "sea" : md === "land" ? wt === "land" : wt === "fresh");
+            if (ok) memo = { x, y, key: `${a.id}:${cx}:${cy}` };
+            else if (md === "freshwater" && wt === "land") fallback ??= [x, y];
+          }
+          if (!memo && fallback) memo = { x: fallback[0], y: fallback[1], key: `${a.id}:${cx}:${cy}` };
+          if (memo) break;
+        }
+        return memo;
+      };
+      out.push({ a, tier: tierOf(i?.st ?? ""), group: plants ? "Plants" : (rec as { category?: string }).category ?? "Animals", rank: hash(a.id), point });
+    }
+    return out;
+  }
 
   function place() {
     timer = null;
     if (dead || !areas) return;
-    const z = m.getZoom();
-    if (!on || !moving || z < FROM_Z) return clear();
+    if (!on || m.getZoom() < FROM_Z) { pool.set(ctx.id, { cands: [], render }); return choose(m, CAP[ctx.quality()], selected); }
     if (m.isMoving()) return soon(400);
-    const b = m.getBounds();
-    const [w, s, e, n] = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()];
-    // Animals and plants share the cap when both layers are on (two thirds to the animals).
-    const both = ctx.on("species-animals") && ctx.on("species-plants");
-    const all = CAP[ctx.quality()];
-    const cap = selected ? 6 : both ? (plants ? Math.floor(all / 3) : all - Math.floor(all / 3)) : plants ? Math.ceil(all / 2) : all;
-    // The grid a point is seeded from: about a fifth of the screen, snapped to whole zoom levels so a small zoom keeps them.
-    const cell = 360 / 2 ** (Math.floor(z) + 1.6);
-    const cx0 = Math.floor(w / cell), cx1 = Math.floor(e / cell), cy0 = Math.floor(s / cell), cy1 = Math.floor(n / cell);
-    const viewKm2 = (e - w) * (n - s) * 111 * 111 * Math.cos(((s + n) / 2) * Math.PI / 180);
-    type Cand = { a: Area; pts: [number, number, string][]; tier: number; share: number };
-    const cands: Cand[] = [];
-    for (const a of areas) {
-      if (selected && a.id !== selected) continue;
-      if (a.box[2] < w || a.box[0] > e || a.box[3] < s || a.box[1] > n) continue;
-      if (a.km2 && Math.sqrt(a.km2) < 5) continue; // never points at a small place
-      const i = info.get(a.id);
-      const md = plants ? "land" : i?.md ?? "land";
-      const pts: [number, number, string][] = [];
-      const want = selected ? 6 : 3;
-      for (let cx = cx0; cx <= cx1 && pts.length < want; cx++) for (let cy = cy0; cy <= cy1 && pts.length < want; cy++) {
-        const r = rng(hash(`${a.id}:${cx}:${cy}`));
-        // Not every cell: an animal is somewhere, not everywhere. (The number is drawn either way, so a creature keeps its spot when its animal is selected.)
-        const skip = r();
-        if (!selected && skip > 0.34) continue;
-        let got: [number, number] | null = null, fallback: [number, number] | null = null;
-        for (let t = 0; t < 5 && !got; t++) {
-          const x = (cx + 0.12 + r() * 0.76) * cell, y = (cy + 0.12 + r() * 0.76) * cell;
-          if (x < w || x > e || y < s || y > n || !inside(a, x, y)) continue;
-          const wt = waterAt(x, y);
-          // Sea creatures on the sea, land creatures (and plants) on land; freshwater ones on or beside inland water
-          // where one is at hand, else anywhere inside the area; air anywhere.
-          const ok = wt == null || md === "air" || (md === "sea" ? wt === "sea" : md === "land" ? wt === "land" : wt === "fresh");
-          if (ok) got = [x, y];
-          else if (md === "freshwater" && wt === "land") fallback ??= [x, y];
-        }
-        got ??= fallback;
-        if (got) pts.push([got[0], got[1], `${a.id}:${cx}:${cy}`]);
-      }
-      if (!pts.length) continue;
-      const ow = Math.max(0, Math.min(a.box[2], e) - Math.max(a.box[0], w)), oh = Math.max(0, Math.min(a.box[3], n) - Math.max(a.box[1], s));
-      const share = (ow * oh) / Math.max(1e-9, (a.box[2] - a.box[0]) * (a.box[3] - a.box[1]));
-      // One to three of an animal, by how much of the view its area fills.
-      const many = selected ? 6 : a.km2 && a.km2 < viewKm2 * 0.25 ? 1 : a.km2 && a.km2 < viewKm2 * 2 ? 2 : 3;
-      cands.push({ a, pts: pts.slice(0, many), tier: tierOf(i?.st ?? ""), share });
-    }
-    // More in view than the cap allows: the endangered first, then those whose area is mostly on screen; within a
-    // level the choice turns over slowly so the others get their time.
-    const era = Math.floor(Date.now() / TURN_MS);
-    cands.sort((p, q) => p.tier - q.tier || Math.round(q.share * 4) - Math.round(p.share * 4) || (hash(`${p.a.id}:${era}`) - hash(`${q.a.id}:${era}`)));
-    const next = new Map<string, { a: Area; x: number; y: number }>();
-    // First one of each animal in turn, then seconds and thirds while there is room.
-    for (let round = 0; round < 6 && next.size < cap; round++) for (const c of cands) {
-      if (next.size >= cap) break;
-      const p = c.pts[round];
-      if (p) next.set(p[2], { a: c.a, x: p[0], y: p[1] });
-    }
+    pool.set(ctx.id, { cands: candidates(), render });
+    choose(m, CAP[ctx.quality()], selected);
+  }
+
+  function render(next: Map<string, { a: Area; x: number; y: number }>) {
     for (const [k, sh] of shown) if (!next.has(k)) {
       shown.delete(k);
-      if (paused === sh.el) paused = null;
       sh.el.classList.add("cr-leave");
       setTimeout(() => sh.marker.remove(), 600);
     }
@@ -159,17 +209,15 @@ export function creaturesOn(ctx: Ctx) {
       if (shown.has(k)) continue;
       const rec = studio.get((ids as Record<string, string>)[v.a.id] ?? v.a.id);
       if (!rec) continue;
-      const el = makeAnimal({ ...rec, common: v.a.n, tier: tierOf(info.get(v.a.id)?.st ?? "") }, {
+      const tier = tierOf(info.get(v.a.id)?.st ?? "");
+      const el = makeAnimal({ ...rec, common: v.a.n, tier }, {
         seed: hash(k) % 100000,
-        scale: selected ? 1.25 : 1,
+        scale: MAP_SCALE,
         anchor: plants ? "base" : "center",
-        onClick: (_a, node) => {
-          // It stops; its area strengthens and its card opens. A tap elsewhere lets it move again.
-          if (paused && paused !== node) paused.classList.remove("cr-paused");
-          node.classList.add("cr-paused");
-          paused = node;
-          ctx.emit("species:select", v.a.id);
-        },
+        // Halos for the endangered and the threatened only; nothing drifts on the map.
+        halo: tier <= 2,
+        drift: false,
+        onClick: () => ctx.emit("species:select", v.a.id),
       });
       el.dataset.species = v.a.id;
       el.addEventListener("click", (ev) => ev.stopPropagation()); // a tap on a creature is not a tap on the map under it
@@ -177,39 +225,44 @@ export function creaturesOn(ctx: Ctx) {
       el.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); el.click(); } });
       // The marker's own element stays where the map puts it; the creature moves inside it.
       const holder = document.createElement("div");
-      holder.className = "cr-holder";
+      holder.className = "cr-holder cr-onmap";
       holder.appendChild(el);
       const marker = new ctx.gl.Marker({ element: holder, anchor: "center" }).setLngLat([v.x, v.y]).addTo(m);
       shown.set(k, { marker, el, id: v.a.id });
     }
+    mark();
+  }
+  /** With one species picked, it stands still at full strength and the others fade back. */
+  function mark() {
+    for (const s of shown.values()) {
+      s.el.classList.toggle("cr-picked", !!selected && s.id === selected);
+      s.el.classList.toggle("cr-paused", !!selected && s.id === selected);
+      s.el.classList.toggle("cr-back", anySelected && s.id !== selected);
+    }
   }
 
-  const onMove = () => soon(700);
-  const onClickMap = () => { if (paused) { paused.classList.remove("cr-paused"); paused = null; } };
+  const onMove = () => soon(500);
   const onVis = () => m.getContainer().classList.toggle("cr-hidden", document.hidden);
   m.on("moveend", onMove);
-  m.on("click", onClickMap);
   document.addEventListener("visibilitychange", onVis);
 
   return {
-    sync(nowOn: boolean, sel: string | null, move: boolean) {
-      const changed = nowOn !== on || sel !== selected || move !== moving;
-      on = nowOn; selected = sel; moving = move;
+    /** `sel`: the species picked in this layer; `any`: one is picked in either layer. */
+    sync(nowOn: boolean, sel: string | null, any: boolean) {
+      const changed = nowOn !== on || sel !== selected || any !== anySelected;
+      on = nowOn; selected = sel; anySelected = any;
       if (!changed) return;
-      if (!on || !moving) clear();
-      else soon(250); // (a selected animal: only its own show, a few more of them; the one that was tapped keeps its spot)
-      if (on && moving && !turn) turn = setInterval(() => { if (!document.hidden && !selected) soon(0); }, TURN_MS);
-      if ((!on || !moving) && turn) { clearInterval(turn); turn = null; }
+      mark();
+      soon(on ? 200 : 0);
     },
     /** For checks: what is on the map now. */
     shown: () => [...shown.values()].map((s) => s.id),
     destroy() {
       dead = true;
       clear();
+      pool.delete(ctx.id);
       if (timer) clearTimeout(timer);
-      if (turn) clearInterval(turn);
       m.off("moveend", onMove);
-      m.off("click", onClickMap);
       document.removeEventListener("visibilitychange", onVis);
     },
   };

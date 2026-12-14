@@ -43,7 +43,7 @@ export type Provenance = { key: string; title: string; publisher: string | null;
 /** The folds of the Layers panel, in order. A layer names its fold with `panel`. */
 export const PANELS = ["lands", "leases", "agencies", "designations", "species", "water", "reference"] as const;
 export type Panel = (typeof PANELS)[number];
-export const PANEL_TITLE: Record<Panel, string> = { lands: "Lands", leases: "Leases", agencies: "Agencies", designations: "Designations", species: "Species", water: "Water", reference: "Reference" };
+export const PANEL_TITLE: Record<Panel, string> = { lands: "Lands", leases: "Leases", agencies: "Oversight", designations: "Designations", species: "Nature", water: "Water", reference: "Reference" };
 /**
  * What a layer is. "jurisdiction": an agency's area of authority. "designation": a protected or special area.
  * "species": a listed species' range or occurrence (the slot is here; the layers come with the species build).
@@ -53,7 +53,7 @@ export type Kind = "jurisdiction" | "designation" | "species" | "plain";
 /** The groups a context answer is listed under ("what applies here"). */
 export const CONTEXT_GROUPS = ["agencies", "designations", "species"] as const;
 export type ContextGroup = (typeof CONTEXT_GROUPS)[number];
-export const CONTEXT_TITLE: Record<ContextGroup, string> = { agencies: "Agencies", designations: "Designations", species: "Species" };
+export const CONTEXT_TITLE: Record<ContextGroup, string> = { agencies: "Oversight", designations: "Designations", species: "Nature" };
 /** The heading over a context list wherever one is shown. The map's cautions are on the Disclaimers page, not on cards. */
 export const CONTEXT_HEADING = "Oversight";
 /** Who an area of authority belongs to. `name` and `url` may be "{property}" templates filled per feature when the layer is built. */

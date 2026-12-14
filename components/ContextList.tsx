@@ -33,7 +33,7 @@ export function ContextList({ items, variant = "full", tall, onSpecies, onPlace 
         )}
         {species.length > 0 && (
           <div data-context-species className={over.length ? "mt-1 border-t border-line/60" : ""}>
-            <p className={head} data-context-head>Species <span className="font-normal normal-case tracking-normal">· {species.length} mapped here</span></p>
+            <p className={head} data-context-head>Nature <span className="font-normal normal-case tracking-normal">· {species.length} mapped here</span></p>
             <div role="list" className="divide-y divide-line/60">
               {(all ? species : species.slice(0, SPECIES_CAP)).map((i) => <PlusRow key={i.layer + i.name} name={i.name} edge={i.rel === "edge"} text={i.role} href={i.url} tall={tall} action={onSpecies && i.url?.startsWith("/species/") && i.layer !== "species-critical-habitat" ? { label: "Show on map", run: () => onSpecies(i.url!.slice(9)) } : undefined} />)}
             </div>

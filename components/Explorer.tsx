@@ -20,6 +20,7 @@ import { LAND_FAMILY, placeExtent as landExtent, type LandState } from "@/layers
 import type { OgState } from "@/layers/oilgas";
 import { CONTEXT_HEADING, PANEL_TITLE, type ContextItem, type HereItem, type NameHit } from "@/layers/types";
 import { NameCard } from "./NameCard";
+import { SpeciesCard, NatureGlyph } from "./SpeciesCard";
 import { loadPlaces, type PlaceLite } from "@/lib/places";
 import { highlightPlace } from "@/lib/place-highlight";
 import { LAND, NONPROFIT_COLOR, landOf, type LandKey } from "@/lib/legend";
@@ -201,8 +202,6 @@ export default function Explorer() {
   /** How the reader arranged the layers: quieter or stronger, and which were brought to the front. Kept in the address and on the device. */
   const [arrange, setArrange] = useState<Arrangement>(CALIBRATED);
   const [mine, setMine] = useState<MyView[]>([]);
-  /** The "Moving animals" switch of the Layers panel (the areas stay either way). */
-  const [moving, setMoving] = useState(true);
   const [og, setOg] = useState<{ data: OgData; former: FormerLease[]; records: Record<string, OgRecord[]>; terminalsCaveat: string } | null>(null);
   const ogLoading = useRef(false);
 
@@ -222,7 +221,6 @@ export default function Explorer() {
     // A shared link's species (?species=<id>): its area alone, its layer switched on.
     const sp0 = initial.current.get("species");
     if (sp0) speciesById(sp0).then((s) => s && selectSpeciesRef.current(s, { fit: !backView.current, tab: false }));
-    if (initial.current.get("moving") === "0") setMoving(false);
     // ?select=species:<id> | county:<slug> | agency:<slug>: the item selected and outlined as if it had been tapped
     // (its layer on, the view fitted, its card open). ?from=<home page> offers the way back.
     const sel0 = (initial.current.get("select") ?? "").split(":");
@@ -304,13 +302,12 @@ export default function Explorer() {
     if (species) next.set("select", `species:${species.id}`);
     else if (placeSel) next.set("select", `${placeSel.kind}:${placeSel.slug}`);
     if (from && (species || placeSel)) next.set("from", from);
-    if (!moving) next.set("moving", "0");
     arrangeToQuery(next, arrange);
     if (viewStr) next.set("view", viewStr);
     if (terrain) next.set("3d", "1");
     const q = next.toString().replace(/%2C/gi, ",").replace(/select=(\w+)%3A/i, "select=$1:"); // readable deep links: ?layers=state,leases,federal,local
     history.replaceState(null, "", `${location.pathname}${q ? `?${q}` : ""}`);
-  }, [filters, selected, show, openOnly, tab, selectedPlace, ogSel, viewStr, terrain, species, moving, arrange, placeSel, from]);
+  }, [filters, selected, show, openOnly, tab, selectedPlace, ogSel, viewStr, terrain, species, arrange, placeSel, from]);
   useEffect(() => { if (initial.current) rememberArrangement(arrange); }, [arrange]);
 
   const all = data?.leases ?? [];
@@ -405,9 +402,9 @@ export default function Explorer() {
   // a second).
   const leasesState = useMemo<LeasesState>(() => ({ leases: filtered, colorBy, hover, selected }), [filtered, colorBy, hover, selected]);
   const landState = useMemo<LandState>(() => ({ openOnly, selected: selPlace }), [openOnly, selPlace]);
-  // One species selected: its own layer shows it alone; the other species layer keeps its wash.
-  const animalsState = useMemo<SpeciesState>(() => ({ selected: species?.k === "a" ? species.id : null, selectedName: species?.k === "a" ? species.n : null, moving }), [species, moving]);
-  const plantsState = useMemo<SpeciesState>(() => ({ selected: species?.k === "p" ? species.id : null, selectedName: species?.k === "p" ? species.n : null, moving }), [species, moving]);
+  // One species picked: its own layer draws its area; in both layers the other creatures fade back.
+  const animalsState = useMemo<SpeciesState>(() => ({ selected: species?.k === "a" ? species.id : null, any: !!species }), [species]);
+  const plantsState = useMemo<SpeciesState>(() => ({ selected: species?.k === "p" ? species.id : null, any: !!species }), [species]);
   const layerState = useMemo(() => ({ leases: leasesState, [LAND_FAMILY]: landState, oilgas: ogState, "species-animals": animalsState, "species-plants": plantsState }), [leasesState, landState, ogState, animalsState, plantsState]);
   const counties = useMemo(() => [...new Set(all.map((l) => l.c).filter(Boolean) as string[])].sort(), [all]);
   const waterbodies = useMemo(() => {
@@ -755,6 +752,8 @@ export default function Explorer() {
       go(40);
     }
   }, [fit, mobile]);
+  const speciesRef = useRef<Species | null>(null);
+  speciesRef.current = species;
   const selectSpeciesRef = useRef(selectSpecies);
   selectSpeciesRef.current = selectSpecies;
   const onSpeciesPick = useCallback((s: Species | null) => selectSpecies(s), [selectSpecies]);
@@ -822,8 +821,10 @@ export default function Explorer() {
     "land:fly": (pl: Place) => flyPlace(pl),
     "og:select": (x: OgSel | null) => (x ? selectOg(x) : setOgSel(null)),
     "clouds:time": (t: string | null) => setCloudsAt(t),
-    "species:select": (id: string | null) => (id ? showSpecies(id, false) : setSpecies(null)),
+    "species:select": (id: string | null) => (id ? speciesById(id).then((sp) => sp && selectSpeciesRef.current(sp, { fit: false, tab: false })) : setSpecies(null)),
     here: (h: Here) => {
+      // A click on empty map lets go of a picked species: its area and its card go, as if it had never been clicked.
+      if (speciesRef.current && !h.taken && !h.name) { setSpecies(null); setHere(null); return; }
       setHere(h);
       setHereCtx(null);
       // Asked of a worker: the tap's own work (selection, popup) is not held up, and panning is never blocked.
@@ -877,7 +878,7 @@ export default function Explorer() {
   // sheet opens, not on every render of the page while it loads.
   const controls = (variant: "panel" | "sheet") => {
   // Drawings and keys a manifest names rather than describes.
-  const customSwatch: Record<string, React.ReactNode> = { oilgas: <MarkIcon glyph={GLYPH.oilgas} st={MARK.terminal} size={16} />, waters: <WatersSwatch /> };
+  const customSwatch: Record<string, React.ReactNode> = { animal: <NatureGlyph kind="animal" />, plant: <NatureGlyph kind="plant" />, oilgas: <MarkIcon glyph={GLYPH.oilgas} st={MARK.terminal} size={16} />, waters: <WatersSwatch /> };
   const keys: Record<string, React.ReactNode> = {
     oilgas: (
       <OgKey
@@ -942,23 +943,11 @@ export default function Explorer() {
     setArrange(CALIBRATED);
     if (x.frame) fit(x.frame, 10);
   };
-  const speciesOn = !!(show["species-animals"] || show["species-plants"]);
-  const stackNote = openOnly || speciesOn ? (
-    <>
-      {openOnly && (
-        <p className="text-[11.5px] text-ink-soft">
-          Only land open to the public (CPAD access).{" "}
-          <button type="button" className="font-semibold underline underline-offset-2" onClick={() => setOpenOnly(false)}>Show all</button>
-        </p>
-      )}
-      {/* The creatures can be switched off while the areas stay. */}
-      {speciesOn && (
-        <label id="moving-switch" className="flex min-h-7 cursor-pointer items-center justify-between gap-2 rounded-lg border border-line/70 bg-paper/60 px-2.5 py-1 text-[12px] text-ink" title="Small animals move and plants stand inside their areas once the map is zoomed in. Decoration, placed at random: they do not show where any animal or plant is.">
-          <span><b className="font-semibold">Moving animals</b> <span className="text-ink-faint">· zoom in to see them</span></span>
-          <input type="checkbox" role="switch" checked={moving} onChange={(e) => setMoving(e.target.checked)} aria-label="Moving animals" />
-        </label>
-      )}
-    </>
+  const stackNote = openOnly ? (
+    <p className="text-[11.5px] text-ink-soft">
+      Only land open to the public (CPAD access).{" "}
+      <button type="button" className="font-semibold underline underline-offset-2" onClick={() => setOpenOnly(false)}>Show all</button>
+    </p>
   ) : null;
 
   const setTerrain3D = (t: boolean) => {
@@ -1189,11 +1178,31 @@ export default function Explorer() {
     setSheet("half");
     scrollListTop();
   };
+  /** Let go of whatever is selected: its outline or area, its card, and any layer switched on only for it. */
   const clearSel = () => {
     select(null);
     selectPlace(null);
     setOgSel(null);
+    setSpecies(null);
+    setHere(null);
   };
+  const clearSelRef = useRef(clearSel);
+  clearSelRef.current = clearSel;
+  /** What is selected, by name: shown as a chip at the top of the map, with the way out. */
+  const selName = species ? species.n : sel ? sel.n : selPlace ? selPlace.name : ogSel && show.oilgas ? (ogSel.kind === "well" ? `Well API ${ogSel.id}` : ogSel.kind === "terminal" ? `Marine oil terminal, berth ${ogSel.id}` : `Offshore lease PRC ${ogSel.id}`) : here?.name ? here.name.text : null;
+  const selNameRef = useRef(selName);
+  selNameRef.current = selName;
+  // Esc lets go of the selection (when no text box has the keys).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.shiftKey || e.defaultPrevented) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT") && (t as HTMLInputElement).value) return;
+      if (selNameRef.current) clearSelRef.current();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   /** The rows of "what is here": what reference layers have under the tap, then oversight. */
   const hereRows = (tall: boolean) => here && (
     <>
@@ -1219,7 +1228,9 @@ export default function Explorer() {
   const nameCard = (tall: boolean) => here?.name && (
     <NameCard hit={here.name} byName={here.byName} tall={tall} onClose={() => setHere(null)} onFly={(b) => fit(b, 11)} onPlace={onCardPlace}>{hereRows(tall)}</NameCard>
   );
-  const peekCard = !mobile ? null : sel ? (
+  const peekCard = !mobile ? null : species ? (
+    <div id="species-card"><SpeciesCard s={species} onClose={clearSel} compact /></div>
+  ) : sel ? (
     <PeekCard title={sel.n} sub={`PRC ${sel.p} · ${whatLabel(sel.t, sel.k, sel.og)}`} onClose={clearSel}>
       <Link href={`/lease/${encodeURIComponent(sel.p)}`} prefetch={false} className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-ink text-[14px] font-semibold text-paper">Open file</Link>
       <button type="button" onClick={() => details("leases")} className="flex min-h-11 flex-1 items-center justify-center rounded-full border border-line bg-paper text-[14px] font-medium text-ink">Details ▴</button>
@@ -1293,29 +1304,37 @@ export default function Explorer() {
           {/* The OpenStreetMap credit. Desktop: small quiet text in the bottom corner. Phones: inside the credits that
               the ⓘ button opens (the basemap source's own attribution), not on the map. */}
           {mobileKnown === false && <a id="osm-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="absolute bottom-[7px] right-9 z-[5] text-[10px] leading-none text-ink-soft [text-shadow:0_0_2px_#f7f3ea,0_0_2px_#f7f3ea,0_0_3px_#f7f3ea] hover:text-ink">© OpenStreetMap</a>}
-          {/* Arrived from a home page: the way back to it, at the same place in its list. */}
-          {from && (species || placeSel) && (
-            <span id="back-chip" data-map-cover className="absolute left-1/2 top-3 z-20 flex max-w-[calc(100%-150px)] -translate-x-1/2 items-center rounded-full border border-ink/20 bg-paper/95 text-[13px] font-semibold text-ink shadow-[0_4px_18px_rgba(43,42,38,0.14)] backdrop-blur">
-              <a href={from} onClick={(e) => { if (document.referrer && new URL(document.referrer).pathname === from.split("?")[0] && history.length > 1) { e.preventDefault(); history.back(); } }} className="truncate py-2 pl-4 pr-2 hover:underline">← Back to {backTitle(from)}</a>
-              <button type="button" onClick={() => setFrom(null)} aria-label="Dismiss" className="flex h-9 w-9 items-center justify-center rounded-full text-ink-soft hover:bg-sand">✕</button>
-            </span>
-          )}
-          {flown && (
-            <button
-              type="button"
-              onClick={flyOut}
-              className="absolute left-1/2 top-3 z-20 max-w-[calc(100%-140px)] -translate-x-1/2 truncate rounded-full border border-ink/20 bg-paper/95 px-4 py-2 text-[13px] font-semibold text-ink shadow-[0_4px_18px_rgba(43,42,38,0.14)] backdrop-blur hover:bg-white md:left-[calc(50%-150px)]"
-            >
-              ← Back to previous view
-            </button>
+          {/* Top centre of the map: what is selected (with the way out), the way back to a list, the way back from a flight. */}
+          <div id="map-chips" className="pointer-events-none absolute left-1/2 top-3 z-20 flex max-w-[calc(100%-150px)] -translate-x-1/2 flex-col items-center gap-2 md:left-[calc(50%-150px)]">
+            {selName && (
+              <span id="sel-chip" data-map-cover className="pointer-events-auto flex max-w-full items-center rounded-full border border-ink/20 bg-paper/95 text-[13px] font-semibold text-ink shadow-[0_4px_18px_rgba(43,42,38,0.14)] backdrop-blur">
+                <span className="truncate py-1.5 pl-4 pr-1">{selName}</span>
+                <button type="button" onClick={clearSel} aria-label={`Clear the selection: ${selName}`} title="Clear the selection (Esc)" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-soft hover:bg-sand hover:text-ink">✕</button>
+              </span>
+            )}
+            {from && (species || placeSel) && (
+              <span id="back-chip" data-map-cover className="pointer-events-auto flex max-w-full items-center rounded-full border border-ink/20 bg-paper/95 text-[13px] font-semibold text-ink shadow-[0_4px_18px_rgba(43,42,38,0.14)] backdrop-blur">
+                <a href={from} onClick={(e) => { if (document.referrer && new URL(document.referrer).pathname === from.split("?")[0] && history.length > 1) { e.preventDefault(); history.back(); } }} className="truncate py-2 pl-4 pr-2 hover:underline">← Back to {backTitle(from)}</a>
+                <button type="button" onClick={() => setFrom(null)} aria-label="Dismiss" className="flex h-9 w-9 items-center justify-center rounded-full text-ink-soft hover:bg-sand">✕</button>
+              </span>
+            )}
+            {flown && (
+              <button type="button" onClick={flyOut} className="pointer-events-auto max-w-full truncate rounded-full border border-ink/20 bg-paper/95 px-4 py-2 text-[13px] font-semibold text-ink shadow-[0_4px_18px_rgba(43,42,38,0.14)] backdrop-blur hover:bg-white">
+                ← Back to previous view
+              </button>
+            )}
+          </div>
+          {/* A picked species: its small card on the map. Its area shows only while this card is open. */}
+          {!mobile && species && (
+            <div id="species-card" data-map-cover role="region" aria-label={species.n} className="absolute bottom-10 left-3 z-10 w-[288px] rounded-2xl border border-line bg-paper/95 p-3 shadow-[0_6px_24px_rgba(43,42,38,0.12)] backdrop-blur"><SpeciesCard s={species} onClose={clearSel} /></div>
           )}
           {/* What is here: only after a tap on empty map (a tap that selects a lease, a land unit or a well shows that
               item's own card instead). Names only: the place, anything a reference layer has under the tap, then each
               agency or designation; a + opens a row in place. Phones show the same in the bottom sheet. */}
-          {!mobile && here?.name && (
+          {!mobile && !species && here?.name && (
             <div id="name-card" data-map-cover role="region" aria-label={here.name.text} className="absolute bottom-10 left-3 z-10 max-h-[70%] w-[264px] overflow-y-auto overscroll-contain rounded-2xl border border-line bg-paper/95 px-3 pb-2.5 pt-2 shadow-[0_6px_24px_rgba(43,42,38,0.12)] backdrop-blur">{nameCard(false)}</div>
           )}
-          {!mobile && here && !here.name && !here.taken && (here.items.length > 0 || (hereCtx?.items.length ?? 0) > 0) && (
+          {!mobile && !species && here && !here.name && !here.taken && (here.items.length > 0 || (hereCtx?.items.length ?? 0) > 0) && (
             <div id="here-card" data-map-cover data-context-ms={hereCtx ? hereCtx.ms.toFixed(2) : undefined} data-context-wait={hereCtx ? Math.round(hereCtx.wait) : undefined} role="region" aria-label="What is here" className="absolute bottom-10 left-3 z-10 max-h-[70%] w-[264px] overflow-y-auto overscroll-contain rounded-2xl border border-line bg-paper/95 px-3 pb-2 pt-1.5 shadow-[0_6px_24px_rgba(43,42,38,0.12)] backdrop-blur">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="min-w-0 truncate text-[11px] font-semibold uppercase tracking-wide text-ink-faint">What is here{here.near ? <span className="normal-case tracking-normal text-ink-soft"> · {here.near}</span> : null}</h2>

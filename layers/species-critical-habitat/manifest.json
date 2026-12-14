@@ -18,25 +18,25 @@
   ],
   "note": "Final and proposed critical habitat under the federal Endangered Species Act: areas where federal agencies must consult before acting. Rivers and coast as lines. The Federal Register rule is the legal boundary.",
   "swatch": {
-    "kind": "hatch",
-    "color": "#8a4f7d"
-  },
-  "hatch": {
-    "color": "#8a4f7d",
-    "gap": 7
+    "kind": "fill",
+    "color": "#e37b2c",
+    "line": "#e37b2c",
+    "opacity": 0.18
   },
   "legend": [
     {
       "swatch": {
-        "kind": "hatch",
-        "color": "#8a4f7d"
+        "kind": "fill",
+        "color": "#e37b2c",
+        "line": "#e37b2c",
+        "opacity": 0.18
       },
       "label": "Final critical habitat"
     },
     {
       "swatch": {
         "kind": "line",
-        "color": "#8a4f7d",
+        "color": "#e37b2c",
         "dashed": true
       },
       "label": "Proposed (dashed edge)"
@@ -44,7 +44,7 @@
     {
       "swatch": {
         "kind": "line",
-        "color": "#6f3f8f"
+        "color": "#e37b2c"
       },
       "label": "Rivers and coast"
     }
@@ -58,9 +58,9 @@
     "lines": "{LAYER}/label-lines.geojson",
     "source": "species-critical-habitat-names",
     "layer": "species-critical-habitat-name",
-    "from": 7,
+    "from": 10,
     "every": 900,
-    "max": 8
+    "max": 4
   },
   "sources": {
     "species-critical-habitat": {
@@ -85,20 +85,59 @@
       "minzoom": 4,
       "slot": "land",
       "paint": {
-        "fill-pattern": "hatch:species-critical-habitat",
+        "fill-color": "#e37b2c",
         "fill-opacity": [
-          "case",
+          "interpolate",
           [
-            "==",
-            [
-              "get",
-              "st"
-            ],
-            "Final"
+            "linear"
           ],
-          0.5,
-          0.28
-        ]
+          [
+            "zoom"
+          ],
+          5,
+          [
+            "case",
+            [
+              "==",
+              [
+                "get",
+                "st"
+              ],
+              "Final"
+            ],
+            0.04,
+            0.025
+          ],
+          8,
+          [
+            "case",
+            [
+              "==",
+              [
+                "get",
+                "st"
+              ],
+              "Final"
+            ],
+            0.07,
+            0.045
+          ],
+          11,
+          [
+            "case",
+            [
+              "==",
+              [
+                "get",
+                "st"
+              ],
+              "Final"
+            ],
+            0.09,
+            0.055
+          ]
+        ],
+        "fill-antialias": false
       }
     },
     {
@@ -120,7 +159,7 @@
         "line-join": "round"
       },
       "paint": {
-        "line-color": "#8a4f7d",
+        "line-color": "#e37b2c",
         "line-width": [
           "interpolate",
           [
@@ -130,13 +169,27 @@
             "zoom"
           ],
           5,
-          0.5,
+          0.4,
           9,
-          0.9,
+          0.8,
           13,
-          1.4
+          1.2
         ],
-        "line-opacity": 0.7
+        "line-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          5,
+          0.22,
+          8,
+          0.38,
+          11,
+          0.45
+        ]
       }
     },
     {
@@ -158,7 +211,7 @@
         "line-join": "round"
       },
       "paint": {
-        "line-color": "#8a4f7d",
+        "line-color": "#e37b2c",
         "line-width": [
           "interpolate",
           [
@@ -168,13 +221,27 @@
             "zoom"
           ],
           5,
-          0.6,
+          0.4,
           9,
-          1,
+          0.8,
           13,
-          1.5
+          1.2
         ],
-        "line-opacity": 0.75,
+        "line-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          5,
+          0.22,
+          8,
+          0.38,
+          11,
+          0.45
+        ],
         "line-dasharray": [
           4,
           3
@@ -193,7 +260,7 @@
         "line-cap": "round"
       },
       "paint": {
-        "line-color": "#6f3f8f",
+        "line-color": "#e37b2c",
         "line-width": [
           "interpolate",
           [
@@ -203,11 +270,11 @@
             "zoom"
           ],
           5,
-          0.5,
+          0.4,
           9,
-          1.1,
+          0.9,
           13,
-          2.2
+          1.6
         ],
         "line-opacity": [
           "interpolate",
@@ -218,9 +285,11 @@
             "zoom"
           ],
           5,
-          0.45,
-          9,
-          0.7
+          0.25,
+          8,
+          0.42,
+          11,
+          0.5
         ]
       }
     },
@@ -228,7 +297,7 @@
       "id": "species-critical-habitat-name",
       "type": "symbol",
       "source": "species-critical-habitat-names",
-      "minzoom": 7,
+      "minzoom": 10,
       "slot": "labels",
       "layout": {
         "text-field": [
@@ -252,20 +321,20 @@
           [
             "zoom"
           ],
-          7,
           10,
-          12,
-          12
+          9.5,
+          13,
+          11
         ],
         "text-letter-spacing": 0.03,
         "text-allow-overlap": true,
         "text-ignore-placement": true
       },
       "paint": {
-        "text-color": "#8a4f7d",
+        "text-color": "#2b2a26",
         "text-halo-color": "#f7f3ea",
-        "text-halo-width": 1.5,
-        "text-opacity": 0.9
+        "text-halo-width": 1.4,
+        "text-opacity": 0.75
       }
     }
   ],

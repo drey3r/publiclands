@@ -17,6 +17,8 @@ const RESERVED = [
 ];
 /** The most a boundary's own area may be tinted. */
 export const MAX_TINT = 0.08;
+/** The most a Nature highlight (critical habitat) may be filled. */
+export const MAX_HIGHLIGHT = 0.12;
 /** The simplified shapes a tap reads: one file per context layer, at most this many bytes. */
 export const MAX_CONTEXT_BYTES = 600000;
 
@@ -90,12 +92,21 @@ export async function checkStandards(manifests) {
         if (typeof o !== "number" || o > MAX_TINT) bad(m, `fill ${l.id}: a boundary has a faint tint at most (fill-opacity <= ${MAX_TINT})`);
       }
     }
-    if (m.kind === "designation") {
+    // Nature (the Animals, Plants and Critical habitat layers) is quiet by rule: one colour for all of it, no wash,
+    // nothing drawn for a species until it is picked, and critical habitat as a soft highlight rather than a hatch.
+    const nature = m.panel === "species";
+    if (m.kind === "designation" && !nature) {
       for (const l of layers.filter((x) => x.type === "fill")) if (!l.paint?.["fill-pattern"]) bad(m, `fill ${l.id}: a designation is a light hatch (fill-pattern "hatch:${m.id}"), never a solid fill`);
       if (!m.hatch?.color) bad(m, `needs "hatch": { color }`);
     }
+    if (nature) {
+      const maxOf = (v) => (typeof v === "number" ? v : Array.isArray(v) ? Math.max(0, ...v.flat(9).filter((x) => typeof x === "number" && x <= 1)) : 1);
+      for (const l of layers.filter((x) => x.type === "fill" && !/-sel-/.test(x.id))) if (maxOf(l.paint?.["fill-opacity"]) > MAX_HIGHLIGHT) bad(m, `fill ${l.id}: Nature is a soft highlight (fill-opacity <= ${MAX_HIGHLIGHT})`);
+      for (const l of layers) for (const k of ["fill-color", "line-color", "text-color"]) { const c = hsl(l.paint?.[k]); if (c && c.s > 0.2 && c.h >= 250 && c.h <= 345) bad(m, `${l.id}: no purple or pink in Nature (${l.paint[k]})`); }
+      if (m.kind === "species" && layers.some((l) => !/-sel-(fill|line)$/.test(l.id))) bad(m, "a species layer draws only a picked species' area (style layers <id>-sel-fill and <id>-sel-line)");
+    }
     if (special) {
-      for (const l of layers.filter((x) => x.type === "line")) {
+      for (const l of layers.filter((x) => x.type === "line" && !nature)) {
         const color = l.paint?.["line-color"], dash = l.paint?.["line-dasharray"];
         const key = `${String(color).toLowerCase()}|${Array.isArray(dash) ? dash.join(",") : "solid"}`;
         if (styles.has(key)) bad(m, `line style ${key} is already taken by ${styles.get(key)}`);
@@ -112,7 +123,7 @@ export async function checkStandards(manifests) {
         if (!m.names || m.names.layer !== l.id || m.names.source !== l.source) bad(m, `label ${l.id}: a boundary's names are placed from the manifest's "names" block ({ lines, source, layer, from })`);
         if (l.layout?.["symbol-placement"] && l.layout["symbol-placement"] !== "point") bad(m, `label ${l.id}: names are placed as points turned along the line ("text-rotate"), not by "symbol-placement": "line" (it drops names)`);
       }
-      if (layers.some((x) => x.type === "line") && !symbols.length) bad(m, "a boundary shows its name along its line (a symbol layer and a \"names\" block)");
+      if (layers.some((x) => x.type === "line") && !symbols.length && m.kind !== "species") bad(m, "a boundary shows its name along its line (a symbol layer and a \"names\" block)");
       if (m.names) {
         if (!(m.names.from >= 5)) bad(m, `names start at zoom 5 or later ("names.from")`);
         if (!fs.existsSync(path.join(root, "layers", m.id, "data", String(m.names.lines).replace("{LAYER}/", "")))) bad(m, `names file ${m.names.lines} is missing from its data/ folder`);

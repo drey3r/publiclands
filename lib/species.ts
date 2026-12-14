@@ -64,3 +64,21 @@ export function loadSpecies(): Promise<Species[]> {
 }
 let byId: Promise<Map<string, Species>> | null = null;
 export const speciesById = (id: string) => (byId ??= loadSpecies().then((a) => new Map(a.map((s) => [s.id, s])))).then((m) => m.get(id) ?? null);
+
+/**
+ * For a species whose only area is a general one (all the ocean off California, a lake's whole shore, whole
+ * counties): one plain sentence saying what the outline is and that nothing finer is published. Null otherwise.
+ */
+export function generalAreaNote(s: Species): string | null {
+  const a = s.areas?.[0];
+  if (s.rung === 7) {
+    const what = (a?.name ?? "").split(/\. /)[0].replace(/, as one general area$/, "").replace(/ as a whole/, "");
+    const w = what ? what.charAt(0).toLowerCase() + what.slice(1) : "a general area";
+    return `The outlined area is ${/^the /.test(w) ? "" : "all the "}${w}, drawn as one general area. No finer published area exists for it.`;
+  }
+  if (s.rung === 6) {
+    const list = (a?.name ?? "").split(": ")[1];
+    return `The outlined area is the whole of ${list ? `the count${list.includes(",") ? "ies" : "y"} where the U.S. Fish and Wildlife Service lists it (${list})` : "the counties where it is listed"}. No finer published area exists for it.`;
+  }
+  return null;
+}
