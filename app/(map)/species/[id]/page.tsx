@@ -12,10 +12,15 @@ import { BackToMap } from "@/components/lease/BackToMap";
 import { BigDrawing } from "@/components/home/SpeciesHome";
 import { MapButton } from "@/components/home/MapButton";
 import { roster, rosterOnly } from "@/lib/species-roster";
+import { LAYERS } from "@/layers/registry";
+
+/** A site built without the Nature module (site.config.json) has no species pages. */
+const NATURE = LAYERS.some((l) => l.kind === "species");
 
 export const dynamicParams = false;
 export function generateStaticParams() {
   // Every species of the map's list, and the roster's entries it does not show (delisted only): those get the simple page.
+  if (!NATURE) return [];
   return [...speciesData().list.map((s) => ({ id: s.id })), ...roster().filter((r) => !r.inData).map((r) => ({ id: r.id }))];
 }
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -30,6 +35,7 @@ const day = (d?: string | null) => (d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Dat
 
 /** A species: its statuses with dates, every area found for it with how it was drawn, links out, and credits. */
 export default async function SpeciesPage({ params }: { params: Promise<{ id: string }> }) {
+  if (!NATURE) notFound();
   const { by, meta } = speciesData();
   const id = (await params).id;
   const s = by.get(id);

@@ -3,10 +3,14 @@ import { HomeShell } from "@/components/home/HomeShell";
 import { SpeciesHome } from "@/components/home/SpeciesHome";
 import { roster } from "@/lib/species-roster";
 import { speciesData } from "@/lib/species-server";
+import { notFound } from "next/navigation";
+import { LAYERS } from "@/layers/registry";
 
 export const metadata: Metadata = { title: "Nature", description: "Every animal and plant on California's endangered species lists, each with its own moving drawing, its status, a page and a Map button." };
 
 export default function SpeciesHomePage() {
+  // A site built without the Nature module (site.config.json) has no Nature browser.
+  if (!LAYERS.some((l) => l.kind === "species")) notFound();
   const { meta } = speciesData();
   const ed = meta.editions?.cdfw_animals?.edition;
   const joins = roster();
