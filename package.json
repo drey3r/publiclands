@@ -25,6 +25,7 @@
     "theme": "node scripts/build-theme.mjs",
     "theme:check": "node scripts/theme-check.mjs",
     "theme:preview": "node scripts/theme-preview.mjs",
+    "theme:icons": "node scripts/theme-icons.mjs",
     "check:layers": "ONLY=registry node tests/ui.check.mjs",
     "check:perf": "node tests/perf.check.mjs",
     "check:shots": "node tests/shots.check.mjs",

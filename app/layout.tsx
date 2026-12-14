@@ -10,11 +10,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(MAP_URL),
   title: { default: THEME.brand.appName, template: `%s · ${THEME.brand.appName}` },
   description: "Browse the California State Lands Commission's public lease records alongside parks and protected lands you can visit.",
-  // California outline (same silhouette as the Home button). SVG adapts to light/dark tabs;
-  // PNG/ICO fallbacks sit on a cream tile so they read on either.
+  // The theme's mark (the poppy), as the header shows it: the SVG itself, with PNG and ICO fallbacks drawn from it
+  // (npm run theme:icons).
   icons: {
     icon: [
-      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/logo.svg", type: "image/svg+xml" },
       { url: "/favicon-32.png", sizes: "32x32", type: "image/png" },
       { url: "/favicon-16.png", sizes: "16x16", type: "image/png" },
     ],
