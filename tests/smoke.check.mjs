@@ -122,23 +122,33 @@ await check("a species opens from its address with its area in poppy, and clears
   await cleared("card ✕");
 });
 
-await check("layers panel: four modules; a master switch restores what was on; only and back; lease filters still filter", async (page) => {
+const matchN = async (page) => Number((await page.locator("#lease-match").textContent()).split(" of ")[0].replace(/\D/g, ""));
+const leasesData = async (page) => page.evaluate(async () => (await (await fetch("/data/leases.min.json")).json()).leases.map((l) => ({ p: l.p, k: l.k, ts: l.ts ?? [l.t], xs: l.xs })));
+
+await check("layers panel: Leases, Infrastructure, Lands, Oversight, Nature, Water; Leases open at load; no Base map; county lines and names under Oversight; clouds under Map effects; a master switch restores what was on; only and back", async (page) => {
   await open(page);
   const mods = await page.locator("#layer-modules [data-module]").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
-  assert(mods.join(", ") === "Lands, Oversight, Nature, Base map", `modules are ${mods.join(", ")}`);
-  assert((await page.locator("#layer-modules [data-row]").count()) === 0, "a module is open in the default view (its rows are in the page)");
-  // Lands: the master switch off, then on: the same four layers.
+  assert(mods.join(", ") === "Leases, Infrastructure, Lands, Oversight, Nature, Water", `modules are ${mods.join(", ")}`);
+  const open0 = await page.locator("#layer-modules [data-module]:has([data-row], [data-kind])").evaluateAll((els) => els.map((e) => e.dataset.module));
+  assert(open0.join() === "leases", `open at load: ${open0.join() || "none"} (only Leases should be)`);
+  assert(/of [\d,]+ lease sites match/.test(await page.locator("#lease-match").textContent()), "no match line at the foot of the Leases module");
+  // Lands: the master switch off, then on: the same layers.
   const before = layersOn(page).sort().join();
   const lands = page.locator("[data-module=lands] [data-module-switch]");
   await lands.click();
   await page.waitForTimeout(400);
-  assert(layersOn(page).join() === "none", `Lands off left ${layersOn(page)}`);
+  assert(layersOn(page).join() === "leases", `Lands off left ${layersOn(page)}`);
   await lands.click();
   await page.waitForTimeout(400);
   assert(layersOn(page).sort().join() === before, `Lands back on gave ${layersOn(page)}, was ${before}`);
-  // Oversight: on (everything), only Regional Water Boards, and back.
-  await page.locator("[data-module=oversight] [data-module-switch]").click();
+  // Oversight: county lines and names are its rows; on (everything), only Regional Water Boards, and back.
   await page.locator("[data-module=oversight] [data-module-open]").click();
+  assert((await page.locator("[data-module=oversight] [data-row=counties]").count()) === 1 && (await page.locator("[data-module=oversight] [data-row=cnames]").count()) === 1, "County lines and County names are not rows of Oversight");
+  await page.locator("[data-row=counties] [role=switch]").click();
+  await page.waitForTimeout(300);
+  assert(param(page, "counties") === "0", "the County lines switch did not write ?counties=0");
+  await page.locator("[data-row=counties] [role=switch]").click();
+  await page.locator("[data-module=oversight] [data-module-switch]").click();
   await page.waitForTimeout(400);
   const overs = ["coastalzone", "countygov", "sanctuaries", "trpa", "usace", "waterboards"];
   const onNow = () => layersOn(page).filter((l) => overs.includes(l)).sort().join();
@@ -151,7 +161,6 @@ await check("layers panel: four modules; a master switch restores what was on; o
   await page.locator("[data-only=agency-waterboards]").click();
   await page.waitForTimeout(400);
   assert(onNow() === all, `a second press gave ${onNow()}, was ${all}`);
-  // The master switch remembers a part of the module too.
   await page.locator("[data-row=agency-trpa] [role=switch]").click();
   const part = onNow();
   await page.locator("[data-module=oversight] [data-module-switch]").click();
@@ -160,15 +169,264 @@ await check("layers panel: four modules; a master switch restores what was on; o
   await page.keyboard.press("o");
   await page.waitForTimeout(400);
   assert(onNow() === part, `the O key gave ${onNow()}, was ${part}`);
-  // Lease filters, behind Filter leases.
-  await page.locator("[data-module=lands] [data-module-open]").click();
-  await page.locator("#filter-leases").click();
-  const n0 = await page.locator("#list-tab-leases").textContent();
-  await page.getByRole("button", { name: "Candidates for review" }).click();
-  await page.waitForTimeout(800);
-  assert(param(page, "first") === "1" || (await page.locator("#list-tab-leases").textContent()) !== n0, "the Candidates filter changed nothing");
+  // Water is a module of its own; clouds are a map effect, with their time only while they are on.
+  await page.locator("[data-module=water] [data-module-open]").click();
+  assert((await page.locator("[data-module=water] [data-row]").count()) >= 1, "the Water module is empty");
+  assert((await page.locator("#layer-modules [data-row=clouds]").count()) === 0, "clouds are still a layer row");
+  const clouds = page.locator("#map-effects #clouds-switch");
+  assert((await clouds.count()) === 1 && (await page.locator("#map-effects #terrain-switch").count()) === 1, "no Live clouds beside 3D terrain under Map effects");
+  if ((await clouds.getAttribute("aria-checked")) !== "true") await clouds.click();
+  await page.waitForSelector("#clouds-asof", { timeout: 20000 });
+  await clouds.click();
+  await page.waitForTimeout(400);
+  assert((await page.locator("#clouds-asof").count()) === 0, "the clouds' time still shows with clouds off");
+});
+
+await check("Infrastructure: 'only' on Pipeline shows every pipeline lease statewide and nothing else, and the match count equals the Pipeline count; again, everything returns; the same for Cable; with Term expired it narrows, the filtered mark shows, one tap clears", async (page) => {
+  await open(page);
+  const total = await matchN(page);
+  await page.locator("[data-module=leases] [data-pin]").click(); // keep the match line in view
+  await page.locator("[data-module=infrastructure] [data-module-open]").click();
+  const data = await leasesData(page);
+  for (const kind of ["pipeline", "cable"]) {
+    const n = Number((await page.locator(`[data-kind=${kind}] [data-kind-count]`).textContent()).replace(/\D/g, ""));
+    assert(n === data.filter((l) => l.k === "infra" && l.ts.includes(kind)).length, `the ${kind} count (${n}) is not the data's`);
+    await page.locator(`[data-kind=${kind}]`).hover();
+    await page.locator(`[data-only-kind=${kind}]`).click();
+    await page.waitForTimeout(700);
+    assert((await matchN(page)) === n, `only ${kind}: ${await matchN(page)} match, the ${kind} count is ${n}`);
+    assert(param(page, "kind") === kind, `only ${kind}: the address says kind=${param(page, "kind")}`);
+    const on = await page.locator("[data-kind] [role=switch][aria-checked=true]").count();
+    assert(on === 1, `only ${kind}: ${on} kinds are on`);
+    // On the map: every mark drawn is of that kind.
+    await idle(page);
+    const ofKind = data.filter((l) => l.k === "infra" && l.ts.includes(kind)).map((l) => l.p);
+    const others = await page.evaluate((ok) => window.__map.queryRenderedFeatures({ layers: ["lease-pt"] }).filter((f) => !ok.includes(String(f.properties.p))).length, ofKind);
+    assert(others === 0, `only ${kind}: ${others} marks of another kind are drawn`);
+    if (kind === "pipeline") {
+      // Pipeline and Term expired, together.
+      await page.locator("#lease-sec-status").click();
+      await page.getByRole("button", { name: "Term expired" }).click();
+      await page.waitForTimeout(700);
+      const want = data.filter((l) => l.k === "infra" && l.ts.includes("pipeline") && l.xs === "e").length;
+      assert((await matchN(page)) === want && want > 0 && want < n, `pipeline and expired: ${await matchN(page)} match, the data has ${want}`);
+      assert((await page.locator("[data-module=leases] [data-filtered]").count()) === 1, "no filtered mark on Leases");
+      await page.locator("[data-module=leases] [data-filtered]").click();
+      await page.waitForTimeout(700);
+      assert((await matchN(page)) === total && !param(page, "kind") && !param(page, "status"), "one tap on the filtered mark did not clear every lease filter");
+      await page.locator(`[data-kind=${kind}]`).hover();
+      await page.locator(`[data-only-kind=${kind}]`).click();
+      await page.waitForTimeout(500);
+    }
+    await page.locator(`[data-only-kind=${kind}]`).click();
+    await page.waitForTimeout(700);
+    assert((await matchN(page)) === total && !param(page, "kind"), `${kind}: a second press did not bring everything back (${await matchN(page)} of ${total})`);
+  }
+  // A kind switched on while Lease sites is off switches Lease sites on.
+  await page.locator("[data-row=leases] [role=switch]").click();
+  await page.waitForTimeout(300);
+  assert(!layersOn(page).includes("leases"), "Lease sites did not switch off");
+  await page.locator("[data-kind=pipeline] [role=switch]").click();
+  await page.waitForTimeout(600);
+  assert(layersOn(page).includes("leases") && param(page, "kind") === "pipeline", "a kind switched on with Lease sites off did not switch Lease sites on with that kind alone");
+  // "telecom" finds Cable.
+  await page.locator("#layer-modules input[type=search]").fill("telecom");
+  await page.waitForTimeout(300);
+  assert((await page.locator("[data-kind]").count()) === 1 && (await page.locator("[data-kind=cable]").count()) === 1, "searching the panel for telecom does not find Cable and telecom");
+});
+
+await check("nothing lost: every control of the old panel is within one click of its module and works", async (page) => {
+  await open(page);
+  const sec = async (k) => { if ((await page.locator(`#lease-sec-${k}`).getAttribute("aria-expanded")) !== "true") await page.locator(`#lease-sec-${k}`).click(); await page.waitForSelector(`[data-lease-sec-body=${k}]`); };
+  const total = await matchN(page);
+  const clear = async () => { if (await page.locator("[data-module=leases] [data-filtered]").count()) await page.locator("[data-module=leases] [data-filtered]").click(); await page.waitForTimeout(400); assert((await matchN(page)) === total, "clearing the filters did not bring every lease back"); };
+  // Status: the three terms, the state's text, candidates, worth watching, score and place.
+  await sec("status");
+  for (const [name, key] of [["Term current", "current"], ["Term expired", "expired"], ["No end date on file", "none"]]) {
+    await page.getByRole("button", { name, exact: true }).click();
+    await page.waitForTimeout(400);
+    assert(param(page, "status") === key && (await matchN(page)) < total, `${name} did not filter`);
+    await page.getByRole("button", { name, exact: true }).click();
+  }
+  const body = page.locator("[data-lease-sec-body=status]");
+  await body.locator("input[type=checkbox]").nth(0).check();
+  await page.waitForTimeout(400);
+  assert(param(page, "nonop") === "1", "the state's-text box did not filter");
+  await body.locator("input[type=checkbox]").nth(0).uncheck();
+  await body.locator("input[type=checkbox]").nth(1).check();
+  await page.waitForTimeout(400);
+  assert(param(page, "first") === "1", "Candidates for review only did not filter");
+  await body.locator("input[type=checkbox]").nth(1).uncheck();
+  await body.getByRole("switch", { name: /Worth watching/ }).click();
+  await page.waitForTimeout(400);
+  assert(param(page, "watch") === "1", "Worth watching did not switch on");
+  await body.getByRole("switch", { name: /Worth watching/ }).click();
+  await body.getByRole("button", { name: /Score and place/ }).click();
+  await page.locator("#f-score").fill("50");
+  await page.waitForTimeout(400);
+  assert(param(page, "score") === "50", "the score slider did not filter");
+  await page.locator("#f-region").selectOption({ index: 1 });
+  await page.waitForTimeout(300);
+  assert(!!param(page, "region") && (await page.locator("#f-county").count()) === 1 && (await page.locator("#f-water").count()) === 1, "Region, County or Waterbody is missing");
+  await clear();
+  // Era: the decade chips and the legend.
+  await sec("era");
+  const eras = page.locator("[data-lease-sec-body=era] fieldset button");
+  assert((await eras.count()) === 7, `${await eras.count()} decade chips`);
+  await eras.first().click();
+  await page.waitForTimeout(400);
+  assert(param(page, "era") === "pre1940", "an era chip did not filter");
+  assert((await page.locator("[data-lease-sec-body=era] li").count()) === 8, "no era legend (seven eras and Unknown)");
+  await clear();
+  // Colour by.
+  await sec("color");
+  for (const name of ["Category", "Type", "Era", "Score", "Gold"]) {
+    await page.locator("[data-lease-sec-body=color]").getByRole("button", { name, exact: true }).click();
+    assert((await page.locator("[data-lease-sec-body=color]").getByRole("button", { name, exact: true }).getAttribute("aria-pressed")) === "true", `Colour by ${name} did not press`);
+  }
+  // Reference (the marks' key), Sources (data dates), Views (quick filters).
+  await sec("reference");
+  assert(/Candidate for review/.test(await page.locator("[data-lease-sec-body=reference]").textContent()), "no key under Reference");
+  await sec("sources");
+  await page.waitForFunction(() => /checked|pulled|updated|Lease/i.test(document.querySelector("[data-lease-sec-body=sources]")?.textContent ?? ""), null, { timeout: 8000 });
+  await sec("views");
+  await page.getByRole("button", { name: "Pre-1960 infrastructure" }).click();
+  await page.waitForTimeout(400);
+  assert(param(page, "era") === "pre1940,1940s,1950s" && (await matchN(page)) < total, "Pre-1960 infrastructure did not filter");
+  await page.getByRole("button", { name: "Candidates for review", exact: true }).click();
+  await page.waitForTimeout(400);
+  assert(param(page, "first") === "1", "Candidates for review (quick filter) did not filter");
+  await clear();
+  // Each layer row: count, i, Browse; the oil and gas key.
+  await page.locator("[data-row=leases] button[aria-label*=source]").click();
+  assert((await page.locator("[data-layer-info=leases] a").count()) > 0, "i shows no source for Lease sites");
+  assert((await page.locator("[data-browse=leases]").count()) === 1, "no Browse on Lease sites");
+  await page.locator("[data-row=oilgas] > div > [role=switch]").click();
+  await page.locator("[data-row=oilgas]").getByRole("button", { name: /^Key/ }).click();
+  assert((await page.locator("[data-layer-key=oilgas]").count()) === 1, "no key for State oil & gas");
+  await page.locator("[data-row=oilgas] > div > [role=switch]").click();
+  // Infrastructure: one row per kind with a count; the quick chip.
+  await page.locator("[data-module=infrastructure] [data-module-open]").click();
+  assert((await page.locator("[data-kind]").count()) === 11, `${await page.locator("[data-kind]").count()} kinds (11 expected)`);
+  await page.locator("[data-chip=utilities]").click();
+  await page.waitForTimeout(400);
+  assert(param(page, "type") === "cable,pipeline,outfall,power", `Utilities only gave type=${param(page, "type")}`);
+  await page.locator("[data-chip=utilities]").click();
+  // The top and the foot: Quick view and Save, Find a layer, Arrange, Sources, 3D terrain.
+  await page.locator("#view-panel select").first().selectOption("leases");
+  await page.waitForTimeout(400);
+  assert(layersOn(page).join() === "leases", "the Quick view menu did not set the layers");
+  await page.locator("#view-panel select").first().selectOption("default");
+  await page.locator("#layer-modules input[type=search]").fill("water boards");
+  assert((await page.locator("[data-row=agency-waterboards]").count()) === 1, "Find a layer does not find Regional Water Boards");
+  await page.locator("#layer-modules input[type=search]").fill("");
+  await page.locator("#arrange-open").click();
+  const row = page.locator("#arrange-list [data-arrange=leases]");
+  await row.getByRole("button", { name: /stands out/ }).click();
+  assert((await row.getAttribute("data-look")) === "strong", "Arrange: Strong did not take");
+  await page.locator("#arrange-reset").click();
   await page.locator("#panel-back").click();
-  assert((await page.locator("[data-module=lands] [data-filtered]").count()) > 0, "no 'filtered' mark on Lands while a filter is on");
+  await page.locator("#sources-open").click();
+  assert((await page.locator("#basemap-build").count()) === 1, "Sources at the foot shows nothing");
+  await page.locator("#panel-back").click();
+  await page.locator("#terrain-switch").click();
+  await page.waitForTimeout(1200);
+  assert(param(page, "3d") === "1", "3D terrain did not switch on");
+});
+
+await check("Nature, switched on for the first time, comes on whole: Animals, Plants and Critical habitat", async (page) => {
+  await open(page);
+  await page.locator("[data-module=nature] [data-module-switch]").click();
+  await page.waitForTimeout(500);
+  const on = layersOn(page);
+  assert(["animals", "plants", "criticalhabitat"].every((l) => on.includes(l)), `Nature on gave ${on}`);
+});
+
+await check("a creature's card opens at the creature, with a pointer and Open file; nothing opens in the bottom left; a county's card opens where it was chosen", async (page) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page, `/?${NATURE}&${SAC}`);
+  await page.waitForSelector(".cr-holder .cr", { timeout: 20000, state: "attached" });
+  await page.waitForTimeout(800);
+  const cr = page.locator(".cr-holder .cr").first();
+  // (A creature's own element has no size: its drawing spills out of it. Its place is its marker's.)
+  const c = await page.locator(".cr-holder").first().evaluate((e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; });
+  await cr.evaluate((e) => e.click());
+  await page.waitForSelector("#species-card [data-open-file]", { timeout: 15000 });
+  await page.waitForTimeout(600);
+  const card = await page.locator(".card-pop").boundingBox();
+  const tip = await page.locator(".card-pop .maplibregl-popup-tip").boundingBox();
+  assert(tip && tip.width > 0, "the card has no pointer");
+  const cx = c.x + c.width / 2, cy = c.y + c.height / 2;
+  const d = Math.hypot(tip.x + tip.width / 2 - cx, tip.y + tip.height / 2 - cy);
+  assert(d < 60, `the card's pointer is ${Math.round(d)} px from the creature`);
+  const map = await page.locator(".maplibregl-canvas").boundingBox();
+  assert(!(card.x < map.x + 30 && card.y + card.height > map.y + map.height - 60), "the card is in the bottom left corner");
+  assert((await page.locator(".card-pop").count()) === 1, "more than one card");
+  // A county chosen by address: its card is on the map, in view, with Open file.
+  await open(page, "/?select=county:placer");
+  await page.waitForSelector("#name-card a[href='/county/placer']", { timeout: 20000 });
+  const nb = await page.locator(".card-pop").boundingBox();
+  const m2 = await page.locator(".maplibregl-canvas").boundingBox();
+  assert(nb.x >= m2.x && nb.x + nb.width <= m2.x + m2.width && nb.y >= m2.y && nb.y + nb.height <= m2.y + m2.height, "the county's card is not in view");
+  assert(/Open file/.test(await page.locator("#name-card").textContent()), "no Open file on the county's card");
+  // A lease's card says Open file too.
+  await open(page, "/?prc=3277");
+  await page.waitForSelector(".sel-pop .pop-hint", { timeout: 15000 });
+  assert((await page.locator(".sel-pop .pop-hint").first().textContent()).trim() === "Open file", "the lease card does not say Open file");
+});
+
+await check("Nature browser: Birds shows only birds with the right count; with Endangered it narrows; the filter block stays in view", async (page) => {
+  await page.goto(`${BASE}/species?debug=1`, { waitUntil: "load" });
+  await page.waitForSelector("#species-groups [data-group-btn=Birds]", { timeout: 30000 });
+  const num = async (sel) => Number((await page.locator(sel).textContent()).replace(/\D/g, ""));
+  const shown = () => num("#species-shown");
+  const all = await shown();
+  await page.locator("[data-group-btn=Birds]").click();
+  await page.waitForTimeout(400);
+  const birds = await num("[data-group-btn=Birds] span");
+  assert((await shown()) === birds && birds > 0 && birds < all, `Birds: ${await shown()} shown, the button says ${birds}`);
+  assert((await page.locator("#species-home [data-tile]").count()) === birds, "the tiles are not the count");
+  const groups = await page.locator("#species-home [data-group]").evaluateAll((els) => els.map((e) => e.dataset.group));
+  assert(groups.join() === "Birds", `groups shown: ${groups}`);
+  const want = await num("#species-filters button[data-tier='1'] span");
+  await page.locator("#species-filters button[data-tier='1']").click();
+  await page.waitForTimeout(400);
+  assert((await shown()) === want && want < birds && (await page.locator("#species-home [data-tile]").count()) === want, `Birds and Endangered: ${await shown()} shown, the button said ${want}`);
+  assert((await page.locator("#species-home [data-tile]:not([data-tier='1'])").count()) === 0, "a tile that is not endangered is shown");
+  await page.locator("#species-filters button[data-tier='0']").click();
+  await page.locator("#browse-scroll").evaluate((e) => e.scrollTo(0, 900));
+  await page.waitForTimeout(400);
+  const f = await page.locator("#species-filters").boundingBox(), h = await page.locator("#browse-header").boundingBox();
+  assert(Math.abs(f.y - (h.y + h.height)) < 6, `the filter block scrolled away (top ${Math.round(f.y)}, header ends ${Math.round(h.y + h.height)})`);
+  // Plants have their own groups; State leases have kinds.
+  await page.locator("[data-kind=plant]").click();
+  await page.waitForTimeout(400);
+  assert((await page.locator("#species-groups button").count()) === 6, "Plants do not have All and five groups");
+  await page.goto(`${BASE}/leases?debug=1`, { waitUntil: "load" });
+  await page.waitForSelector("#leases-kinds [data-kind-btn=pipeline]", { timeout: 30000 });
+  await page.waitForFunction(() => /of 4,206/.test(document.querySelector("#leases-count")?.textContent ?? ""), null, { timeout: 20000 });
+  await page.locator("[data-kind-btn=pipeline]").click();
+  await page.waitForTimeout(500);
+  const pn = await num("[data-kind-btn=pipeline] span");
+  assert(new RegExp(`^${pn.toLocaleString()} of`).test(await page.locator("#leases-count").textContent()), `Pipeline: the count line is "${await page.locator("#leases-count").textContent()}", the button says ${pn}`);
+});
+
+await check("the mark in the header is the theme's logo, it is the tab's icon, and pressing it starts fresh", async (page) => {
+  await open(page, "/?first=1");
+  assert((await page.locator("#start-fresh svg").count()) === 1, "no mark in the header");
+  const svgIcon = page.locator("link[rel=icon][type='image/svg+xml']");
+  const icon = await ((await svgIcon.count()) ? svgIcon : page.locator("link[rel=icon]")).first().getAttribute("href");
+  const r = await page.request.get(new URL(icon, BASE).href);
+  assert(r.ok(), `the tab icon ${icon} does not load`);
+  // The public site's mark is the poppy (a second site keeps its own).
+  if ((await page.title()).includes("California Public Lands Map")) {
+    assert(/poppy/i.test((await page.locator("#start-fresh svg").getAttribute("aria-label")) ?? ""), "the header mark is not the poppy");
+    assert(/logo\.svg/.test(icon) && /poppy/i.test(await r.text()), "the tab icon is not the poppy");
+  }
+  await page.locator("#start-fresh").click();
+  await page.waitForTimeout(800);
+  assert(!param(page, "first"), "pressing the mark did not start fresh");
+  assert((await page.locator("#start-fresh").getAttribute("title")) === "Start fresh: clear everything, stay here" && (await page.locator("#map-fresh").getAttribute("title")) === "Start fresh: clear everything, stay here" && (await page.locator("#map-home").getAttribute("title")) === "Whole state", "the tooltips are not as asked");
 });
 
 await check("Nature says 530 in the tab and on the hub", async (page) => {
@@ -191,6 +449,9 @@ await check("a lease opens as a card and then as a file over the map; the map st
   const before = await view(page);
   const t0 = Date.now();
   await page.locator(`#list-scroll a[href='/lease/${prc}']`).first().click();
+  await page.waitForSelector("#file-sheet #file-pending, #file-sheet #file-header", { timeout: 15000 });
+  const first = Date.now() - t0;
+  assert(first < 400, `a file's first content (its sheet with the lease's name) took ${first} ms; the budget is 400`);
   await page.waitForSelector("#file-sheet #file-header", { timeout: 15000 });
   const ms = Date.now() - t0;
   assert(new URL(page.url()).pathname === `/lease/${prc}`, `the address is ${new URL(page.url()).pathname}`);
@@ -226,7 +487,7 @@ await check("a lease opens as a card and then as a file over the map; the map st
   assert(param(page, "prc") === prc && (await view(page)) === v2, "a click on the map beside the file changed the view or the selection");
   await page.goBack();
   await page.waitForSelector("#file-sheet #file-header", { timeout: 8000 });
-  console.log(`      file open ${ms} ms after the click`);
+  console.log(`      file: first content ${first} ms after the click, the whole file ${ms} ms`);
 });
 
 await check("a species and a county open as files too, from their cards", async (page) => {
@@ -238,6 +499,7 @@ await check("a species and a county open as files too, from their cards", async 
   await page.waitForFunction(() => !document.querySelector("#file-sheet"));
   assert(param(page, "select") === "species:whitebark-pine", "closing the file dropped the species");
   await open(page, "/?select=county:placer");
+  await page.waitForSelector("#name-card a[href='/county/placer']", { timeout: 20000 });
   await page.locator("#name-card a[href='/county/placer']").first().click();
   await page.waitForSelector("#file-sheet [data-file='county:placer']", { timeout: 15000 });
   assert((await page.locator("#file-sheet a[href$='.csv'], #file-sheet a[href*='/county/placer/']").count()) > 0, "the county file has no lists to download");
@@ -306,30 +568,40 @@ await check("Browse: the hub, species, counties and leases open in the widened p
   await page.waitForFunction(() => !document.querySelector("#browse-panel"), null, { timeout: 8000 });
 });
 
-await check("start fresh resets everything to the California view; Undo puts it back; Shift + Esc does the same", async (page) => {
+await check("start fresh clears everything that was clicked and leaves the map where it is; Undo puts it back; Shift + Esc does the same; the California button moves the map and changes nothing else", async (page) => {
   await open(page);
   const home = await view(page);
   const defaults = layersOn(page).sort().join(); // (a site may add layers of its own to the default view)
-  const messy = "/lease/3277?layers=state,leases,waterboards,animals&select=species:whitebark-pine&view=38.05,-121.9,10.5,0,0&first=1";
+  const messy = "/lease/3277?layers=state,leases,waterboards,animals&select=species:whitebark-pine&view=38.05,-121.9,10.5,0,0&first=1&kind=pipeline&era=1950s";
   await open(page, messy);
   await page.waitForSelector("#file-sheet #file-header");
   await page.waitForTimeout(2500); // (the map brings the lease into the strip beside the file)
   const was = { layers: layersOn(page).sort().join(), view: await view(page) };
+  assert(was.view !== home, "the messy view is the home view");
   for (const how of ["button", "keys"]) {
     if (how === "button") await page.locator("#start-fresh").click(); else await page.keyboard.press("Shift+Escape");
     await page.waitForFunction(() => !document.querySelector("#file-sheet") && location.pathname === "/", null, { timeout: 10000 });
-    await page.waitForTimeout(1800);
+    await page.waitForTimeout(1500);
     assert(layersOn(page).sort().join() === defaults, `${how}: layers after start fresh are ${layersOn(page)}, the default view has ${defaults}`);
-    assert(!param(page, "select") && !param(page, "prc") && !param(page, "first"), `${how}: a selection or a filter is still in the address`);
-    assert((await view(page)) === home, `${how}: the view is ${await view(page)}, home is ${home}`);
-    assert((await page.locator("#sel-chip").count()) === 0, `${how}: something is still selected`);
+    for (const k of ["select", "prc", "first", "kind", "era", "q"]) assert(!param(page, k), `${how}: ${k}= is still in the address`);
+    assert((await view(page)) === was.view, `${how}: the map moved: ${await view(page)}, was ${was.view}`);
+    assert((await page.locator("#sel-chip").count()) === 0 && (await page.locator(".card-pop, .sel-pop").count()) === 0, `${how}: something is still selected, or a card is still open`);
     await page.locator("#fresh-undo").click();
     await page.waitForSelector("#file-sheet #file-header", { timeout: 10000 });
     await page.waitForTimeout(1500);
     const now = { layers: layersOn(page).sort().join(), view: await view(page) };
-    assert(now.layers === was.layers && now.view === was.view && param(page, "first") === "1" && param(page, "select") === "species:whitebark-pine", `${how}: Undo did not put everything back: ${JSON.stringify(now)} was ${JSON.stringify(was)}, first=${param(page, "first")}, select=${param(page, "select")}`);
+    assert(now.layers === was.layers && now.view === was.view && param(page, "first") === "1" && param(page, "kind") === "pipeline" && param(page, "select") === "species:whitebark-pine", `${how}: Undo did not put everything back: ${JSON.stringify(now)} was ${JSON.stringify(was)}, first=${param(page, "first")}, kind=${param(page, "kind")}, select=${param(page, "select")}`);
   }
-  assert((await page.locator("#map-fresh").count()) === 1, "no start fresh button with the zoom controls");
+  // The California button: the camera only.
+  await page.keyboard.press("Escape"); // close the file
+  await page.waitForFunction(() => !document.querySelector("#file-sheet"));
+  await page.waitForTimeout(800);
+  const keep = { layers: layersOn(page).sort().join(), first: param(page, "first"), kind: param(page, "kind"), select: param(page, "select"), prc: param(page, "prc") };
+  await page.locator("#map-home").click();
+  await page.waitForTimeout(2200);
+  assert((await view(page)) === home, `the California button left the view at ${await view(page)}; home is ${home}`);
+  const after = { layers: layersOn(page).sort().join(), first: param(page, "first"), kind: param(page, "kind"), select: param(page, "select"), prc: param(page, "prc") };
+  assert(JSON.stringify(after) === JSON.stringify(keep), `the California button changed more than the view: ${JSON.stringify(after)} was ${JSON.stringify(keep)}`);
 });
 
 await check("phone at 390 px: card, file, Browse, the layers modules and start fresh; nothing scrolls sideways", async (page) => {
@@ -350,14 +622,26 @@ await check("phone at 390 px: card, file, Browse, the layers modules and start f
   await page.waitForFunction(() => !document.querySelector("#browse-panel"));
   await page.getByRole("button", { name: /^Layers/ }).tap();
   await page.waitForSelector("[data-module=nature] [data-module-switch]");
-  assert((await page.locator("#layer-modules [data-module]").count()) === 4, "the layers sheet does not have four modules");
+  assert((await page.locator("#layer-modules [data-module]").count()) === 6, "the layers sheet does not have six modules");
   await page.locator("[data-module=nature] [data-module-switch]").tap();
   await page.waitForTimeout(400);
   assert(layersOn(page).includes("animals"), "the Nature switch did nothing");
+  // "Only" by press and hold.
+  await page.locator("[data-module=infrastructure] [data-module-open]").tap();
+  const row = await page.locator("[data-kind=pipeline] [role=switch]").boundingBox();
+  await page.locator("[data-kind=pipeline] [role=switch]").dispatchEvent("pointerdown");
+  await page.waitForTimeout(800);
+  await page.locator("[data-kind=pipeline] [role=switch]").dispatchEvent("pointerup");
+  await page.waitForTimeout(500);
+  assert(row && param(page, "kind") === "pipeline", `press and hold on Pipeline gave kind=${param(page, "kind")}`);
   await page.getByRole("button", { name: "Close layers" }).tap();
+  // A card at the tap.
+  assert((await page.locator(".sel-pop").count()) >= 1, "no card at the lease on the phone");
+  const v0 = await view(page);
   await page.locator("#map-fresh").tap();
   await page.waitForTimeout(1200);
-  assert(!layersOn(page).includes("animals") && !param(page, "prc"), "start fresh on the phone left things on");
+  assert(!layersOn(page).includes("animals") && !param(page, "prc") && !param(page, "kind"), "start fresh on the phone left things on");
+  assert((await view(page)) === v0, "start fresh on the phone moved the map");
 }, PHONE);
 
 await done("quick checks");
