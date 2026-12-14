@@ -3,6 +3,31 @@
 Changes to the California Public Lands Map, newest first. Data snapshots and
 counts are unchanged unless an entry says otherwise.
 
+## 2026-12-14 · Leases and infrastructure back to the front; one card on the map; the poppy
+
+**Data:** unchanged.
+
+- **The layers panel is six modules:** Leases, Infrastructure, Lands, Oversight, Nature, Water. Leases is open when
+  the page loads, with Status, Era, Color by, Reference, Sources and Views opening in place and the line "4,206 of
+  4,206 lease sites match" at its foot. A "filtered" mark on the module clears every lease filter in one tap.
+- **Infrastructure** is one switch per kind of lease, each with its count and "only": every pipeline, or every cable
+  and telecom lease, statewide, in one tap. Kinds and the lease filters narrow together (Pipeline with Term expired).
+  "Telecom" in the panel's search finds Cable and telecom.
+- **No "Base map".** County lines and County names are under Oversight; High & low water lines are in Water; clouds
+  are a map effect beside 3D terrain.
+- **Start fresh** clears everything that was clicked and leaves the map where it is. The California button moves the
+  map to the whole state and changes nothing else.
+- **One card on the map.** A species, a county, an agency area and "what is here" open at the place clicked, with a
+  pointer, as a lease does. Every card says "Open file".
+- **Nature:** switched on for the first time it shows Animals, Plants and Critical habitat. Critical habitat's hover
+  names the species, says whether the habitat is proposed, and names the agency. A wide-ranging species' area is
+  filled more lightly.
+- **Collections:** the Nature browser has a row of groups (Birds, Wildflowers…) and State leases a row of kinds; the
+  filters stay in place while the tiles scroll.
+- **The poppy** is the mark in the header, the tab's icon and the share image.
+- A file's sheet opens at once with the item's name while the file loads.
+- The lease palettes, State oil & gas and the share images take their colours from the theme.
+
 ## 2026-12-14 · At the map the whole time; a look anyone can change; one release command
 
 **Data:** unchanged.
