@@ -28,7 +28,11 @@ const doSecond = !!second && !args.has("--public-only");
 const t00 = Date.now();
 const summary = [];
 const say = (s) => console.log(`\n== ${s}`);
-const stop = (msg) => { console.error(`\nRELEASE STOPPED: ${msg}`); process.exit(1); };
+/** Things to put back if the release stops part-way (a dry run's uncommitted merge, a server). */
+const undo = [];
+const stop = (msg) => { for (const f of undo.splice(0).reverse()) { try { f(); } catch { /* best effort */ } } console.error(`\nRELEASE STOPPED: ${msg}`); process.exit(1); };
+// On a Mac the checks are run under caffeinate: a machine that sleeps mid-run fails them by timeout.
+const AWAKE = process.platform === "darwin" ? "caffeinate -i " : "";
 const sh = (cmd, o = {}) => execSync(cmd, { cwd: o.cwd ?? root, env: { ...process.env, ...(o.env ?? {}) }, stdio: o.quiet ? ["ignore", "pipe", "pipe"] : "inherit", encoding: "utf8", maxBuffer: 1 << 28 });
 const out = (cmd, o = {}) => sh(cmd, { ...o, quiet: true }).trim();
 const step = (name, fn) => { try { return fn(); } catch (e) { stop(`${name} failed.\n${String(e.stdout ?? "").split("\n").slice(-25).join("\n")}${String(e.stderr ?? e.message ?? "").split("\n").slice(-12).join("\n")}`); } };
@@ -55,11 +59,12 @@ async function checks(cwd, env, port, label) {
   step(`${label}: theme:check`, () => console.log("  " + out("npm run theme:check --silent", { cwd, env }).split("\n").pop()));
   say(`${label}: checks against the production build`);
   const server = spawn(path.join(cwd, "node_modules/.bin/next"), ["start", "-p", String(port)], { cwd, env: { ...process.env, ...env }, stdio: "ignore" });
+  undo.push(() => server.kill());
   try {
     for (let i = 0; i < 60; i++) { try { if ((await fetch(`http://localhost:${port}/`)).ok) break; } catch { /* not up yet */ } await sleep(1000); }
     const e = { ...env, BASE: `http://localhost:${port}` };
-    if (FULL) step(`${label}: the full checks`, () => sh("node tests/ui.check.mjs", { cwd: root, env: { ...e, DEBUG_HOOK: "1" } }));
-    const log = step(`${label}: the quick checks`, () => out("node tests/smoke.check.mjs", { cwd: root, env: e }));
+    if (FULL) step(`${label}: the full checks`, () => sh(`${AWAKE}node tests/ui.check.mjs`, { cwd: root, env: e }));
+    const log = step(`${label}: the quick checks`, () => out(`${AWAKE}node tests/smoke.check.mjs`, { cwd: root, env: e }));
     console.log(log.split("\n").map((l) => "  " + l).join("\n"));
     return (/(\d+) elements, marks on screen in (\d+) ms/.exec(log) ?? []).slice(1);
   } finally { server.kill(); }
@@ -118,6 +123,7 @@ if (doSecond) {
   if (g("merge-base --is-ancestor main HEAD; echo $?") === "0") console.log("  already merged");
   else {
     if (!DRY) g(`tag ${tag}`);
+    if (DRY) undo.push(() => g("merge --abort"));
     try { g(`merge main --no-edit ${DRY ? "--no-commit --no-ff" : ""}`); }
     catch { const files = g("diff --name-only --diff-filter=U"); g("merge --abort"); stop(`the merge of main into ${second.branch} has conflicts in:\n  ${files.split("\n").join("\n  ")}\nResolve them in ${second.worktree}, commit, and run the release again with --second-only.`); }
   }
