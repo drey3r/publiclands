@@ -8,17 +8,18 @@ import { ABOUT_URL, BACK_LABEL, BACK_URL, DISCLAIMER, REPO_URL, STORIES, maskFro
 import { EMPTY, activeCount, applyFilters, fromQuery, inBounds, kindCounts, kindOf, sortForList, toQuery, withKind, type Filters } from "@/lib/filters";
 import type { LayerManifest, LeasesPayload, MiniLease, OverlayDef } from "@/lib/types";
 import { LeaseCard } from "./LeaseCard";
-import { MapControls, type LayerToggle, type PanelGroup, type SideRow } from "./MapControls";
+import { MapControls, type PanelModule } from "./MapControls";
+import { forgetModules, switchModule } from "@/lib/modules";
 import { ContextList, PlusRow } from "./ContextList";
 import { contextAt, loadSites, siteContext, warmContext } from "@/lib/context";
 import { resolveSite, type SiteFile } from "@/lib/context-shared";
 import { Swatch } from "./Swatch";
-import { BY_PANEL, LAYERS, PROVENANCE, SIDE, STACK, defaultsOn, layerById, onFromQuery, onToQuery, type OnState } from "@/layers/registry";
+import { BY_MODULE, LAYERS, PROVENANCE, STACK, defaultsOn, layerById, onFromQuery, onToQuery, sectionOf, type OnState } from "@/layers/registry";
 import { PRESETS, presetByKey, presetOn } from "@/layers/presets";
 import type { LeasesState } from "@/layers/leases";
 import { LAND_FAMILY, placeExtent as landExtent, type LandState } from "@/layers/_land/land";
 import type { OgState } from "@/layers/oilgas";
-import { CONTEXT_HEADING, PANEL_TITLE, type ContextItem, type HereItem, type NameHit } from "@/layers/types";
+import { CONTEXT_HEADING, MODULES, MODULE_INFO, SECTIONS, type ContextItem, type HereItem, type NameHit } from "@/layers/types";
 import { NameCard } from "./NameCard";
 import { SpeciesCard, NatureGlyph } from "./SpeciesCard";
 import { loadPlaces, type PlaceLite } from "@/lib/places";
@@ -75,7 +76,7 @@ function useIsMobileKnown() {
 }
 
 /** Width the view panel takes on the right of the map, plus a margin (desktop). */
-const VIEW_W = 312;
+const VIEW_W = 296;
 /** Bottom-sheet height at peek on phones (handle and one summary line), plus room for a card when one is selected. */
 const PEEK = 72;
 const PEEK_CARD = 132;
@@ -870,8 +871,9 @@ export default function Explorer() {
   const landLoaded = spacesReady || !hasPlaces || !spacesOn;
   const loaded: Record<string, boolean> = { state: landLoaded, leases: !!data && !!bounds, federal: landLoaded, local: landLoaded, oilgas: !!og && !!bounds };
   /** A row's right-hand text: the manifest's own word ("Reference"), this page's count for the layers it lists, else "On". */
-  const countText = (id: string) => layerById(id)?.status ?? (id in counts ? (loaded[id] ? `${counts[id].toLocaleString()} in view` : "Loading…") : "On");
+  const countText = (id: string) => layerById(id)?.status ?? (id in counts ? (loaded[id] ? counts[id].toLocaleString() : "…") : "");
   const toggle = (k: string) => setShow((v) => ({ ...v, [k]: !v[k] }));
+  const setLayers = (patch: OnState) => setShow((v) => ({ ...v, ...patch }));
   /** "CPAD 2026a · checked 2026-11-06", from the data catalog. */
   const editionOf = (keys: string[] = []) => keys.map((k) => PROVENANCE[k]).filter(Boolean).map((d) => `${d.title}: ${d.edition ? `edition ${d.edition}` : "no edition date published"}${d.lastChecked ? ` · checked ${d.lastChecked}` : ""}`);
   // Everything the Layers panel shows is worked out only when the panel is drawn: on a phone that is when the Layers
@@ -896,41 +898,36 @@ export default function Explorer() {
     ),
     waters: <WatersKey />,
   };
-  // The layer stack: one row per registry layer in the "stack" group.
-  const toggles: LayerToggle[] = STACK.filter((l) => !l.requires || !manifest || manifest[l.requires as keyof LayerManifest]).map((l) => ({
-    key: l.id,
-    label: l.title,
-    on: !!show[l.id],
-    status: countText(l.id),
-    onToggle: () => toggle(l.id),
-    title: [l.note, ...editionOf(l.catalog)].filter(Boolean).join("\n"),
-    swatch: <Swatch spec={l.swatch} custom={customSwatch} />,
-    pinned: l.defaultOn,
-    legend: keys[l.id] ?? (l.legend ? (
-      <ul className="space-y-1 text-[12px] text-ink-soft">{l.legend.map((x) => <li key={x.label} className="flex items-center gap-2"><Swatch spec={x.swatch} size="ref" custom={customSwatch} />{x.label}</li>)}</ul>
-    ) : undefined),
-  }));
-  // The other switchable layers: Reference checkboxes and the switches beside 3D.
-  const side: SideRow[] = SIDE.filter((l) => !l.requires || manifest?.[l.requires as keyof LayerManifest]).map((l) => {
-    const def = l.requires ? manifest?.[l.requires as keyof LayerManifest] : null;
-    return { id: l.id, title: l.title, group: l.group, on: !!show[l.id], swatch: l.swatch, note: [l.note, ...editionOf(l.catalog)].filter(Boolean).join("\n") || undefined, fixture: def?.fixture ? def.source ?? "Fixture" : null };
-  });
+  // The panel's modules (Lands, Oversight, Nature, Base map): every layer with a control, whichever group it is in.
+  const offered = (l: (typeof LAYERS)[number]) => !l.requires || (l.group === "stack" ? !manifest || manifest[l.requires as keyof LayerManifest] : manifest?.[l.requires as keyof LayerManifest]);
   const editions = [...new Set(LAYERS.flatMap((l) => l.catalog ?? []))].flatMap((k) => editionOf([k]));
-  // The panel's folds (Lands, Leases, Agencies, ...): every layer with a control, whichever kind of switch it had.
-  const toggleBy = new Map(toggles.map((t) => [t.key, t]));
-  const sideBy = new Map(side.map((r) => [r.id, r]));
-  const groups: PanelGroup[] = BY_PANEL.map((g) => ({
-    key: g.panel,
-    title: PANEL_TITLE[g.panel],
-    rows: g.layers.flatMap((l) => {
-      const t = toggleBy.get(l.id), r = sideBy.get(l.id);
-      if (!t && !r) return [];
+  const modules: PanelModule[] = BY_MODULE.map((g) => ({
+    key: g.module,
+    title: MODULE_INFO[g.module].title,
+    letter: MODULE_INFO[g.module].key,
+    icon: MODULE_INFO[g.module].icon,
+    blurb: MODULE_INFO[g.module].blurb,
+    sections: SECTIONS[g.module] ?? [],
+    rows: g.layers.filter(offered).map((l) => {
       const sources = (l.catalog ?? []).map((k) => PROVENANCE[k]).filter(Boolean).map((d) => ({ title: d.title, publisher: d.publisher, url: d.url, licence: d.licence, edition: d.edition, lastChecked: d.lastChecked }));
-      const home = l.home ? { path: l.home.path, title: l.home.title } : undefined;
-      const search = [l.title, l.note, l.agency?.name, l.agency?.role, PANEL_TITLE[g.panel], ...sources.map((d) => d.publisher)].filter(Boolean).join(" ").toLowerCase();
-      return [t
-        ? { id: l.id, label: t.label, on: t.on, status: t.status, swatch: t.swatch, onToggle: t.onToggle, title: t.title, search, sources, home }
-        : { id: l.id, label: r!.title, on: r!.on, status: "On", swatch: <Swatch spec={r!.swatch} size="ref" />, onToggle: () => toggle(l.id), title: r!.note, search, sources }];
+      const def = l.requires ? manifest?.[l.requires as keyof LayerManifest] : null;
+      return {
+        id: l.id,
+        label: l.title,
+        on: !!show[l.id],
+        status: countText(l.id),
+        swatch: <Swatch spec={l.swatch} custom={customSwatch} size={l.group === "stack" ? "row" : "ref"} />,
+        title: [l.note, ...editionOf(l.catalog)].filter(Boolean).join("\n") || undefined,
+        section: sectionOf(l),
+        search: [l.title, l.note, l.agency?.name, l.agency?.role, MODULE_INFO[g.module].title, ...sources.map((d) => d.publisher)].filter(Boolean).join(" ").toLowerCase(),
+        sources,
+        home: l.home ? { path: l.home.path, title: l.home.title } : undefined,
+        filters: l.id === "leases",
+        fixture: def?.fixture ? def.source ?? "Fixture" : null,
+        legend: keys[l.id] ?? (l.legend ? (
+          <ul className="space-y-1 text-[12px] text-ink-soft">{l.legend.map((x) => <li key={x.label} className="flex items-center gap-2"><Swatch spec={x.swatch} size="ref" custom={customSwatch} />{x.label}</li>)}</ul>
+        ) : undefined),
+      };
     }),
   })).filter((g) => g.rows.length);
   const preset = (isCalibrated(arrange) ? PRESETS.find((x) => !!x.openOnly === openOnly && STACK.every((l) => presetOn(x)[l.id] === !!show[l.id]))?.key : "") ?? "";
@@ -971,12 +968,11 @@ export default function Explorer() {
         onMine: (name) => { const v = mine.find((x) => x.name === name); if (!v) return; setShow((s) => ({ ...s, ...Object.fromEntries(LAYERS.filter((l) => !l.fixed && l.group !== "ambient").map((l) => [l.id, v.on.includes(l.id)])) })); setOpenOnly(!!v.openOnly); setArrange(v.arrange); },
         onRemove: (name) => setMine(removeMyView(name)),
       }}
-      toggles={toggles}
-      groups={groups}
+      modules={modules}
+      on={show}
+      onSet={setLayers}
       colorBy={colorBy}
       setColorBy={setColorBy}
-      leasesOn={show.leases}
-      side={side}
       onToggleLayer={toggle}
       editions={editions}
       overlays={overlays}
@@ -1200,8 +1196,17 @@ export default function Explorer() {
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT") && (t as HTMLInputElement).value) return;
       if (selNameRef.current) clearSelRef.current();
     };
+    // L, O and N switch the Lands, Oversight and Nature modules off and on (when no text box has the keys).
+    const onLetter = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+      const mod = MODULES.find((m) => MODULE_INFO[m].key === e.key.toUpperCase());
+      if (mod) setShow((v) => ({ ...v, ...switchModule(mod, v) }));
+    };
+    window.addEventListener("keydown", onLetter);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("keydown", onLetter); };
   }, []);
   /** The rows of "what is here": what reference layers have under the tap, then oversight. */
   const hereRows = (tall: boolean) => here && (

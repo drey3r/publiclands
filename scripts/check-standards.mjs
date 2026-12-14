@@ -94,7 +94,7 @@ export async function checkStandards(manifests) {
     }
     // Nature (the Animals, Plants and Critical habitat layers) is quiet by rule: one colour for all of it, no wash,
     // nothing drawn for a species until it is picked, and critical habitat as a soft highlight rather than a hatch.
-    const nature = m.panel === "species";
+    const nature = m.module === "nature";
     if (m.kind === "designation" && !nature) {
       for (const l of layers.filter((x) => x.type === "fill")) if (!l.paint?.["fill-pattern"]) bad(m, `fill ${l.id}: a designation is a light hatch (fill-pattern "hatch:${m.id}"), never a solid fill`);
       if (!m.hatch?.color) bad(m, `needs "hatch": { color }`);

@@ -38,7 +38,7 @@ const die = (m) => { console.error(`layer:new: ${m}`); process.exit(1); };
 let spec = {};
 if (flag("spec")) spec = readJson(path.resolve(String(flag("spec"))));
 const take = (k, f = k) => { const v = flag(f); if (v !== undefined && v !== true) spec[k] = v; };
-for (const k of ["id", "title", "from", "kind", "publisher", "licence", "edition", "where", "panel", "note", "precision"]) take(k);
+for (const k of ["id", "title", "from", "kind", "publisher", "licence", "edition", "where", "module", "section", "note", "precision"]) take(k);
 take("urlName", "url-name");
 for (const [k, f] of [["name", "agency-name"], ["role", "agency-role"], ["url", "agency-url"], ["boundary", "boundary-source"]]) { const v = flag(f); if (v !== undefined && v !== true) (spec.agency ??= {})[k] = v; }
 if (flag("expect")) spec.expect = Number(flag("expect"));
@@ -216,9 +216,11 @@ const taken = new Set(manifests.filter((m) => m.id !== spec.id && m.kind && m.ki
 const style = spec.style ?? STYLES.find((s) => !taken.has(styleKey(s.color, s.dash))) ?? die("no free line style left: add one to STYLES in scripts/layer-new.mjs and to docs/layer-standards.md");
 spec.style = style;
 if (taken.has(styleKey(style.color, style.dash))) die(`line style ${styleKey(style.color, style.dash)} is already used by another boundary layer`);
+/** The context group a kind answers under, and the module of the Layers panel it lands in (--module overrides). */
 const PANEL = { jurisdiction: "agencies", designation: "designations", plain: "reference" };
+const MODULE = { jurisdiction: "oversight", designation: "oversight", plain: "base" };
 const mfFile = path.join(layerDir, "manifest.json");
-const others = manifests.filter((m) => m.id !== spec.id && (m.panel ?? "") === (spec.panel ?? PANEL[spec.kind]));
+const others = manifests.filter((m) => m.id !== spec.id && (m.module ?? "") === (spec.module ?? MODULE[spec.kind]));
 const order = spec.order ?? (fs.existsSync(mfFile) ? readJson(mfFile).order : 200 + others.length * 10 + (spec.kind === "designation" ? 200 : spec.kind === "plain" ? 400 : 0));
 const src = { type: "vector", url: `pmtiles://{TILES}/reg/${spec.id}/${spec.id}.pmtiles`, attribution: spec.publisher };
 const labelSrc = isContext && polygonal ? { [`${spec.id}-names`]: { type: "geojson", data: { type: "FeatureCollection", features: [] } } } : {};
@@ -251,7 +253,8 @@ const manifest = {
   id: spec.id,
   title: spec.title,
   group: "stack",
-  panel: spec.panel ?? PANEL[spec.kind],
+  module: spec.module ?? MODULE[spec.kind],
+  ...(spec.section ? { section: spec.section } : {}),
   kind: spec.kind,
   order,
   urlName: spec.urlName ?? spec.id,

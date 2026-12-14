@@ -40,10 +40,23 @@ export type Describe = {
 
 export type Provenance = { key: string; title: string; publisher: string | null; licence: string | null; edition: string | null; lastChecked: string | null; url: string | null; file: string | null };
 
-/** The folds of the Layers panel, in order. A layer names its fold with `panel`. */
-export const PANELS = ["lands", "leases", "agencies", "designations", "species", "water", "reference"] as const;
-export type Panel = (typeof PANELS)[number];
-export const PANEL_TITLE: Record<Panel, string> = { lands: "Lands", leases: "Leases", agencies: "Oversight", designations: "Designations", species: "Nature", water: "Water", reference: "Reference" };
+/**
+ * The modules of the Layers panel, in order. A layer names its module with `module` (and, in Lands, its `section`),
+ * so a new layer lands in the right place with no panel work. A new module is one more entry here.
+ * `key`: the letter that switches the whole module on and off from the keyboard.
+ */
+export const MODULES = ["lands", "oversight", "nature", "base"] as const;
+export type Module = (typeof MODULES)[number];
+export const MODULE_INFO: Record<Module, { title: string; key?: string; icon: string; blurb: string }> = {
+  lands: { title: "Lands", key: "L", icon: "mountain", blurb: "Who owns the land, and the State's leases on it" },
+  oversight: { title: "Oversight", key: "O", icon: "compass", blurb: "The agencies with a say over a place" },
+  nature: { title: "Nature", key: "N", icon: "leaf", blurb: "Listed animals and plants, and critical habitat" },
+  base: { title: "Base map", icon: "layers", blurb: "Reference lines and names" },
+};
+/** Groups inside a module, in order (only Lands has them). */
+export const SECTIONS: Partial<Record<Module, { key: string; title: string }[]>> = { lands: [{ key: "ownership", title: "Ownership" }, { key: "leases", title: "Leases" }] };
+/** Older manifests named a fold with `panel`; this is where each fold went. */
+export const LEGACY_PANEL: Record<string, { module: Module; section?: string }> = { lands: { module: "lands", section: "ownership" }, leases: { module: "lands", section: "leases" }, agencies: { module: "oversight" }, designations: { module: "oversight" }, species: { module: "nature" }, water: { module: "base" }, reference: { module: "base" } };
 /**
  * What a layer is. "jurisdiction": an agency's area of authority. "designation": a protected or special area.
  * "species": a listed species' range or occurrence (the slot is here; the layers come with the species build).
@@ -65,8 +78,12 @@ export type Manifest = {
   id: string;
   title: string;
   group: Group;
-  /** The fold of the Layers panel it is listed in. Defaults by group: stack rows under Lands, the rest under Reference. */
-  panel?: Panel;
+  /** The module of the Layers panel it is listed in: lands, oversight, nature or base. Defaults by group: stack rows under Lands, the rest under Base map. */
+  module?: Module;
+  /** The group inside its module (Lands: "ownership" or "leases"). */
+  section?: string;
+  /** Older name for the fold (still read: LEGACY_PANEL). */
+  panel?: string;
   kind?: Kind;
   /** Position in its panel group (low first). */
   order: number;

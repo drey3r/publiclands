@@ -2,7 +2,7 @@
   "id": "agency-usace",
   "title": "Army Corps districts",
   "group": "stack",
-  "panel": "agencies",
+  "module": "oversight",
   "kind": "jurisdiction",
   "order": 240,
   "urlName": "usace",

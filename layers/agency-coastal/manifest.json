@@ -2,7 +2,7 @@
   "id": "agency-coastal",
   "title": "Coastal zone",
   "group": "stack",
-  "panel": "agencies",
+  "module": "oversight",
   "kind": "jurisdiction",
   "order": 220,
   "urlName": "coastalzone",

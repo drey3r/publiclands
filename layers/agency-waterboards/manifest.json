@@ -2,7 +2,7 @@
   "id": "agency-waterboards",
   "title": "Regional Water Boards",
   "group": "stack",
-  "panel": "agencies",
+  "module": "oversight",
   "kind": "jurisdiction",
   "order": 210,
   "urlName": "waterboards",

@@ -2,7 +2,8 @@
   "id": "local",
   "title": "Local and nonprofit",
   "group": "stack",
-  "panel": "lands",
+  "module": "lands",
+  "section": "ownership",
   "order": 50,
   "urlAliases": [
     "spaces"

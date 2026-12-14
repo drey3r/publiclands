@@ -2,7 +2,7 @@
   "id": "species-animals",
   "title": "Animals",
   "group": "stack",
-  "panel": "species",
+  "module": "nature",
   "kind": "species",
   "order": 400,
   "urlName": "animals",

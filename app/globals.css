@@ -19,6 +19,7 @@
   --gold: #c49a4a;
   --mist: #dfe5e0;
   --poppy: #e37b2c;
+  --forest: #305536;
 }
 
 @theme inline {
@@ -39,6 +40,7 @@
   --color-gold: var(--gold);
   --color-mist: var(--mist);
   --color-poppy: var(--poppy);
+  --color-forest: var(--forest);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-serif4), ui-serif, Georgia, serif;
 }
@@ -223,3 +225,6 @@ a.lf-fact:hover .lf-fact-go { color: var(--ink); }
 
 /* A name on the map that opens a card (layers/host.ts). */
 .maplibregl-canvas-container.name-hover, .maplibregl-canvas-container.name-hover .maplibregl-canvas { cursor: pointer !important; }
+
+/* Section labels: small wide-spaced capitals. */
+.label-caps { font-size: 10.5px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-faint); }

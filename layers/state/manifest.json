@@ -2,7 +2,8 @@
   "id": "state",
   "title": "State lands",
   "group": "stack",
-  "panel": "lands",
+  "module": "lands",
+  "section": "ownership",
   "order": 20,
   "urlAliases": [
     "spaces"

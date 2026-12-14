@@ -2,7 +2,8 @@
   "id": "leases",
   "title": "Lease sites",
   "group": "stack",
-  "panel": "leases",
+  "module": "lands",
+  "section": "leases",
   "order": 30,
   "defaultOn": true,
   "builds": [

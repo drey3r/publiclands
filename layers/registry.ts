@@ -1,7 +1,7 @@
 // What the app reads about layers: the list, the panel groups, and the address (?layers=, ?ref= and a layer's own
 // parameter). The list itself is generated from the folders (registry.gen.ts).
 import { MANIFESTS } from "./registry.gen";
-import { PANELS, type ContextGroup, type Group, type Manifest, type Panel } from "./types";
+import { LEGACY_PANEL, MODULES, SECTIONS, type ContextGroup, type Group, type Manifest, type Module } from "./types";
 
 export { BUILD, PROVENANCE } from "./registry.gen";
 export const LAYERS: Manifest[] = [...MANIFESTS].sort((a, b) => a.order - b.order);
@@ -12,10 +12,15 @@ export const STACK = inGroup("stack");
 /** Layers with a control that is not a stack row. */
 export const SIDE = LAYERS.filter((l) => l.group !== "stack" && !l.fixed);
 export const urlName = (l: Manifest) => l.urlName ?? l.id;
-/** The fold of the Layers panel a layer is listed in. */
-export const panelOf = (l: Manifest): Panel => l.panel ?? (l.group === "stack" ? "lands" : "reference");
-/** Every layer with a control, fold by fold (empty folds are left out). */
-export const BY_PANEL: { panel: Panel; layers: Manifest[] }[] = PANELS.map((panel) => ({ panel, layers: LAYERS.filter((l) => !l.fixed && l.group !== "ambient" && l.group !== "base" && panelOf(l) === panel).sort((a, b) => Number(a.group !== "stack") - Number(b.group !== "stack") || a.order - b.order) })).filter((g) => g.layers.length);
+/** The module of the Layers panel a layer is listed in, and its group inside it. */
+export const moduleOf = (l: Manifest): Module => l.module ?? (l.panel ? LEGACY_PANEL[l.panel]?.module : undefined) ?? (l.group === "stack" ? "lands" : "base");
+export const sectionOf = (l: Manifest): string | undefined => l.section ?? (l.panel ? LEGACY_PANEL[l.panel]?.section : undefined) ?? (moduleOf(l) === "lands" ? "ownership" : undefined);
+/** Every layer with a control, module by module (empty modules are left out), in section order then `order`. */
+export const BY_MODULE: { module: Module; layers: Manifest[] }[] = MODULES.map((module) => {
+  const secs = (SECTIONS[module] ?? []).map((x) => x.key);
+  const rank = (l: Manifest) => { const i = secs.indexOf(sectionOf(l) ?? ""); return i < 0 ? secs.length : i; };
+  return { module, layers: LAYERS.filter((l) => !l.fixed && l.group !== "base" && moduleOf(l) === module).sort((a, b) => rank(a) - rank(b) || Number(a.group !== "stack") - Number(b.group !== "stack") || a.order - b.order) };
+}).filter((g) => g.layers.length);
 /** Layers that answer "what applies here" whether or not they are on. */
 export const CONTEXT_LAYERS = LAYERS.filter((l) => l.context);
 export const contextGroupOf = (l: Manifest): ContextGroup => l.context?.group ?? "agencies";

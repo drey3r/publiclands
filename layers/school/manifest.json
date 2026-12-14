@@ -2,7 +2,8 @@
   "id": "school",
   "title": "CSLC school lands",
   "group": "reference",
-  "panel": "lands",
+  "module": "lands",
+  "section": "ownership",
   "order": 20,
   "defaultOn": false,
   "builds": [

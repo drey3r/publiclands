@@ -3,8 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CATS, ERAS, ERA_UNKNOWN, LEASE_MARK, LEASE_TIER, SCORE_BANDS, SCORE_UNKNOWN, TYPES } from "@/lib/legend";
 import type { OverlayDef } from "@/lib/types";
-import type { Group, Swatch as SwatchSpec } from "@/layers/types";
-import { Swatch } from "./Swatch";
+import type { Module } from "@/layers/types";
+import type { OnState } from "@/layers/registry";
+import { allOf, isOnly, onlyLayer, switchModule } from "@/lib/modules";
+import { Icon } from "./icons";
 import type { ColorBy } from "./MapView";
 import { KindIcon } from "./KindIcon";
 import { DataDates } from "./DataDates";
@@ -30,54 +32,50 @@ const QUIET_ROWS: { key: ExploreKind; label: string; tier: 2 | 3 }[] = [
   { key: "other", label: "Other", tier: 3 },
 ];
 
-/** One row of the layer stack. The rows are the legend and the switches at once. */
-export type LayerToggle = {
-  key: string;
-  label: string;
-  on: boolean;
-  /** "5,573 in view", "Loading…" */
-  status: string;
-  swatch: React.ReactNode;
-  onToggle: () => void;
-  /** Longer description (tooltip). */
-  title?: string;
-  /** A key for this layer, shown as its own fold ("<label> key") while the layer is on. */
-  legend?: React.ReactNode;
-  /** Kept among the chips even while off (the default view's layers). */
-  pinned?: boolean;
-};
-
 /** A source of a layer, from the data catalog: who publishes it, under what terms, and where to get it. */
 export type RowSource = { title: string; publisher: string | null; url: string | null; licence: string | null; edition: string | null; lastChecked: string | null };
-/** A layer in the Layers panel's folds (stack rows and reference layers alike). */
-export type PanelRow = { id: string; label: string; on: boolean; status: string; swatch: React.ReactNode; onToggle: () => void; title?: string; /** Lower-cased text the panel's search box matches. */ search: string; sources: RowSource[]; /** The layer's home page: a quiet "Browse all" link under its row. */ home?: { path: string; title: string } };
-/** A fold of the Layers panel: Lands, Leases, Agencies, Designations, Species, Water, Reference. */
-export type PanelGroup = { key: string; title: string; rows: PanelRow[] };
-
-/** A switchable layer outside the stack: a Reference checkbox, or a switch beside 3D (group "ambient"). */
-export type SideRow = { id: string; title: string; group: Group; on: boolean; swatch?: SwatchSpec; note?: string; fixture?: string | null };
+/** A layer in the Layers panel: its swatch is its legend, its switch its control. */
+export type PanelRow = {
+  id: string; label: string; on: boolean;
+  /** "5,573" (in view), "Loading…", or nothing. */
+  status: string;
+  swatch: React.ReactNode; title?: string;
+  /** The group inside its module (Lands: ownership, leases). */
+  section?: string;
+  /** Lower-cased text the panel's search box matches. */
+  search: string; sources: RowSource[];
+  /** The layer's collection: a quiet "Browse" on its row. */
+  home?: { path: string; title: string };
+  /** A key with parts of its own (State oil & gas, sovereign lands), opened from the row while the layer is on. */
+  legend?: React.ReactNode;
+  /** The lease filters open from this row. */
+  filters?: boolean;
+  fixture?: string | null;
+};
+/** A module of the Layers panel: Lands, Oversight, Nature, Base map. */
+export type PanelModule = { key: Module; title: string; letter?: string; icon: string; blurb: string; sections: { key: string; title: string }[]; rows: PanelRow[] };
 
 /** One-click views. */
 export type Preset = { key: string; label: string };
 
 type Props = {
-  toggles: LayerToggle[];
-  /** Every layer with a control, fold by fold. */
-  groups: PanelGroup[];
+  /** Every layer with a control, module by module. */
+  modules: PanelModule[];
+  /** Which layers are on (for the master switches and "only"). */
+  on: OnState;
+  /** Switch several layers at once (a master switch, "only", All, None). */
+  onSet: (patch: OnState) => void;
+  onToggleLayer: (id: string) => void;
   presets: Preset[];
   /** Key of the preset the current layers match, or "" (custom). */
   preset: string;
   onPreset: (key: string) => void;
   /** Arrange your own map: each layer on the map quieter or stronger, one brought to the front, kept views. */
   arrange?: { look: Record<string, "quiet" | "strong">; front: string[]; calibrated: boolean; onLook: (id: string) => void; onFront: (id: string) => void; onReset: () => void; mine: string[]; onSave: (name: string) => void; onMine: (name: string) => void; onRemove: (name: string) => void };
-  /** Note under the layer stack, e.g. "Only land open to the public". */
+  /** Note under the modules, e.g. "Only land open to the public". */
   stackNote?: React.ReactNode;
   colorBy: ColorBy;
   setColorBy: (c: ColorBy) => void;
-  leasesOn: boolean;
-  /** The registry's other switchable layers, and the switch. */
-  side: SideRow[];
-  onToggleLayer: (id: string) => void;
   /** One line per dataset on the map: its edition and when it was last checked (data/catalog.json). */
   editions: string[];
   overlays: OverlayDef[];
@@ -89,11 +87,11 @@ type Props = {
   clouds: boolean;
   cloudsAt: string | null;
   filterCount: number;
-  /** Datasets with pull dates and the source's own last-updated date (map key). */
+  /** Datasets with pull dates and the source's own last-updated date. */
   datasets: Dataset[];
   /** Explore by kind: counts per key row, the kind shown alone (if any), and the row click. */
   kinds: { counts: Record<ExploreKind, number>; active: ExploreKind | null; onPick: (k: ExploreKind) => void };
-  /** The lease filters (shown in the Views, Types, Eras and Status tabs), the match line and Clear filters. */
+  /** The lease filters (behind "Filter leases"), the match line and Clear filters. */
   filterProps: FilterProps;
   matchText: string;
   onClearFilters: () => void;
@@ -121,31 +119,26 @@ function TierSwatch({ tier }: { tier: 1 | 2 | 3 }) {
   );
 }
 
-export type PanelTab = "views" | "types" | "eras" | "status" | "reference" | "sources";
-const TABS: { key: PanelTab; label: string }[] = [
-  { key: "views", label: "Views" },
-  { key: "types", label: "Types" },
-  { key: "eras", label: "Eras" },
-  { key: "status", label: "Status" },
-  { key: "reference", label: "Reference" },
-  { key: "sources", label: "Sources" },
-];
+/** What the panel is showing: the modules, or one of the things that used to be tabs. */
+type PanelView = "layers" | "filters" | "arrange" | "sources";
+type FilterTab = "types" | "eras" | "status";
+const FILTER_TABS: { key: FilterTab; label: string }[] = [{ key: "types", label: "Types" }, { key: "eras", label: "Eras" }, { key: "status", label: "Status" }];
 
 /** A switch, drawn the same everywhere (36×20, with a 40px-tall row as its hit area). */
 export function SwitchMark({ on }: { on: boolean }) {
   return (
-    <span aria-hidden className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${on ? "bg-ink" : "bg-line"}`}>
+    <span aria-hidden data-switch={on ? "on" : "off"} className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${on ? "bg-forest" : "bg-line"}`}>
       <span className={`absolute top-[3px] h-[14px] w-[14px] rounded-full bg-paper shadow-sm transition-[left] ${on ? "left-[19px]" : "left-[3px]"}`} />
     </span>
   );
 }
 
 /**
- * The view controls, in tabs: Views (quick view, layers, 3D) · Types (what it is, kinds, color by) · Eras ·
- * Status (term, non-operational, Worth watching) · Reference (reference layers, keys for State oil & gas and
- * sovereign lands) · Sources (data sources and dates). The layers are one click away on every tab (chips above
- * the other tabs). Floats on the right of the map (over Nevada and Arizona, never over California at Home);
- * collapses to a bar when the map is small; lives in the bottom sheet on phones.
+ * The Layers panel, as modules: Lands, Oversight, Nature, Base map. Closed, a module is one row with a master switch
+ * (it remembers what was on inside). Open, it lists its layers; each has a switch and, quietly, "only", "i" and
+ * "Browse". One module is open at a time unless one is pinned, and only an open module's rows are in the page.
+ * The lease filters sit behind "Filter leases" in Lands; stacking and looks behind "Arrange"; data dates behind
+ * "Sources". Collapsed, the panel is a slim rail of module icons. On phones it fills the Layers sheet.
  */
 export function MapControls(p: Props) {
   const { variant = "panel" } = p;
@@ -153,28 +146,28 @@ export function MapControls(p: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(!sheet);
-  const [tab, setTab] = useState<PanelTab>("views");
+  const [view, setView] = useState<PanelView>("layers");
+  const [tab, setTab] = useState<FilterTab>("types");
   const [more, setMore] = useState(false);
-  /** Folds opened or closed by hand; until then a fold is open while any of its layers is on. */
-  const [folds, setFolds] = useState<Record<string, boolean>>({});
+  /** The module that is open, and the one pinned open (it stays when another opens). */
+  const [openMod, setOpenMod] = useState<Module | null>(null);
+  const [pinned, setPinned] = useState<Module | null>(null);
   const [find, setFind] = useState("");
   /** Naming a view to keep on this device (null: not asked). */
   const [keep, setKeep] = useState<string | null>(null);
-  /** The row whose source, licence and download link are shown. */
+  /** The row whose source, licence and download link are shown; the row whose key is open. */
   const [info, setInfo] = useState<string | null>(null);
+  const [keyOpen, setKeyOpen] = useState<string | null>(null);
   const [above, setAbove] = useState(false);
-  /** A very small map (a phone held sideways): collapsed to its header alone, no chips over the map. */
-  const [tiny, setTiny] = useState(false);
   const userSet = useRef(false);
 
-  // Floating panel: collapse to a bar when the map area is too small for it.
+  // Floating panel: collapse to the rail when the map area is too small for it.
   useEffect(() => {
     if (sheet) return;
     const host = ref.current?.parentElement;
     if (!host) return;
     const ro = new ResizeObserver(() => {
       const small = host.clientWidth < 700 || host.clientHeight < 420;
-      setTiny(host.clientWidth < 560 || host.clientHeight < 360);
       if (!userSet.current) setOpen(!small);
     });
     ro.observe(host);
@@ -191,20 +184,17 @@ export function MapControls(p: Props) {
     const el = scroller.current;
     if (!el) return;
     checkMore();
-    el.scrollTop = 0;
     const ro = new ResizeObserver(checkMore);
     ro.observe(el);
     if (el.firstElementChild) ro.observe(el.firstElementChild);
     return () => ro.disconnect();
-  }, [checkMore, open, tab]);
+  }, [checkMore, open, view, tab, openMod]);
+  useEffect(() => { if (scroller.current) scroller.current.scrollTop = 0; }, [view, tab]);
 
   const setOpenByUser = (v: boolean) => {
     userSet.current = true;
     setOpen(v);
   };
-
-  const reference = p.side.filter((r) => r.group === "reference");
-  const refOn = reference.filter((r) => r.on).length + p.overlays.filter((o) => p.overlayVis[o.id] ?? o.visible).length;
 
   const terrainSwitch = (
     <button
@@ -241,29 +231,13 @@ export function MapControls(p: Props) {
       Live clouds as of {cloudsTime} · {cloudsAge}
     </p>
   ) : null;
-  // Switches beside 3D: the registry's "ambient" layers (the clouds).
-  const ambientSwitches = p.side.filter((r) => r.group === "ambient").map((r) => (
-    <button
-      key={r.id}
-      type="button"
-      role="switch"
-      onClick={() => p.onToggleLayer(r.id)}
-      aria-checked={r.on}
-      className="flex min-h-9 items-center gap-2 whitespace-nowrap rounded-lg px-2 text-[13px] font-semibold text-ink-soft hover:bg-sand hover:text-ink"
-      title={`${r.note ?? r.title}${cloudsTime ? `. Model time ${cloudsTime}` : ""}`}
-    >
-      {r.title}
-      <SwitchMark on={r.on} />
-    </button>
-  ));
-
   const presetSelect = (
     <label className="flex items-center gap-2 text-[13px]">
-      <span className="shrink-0 font-semibold text-ink">Quick view</span>
+      <span className="label-caps shrink-0">Quick view</span>
       <select
         value={p.preset}
         onChange={(e) => { const v = e.target.value; if (v.startsWith("my:")) p.arrange?.onMine(v.slice(3)); else if (v) p.onPreset(v); }}
-        className="min-h-9 min-w-0 flex-1 rounded-lg border border-line bg-paper px-2 text-[13px] text-ink hover:border-ink-soft"
+        className="min-h-8 min-w-0 flex-1 rounded-full border border-line bg-paper px-2.5 text-[12.5px] text-ink hover:border-ink-soft"
       >
         {!p.preset && <option value="">Custom</option>}
         {p.presets.map((x) => (
@@ -274,7 +248,7 @@ export function MapControls(p: Props) {
       {/* Keep what is on and how it is arranged, on this device. */}
       {p.arrange && !p.preset && (
         keep == null
-          ? <button type="button" id="save-view" onClick={() => setKeep("My view")} className="shrink-0 rounded-lg border border-line bg-paper px-2 text-[12px] font-semibold text-ink-soft hover:border-ink-soft min-h-9">Save this view</button>
+          ? <button type="button" id="save-view" onClick={() => setKeep("My view")} title="Keep what is on, and how it is arranged, on this device" className="min-h-8 shrink-0 rounded-full border border-line bg-paper px-2.5 text-[12px] font-semibold text-ink-soft hover:border-ink-soft">Save</button>
           : (
             <span className="flex shrink-0 items-center gap-1">
               <input id="save-view-name" value={keep} onChange={(e) => setKeep(e.target.value)} aria-label="Name for this view" className="min-h-9 w-24 rounded-lg border border-line bg-paper px-2 text-[12.5px] text-ink" />
@@ -285,115 +259,149 @@ export function MapControls(p: Props) {
     </label>
   );
 
-  // Every layer, in folds that collapse, with a search box: built for fifty layers. A fold's header counts what is on.
+  // ---- the modules
   const q = find.trim().toLowerCase();
-  const rowBtn = (t: PanelRow) => (
-    <li key={t.id} className="flex flex-wrap items-stretch gap-1">
-        <button
-          type="button"
-          role="switch"
-          aria-checked={t.on}
-          onClick={t.onToggle}
-          title={t.title}
-          className={`flex ${sheet ? "min-h-12" : "min-h-9"} min-w-0 flex-1 items-center gap-2.5 rounded-xl border px-2.5 py-1 text-left transition-colors ${t.on ? "border-ink/70 bg-white text-ink" : "border-line bg-paper/60 text-ink-faint hover:border-ink-soft"}`}
-        >
-          <span aria-hidden className={`flex h-5 w-5 shrink-0 items-center justify-center ${t.on ? "" : "opacity-40 grayscale"}`}>{t.swatch}</span>
-          <span className={`min-w-0 flex-1 font-semibold leading-tight ${sheet ? "text-[15px]" : "text-[13px]"}`}>{t.label}</span>
-          <span className={`shrink-0 tabular-nums ${sheet ? "text-[13px]" : "text-[11.5px]"} ${t.on ? "text-ink-soft" : "text-ink-faint"}`}>{t.on ? t.status.replace(/ in view$/, "") : "Off"}</span>
-          <SwitchMark on={t.on} />
-        </button>
-        {t.sources.length > 0 && (
-          <button type="button" onClick={() => setInfo(info === t.id ? null : t.id)} aria-expanded={info === t.id} aria-label={`${t.label}: source, licence and download`} title="Source, licence and download" className={`flex ${sheet ? "w-11" : "w-7"} shrink-0 items-center justify-center rounded-lg text-[12px] font-semibold ${info === t.id ? "bg-ink text-paper" : "text-ink-faint hover:bg-sand hover:text-ink"}`}>i</button>
-        )}
-      {t.home && <a href={t.home.path} data-browse={t.id} className={`w-full pl-9 text-[11.5px] text-ink-faint underline underline-offset-2 hover:text-ink ${sheet ? "min-h-9" : ""}`}>Browse all {t.home.title.toLowerCase()}</a>}
-      {info === t.id && (
-        <div data-layer-info={t.id} className="mx-1 w-full space-y-1.5 rounded-lg bg-sand/70 p-2 text-[11.5px] leading-snug text-ink-soft">
-          {t.sources.map((d) => (
-            <p key={d.title}>
-              <b className="font-semibold text-ink">{d.title}</b>{d.publisher ? `. ${d.publisher}` : ""}. {d.edition ? `Edition ${d.edition}` : "No edition date published"}{d.lastChecked ? `, checked ${d.lastChecked}` : ""}. Licence: {d.licence ?? "not stated"}{" "}
-              {d.url && <a href={d.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-ink underline underline-offset-2">Get the data ↗</a>}
-            </p>
-          ))}
+  const hold = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const held = useRef(false);
+  const rowBtn = (mod: Module) => (t: PanelRow) => {
+    const only = isOnly(mod, t.id, p.on);
+    return (
+      <li key={t.id} data-row={t.id} className="group/row">
+        <div className="relative flex items-stretch gap-0.5">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={t.on}
+            title={t.title}
+            // Press and hold (phones): this layer only.
+            onPointerDown={sheet ? () => { held.current = false; hold.current = setTimeout(() => { held.current = true; p.onSet(onlyLayer(mod, t.id, p.on)); }, 550); } : undefined}
+            onPointerUp={sheet ? () => { if (hold.current) clearTimeout(hold.current); } : undefined}
+            onPointerLeave={sheet ? () => { if (hold.current) clearTimeout(hold.current); } : undefined}
+            onContextMenu={sheet ? (e) => e.preventDefault() : undefined}
+            onClick={() => { if (held.current) { held.current = false; return; } p.onToggleLayer(t.id); }}
+            className={`flex ${sheet ? "min-h-12" : "min-h-8"} min-w-0 flex-1 items-center gap-2 rounded-lg px-1.5 text-left transition-colors hover:bg-sand/70 ${t.on ? "text-ink" : "text-ink-faint"}`}
+          >
+            <span aria-hidden className={`flex h-5 w-5 shrink-0 items-center justify-center ${t.on ? "" : "opacity-40 grayscale"}`}>{t.swatch}</span>
+            <span className={`min-w-0 flex-1 leading-tight ${t.on ? "font-semibold" : "font-medium"} ${sheet ? "text-[15px]" : "text-[13px]"}`}>{t.label}</span>
+            {t.on && t.status && <span className={`shrink-0 tabular-nums text-ink-faint ${sheet ? "text-[12.5px]" : "text-[11px]"}`}>{t.status}</span>}
+            <SwitchMark on={t.on} />
+          </button>
+          {!sheet && <button type="button" data-only={t.id} aria-pressed={only} onClick={() => p.onSet(onlyLayer(mod, t.id, p.on))} title={only ? "Bring back the other layers" : `Only ${t.label}: every other layer in this module off`} className={`absolute right-[70px] top-1/2 -translate-y-1/2 rounded-md bg-paper px-1.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide shadow-sm ${only ? "text-forest" : "text-ink-soft opacity-0 hover:text-ink focus-visible:opacity-100 group-hover/row:opacity-100"}`}>{only ? "all" : "only"}</button>}
+          {t.sources.length > 0 && <button type="button" onClick={() => setInfo(info === t.id ? null : t.id)} aria-expanded={info === t.id} aria-label={`${t.label}: source, licence and download`} title="Source, licence and download" className={`flex ${sheet ? "w-10" : "w-5"} shrink-0 items-center justify-center rounded-md text-[11.5px] font-semibold ${info === t.id ? "bg-ink text-paper" : "text-ink-faint hover:bg-sand hover:text-ink"}`}>i</button>}
         </div>
-      )}
-    </li>
-  );
-  const onRows = p.groups.flatMap((g) => g.rows.filter((r) => r.on));
-  const layerList = (
-    <div className="space-y-2" id="layer-folds">
+        {(t.home || t.filters || (t.legend && t.on)) && (
+          <p className={`flex flex-wrap gap-x-3 pl-9 text-[11.5px] text-ink-faint ${sheet ? "min-h-8 items-center" : ""}`}>
+            {t.filters && <button type="button" id="filter-leases" onClick={() => setView("filters")} className="inline-flex items-center gap-1 font-semibold text-ink-soft hover:text-ink"><Icon name="filter" size={12} />Filter leases{p.filterCount > 0 && <span data-filtered className="rounded-full bg-poppy px-1.5 text-[10px] text-paper">{p.filterCount}</span>}</button>}
+            {t.legend && t.on && <button type="button" onClick={() => setKeyOpen(keyOpen === t.id ? null : t.id)} aria-expanded={keyOpen === t.id} className="font-semibold text-ink-soft hover:text-ink">Key {keyOpen === t.id ? "▴" : "▾"}</button>}
+            {t.home && <a href={t.home.path} data-browse={t.id} title={`Browse all ${t.home.title.toLowerCase()}`} className="hover:text-ink hover:underline">Browse</a>}
+          </p>
+        )}
+        {t.legend && t.on && keyOpen === t.id && <div data-layer-key={t.id} className="mb-1 ml-9 mt-1">{t.legend}</div>}
+        {info === t.id && (
+          <div data-layer-info={t.id} className="mx-1 mb-1 space-y-1.5 rounded-lg bg-sand/70 p-2 text-[11.5px] leading-snug text-ink-soft">
+            {t.sources.map((d) => (
+              <p key={d.title}>
+                <b className="font-semibold text-ink">{d.title}</b>{d.publisher ? `. ${d.publisher}` : ""}. {d.edition ? `Edition ${d.edition}` : "No edition date published"}{d.lastChecked ? `, checked ${d.lastChecked}` : ""}. Licence: {d.licence ?? "not stated"}{" "}
+                {d.url && <a href={d.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-ink underline underline-offset-2">Get the data ↗</a>}
+              </p>
+            ))}
+          </div>
+        )}
+      </li>
+    );
+  };
+  const toggleOpen = (k: Module) => {
+    const isOpen = openMod === k || pinned === k;
+    if (isOpen) { if (pinned === k) setPinned(null); if (openMod === k) setOpenMod(null); }
+    else setOpenMod(k);
+  };
+  const moduleList = (
+    <div className="space-y-1.5" id="layer-modules">
       <input
         type="search"
         value={find}
         onChange={(e) => setFind(e.target.value)}
         placeholder="Find a layer"
         aria-label="Find a layer"
-        className={`w-full rounded-lg border border-line bg-paper px-2.5 ${sheet ? "min-h-11 text-[16px]" : "min-h-8 text-[13px]"} text-ink placeholder:text-ink-faint hover:border-ink-soft`}
+        className={`w-full rounded-full border border-line bg-paper px-3 ${sheet ? "min-h-11 text-[16px]" : "min-h-7 text-[12.5px]"} text-ink placeholder:text-ink-faint hover:border-ink-soft`}
       />
-      {p.groups.map((g) => {
-        const rows = q ? g.rows.filter((r) => r.search.includes(q)) : g.rows;
-        if (q && !rows.length) return null;
+      {p.modules.map((g) => {
+        const found = q ? g.rows.filter((r) => r.search.includes(q)) : g.rows;
+        if (q && !found.length) return null;
         const nOn = g.rows.filter((r) => r.on).length;
-        const open = q ? true : folds[g.key] ?? nOn > 0;
+        const isOpen = q ? true : openMod === g.key || pinned === g.key;
+        const tip = `${g.blurb}${g.letter && !sheet ? `. Press ${g.letter} to switch it off and on` : ""}`;
         return (
-          <section key={g.key} data-fold={g.key} aria-label={g.title}>
-            <button type="button" onClick={() => setFolds((f) => ({ ...f, [g.key]: !open }))} aria-expanded={open} className={`flex ${sheet ? "min-h-11" : "min-h-8"} w-full items-center gap-2 rounded-lg px-1 text-left text-[12.5px] font-semibold text-ink hover:bg-sand`}>
-              <span className="flex-1">{open ? "▾" : "▸"}  {g.title}</span>
-              <span className="text-[11px] font-medium tabular-nums text-ink-faint">{nOn ? `${nOn} of ${g.rows.length} on` : `${g.rows.length}`}</span>
-            </button>
-            {open && <ul className="mt-1 space-y-1.5" role="group" aria-label={`${g.title} layers`}>{rows.map(rowBtn)}</ul>}
+          <section key={g.key} data-module={g.key} data-on={nOn > 0 ? "1" : "0"} aria-label={g.title} className={`rounded-xl border ${isOpen ? "border-line bg-white/60" : "border-line/70 bg-paper/60"}`}>
+            <div className="flex items-stretch">
+              <button type="button" data-module-open onClick={() => toggleOpen(g.key)} aria-expanded={isOpen} title={tip} className={`flex ${sheet ? "min-h-12" : "min-h-10"} min-w-0 flex-1 items-center gap-2 rounded-l-xl pl-2.5 text-left hover:bg-sand/60`}>
+                <Icon name={g.icon} className={nOn ? (g.key === "nature" ? "text-poppy" : "text-forest") : "text-ink-faint"} />
+                <span className={`min-w-0 flex-1 font-semibold text-ink ${sheet ? "text-[15.5px]" : "text-[13.5px]"}`}>{g.title}{g.key === "lands" && p.filterCount > 0 && <span data-filtered title="Lease filters are on" className="ml-1.5 rounded-full bg-poppy px-1.5 py-px align-middle text-[10px] font-semibold text-paper">filtered</span>}</span>
+                <span data-module-count className="shrink-0 text-[11px] tabular-nums text-ink-faint">{nOn} of {g.rows.length}</span>
+                <span aria-hidden className={`shrink-0 text-[10px] text-ink-faint transition-transform ${isOpen ? "rotate-90" : ""}`}>▶</span>
+              </button>
+              <button type="button" role="switch" data-module-switch aria-checked={nOn > 0} aria-label={`${g.title}: whole module`} title={`${nOn ? "Switch off" : "Switch on"} ${g.title}${nOn ? "" : " (as it was)"}${g.letter && !sheet ? ` · ${g.letter}` : ""}`} onClick={() => p.onSet(switchModule(g.key, p.on))} className={`flex ${sheet ? "min-h-12 px-3" : "min-h-10 px-2.5"} shrink-0 items-center rounded-r-xl hover:bg-sand/60`}><SwitchMark on={nOn > 0} /></button>
+            </div>
+            {isOpen && (
+              <div className="px-1 pb-1.5">
+                {!q && (
+                  <p className="flex items-center justify-end gap-2.5 px-1.5 pb-0.5 text-[11px] font-semibold text-ink-faint">
+                    <button type="button" data-all onClick={() => p.onSet(allOf(g.key, true))} className="hover:text-ink">All</button>
+                    <button type="button" data-none onClick={() => p.onSet(allOf(g.key, false))} className="hover:text-ink">None</button>
+                    {!sheet && <button type="button" data-pin aria-pressed={pinned === g.key} onClick={() => { if (pinned === g.key) { setPinned(null); setOpenMod(g.key); } else { setPinned(g.key); if (openMod === g.key) setOpenMod(null); } }} title={pinned === g.key ? "Unpin: let this module close when another opens" : "Pin: keep this module open while others open"} className={pinned === g.key ? "text-forest" : "hover:text-ink"}><Icon name="pin" size={13} /></button>}
+                  </p>
+                )}
+                {(g.sections.length && !q ? g.sections : [{ key: "", title: "" }]).map((sec) => {
+                  const rows = sec.key ? found.filter((r) => r.section === sec.key) : found;
+                  if (!rows.length) return null;
+                  return (
+                    <div key={sec.key} data-section={sec.key || undefined}>
+                      {sec.title && <p className="label-caps px-1.5 pt-1">{sec.title}</p>}
+                      <ul role="group" aria-label={`${sec.title || g.title} layers`}>{rows.map(rowBtn(g.key))}</ul>
+                    </div>
+                  );
+                })}
+                {g.key === "base" && p.overlays.map((o) => (
+                  <label key={o.id} className="flex min-h-8 cursor-pointer items-center gap-2 rounded-lg px-1.5 text-[13px] hover:bg-sand/70" title={o.description ?? undefined}>
+                    <span aria-hidden className="flex h-5 w-5 items-center justify-center"><span className="h-2.5 w-2.5 rounded-full" style={{ background: o.color }} /></span>
+                    <span className="flex-1 text-ink">{o.title}</span>
+                    <span className="text-[11px] text-ink-faint">{o.count}</span>
+                    <input type="checkbox" checked={p.overlayVis[o.id] ?? o.visible} onChange={(e) => p.setOverlayVis({ ...p.overlayVis, [o.id]: e.target.checked })} className="h-4 w-4" />
+                  </label>
+                ))}
+              </div>
+            )}
           </section>
         );
       })}
-      {q && !p.groups.some((g) => g.rows.some((r) => r.search.includes(q))) && <p className="px-1 text-[12px] text-ink-faint">No layer matches “{find.trim()}”.</p>}
-      {/* The legend: only what is on. */}
-      {!q && onRows.length > 0 && (
-        <div id="map-legend" aria-label="Legend: layers on the map">
-          <p className="flex items-baseline justify-between gap-2 px-1 text-[11px] font-semibold uppercase tracking-wide text-ink-faint">
-            <span>On the map now</span>
-            {p.arrange && !p.arrange.calibrated && <button type="button" id="arrange-reset" onClick={p.arrange.onReset} className="font-semibold normal-case tracking-normal text-ink-soft underline underline-offset-2 hover:text-ink">Reset</button>}
-          </p>
-          {!p.arrange ? (
-            <p className="mt-0.5 flex flex-wrap gap-x-2.5 gap-y-1 px-1 text-[12px] text-ink-soft">
-              {onRows.map((r) => <span key={r.id} className="inline-flex items-center gap-1.5">{r.swatch}{r.label}</span>)}
-            </p>
-          ) : (
-            // Each layer on the map: its look (one tap cycles Normal, Strong, Quiet) and "to front" (above the other areas; marks and names stay on top).
-            <ul className="mt-0.5 space-y-0.5" id="arrange-list">
-              {onRows.map((r) => {
-                const look = p.arrange!.look[r.id];
-                const front = p.arrange!.front.includes(r.id);
-                return (
-                  <li key={r.id} data-arrange={r.id} data-look={look ?? "normal"} className="flex items-center gap-1.5 px-1 text-[12px] text-ink-soft">
-                    <span aria-hidden className="flex h-4 w-4 shrink-0 items-center justify-center">{r.swatch}</span>
-                    <span className="min-w-0 flex-1 truncate">{r.label}</span>
-                    <button type="button" onClick={() => p.arrange!.onLook(r.id)} title="How much this layer stands out: Normal, Strong or Quiet" aria-label={`${r.label}: ${look ?? "normal"}. Change how much it stands out`} className={`shrink-0 rounded-full border px-2 text-[11px] font-semibold ${sheet ? "min-h-9" : "min-h-6"} ${look === "strong" ? "border-ink bg-ink text-paper" : look === "quiet" ? "border-dashed border-line text-ink-faint" : "border-line bg-paper text-ink-soft hover:border-ink-soft"}`}>{look === "strong" ? "Strong" : look === "quiet" ? "Quiet" : "Normal"}</button>
-                    <button type="button" onClick={() => p.arrange!.onFront(r.id)} aria-pressed={front} title="Bring this layer in front of the other areas (marks and names stay on top)" aria-label={`${r.label}: bring to front`} className={`shrink-0 rounded-full border px-1.5 text-[11px] font-semibold ${sheet ? "min-h-9 min-w-9" : "min-h-6"} ${front ? "border-ink bg-ink text-paper" : "border-line bg-paper text-ink-soft hover:border-ink-soft"}`}>↑ Front</button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
-      )}
+      {q && !p.modules.some((g) => g.rows.some((r) => r.search.includes(q))) && <p className="px-1 text-[12px] text-ink-faint">No layer matches “{find.trim()}”.</p>}
     </div>
   );
-  // The layers that are on, as chips: one click away on every other tab (and the legend there).
-  const chips = (
-    <div className="flex flex-wrap gap-1.5" role="group" aria-label="Layers on the map">
-      {p.toggles.filter((t) => t.on || t.pinned).map((t) => (
-        <button
-          key={t.key}
-          type="button"
-          role="switch"
-          aria-checked={t.on}
-          onClick={t.onToggle}
-          title={t.title}
-          className={`flex min-h-8 items-center gap-1.5 rounded-full border px-2.5 text-[12px] font-semibold ${t.on ? "border-ink bg-ink text-paper" : "border-line bg-paper text-ink-soft hover:border-ink-soft"}`}
-        >
-          <span aria-hidden className={`flex h-3.5 w-3.5 items-center justify-center ${t.on ? "" : "opacity-50 grayscale"}`}>{t.swatch}</span>
-          {t.label}
-        </button>
-      ))}
+  // Arrange: each layer on the map quieter or stronger, or brought in front of the other areas.
+  const onRows = p.modules.flatMap((g) => g.rows.filter((r) => r.on));
+  const arrangeBody = (
+    <div id="map-legend" aria-label="Arrange the layers on the map">
+      <p className="flex items-baseline justify-between gap-2 px-1 text-[12px] text-ink-faint">
+        <span>How much each layer on the map stands out, and which sits in front.</span>
+        {p.arrange && !p.arrange.calibrated && <button type="button" id="arrange-reset" onClick={p.arrange.onReset} className="shrink-0 font-semibold text-ink-soft underline underline-offset-2 hover:text-ink">Reset</button>}
+      </p>
+      {onRows.length === 0 && <p className="mt-2 px-1 text-[12.5px] text-ink-soft">Nothing is switched on.</p>}
+      {p.arrange && (
+        <ul className="mt-1.5 space-y-0.5" id="arrange-list">
+          {onRows.map((r) => {
+            const look = p.arrange!.look[r.id];
+            const front = p.arrange!.front.includes(r.id);
+            return (
+              <li key={r.id} data-arrange={r.id} data-look={look ?? "normal"} className="flex items-center gap-1.5 px-1 text-[12.5px] text-ink-soft">
+                <span aria-hidden className="flex h-4 w-4 shrink-0 items-center justify-center">{r.swatch}</span>
+                <span className="min-w-0 flex-1 truncate">{r.label}</span>
+                <button type="button" onClick={() => p.arrange!.onLook(r.id)} title="How much this layer stands out: Normal, Strong or Quiet" aria-label={`${r.label}: ${look ?? "normal"}. Change how much it stands out`} className={`shrink-0 rounded-full border px-2 text-[11px] font-semibold ${sheet ? "min-h-9" : "min-h-6"} ${look === "strong" ? "border-forest bg-forest text-paper" : look === "quiet" ? "border-dashed border-line text-ink-faint" : "border-line bg-paper text-ink-soft hover:border-ink-soft"}`}>{look === "strong" ? "Strong" : look === "quiet" ? "Quiet" : "Normal"}</button>
+                <button type="button" onClick={() => p.arrange!.onFront(r.id)} aria-pressed={front} title="Bring this layer in front of the other areas (marks and names stay on top)" aria-label={`${r.label}: bring to front`} className={`shrink-0 rounded-full border px-1.5 text-[11px] font-semibold ${sheet ? "min-h-9 min-w-9" : "min-h-6"} ${front ? "border-forest bg-forest text-paper" : "border-line bg-paper text-ink-soft hover:border-ink-soft"}`}>↑ Front</button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 
@@ -496,27 +504,6 @@ export function MapControls(p: Props) {
     </div>
   );
 
-  const referenceList = (
-    <div className="space-y-0.5 text-[12.5px]">
-      {reference.map((r) => (
-        <label key={r.id} className="flex min-h-9 cursor-pointer items-center gap-2.5 rounded-md px-1 hover:bg-sand" title={r.note}>
-          <input type="checkbox" checked={r.on} onChange={() => p.onToggleLayer(r.id)} className="h-4 w-4 accent-[#2f6b3a]" />
-          <Swatch spec={r.swatch} size="ref" />
-          <span className="text-ink">{r.title}</span>
-          {r.fixture && <span className="ml-auto rounded border border-dashed border-clay/60 px-1 text-[10px] text-clay" title={r.fixture}>fixture</span>}
-        </label>
-      ))}
-      {p.overlays.map((o) => (
-        <label key={o.id} className="flex min-h-9 cursor-pointer items-center gap-2.5 rounded-md px-1 hover:bg-sand" title={o.description ?? undefined}>
-          <input type="checkbox" checked={p.overlayVis[o.id] ?? o.visible} onChange={(e) => p.setOverlayVis({ ...p.overlayVis, [o.id]: e.target.checked })} className="h-4 w-4 accent-[#2f6b3a]" />
-          <span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: o.color }} />
-          <span className="text-ink">{o.title}</span>
-          <span className="ml-auto text-ink-faint">{o.count}</span>
-        </label>
-      ))}
-    </div>
-  );
-
   const matchLine = (
     <div className="flex items-center justify-between gap-2 text-[12px] text-ink-faint" aria-live="polite">
       <span>{p.matchText}</span>
@@ -524,31 +511,19 @@ export function MapControls(p: Props) {
     </div>
   );
   const fp = p.filterProps;
-  const body: Record<PanelTab, React.ReactNode> = {
-    views: (
-      <div className="space-y-3">
-        {presetSelect}
-        {!sheet && layerList}
-        {p.stackNote}
-        <div className="flex justify-end gap-1">{ambientSwitches}{terrainSwitch}</div>
-        {cloudsAsOf}
-        <QuickFilters f={fp.f} set={fp.set} />
-        {matchLine}
-      </div>
-    ),
+  const filterBody: Record<FilterTab, React.ReactNode> = {
     types: (
       <div className="space-y-4">
+        <QuickFilters f={fp.f} set={fp.set} />
         {kindsKey}
         <WhatFilter f={fp.f} set={fp.set} methods={fp.methods} />
         {colorBy}
-        {matchLine}
       </div>
     ),
     eras: (
       <div className="space-y-4">
         <EraFilter f={fp.f} set={fp.set} methods={fp.methods} />
         {eraKey}
-        {matchLine}
       </div>
     ),
     status: (
@@ -559,75 +534,83 @@ export function MapControls(p: Props) {
           <p className="text-[11px] text-ink-faint">Map-wide: shows only what this map flags, each with its reason{p.watch.total ? ` (${p.watch.total.toLocaleString()} now)` : ""}.</p>
         </div>
         <MoreFilters {...fp} />
-        {matchLine}
       </div>
     ),
-    reference: (
-      <div className="space-y-4">
-        <div>
-          <H>Reference layers{refOn > 0 && <span className="ml-1.5 text-[11px] font-medium text-ink-faint">{refOn} on</span>}</H>
-          <div className="mt-1">{referenceList}</div>
-        </div>
-        {p.toggles.filter((t) => t.legend).map((t) => (
-          <div key={t.key}>
-            <H>{t.label}{!t.on && <span className="ml-1.5 text-[11px] font-medium text-ink-faint">off</span>}</H>
-            {t.on ? <div className="mt-1.5">{t.legend}</div> : (
-              <button type="button" onClick={t.onToggle} className="mt-1.5 min-h-8 rounded-full border border-line bg-paper px-3 text-[12.5px] font-medium text-ink-soft hover:border-ink-soft">Turn on {t.label}</button>
-            )}
-          </div>
-        ))}
-      </div>
-    ),
-    sources: p.datasets.length ? (
-      <div>
-        <DataDates datasets={p.datasets} compact />
-        {p.editions.length > 0 && (
-          <details id="layer-editions" className="mt-2 text-[12px] text-ink-faint">
-            <summary className="cursor-pointer font-medium text-ink-soft">Editions and last checked</summary>
-            <ul className="mt-1 space-y-0.5 leading-snug">{p.editions.map((e) => <li key={e}>{e}</li>)}</ul>
-          </details>
-        )}
-        <p id="basemap-build" className="mt-2 text-[12px] leading-snug text-ink-faint">
-          {basemap() === "own"
-            ? `Background map: our own tiles, cut from the Protomaps build of ${BASEMAP_OWN_DATE || "an unrecorded date"} (OpenStreetMap data, re-cut monthly).`
-            : "Background map: OpenFreeMap, a live service (OpenStreetMap data)."}
-        </p>
-        <p id="sources-ambience" className="mt-2 text-[12px] leading-snug text-ink-faint">
-          Clouds blend live cloud cover (Open-Meteo) with an illustrative marine layer along the coast, fuller in the morning and lighter in the afternoon, and a few light patches and high wisps over land; the marine layer, the patches and the wisps are not data. Sea drift follows live currents and swell (Open-Meteo Marine). Close in, the swell lines along the coast, the ripple in the bays and the glints on lakes and rivers are illustrative; only the swell's direction and period are live.
-        </p>
-        <a href="/about#data" className="mt-2 inline-block text-[12px] font-medium text-ink-soft underline underline-offset-2 hover:text-ink">All sources and caveats</a>
-      </div>
-    ) : <p className="text-[12px] text-ink-faint">Loading…</p>,
   };
-
-  const tabBar = (
-    <div role="tablist" aria-label="View panel" className="grid grid-cols-3 gap-1 rounded-xl bg-sand p-1">
-      {TABS.map((x) => (
-        <button
-          key={x.key}
-          id={`vp-tab-${x.key}`}
-          type="button"
-          role="tab"
-          aria-selected={tab === x.key}
-          aria-controls="view-panel-body"
-          onClick={() => setTab(x.key)}
-          className={`${sheet ? "min-h-11 text-[14px]" : "min-h-8 text-[12.5px]"} rounded-lg px-1 font-semibold ${tab === x.key ? "bg-white text-ink shadow-sm" : "text-ink-soft hover:text-ink"}`}
-        >
-          {x.label}
-          {x.key === "status" && p.filterCount > 0 ? <span className="ml-1 rounded-full bg-ink px-1.5 text-[10.5px] text-paper">{p.filterCount}</span> : null}
-        </button>
+  const filterTabs = (
+    <div role="tablist" aria-label="Lease filters" className="flex gap-1 rounded-full bg-sand p-1">
+      {FILTER_TABS.map((x) => (
+        <button key={x.key} id={`vp-tab-${x.key}`} type="button" role="tab" aria-selected={tab === x.key} aria-controls="filter-body" onClick={() => setTab(x.key)} className={`${sheet ? "min-h-10 text-[14px]" : "min-h-7 text-[12.5px]"} flex-1 rounded-full px-1 font-semibold ${tab === x.key ? "bg-white text-ink shadow-sm" : "text-ink-soft hover:text-ink"}`}>{x.label}</button>
       ))}
     </div>
   );
+  const sourcesBody = p.datasets.length ? (
+    <div>
+      <DataDates datasets={p.datasets} compact />
+      {p.editions.length > 0 && (
+        <details id="layer-editions" className="mt-2 text-[12px] text-ink-faint">
+          <summary className="cursor-pointer font-medium text-ink-soft">Editions and last checked</summary>
+          <ul className="mt-1 space-y-0.5 leading-snug">{p.editions.map((e) => <li key={e}>{e}</li>)}</ul>
+        </details>
+      )}
+      <p id="basemap-build" className="mt-2 text-[12px] leading-snug text-ink-faint">
+        {basemap() === "own"
+          ? `Background map: our own tiles, cut from the Protomaps build of ${BASEMAP_OWN_DATE || "an unrecorded date"} (OpenStreetMap data, re-cut monthly).`
+          : "Background map: OpenFreeMap, a live service (OpenStreetMap data)."}
+      </p>
+      <p id="sources-ambience" className="mt-2 text-[12px] leading-snug text-ink-faint">
+        Clouds blend live cloud cover (Open-Meteo) with an illustrative marine layer along the coast, fuller in the morning and lighter in the afternoon, and a few light patches and high wisps over land; the marine layer, the patches and the wisps are not data. Sea drift follows live currents and swell (Open-Meteo Marine). Close in, the swell lines along the coast, the ripple in the bays and the glints on lakes and rivers are illustrative; only the swell&apos;s direction and period are live.
+      </p>
+      <a href="/about#data" className="mt-2 inline-block text-[12px] font-medium text-ink-soft underline underline-offset-2 hover:text-ink">All sources and caveats</a>
+    </div>
+  ) : <p className="text-[12px] text-ink-faint">Loading…</p>;
 
-  // Phones: the Layers sheet. One full-width row per layer, then every desktop tab (Views with Quick view, 3D and
-  // the quick filters; Types; Eras; Status; Reference; Sources), always open.
+  const VIEW_TITLE: Record<PanelView, string> = { layers: "Layers", filters: "Filter leases", arrange: "Arrange", sources: "Sources" };
+  const foot = (
+    <div className={`flex flex-wrap items-center gap-x-1 gap-y-1 ${sheet ? "pt-2" : ""}`}>
+      <button type="button" id="arrange-open" onClick={() => setView("arrange")} title="Stacking and looks: make a layer quieter or stronger, or bring it to the front" className={`inline-flex ${sheet ? "min-h-11" : "min-h-8"} items-center gap-1.5 rounded-full px-2.5 text-[12.5px] font-semibold text-ink-soft hover:bg-sand hover:text-ink`}><Icon name="arrange" size={14} />Arrange{p.arrange && !p.arrange.calibrated && <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-poppy" />}</button>
+      <button type="button" id="sources-open" onClick={() => setView("sources")} className={`inline-flex ${sheet ? "min-h-11" : "min-h-8"} items-center rounded-full px-2.5 text-[12.5px] font-semibold text-ink-soft hover:bg-sand hover:text-ink`}>Sources</button>
+      <span className="ml-auto">{terrainSwitch}</span>
+    </div>
+  );
+  const main = (
+    <div className="space-y-2.5">
+      {presetSelect}
+      {moduleList}
+      {p.stackNote}
+      {cloudsAsOf}
+      {foot}
+    </div>
+  );
+  const sub = (
+    <div className="space-y-3">
+      {view === "filters" && <>{filterTabs}<div id="filter-body" role="tabpanel" aria-labelledby={`vp-tab-${tab}`}>{filterBody[tab]}</div>{matchLine}</>}
+      {view === "arrange" && arrangeBody}
+      {view === "sources" && sourcesBody}
+    </div>
+  );
+  const backBar = (
+    <button type="button" id="panel-back" onClick={() => setView("layers")} className={`flex ${sheet ? "min-h-11" : "min-h-8"} items-center gap-1 rounded-full pr-2 text-[12.5px] font-semibold text-ink-soft hover:text-ink`}><span aria-hidden>‹</span> Layers</button>
+  );
+
+  // Phones: the Layers sheet. The same modules, then the same three places behind their buttons.
   if (sheet) {
     return (
-      <div className="space-y-3 px-4 pb-6 pt-1">
-        {layerList}
-        {tabBar}
-        <div id="view-panel-body" role="tabpanel" aria-labelledby={`vp-tab-${tab}`}>{body[tab]}</div>
+      <div className="space-y-3 px-4 pb-6 pt-1" id="view-panel-body">
+        {view === "layers" ? main : <><div className="flex items-center justify-between">{backBar}<h3 className="text-[15px] font-semibold text-ink">{VIEW_TITLE[view]}</h3></div>{sub}</>}
+      </div>
+    );
+  }
+
+  // Collapsed: a slim rail down the right edge. One icon per module, lit when the module is on; a tap toggles it.
+  if (!open) {
+    return (
+      <div ref={ref} id="view-panel" data-map-cover data-compact="1" role="region" aria-label="Layers (collapsed)" className="pointer-events-auto absolute right-3 top-3 z-10 flex w-11 flex-col items-center gap-1 rounded-full border border-line bg-paper/95 py-1.5 shadow-[0_6px_24px_rgba(43,42,38,0.12)] backdrop-blur">
+        <button type="button" id="rail-handle" onClick={() => setOpenByUser(true)} aria-expanded={false} aria-label="Open the layers panel" title="Open the layers panel" className="flex h-9 w-9 items-center justify-center rounded-full text-ink-soft hover:bg-sand hover:text-ink"><span aria-hidden className="text-[15px]">‹</span></button>
+        {p.modules.map((g) => {
+          const isOn = g.rows.some((r) => r.on);
+          return <button key={g.key} type="button" role="switch" data-rail={g.key} aria-checked={isOn} aria-label={g.title} title={`${g.title}: ${isOn ? "on" : "off"}${g.letter ? ` · ${g.letter}` : ""}`} onClick={() => p.onSet(switchModule(g.key, p.on))} className={`flex h-9 w-9 items-center justify-center rounded-full ${isOn ? (g.key === "nature" ? "bg-poppy/15 text-poppy" : "bg-forest/10 text-forest") : "text-ink-faint hover:bg-sand"}`}><Icon name={g.icon} /></button>;
+        })}
       </div>
     );
   }
@@ -637,44 +620,26 @@ export function MapControls(p: Props) {
       ref={ref}
       id="view-panel"
       data-map-cover
-      data-compact={!open ? "1" : undefined}
-      className={`pointer-events-auto absolute right-3 top-3 z-10 flex max-h-[calc(100%-24px)] ${tiny && !open ? "w-auto" : "w-[312px]"} max-w-[calc(100%-24px)] flex-col rounded-2xl border border-line bg-paper/95 shadow-[0_6px_24px_rgba(43,42,38,0.12)] backdrop-blur`}
+      className="pointer-events-auto absolute right-3 top-3 z-10 flex max-h-[calc(100%-24px)] w-[296px] max-w-[calc(100%-24px)] flex-col rounded-2xl border border-line bg-paper/95 shadow-[0_6px_24px_rgba(43,42,38,0.12)] backdrop-blur"
       style={p.maxHeight ? { maxHeight: `min(${p.maxHeight}px, calc(100% - 24px))` } : undefined}
-      aria-label="Map view controls"
+      aria-label="Layers"
       role="region"
     >
       <div className="flex shrink-0 items-center justify-between gap-1 px-3 pb-1 pt-2">
-        <h2 className="text-[14px] font-semibold text-ink">Show on map</h2>
-        <button type="button" onClick={() => setOpenByUser(!open)} aria-expanded={open} aria-controls="view-panel-body" className="min-h-8 rounded-lg px-2 text-[12.5px] font-medium text-ink-soft hover:bg-sand hover:text-ink">
-          {open ? "Collapse ▴" : `Layers${p.filterCount ? ` · ${p.filterCount} filters` : ""} ▾`}
-        </button>
+        {view === "layers" ? <h2 className="label-caps">Layers</h2> : <span className="flex items-center gap-2">{backBar}<h2 className="text-[13.5px] font-semibold text-ink">{VIEW_TITLE[view]}</h2></span>}
+        <button type="button" id="panel-collapse" onClick={() => setOpenByUser(false)} aria-expanded aria-controls="view-panel-body" title="Collapse to a rail" className="min-h-8 rounded-full px-2 text-[12px] font-medium text-ink-soft hover:bg-sand hover:text-ink">Collapse ›</button>
       </div>
-      {open ? (
-        <div className="relative flex min-h-0 flex-1 flex-col">
-          <div className="shrink-0 space-y-2 px-3 pb-2">
-            {tabBar}
-            {tab !== "views" && chips}
-          </div>
-          <div ref={scroller} id="view-panel-body" role="tabpanel" aria-labelledby={`vp-tab-${tab}`} onScroll={checkMore} className="min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-line px-3 pb-2 pt-3">
-            {body[tab]}
-          </div>
-          {above && <div aria-hidden className="pointer-events-none absolute inset-x-0 h-4 bg-gradient-to-b from-paper to-transparent" style={{ top: scroller.current?.offsetTop ?? 0 }} />}
-          {more && (
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex h-10 items-end justify-center rounded-b-2xl bg-gradient-to-t from-paper via-paper/85 to-transparent pb-1">
-              <button
-                type="button"
-                onClick={() => scroller.current?.scrollBy({ top: 160, behavior: "smooth" })}
-                className="pointer-events-auto rounded-full border border-line bg-paper px-2.5 py-0.5 text-[11.5px] font-medium text-ink-soft shadow-sm hover:text-ink"
-              >
-                More below ↓
-              </button>
-            </div>
-          )}
+      <div className="relative flex min-h-0 flex-1 flex-col">
+        <div ref={scroller} id="view-panel-body" onScroll={checkMore} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2.5 pb-2 pt-1">
+          {view === "layers" ? main : sub}
         </div>
-      ) : (
-        // Compact bar: the layers as chips (on a very small map, the header alone).
-        !tiny && <div className="px-3 pb-2.5">{chips}</div>
-      )}
+        {above && <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-4 bg-gradient-to-b from-paper to-transparent" />}
+        {more && (
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex h-10 items-end justify-center rounded-b-2xl bg-gradient-to-t from-paper via-paper/85 to-transparent pb-1">
+            <button type="button" onClick={() => scroller.current?.scrollBy({ top: 160, behavior: "smooth" })} className="pointer-events-auto rounded-full border border-line bg-paper px-2.5 py-0.5 text-[11.5px] font-medium text-ink-soft shadow-sm hover:text-ink">More below ↓</button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

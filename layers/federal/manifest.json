@@ -2,7 +2,8 @@
   "id": "federal",
   "title": "Federal lands",
   "group": "stack",
-  "panel": "lands",
+  "module": "lands",
+  "section": "ownership",
   "order": 40,
   "urlAliases": [
     "spaces"

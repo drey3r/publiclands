@@ -2,7 +2,8 @@
   "id": "granted",
   "title": "CSLC granted lands",
   "group": "reference",
-  "panel": "lands",
+  "module": "lands",
+  "section": "ownership",
   "order": 10,
   "defaultOn": false,
   "builds": [

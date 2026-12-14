@@ -2,7 +2,7 @@
   "id": "agency-counties",
   "title": "Counties",
   "group": "stack",
-  "panel": "agencies",
+  "module": "oversight",
   "kind": "jurisdiction",
   "order": 200,
   "urlName": "countygov",

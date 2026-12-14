@@ -2,7 +2,7 @@
   "id": "agency-sanctuaries",
   "title": "National marine sanctuaries",
   "group": "stack",
-  "panel": "agencies",
+  "module": "oversight",
   "kind": "jurisdiction",
   "order": 250,
   "urlName": "sanctuaries",

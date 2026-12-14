@@ -2,7 +2,7 @@
   "id": "agency-trpa",
   "title": "Tahoe Regional Planning Agency",
   "group": "stack",
-  "panel": "agencies",
+  "module": "oversight",
   "kind": "jurisdiction",
   "order": 230,
   "urlName": "trpa",

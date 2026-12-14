@@ -2,7 +2,7 @@
   "id": "species-critical-habitat",
   "title": "Critical habitat",
   "group": "stack",
-  "panel": "species",
+  "module": "nature",
   "kind": "designation",
   "order": 410,
   "urlName": "criticalhabitat",
