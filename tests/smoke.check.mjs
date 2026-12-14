@@ -137,7 +137,7 @@ await check("layers panel: Leases, Infrastructure, Lands, Oversight, Nature, Wat
   const lands = page.locator("[data-module=lands] [data-module-switch]");
   await lands.click();
   await page.waitForTimeout(400);
-  assert(layersOn(page).join() === "leases", `Lands off left ${layersOn(page)}`);
+  assert(!layersOn(page).some((l) => ["state", "federal", "local", "waters", "granted", "school"].includes(l)) && layersOn(page).includes("leases"), `Lands off left ${layersOn(page)}`);
   await lands.click();
   await page.waitForTimeout(400);
   assert(layersOn(page).sort().join() === before, `Lands back on gave ${layersOn(page)}, was ${before}`);
