@@ -230,7 +230,7 @@ await check("Infrastructure: 'only' on Pipeline shows every pipeline lease state
   await page.waitForTimeout(600);
   assert(layersOn(page).includes("leases") && param(page, "kind") === "pipeline", "a kind switched on with Lease sites off did not switch Lease sites on with that kind alone");
   // "telecom" finds Cable.
-  await page.locator("#layer-modules input[type=search]").fill("telecom");
+  await page.locator("#find-layer").fill("telecom");
   await page.waitForTimeout(300);
   assert((await page.locator("[data-kind]").count()) === 1 && (await page.locator("[data-kind=cable]").count()) === 1, "searching the panel for telecom does not find Cable and telecom");
 });
@@ -317,9 +317,9 @@ await check("nothing lost: every control of the old panel is within one click of
   await page.waitForTimeout(400);
   assert(layersOn(page).join() === "leases", "the Quick view menu did not set the layers");
   await page.locator("#view-panel select").first().selectOption("default");
-  await page.locator("#layer-modules input[type=search]").fill("water boards");
+  await page.locator("#find-layer").fill("water boards");
   assert((await page.locator("[data-row=agency-waterboards]").count()) === 1, "Find a layer does not find Regional Water Boards");
-  await page.locator("#layer-modules input[type=search]").fill("");
+  await page.locator("#find-layer").fill("");
   await page.locator("#arrange-open").click();
   const row = page.locator("#arrange-list [data-arrange=leases]");
   await row.getByRole("button", { name: /stands out/ }).click();
@@ -608,6 +608,10 @@ await check("phone at 390 px: card, file, Browse, the layers modules and start f
   await open(page, "/?prc=3277");
   const noSide = async (what) => assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${what}: the page scrolls sideways`);
   await noSide("map");
+  // A card at the lease, with its pointer, on a phone too.
+  await page.waitForSelector(".sel-pop .pop-hint", { timeout: 15000 });
+  const pop = await page.locator(".sel-pop").boundingBox();
+  assert(pop && pop.x >= 0 && pop.x + pop.width <= 391, "the lease's card is not on the phone's map");
   await page.locator("a[href='/lease/3277']:visible").first().tap();
   await page.waitForSelector("#file-sheet #file-header", { timeout: 15000 });
   const fb = await page.locator("#file-sheet").boundingBox();
@@ -635,8 +639,6 @@ await check("phone at 390 px: card, file, Browse, the layers modules and start f
   await page.waitForTimeout(500);
   assert(row && param(page, "kind") === "pipeline", `press and hold on Pipeline gave kind=${param(page, "kind")}`);
   await page.getByRole("button", { name: "Close layers" }).tap();
-  // A card at the tap.
-  assert((await page.locator(".sel-pop").count()) >= 1, "no card at the lease on the phone");
   const v0 = await view(page);
   await page.locator("#map-fresh").tap();
   await page.waitForTimeout(1200);

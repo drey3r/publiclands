@@ -560,16 +560,22 @@ export function MapControls(p: Props) {
   const mainRows = (g: PanelModule) => g.rows.filter((r) => !r.aside);
   const modOn = (g: PanelModule) => (g.key === "infrastructure" ? p.kinds.on.size > 0 : mainRows(g).some((r) => r.on));
   const modSwitch = (g: PanelModule) => (g.key === "infrastructure" ? p.kinds.switchAll() : p.onSet(switchModule(g.key, p.on)));
+  const findBox = (
+    <input
+      type="search"
+      id="find-layer"
+      value={find}
+      onChange={(e) => setFind(e.target.value)}
+      placeholder="Find a layer"
+      aria-label="Find a layer"
+      className={`w-full rounded-full border border-line bg-paper px-3 ${sheet ? "min-h-11 text-[16px]" : "min-h-7 text-[12.5px]"} text-ink placeholder:text-ink-faint hover:border-ink-soft`}
+    />
+  );
+  // In the phone's sheet the six modules come first, so all of them are in reach at half height; the search box and
+  // the Quick view follow them.
   const moduleList = (
-    <div className="space-y-1.5" id="layer-modules">
-      <input
-        type="search"
-        value={find}
-        onChange={(e) => setFind(e.target.value)}
-        placeholder="Find a layer"
-        aria-label="Find a layer"
-        className={`w-full rounded-full border border-line bg-paper px-3 ${sheet ? "min-h-11 text-[16px]" : "min-h-7 text-[12.5px]"} text-ink placeholder:text-ink-faint hover:border-ink-soft`}
-      />
+    <div className={sheet ? "space-y-1" : "space-y-1.5"} id="layer-modules">
+      {!sheet && findBox}
       {p.modules.map((g) => {
         const infra = g.key === "infrastructure";
         const found = q ? g.rows.filter((r) => r.search.includes(q)) : g.rows;
@@ -583,7 +589,7 @@ export function MapControls(p: Props) {
         return (
           <section key={g.key} data-module={g.key} data-on={nOn > 0 ? "1" : "0"} aria-label={g.title} className={`rounded-xl border ${isOpen ? "border-line bg-white/60" : "border-line/70 bg-paper/60"}`}>
             <div className="flex items-stretch">
-              <button type="button" data-module-open onClick={() => toggleOpen(g.key)} aria-expanded={isOpen} title={tip} className={`flex ${sheet ? "min-h-12" : "min-h-10"} min-w-0 flex-1 items-center gap-2 rounded-l-xl pl-2.5 text-left hover:bg-sand/60`}>
+              <button type="button" data-module-open onClick={() => toggleOpen(g.key)} aria-expanded={isOpen} title={tip} className={`flex ${sheet ? "min-h-11" : "min-h-10"} min-w-0 flex-1 items-center gap-2 rounded-l-xl pl-2.5 text-left hover:bg-sand/60`}>
                 <Icon name={g.icon} className={nOn ? (g.key === "nature" ? "text-accent" : "text-primary") : "text-ink-faint"} />
                 <span className={`min-w-0 flex-1 truncate font-semibold text-ink ${sheet ? "text-[15.5px]" : "text-[13.5px]"}`}>{g.title}</span>
                 {!filtered && <span data-module-count className="shrink-0 text-[11px] tabular-nums text-ink-faint">{nOn} of {of}</span>}
@@ -591,7 +597,7 @@ export function MapControls(p: Props) {
               </button>
               {/* Filters are on: the mark says so, and one tap clears them. */}
               {filtered && <button type="button" data-filtered onClick={() => (infra ? p.kinds.setAll(true) : p.onClearFilters())} title={infra ? "Some kinds are off. Show every kind again" : "Lease filters are on. Clear all lease filters"} aria-label={infra ? "Filtered: show every kind again" : "Filtered: clear all lease filters"} className="my-auto ml-1 flex shrink-0 items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-[10.5px] font-semibold text-paper hover:opacity-85">filtered <span aria-hidden>✕</span></button>}
-              <button type="button" role="switch" data-module-switch aria-checked={nOn > 0} aria-label={`${g.title}: whole module`} title={`${nOn ? "Switch off" : "Switch on"} ${g.title}${nOn ? "" : " (as it was)"}${g.letter && !sheet ? ` · ${g.letter}` : ""}`} onClick={() => modSwitch(g)} className={`flex ${sheet ? "min-h-12 px-3" : "min-h-10 px-2.5"} shrink-0 items-center rounded-r-xl hover:bg-sand/60`}><SwitchMark on={modOn(g)} /></button>
+              <button type="button" role="switch" data-module-switch aria-checked={nOn > 0} aria-label={`${g.title}: whole module`} title={`${nOn ? "Switch off" : "Switch on"} ${g.title}${nOn ? "" : " (as it was)"}${g.letter && !sheet ? ` · ${g.letter}` : ""}`} onClick={() => modSwitch(g)} className={`flex ${sheet ? "min-h-11 px-3" : "min-h-10 px-2.5"} shrink-0 items-center rounded-r-xl hover:bg-sand/60`}><SwitchMark on={modOn(g)} /></button>
             </div>
             {isOpen && (
               <div className="px-1 pb-1.5">
@@ -640,8 +646,10 @@ export function MapControls(p: Props) {
   );
   const main = (
     <div className="space-y-2.5">
-      {presetSelect}
+      {!sheet && presetSelect}
       {moduleList}
+      {sheet && findBox}
+      {sheet && presetSelect}
       {p.stackNote}
       {foot}
     </div>
