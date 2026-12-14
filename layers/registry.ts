@@ -12,15 +12,17 @@ export const STACK = inGroup("stack");
 /** Layers with a control that is not a stack row. */
 export const SIDE = LAYERS.filter((l) => l.group !== "stack" && !l.fixed);
 export const urlName = (l: Manifest) => l.urlName ?? l.id;
-/** The module of the Layers panel a layer is listed in, and its group inside it. */
-export const moduleOf = (l: Manifest): Module => l.module ?? (l.panel ? LEGACY_PANEL[l.panel]?.module : undefined) ?? (l.group === "stack" ? "lands" : "base");
-export const sectionOf = (l: Manifest): string | undefined => l.section ?? (l.panel ? LEGACY_PANEL[l.panel]?.section : undefined) ?? (moduleOf(l) === "lands" ? "ownership" : undefined);
-/** Every layer with a control, module by module (empty modules are left out), in section order then `order`. */
-export const BY_MODULE: { module: Module; layers: Manifest[] }[] = MODULES.map((module) => {
-  const secs = (SECTIONS[module] ?? []).map((x) => x.key);
-  const rank = (l: Manifest) => { const i = secs.indexOf(sectionOf(l) ?? ""); return i < 0 ? secs.length : i; };
-  return { module, layers: LAYERS.filter((l) => !l.fixed && l.group !== "base" && moduleOf(l) === module).sort((a, b) => rank(a) - rank(b) || Number(a.group !== "stack") - Number(b.group !== "stack") || a.order - b.order) };
-}).filter((g) => g.layers.length);
+/** The module of the Layers panel a layer is listed in. (Older manifests: Lands with section "leases" is Leases; "base" is Lands.) */
+export const moduleOf = (l: Manifest): Module => {
+  const m = l.module ?? (l.panel ? LEGACY_PANEL[l.panel]?.module : undefined) ?? "lands";
+  return m === "base" ? "lands" : m === "lands" && l.section === "leases" ? "leases" : m;
+};
+export const sectionOf = (l: Manifest): string | undefined => (SECTIONS[moduleOf(l)]?.length ? l.section : undefined);
+/** Every layer with a row in the panel, module by module (a module with no layers is left out), stack rows first, then by `order`. Map effects (clouds) have a switch at the foot of the panel instead. */
+export const BY_MODULE: { module: Module; layers: Manifest[] }[] = MODULES.map((module) => ({
+  module,
+  layers: LAYERS.filter((l) => !l.fixed && l.group !== "base" && l.group !== "ambient" && moduleOf(l) === module).sort((a, b) => Number(a.group !== "stack") - Number(b.group !== "stack") || a.order - b.order),
+})).filter((g) => g.layers.length);
 /** Layers that answer "what applies here" whether or not they are on. */
 export const CONTEXT_LAYERS = LAYERS.filter((l) => l.context);
 export const contextGroupOf = (l: Manifest): ContextGroup => l.context?.group ?? "agencies";

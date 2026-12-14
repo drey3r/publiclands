@@ -3,7 +3,6 @@
   "title": "State sovereign lands",
   "group": "stack",
   "module": "lands",
-  "section": "ownership",
   "order": 70,
   "z": 5,
   "defaultOn": false,

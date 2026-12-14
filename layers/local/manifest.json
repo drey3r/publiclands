@@ -3,7 +3,6 @@
   "title": "Local and nonprofit",
   "group": "stack",
   "module": "lands",
-  "section": "ownership",
   "order": 50,
   "urlAliases": [
     "spaces"

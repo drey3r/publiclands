@@ -41,8 +41,9 @@ export function declarative(l: Manifest): LayerModule {
   const describe = (f: MapGeoJSONFeature) => {
     if (!l.describe) return null;
     const p = f.properties ?? {};
-    const title = fill(l.describe.title, p) || l.title;
-    return { title, subtitle: l.describe.subtitle ? fill(l.describe.subtitle, p) || undefined : undefined, page: l.describe.page ? fill(l.describe.page, p) : undefined, key: `${l.id}:${f.id ?? title}`, precision: l.precision };
+    const plain = (t: string) => Object.entries(l.describe!.words ?? {}).reduce((x, [k, w]) => x.split(k).join(w), t);
+    const title = plain(fill(l.describe.title, p)) || l.title;
+    return { title, subtitle: l.describe.subtitle ? plain(fill(l.describe.subtitle, p)) || undefined : undefined, page: l.describe.page ? fill(l.describe.page, p) : undefined, key: `${l.id}:${f.id ?? title}`, precision: l.precision };
   };
   let named: { setOn(id: string, on: boolean): void } | null = null;
   return {

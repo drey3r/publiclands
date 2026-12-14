@@ -9,7 +9,7 @@ import type { LayerManifest as DataManifest } from "@/lib/types";
 export type Build = "public" | "private";
 /**
  * Where a layer shows in the panel: "stack" = a row in the layer stack (and in ?layers=); "reference" = a checkbox
- * on the Reference tab; "ambient" = a switch beside 3D (clouds) or no control at all; "base" = part of the basemap.
+ * on the Reference tab; "ambient" = a map effect (clouds: a switch at the foot of the panel) or no control at all; "base" = part of the basemap.
  */
 export type Group = "stack" | "reference" | "ambient" | "base";
 /**
@@ -36,27 +36,33 @@ export type Describe = {
   subtitle?: string;
   /** A page for the feature, e.g. "/lease/{p}". */
   page?: string;
+  /** Plain words for the source's own: each key found in the filled title or subtitle is replaced by its value ("USFWS" by the agency's name). */
+  words?: Record<string, string>;
 };
 
 export type Provenance = { key: string; title: string; publisher: string | null; licence: string | null; edition: string | null; lastChecked: string | null; url: string | null; file: string | null };
 
 /**
- * The modules of the Layers panel, in order. A layer names its module with `module` (and, in Lands, its `section`),
- * so a new layer lands in the right place with no panel work. A new module is one more entry here.
- * `key`: the letter that switches the whole module on and off from the keyboard.
+ * The modules of the Layers panel, in order. Leases and the infrastructure on them are the subject of the map and come
+ * first; Lands, Oversight, Nature and Water are context for them. A layer names its module with `module`, so a new
+ * layer lands in the right place with no panel work. A new module is one more entry here.
+ * "infrastructure" has no layers of its own: its rows are the kinds of lease (pipeline, cable…), which filter Lease
+ * sites. `key`: the letter that switches the whole module on and off from the keyboard.
  */
-export const MODULES = ["lands", "oversight", "nature", "base"] as const;
+export const MODULES = ["leases", "infrastructure", "lands", "oversight", "nature", "water"] as const;
 export type Module = (typeof MODULES)[number];
 export const MODULE_INFO: Record<Module, { title: string; key?: string; icon: string; blurb: string }> = {
-  lands: { title: "Lands", key: "L", icon: "mountain", blurb: "Who owns the land, and the State's leases on it" },
-  oversight: { title: "Oversight", key: "O", icon: "compass", blurb: "The agencies with a say over a place" },
+  leases: { title: "Leases", key: "L", icon: "document", blurb: "The State's leases: where they are, their status and era" },
+  infrastructure: { title: "Infrastructure", key: "I", icon: "pipeline", blurb: "What each lease is for: every pipeline, every cable" },
+  lands: { title: "Lands", key: "A", icon: "mountain", blurb: "Who owns the land" },
+  oversight: { title: "Oversight", key: "O", icon: "compass", blurb: "The agencies with a say over a place, and county lines" },
   nature: { title: "Nature", key: "N", icon: "leaf", blurb: "Listed animals and plants, and critical habitat" },
-  base: { title: "Base map", icon: "layers", blurb: "Reference lines and names" },
+  water: { title: "Water", key: "W", icon: "drop", blurb: "Water lines; rivers and watersheds will come here" },
 };
-/** Groups inside a module, in order (only Lands has them). */
-export const SECTIONS: Partial<Record<Module, { key: string; title: string }[]>> = { lands: [{ key: "ownership", title: "Ownership" }, { key: "leases", title: "Leases" }] };
+/** Groups inside a module, in order (none at present: Leases became a module of its own). */
+export const SECTIONS: Partial<Record<Module, { key: string; title: string }[]>> = {};
 /** Older manifests named a fold with `panel`; this is where each fold went. */
-export const LEGACY_PANEL: Record<string, { module: Module; section?: string }> = { lands: { module: "lands", section: "ownership" }, leases: { module: "lands", section: "leases" }, agencies: { module: "oversight" }, designations: { module: "oversight" }, species: { module: "nature" }, water: { module: "base" }, reference: { module: "base" } };
+export const LEGACY_PANEL: Record<string, { module: Module; section?: string }> = { lands: { module: "lands" }, leases: { module: "leases" }, agencies: { module: "oversight" }, designations: { module: "oversight" }, species: { module: "nature" }, water: { module: "water" }, reference: { module: "lands" } };
 /**
  * What a layer is. "jurisdiction": an agency's area of authority. "designation": a protected or special area.
  * "species": a listed species' range or occurrence (the slot is here; the layers come with the species build).
@@ -78,9 +84,9 @@ export type Manifest = {
   id: string;
   title: string;
   group: Group;
-  /** The module of the Layers panel it is listed in: lands, oversight, nature or base. Defaults by group: stack rows under Lands, the rest under Base map. */
-  module?: Module;
-  /** The group inside its module (Lands: "ownership" or "leases"). */
+  /** The module of the Layers panel it is listed in: leases, lands, oversight, nature or water. Left out: Lands. (Older values are still read: "base", and "lands" with section "leases".) */
+  module?: Module | "base";
+  /** A group inside its module (no module has groups at present; an older "leases" in Lands is read as the Leases module). */
   section?: string;
   /** Older name for the fold (still read: LEGACY_PANEL). */
   panel?: string;

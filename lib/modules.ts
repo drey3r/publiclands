@@ -1,4 +1,4 @@
-// The Layers panel's modules (Lands, Oversight, Nature, Base map) as switches: a module's master switch, and "only"
+// The Layers panel's modules (Leases, Lands, Oversight, Nature, Water) as switches: a module's master switch, and "only"
 // on one of its layers. Both remember what was on, so switching back restores exactly that, not everything.
 // The memory lives here (not in a component), so it survives the panel being collapsed or a phone sheet closed.
 import { BY_MODULE, type OnState } from "@/layers/registry";
@@ -7,13 +7,21 @@ import type { Manifest, Module } from "@/layers/types";
 const before = new Map<Module, string[]>();
 const beforeOnly = new Map<Module, { only: string; was: string[] }>();
 
-export const layersOf = (mod: Module): Manifest[] => BY_MODULE.find((g) => g.module === mod)?.layers ?? [];
+/**
+ * The layers a module's switches act on: its rows of the layer stack. A module's other rows (Oversight's county lines
+ * and county names) are options beside them: the master switch, "only", All and None leave them as they are.
+ */
+export const layersOf = (mod: Module): Manifest[] => { const ls = BY_MODULE.find((g) => g.module === mod)?.layers ?? []; const main = ls.filter((l) => l.group === "stack"); return main.length ? main : ls; };
+export const isAside = (mod: Module, id: string) => !layersOf(mod).some((l) => l.id === id);
 export const moduleOn = (mod: Module, on: OnState) => layersOf(mod).some((l) => on[l.id]);
-/** What a module shows the first time it is switched on: its default layers, else everything in it but designations. */
+/**
+ * What a module shows the first time it is switched on: its default layers, else everything in it but designations.
+ * Nature comes on whole: Animals, Plants and Critical habitat (its designation is part of the picture there).
+ */
 const starter = (mod: Module) => {
   const ls = layersOf(mod);
   const d = ls.filter((l) => l.defaultOn);
-  return (d.length ? d : ls.filter((l) => l.kind !== "designation" && l.group === "stack")).map((l) => l.id);
+  return (d.length ? d : ls.filter((l) => (mod === "nature" || l.kind !== "designation") && l.group === "stack")).map((l) => l.id);
 };
 const set = (mod: Module, ids: string[]) => Object.fromEntries(layersOf(mod).map((l) => [l.id, ids.includes(l.id)]));
 

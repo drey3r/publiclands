@@ -7,22 +7,24 @@ import { usePathname, useRouter } from "next/navigation";
 import { startTransition, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import type { Map as MLMap } from "maplibre-gl";
 import { ABOUT_URL, BACK_LABEL, BACK_URL, DISCLAIMER, REPO_URL, STORIES, maskFrom, v, type MaskMode } from "@/lib/config";
-import { EMPTY, activeCount, applyFilters, fromQuery, inBounds, kindCounts, kindOf, sortForList, toQuery, withKind, type Filters } from "@/lib/filters";
+import { EMPTY, EXPLORE_KINDS, activeCount, applyFilters, fromQuery, inBounds, kindCounts, sortForList, toQuery, type ExploreKind, type Filters } from "@/lib/filters";
+import { allKinds, forgetKinds, isOnlyKind, kindsFiltered, kindsOn, onlyKind, switchKinds, toggleKind, withKinds } from "@/lib/kinds";
 import type { LayerManifest, LeasesPayload, MiniLease, OverlayDef } from "@/lib/types";
 import { LeaseCard } from "./LeaseCard";
 import { MapControls, type PanelModule } from "./MapControls";
-import { forgetModules, switchModule } from "@/lib/modules";
+import { forgetModules, isAside, switchModule } from "@/lib/modules";
 import { ContextList, PlusRow } from "./ContextList";
 import { contextAt, loadSites, siteContext, warmContext } from "@/lib/context";
 import { resolveSite, type SiteFile } from "@/lib/context-shared";
 import { Swatch } from "./Swatch";
-import { BY_MODULE, LAYERS, PROVENANCE, STACK, defaultsOn, layerById, onFromQuery, onToQuery, sectionOf, type OnState } from "@/layers/registry";
+import { BY_MODULE, LAYERS, PROVENANCE, STACK, defaultsOn, layerById, onFromQuery, onToQuery, type OnState } from "@/layers/registry";
 import { PRESETS, presetByKey, presetOn } from "@/layers/presets";
 import type { LeasesState } from "@/layers/leases";
 import { LAND_FAMILY, placeExtent as landExtent, type LandState } from "@/layers/_land/land";
 import type { OgState } from "@/layers/oilgas";
-import { CONTEXT_HEADING, MODULES, MODULE_INFO, SECTIONS, type ContextItem, type HereItem, type NameHit } from "@/layers/types";
+import { CONTEXT_HEADING, MODULES, MODULE_INFO, type ContextItem, type HereItem, type NameHit } from "@/layers/types";
 import { NameCard } from "./NameCard";
+import { MapCard } from "./MapCard";
 import { SheetCtx, type SheetApi } from "./sheet/ctx";
 import { BROWSE_PARAMS, hereNow } from "./home/PlaceHome";
 import { Icon } from "./icons";
@@ -57,7 +59,8 @@ import { FootprintCard, FormerTable, OgKey, TerminalCard, WatchSummary, WatersKe
 const SpeciesPanel = dynamic(() => import("./SpeciesPanel"), { ssr: false, loading: () => <div className="card h-[120px] animate-pulse bg-sand/40" /> });
 const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: () => <div className="absolute inset-0 animate-pulse bg-sand" /> });
 
-const PAGE = 40;
+// (36, not 40: with the Leases module open in the layers panel the default page stays under its element budget.)
+const PAGE = 36;
 /** Public land's three rows of the layer stack (layers/state, federal, local). */
 const LAND_KEYS = LAYERS.filter((l) => l.family === LAND_FAMILY).map((l) => l.id as LandKey);
 /** A list tab's name, from the manifest of a layer that feeds it (its "list" block). */
@@ -149,7 +152,14 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const route = useMemo(() => routeOf(pathname), [pathname]);
-  const fileOpen = route?.type === "file";
+  /**
+   * A file that was just asked for: its sheet opens at once with the item's name, and the file itself replaces that
+   * when the server's answer arrives (a lease not yet built takes most of a second on its first request).
+   */
+  const [pending, setPending] = useState<{ path: string; tab: string; title: string } | null>(null);
+  const waiting = !!pending && pending.path !== pathname;
+  useEffect(() => { if (!pending) return; if (pending.path === pathname) { setPending(null); return; } const t = setTimeout(() => setPending(null), 12000); return () => clearTimeout(t); }, [pending, pathname]);
+  const fileOpen = route?.type === "file" || waiting;
   const browseOpen = route?.type === "browse";
   /** A file may cover the right panel too. */
   const [wide, setWide] = useState(false);
@@ -218,6 +228,8 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
   // Read before the map mounts: ?mask=fade|blank|outline compares outside-California treatments.
   const [mask] = useState<MaskMode>(() => (typeof window === "undefined" ? maskFrom(null) : maskFrom(new URLSearchParams(window.location.search).get("mask"))));
   const map = useRef<MLMap | null>(null);
+  /** The map, once it exists (for the cards that open on it). */
+  const [mapObj, setMapObj] = useState<MLMap | null>(null);
   const initial = useRef<URLSearchParams | null>(null);
   /** A return from a lease page: "pending" until the saved camera is applied, then "done" (or "none"). */
   const restored = useRef<"pending" | "done" | "none">("none");
@@ -308,6 +320,8 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
   // A link to a lease, a species, a place or a collection never leaves the map: it opens over it. A link back to the
   // map with something to select ("Map" on a card) selects it here.
   const applyAddress = useRef<(sp: URLSearchParams) => void>(() => {});
+  /** The name to show on a file's sheet while the file is on its way. */
+  const pendingName = useRef<(kind: string, id: string) => { tab: string; title: string }>(() => ({ tab: "File", title: "Opening…" }));
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -322,7 +336,11 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
         if (a.hasAttribute("data-map") && !u.searchParams.has("from") && location.pathname !== "/") u.searchParams.set("from", hereNow());
         applyAddress.current(u.searchParams);
         if (location.pathname !== "/") router.push(`/${location.search}`);
-      } else router.push(`${u.pathname}${u.search || location.search}${u.hash}`);
+      } else {
+        const r = routeOf(u.pathname);
+        if (r?.type === "file" && u.pathname !== location.pathname) setPending({ path: u.pathname, ...pendingName.current(r.kind, decodeURIComponent(r.id)) });
+        router.push(`${u.pathname}${u.search || location.search}${u.hash}`);
+      }
     };
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
@@ -463,8 +481,8 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
   const leasesState = useMemo<LeasesState>(() => ({ leases: filtered, colorBy, hover, selected }), [filtered, colorBy, hover, selected]);
   const landState = useMemo<LandState>(() => ({ openOnly, selected: selPlace }), [openOnly, selPlace]);
   // One species picked: its own layer draws its area; in both layers the other creatures fade back.
-  const animalsState = useMemo<SpeciesState>(() => ({ selected: species?.k === "a" ? species.id : null, any: !!species }), [species]);
-  const plantsState = useMemo<SpeciesState>(() => ({ selected: species?.k === "p" ? species.id : null, any: !!species }), [species]);
+  const animalsState = useMemo<SpeciesState>(() => ({ selected: species?.k === "a" ? species.id : null, any: !!species, km2: species?.km2 }), [species]);
+  const plantsState = useMemo<SpeciesState>(() => ({ selected: species?.k === "p" ? species.id : null, any: !!species, km2: species?.km2 }), [species]);
   const layerState = useMemo(() => ({ leases: leasesState, [LAND_FAMILY]: landState, oilgas: ogState, "species-animals": animalsState, "species-plants": plantsState }), [leasesState, landState, ogState, animalsState, plantsState]);
   const counties = useMemo(() => [...new Set(all.map((l) => l.c).filter(Boolean) as string[])].sort(), [all]);
   const waterbodies = useMemo(() => {
@@ -701,6 +719,7 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
   const onCreate = useCallback(
     (m: MLMap) => {
       map.current = m;
+      setMapObj(m);
       // `away` turns on with any move that isn't Home itself or a resize (the visitor, a search, a fly-in).
       let quiet = false;
       const jumpHome = () => {
@@ -732,6 +751,7 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
   const onReady = useCallback(
     (m: MLMap) => {
       map.current = m;
+      setMapObj(m);
       const sp = initial.current;
       const back = backView.current;
       if (back) {
@@ -823,6 +843,54 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
   const onSpeciesPick = useCallback((s: Species | null) => selectSpecies(s), [selectSpecies]);
   /** A species by id (a row of the "what is here" card, a creature on the map). */
   const showSpecies = useCallback((id: string, fit = true) => { speciesById(id).then((s) => s && selectSpeciesRef.current(s, { fit })); }, []);
+  // ---- where a card opens: at the place clicked; else at a sensible point that is in view
+  const speciesClick = useRef<{ id: string; at: [number, number] } | null>(null);
+  /** The part of the map that nothing covers, in screen pixels. */
+  const clearBox = useCallback(() => {
+    const m = map.current!;
+    const W = m.getContainer().clientWidth, H = m.getContainer().clientHeight;
+    const phone = window.innerWidth < 768;
+    return phone ? { l: 12, r: W - 12, t: 70, b: Math.max(200, H - sheetVisible.current - 20) } : { l: sheetW.current + 24, r: Math.max(sheetW.current + 120, W - (wideRef.current ? 0 : viewPanelRight()) - 16), t: 60, b: H - 40 };
+  }, []);
+  /** A clicked point as it is; any other point only if it is in clear view, else the middle of the clear map. */
+  const anchorAt = useCallback((at?: [number, number] | null): [number, number] => {
+    const m = map.current;
+    if (!m) return at ?? [-119.5, 37.2];
+    const b = clearBox();
+    if (at && (at[0] || at[1])) { const p = m.project(at); if (p.x >= b.l && p.x <= b.r && p.y >= b.t && p.y <= b.b) return at; }
+    const c = m.unproject([(b.l + b.r) / 2, (b.t + b.b) / 2]);
+    return [c.lng, c.lat];
+  }, [clearBox]);
+  const [speciesAt, setSpeciesAt] = useState<[number, number] | null>(null);
+  // A species' card: at the creature that was clicked; chosen from a list or an address, at a point on its area
+  // that is in view (the nearest to the middle of the clear map), found once the area is drawn.
+  useEffect(() => {
+    if (!species) { setSpeciesAt(null); return; }
+    const c = speciesClick.current;
+    if (c && c.id === species.id) { setSpeciesAt(c.at); return; }
+    speciesClick.current = null;
+    setSpeciesAt(null);
+    let live = true, tries = 0;
+    const layer = `${SPECIES_LAYER[species.k]}-sel-fill`;
+    const mid: [number, number] | null = species.bbox ? [(species.bbox[0] + species.bbox[2]) / 2, (species.bbox[1] + species.bbox[3]) / 2] : null;
+    const look = () => {
+      if (!live) return;
+      const m = map.current;
+      if (!m || !m.loaded() || m.isMoving()) { if (tries++ < 60) setTimeout(look, 250); else setSpeciesAt((v) => v ?? anchorAt(mid)); return; }
+      if (species.rung && m.getLayer(layer)) {
+        const b = clearBox(), cx = (b.l + b.r) / 2, cy = (b.t + b.b) / 2;
+        const pts: [number, number][] = [];
+        for (let i = 0; i <= 8; i++) for (let j = 0; j <= 6; j++) pts.push([b.l + ((b.r - b.l) * (i + 0.5)) / 9, b.t + ((b.b - b.t) * (j + 0.5)) / 7]);
+        pts.sort((p, q) => Math.hypot(p[0] - cx, p[1] - cy) - Math.hypot(q[0] - cx, q[1] - cy));
+        const hit = pts.find((p) => m.queryRenderedFeatures(p, { layers: [layer] }).some((f) => f.properties?.id === species.id));
+        if (hit) { const c2 = m.unproject(hit); setSpeciesAt([c2.lng, c2.lat]); return; }
+      }
+      setSpeciesAt((v) => v ?? anchorAt(mid));
+      if (species.rung && tries++ < 40) setTimeout(look, 300);
+    };
+    look();
+    return () => { live = false; };
+  }, [species, anchorAt, clearBox]);
   // Switching a species layer off lets go of a species selected in it.
   useEffect(() => { if (species && !show[SPECIES_LAYER[species.k]] && species.rung) setSpecies(null); }, [show, species]);
   /** A place by address or from a home page: its layer on (for this visit), its card open, the view fitted. */
@@ -885,7 +953,8 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
     "land:fly": (pl: Place) => flyPlace(pl),
     "og:select": (x: OgSel | null) => (x ? selectOg(x) : setOgSel(null)),
     "clouds:time": (t: string | null) => setCloudsAt(t),
-    "species:select": (id: string | null) => (id ? speciesById(id).then((sp) => sp && selectSpeciesRef.current(sp, { fit: false, tab: false })) : setSpecies(null)),
+    // A creature on the map: its card opens at the creature.
+    "species:select": (x: { id: string; at: [number, number] } | null) => { if (!x) return setSpecies(null); speciesClick.current = x; speciesById(x.id).then((sp) => sp && selectSpeciesRef.current(sp, { fit: false, tab: false })); },
     here: (h: Here) => {
       // A click on empty map lets go of a picked species: its area and its card go, as if it had never been clicked.
       if (speciesRef.current && !h.taken && !h.name) { setSpecies(null); setHere(null); return; }
@@ -964,28 +1033,27 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
   // The panel's modules (Lands, Oversight, Nature, Base map): every layer with a control, whichever group it is in.
   const offered = (l: (typeof LAYERS)[number]) => !l.requires || (l.group === "stack" ? !manifest || manifest[l.requires as keyof LayerManifest] : manifest?.[l.requires as keyof LayerManifest]);
   const editions = [...new Set(LAYERS.flatMap((l) => l.catalog ?? []))].flatMap((k) => editionOf([k]));
-  const modules: PanelModule[] = BY_MODULE.map((g) => ({
+  const layerModules: PanelModule[] = BY_MODULE.map((g) => ({
     key: g.module,
     title: MODULE_INFO[g.module].title,
     letter: MODULE_INFO[g.module].key,
     icon: MODULE_INFO[g.module].icon,
     blurb: MODULE_INFO[g.module].blurb,
-    sections: SECTIONS[g.module] ?? [],
+    sections: [],
     rows: g.layers.filter(offered).map((l) => {
       const sources = (l.catalog ?? []).map((k) => PROVENANCE[k]).filter(Boolean).map((d) => ({ title: d.title, publisher: d.publisher, url: d.url, licence: d.licence, edition: d.edition, lastChecked: d.lastChecked }));
       const def = l.requires ? manifest?.[l.requires as keyof LayerManifest] : null;
       return {
         id: l.id,
         label: l.title,
+        aside: isAside(g.module, l.id),
         on: !!show[l.id],
         status: countText(l.id),
         swatch: <Swatch spec={l.swatch} custom={customSwatch} size={l.group === "stack" ? "row" : "ref"} />,
         title: [l.note, ...editionOf(l.catalog)].filter(Boolean).join("\n") || undefined,
-        section: sectionOf(l),
         search: [l.title, l.note, l.agency?.name, l.agency?.role, MODULE_INFO[g.module].title, ...sources.map((d) => d.publisher)].filter(Boolean).join(" ").toLowerCase(),
         sources,
         home: l.home ? { path: l.home.path, title: l.home.title } : l.id === "leases" ? { path: "/leases", title: "State leases" } : undefined,
-        filters: l.id === "leases",
         fixture: def?.fixture ? def.source ?? "Fixture" : null,
         legend: keys[l.id] ?? (l.legend ? (
           <ul className="space-y-1 text-[12px] text-ink-soft">{l.legend.map((x) => <li key={x.label} className="flex items-center gap-2"><Swatch spec={x.swatch} size="ref" custom={customSwatch} />{x.label}</li>)}</ul>
@@ -993,6 +1061,12 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
       };
     }),
   })).filter((g) => g.rows.length);
+  // Infrastructure has no layers: its rows are the kinds of lease. It is there whenever Lease sites is.
+  const hasLeases = LAYERS.some((l) => l.id === "leases");
+  const modules: PanelModule[] = MODULES.flatMap((k) => (k === "infrastructure" ? (hasLeases ? [{ key: k, title: MODULE_INFO[k].title, letter: MODULE_INFO[k].key, icon: MODULE_INFO[k].icon, blurb: MODULE_INFO[k].blurb, sections: [], rows: [] }] : []) : layerModules.filter((g) => g.key === k)));
+  // A kind switched on while Lease sites is off switches Lease sites on, so the result is never an empty map.
+  const shownKinds = show.leases ? kindsOn(filters) : new Set<ExploreKind>();
+  const kindSet = (next: (f: Filters) => Filters) => { setFilters((f) => next(show.leases ? f : withKinds(f, new Set()))); if (!show.leases) setShow((v) => ({ ...v, leases: true })); };
   const preset = (isCalibrated(arrange) ? PRESETS.find((x) => !!x.openOnly === openOnly && STACK.every((l) => presetOn(x)[l.id] === !!show[l.id]))?.key : "") ?? "";
   const onPreset = (key: string) => {
     const x = PRESETS.find((y) => y.key === key);
@@ -1046,6 +1120,7 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
       terrain={terrain}
       setTerrain={setTerrain3D}
       clouds={!!show.clouds}
+      onClouds={LAYERS.some((l) => l.id === "clouds") ? () => toggle("clouds") : undefined}
       cloudsAt={cloudsAt}
       filterCount={nActive}
       presets={PRESETS}
@@ -1054,11 +1129,21 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
       stackNote={stackNote}
       maxHeight={variant === "panel" ? panelMaxH : null}
       datasets={meta?.datasets ?? []}
-      kinds={{ counts: nKinds, active: kindOf(filters), onPick: (k) => setFilters((f) => withKind(f, k)) }}
+      kinds={{
+        counts: nKinds,
+        on: shownKinds,
+        filtered: show.leases && kindsFiltered(filters),
+        toggle: (k) => kindSet((f) => toggleKind(f, k)),
+        only: (k) => kindSet((f) => onlyKind(f, k)),
+        isOnly: (k) => show.leases && isOnlyKind(filters, k),
+        switchAll: () => (show.leases ? setFilters((f) => switchKinds(f)) : kindSet((f) => switchKinds(f, true))),
+        setAll: (to) => (to ? kindSet((f) => allKinds(f, true)) : setFilters((f) => allKinds(f, false))),
+        set: (ks) => kindSet((f) => withKinds(f, new Set(ks.length ? ks : EXPLORE_KINDS))),
+      }}
       watch={{ on: filters.watch, set: (on) => setFilters((f) => ({ ...f, watch: on })), total: watchLeases + (show.oilgas ? watchFp.length + watchCounts.idle : 0) }}
       filterProps={{ f: filters, set: setFilters, counties, waterbodies, methods: meta?.methods ?? {} }}
       matchText={`${filtered.length.toLocaleString()} of ${all.length.toLocaleString()} lease sites match.`}
-      onClearFilters={() => setFilters((f) => ({ ...EMPTY, q: f.q }))}
+      onClearFilters={() => { forgetKinds(); setFilters((f) => ({ ...EMPTY, q: f.q })); }}
     />
   );
   };
@@ -1325,15 +1410,22 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
     },
   }), [closeSheet, wide, mobile, byPrc, flyInLease, fit]);
 
-  // ---- start fresh
+  // ---- start fresh: clears what was clicked (selection, cards, an open file, the widened panel, search text,
+  // every lease and infrastructure filter, colour-by, layers and modules back to the default set). It does not move
+  // the map; the California button with the zoom controls does that, and changes nothing else.
   const freshRef = useRef<() => void>(() => {});
   const startFresh = () => {
     const m = map.current;
     const c = m?.getCenter();
     setUndo({ show, filters, openOnly, colorBy, terrain, arrange, tab, selected, selPlace, species, here, ogSel, ogParts, from, path: location.pathname + location.search, cam: m && c ? { center: [c.lng, c.lat], zoom: m.getZoom(), pitch: m.getPitch(), bearing: m.getBearing() } : null });
+    // Everything that was clicked is cleared; the map stays where it is (the California button moves the map).
     visit.current = [];
     forgetModules();
-    setShow(defaultsOn(reduceMotion()));
+    forgetKinds();
+    prevView.current = null;
+    setFlown(null);
+    setHover(null);
+    setShow((v) => ({ ...defaultsOn(reduceMotion()), clouds: !!v.clouds }));
     setFilters(EMPTY);
     setOpenOnly(false);
     setColorBy("lease");
@@ -1347,7 +1439,6 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
     setFreshKey((k) => k + 1);
     if (mobile) { setSheet("peek"); setLayersOpen(false); }
     if (location.pathname !== "/") router.push("/");
-    goHome();
   };
   freshRef.current = startFresh;
   const undoFresh = () => {
@@ -1361,6 +1452,12 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
   };
   useEffect(() => { if (!undo) return; const t = setTimeout(() => setUndo(null), 6500); return () => clearTimeout(t); }, [undo]);
 
+  /** The I key: every kind of lease, or none (Lease sites comes on with them). */
+  const kindsKey = useRef<() => void>(() => {});
+  kindsKey.current = () => { if (!LAYERS.some((l) => l.id === "leases")) return; if (show.leases) setFilters((f) => switchKinds(f)); else { setFilters((f) => switchKinds(withKinds(f, new Set()), true)); setShow((v) => ({ ...v, leases: true })); } };
+  // Lease sites switched on while no kind is on: every kind comes on with it (never an empty layer).
+  const leasesWas = useRef(show.leases);
+  useEffect(() => { if (show.leases && !leasesWas.current && filters.none) setFilters((f) => allKinds(f, true)); leasesWas.current = show.leases; }, [show.leases, filters.none]);
   // Esc steps back one level: the file, then the widened panel, then the selection. Shift + Esc starts fresh.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -1371,13 +1468,14 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
       if (routeRef.current) closeSheet();
       else if (selNameRef.current) clearSelRef.current();
     };
-    // L, O and N switch the Lands, Oversight and Nature modules off and on (when no text box has the keys).
+    // A module's letter (L, I, A, O, N, W) switches it off and on (when no text box has the keys).
     const onLetter = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return;
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
       const mod = MODULES.find((m) => MODULE_INFO[m].key === e.key.toUpperCase());
-      if (mod) setShow((v) => ({ ...v, ...switchModule(mod, v) }));
+      if (mod === "infrastructure") kindsKey.current();
+      else if (mod) setShow((v) => ({ ...v, ...switchModule(mod, v) }));
     };
     window.addEventListener("keydown", onLetter);
     window.addEventListener("keydown", onKey);
@@ -1403,13 +1501,15 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
       <ContextList items={sheetSay} variant="rows" tall onSpecies={showSpecies} />
     </div>
   );
+  /** Where the card of a tap opens: at the tap (a place chosen by name: in view, at its middle if that is in view). */
+  const hereAt = useMemo(() => (here ? anchorAt(here.name?.at ?? here.at) : null), [here, anchorAt]);
   const hereOnly = mobile && here && (here.name ? true : !here.taken && (here.items.length > 0 || (hereCtx?.items.length ?? 0) > 0));
   /** The card of a tapped name (a county, an agency area, a landmark), in place of "what is here". */
   const nameCard = (tall: boolean) => here?.name && (
     <NameCard hit={here.name} byName={here.byName} tall={tall} onClose={() => setHere(null)} onFly={(b) => fit(b, 11)} onPlace={onCardPlace}>{hereRows(tall)}</NameCard>
   );
   const peekCard = !mobile ? null : species ? (
-    <div id="species-card"><SpeciesCard s={species} onClose={clearSel} compact /></div>
+    <div id="species-peek"><SpeciesCard s={species} onClose={clearSel} compact /></div>
   ) : sel ? (
     <PeekCard title={sel.n} sub={`PRC ${sel.p} · ${whatLabel(sel.t, sel.k, sel.og)}`} onClose={clearSel}>
       <Link href={`/lease/${encodeURIComponent(sel.p)}`} prefetch={false} className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-primary text-[14px] font-semibold text-on-primary">Open file</Link>
@@ -1437,8 +1537,24 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
   sheetW.current = fileW;
   /** A click on the visible map closes the file and changes nothing else (a drag still moves the map). */
   const downAt = useRef<[number, number] | null>(null);
+  pendingName.current = (kind, id) => {
+    if (kind === "lease") { const l = byPrc.get(id); return { tab: `PRC ${id}`, title: l?.n ?? `PRC ${id}` }; }
+    const named = kind === "species" ? (species?.id === id ? species.n : null) : placeSel?.slug === id ? placeSel.name : null;
+    return { tab: kind === "species" ? "Species" : kind === "county" ? "County" : "Agency area", title: named ?? "Opening…" };
+  };
   const sheetBody = (id: string) => (
-    <div id={id} data-sheet-kind={route?.type} className="@container h-full overflow-y-auto overscroll-contain">{children}</div>
+    <div id={id} data-sheet-kind={waiting ? "file" : route?.type} className="@container h-full overflow-y-auto overscroll-contain">
+      {waiting && pending ? (
+        <header id="file-pending" aria-busy className="border-b border-line bg-paper/95">
+          <div className="flex items-end gap-2 px-3 pt-2 sm:px-5">
+            <span className="file-tab">{pending.tab}</span>
+            <button type="button" onClick={() => { setPending(null); }} aria-label="Close the file" className="mb-1.5 ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[15px] text-ink-soft hover:bg-sand hover:text-ink">✕</button>
+          </div>
+          <p className="truncate border-t border-line bg-surface px-3 py-1.5 text-[13.5px] font-semibold text-ink sm:px-5">{pending.title}</p>
+          <div aria-hidden className="space-y-3 p-5"><div className="h-6 w-2/3 animate-pulse rounded bg-sand" /><div className="h-4 w-1/2 animate-pulse rounded bg-sand" /><div className="h-24 animate-pulse rounded-xl bg-sand/70" /></div>
+        </header>
+      ) : children}
+    </div>
   );
 
   return (
@@ -1448,7 +1564,7 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
       {!route && <h1 className="sr-only">{THEME.brand.appName}: California State Lands Commission lease records and public spaces</h1>}
       {/* Header */}
       <header className="relative z-30 flex items-center gap-3 border-b border-line bg-cream/95 px-3 py-2 backdrop-blur md:px-4" style={{ paddingTop: "max(0.5rem, env(safe-area-inset-top))" }}>
-        <button type="button" id="start-fresh" onClick={startFresh} title="Start fresh (Shift + Esc)" aria-label={`${THEME.brand.appName}. Start fresh: the California view, the default layers, nothing selected`} className="shrink-0 rounded-full text-left hover:opacity-85"><Brand /></button>
+        <button type="button" id="start-fresh" onClick={startFresh} title="Start fresh: clear everything, stay here" aria-label={`${THEME.brand.appName}. Start fresh: clear everything, stay here (Shift + Esc)`} className="shrink-0 rounded-full text-left hover:opacity-85"><Brand /></button>
         <div className="min-w-0 flex-1 md:max-w-md">
           <SearchBox key={freshKey} leases={all} places={places} applied={filters.q} onPick={onPick} onClear={() => setFilters((f) => ({ ...f, q: "" }))} autoFind={findParam} />
         </div>
@@ -1554,24 +1670,26 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
               </button>
             )}
           </div>
-          {/* A picked species: its small card on the map. Its area shows only while this card is open. */}
-          {!mobile && species && (
-            <div id="species-card" data-map-cover role="region" aria-label={species.n} className="absolute bottom-10 left-3 z-10 w-[288px] rounded-2xl border border-line bg-paper/95 p-3 shadow-[0_6px_24px_rgba(43,42,38,0.12)] backdrop-blur"><SpeciesCard s={species} onClose={clearSel} /></div>
+          {/* One card for everything on the map: it opens at the place clicked, with a pointer (a lease's card is
+              drawn the same way by its layer). A picked species: its area shows only while its card is open. */}
+          {species && speciesAt && !(mobile && route) && (
+            <MapCard map={mapObj} at={speciesAt} id="species-card" label={species.n} className={mobile ? "w-[260px] p-2.5" : "w-[288px] p-3"}><SpeciesCard s={species} onClose={clearSel} /></MapCard>
+          )}
+          {/* A county, an agency area or a landmark tapped by its name or outline. */}
+          {!species && here?.name && hereAt && !(mobile && route) && (
+            <MapCard map={mapObj} at={hereAt} id="name-card" label={here.name.text} className={`max-h-[60vh] overflow-y-auto overscroll-contain px-3 pb-2.5 pt-2 ${mobile ? "w-[250px]" : "w-[264px]"}`}>{nameCard(false)}</MapCard>
           )}
           {/* What is here: only after a tap on empty map (a tap that selects a lease, a land unit or a well shows that
               item's own card instead). Names only: the place, anything a reference layer has under the tap, then each
               agency or designation; a + opens a row in place. Phones show the same in the bottom sheet. */}
-          {!mobile && !species && here?.name && (
-            <div id="name-card" data-map-cover role="region" aria-label={here.name.text} className="absolute bottom-10 left-3 z-10 max-h-[70%] w-[264px] overflow-y-auto overscroll-contain rounded-2xl border border-line bg-paper/95 px-3 pb-2.5 pt-2 shadow-[0_6px_24px_rgba(43,42,38,0.12)] backdrop-blur">{nameCard(false)}</div>
-          )}
-          {!mobile && !species && here && !here.name && !here.taken && (here.items.length > 0 || (hereCtx?.items.length ?? 0) > 0) && (
-            <div id="here-card" data-map-cover data-context-ms={hereCtx ? hereCtx.ms.toFixed(2) : undefined} data-context-wait={hereCtx ? Math.round(hereCtx.wait) : undefined} role="region" aria-label="What is here" className="absolute bottom-10 left-3 z-10 max-h-[70%] w-[264px] overflow-y-auto overscroll-contain rounded-2xl border border-line bg-paper/95 px-3 pb-2 pt-1.5 shadow-[0_6px_24px_rgba(43,42,38,0.12)] backdrop-blur">
+          {!mobile && !species && here && hereAt && !here.name && !here.taken && (here.items.length > 0 || (hereCtx?.items.length ?? 0) > 0) && (
+            <MapCard map={mapObj} at={hereAt} id="here-card" label="What is here" attrs={{ "data-context-ms": hereCtx ? hereCtx.ms.toFixed(2) : undefined, "data-context-wait": hereCtx ? String(Math.round(hereCtx.wait)) : undefined }} className="max-h-[60vh] w-[264px] overflow-y-auto overscroll-contain px-3 pb-2 pt-1.5">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="min-w-0 truncate text-[11px] font-semibold uppercase tracking-wide text-ink-faint">What is here{here.near ? <span className="normal-case tracking-normal text-ink-soft"> · {here.near}</span> : null}</h2>
                 <button type="button" onClick={() => setHere(null)} className="-mr-1.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[13px] text-ink-faint hover:bg-sand hover:text-ink" aria-label="Close">✕</button>
               </div>
               {hereRows(false)}
-            </div>
+            </MapCard>
           )}
           {/* View controls on the right of the map (over Nevada); content on the left. */}
           {/* Drawn once the page knows it is not a phone: a phone never builds the desktop panel, even for one render. */}
@@ -1592,7 +1710,7 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
         )}
         {mobile && (
           <MobileSheet pos={sheet} setPos={setSheet} peekPx={peekCard ? (species ? PEEK_SPECIES : PEEK_CARD) : hereOnly ? (here?.name ? PEEK_NAME : PEEK_HERE) : PEEK} label="Results" onVisible={onSheetVisible} hidden={layersOpen} header={peekCard ? <>{peekCard}{sayUnder}</> : hereOnly && here?.name ? (
-            <div id="name-card" className="px-4 pb-2" role="region" aria-label={here.name.text}>{nameCard(true)}</div>
+            <div id="name-peek" className="px-4 pb-2" role="region" aria-label={here.name.text}>{nameCard(true)}</div>
           ) : hereOnly && here ? (
             <div id="here-card" data-context-ms={hereCtx ? hereCtx.ms.toFixed(2) : undefined} data-context-wait={hereCtx ? Math.round(hereCtx.wait) : undefined} role="region" aria-label="What is here">
               <div className="flex items-start gap-2 px-4 pb-2">
@@ -1608,7 +1726,7 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
             <p className="truncate px-4 pb-3 text-center text-[14px] font-semibold text-ink" aria-live="polite">{sheetTitle}</p>
           )}>{panel}</MobileSheet>
         )}
-        {mobile && route && (
+        {mobile && (route || waiting) && (
           <>
             <button type="button" id="sheet-strip" aria-label="Close and show the map" onClick={closeSheet} className="absolute inset-x-0 top-0 z-40 h-[76px]" />
             <section id={fileOpen ? "file-sheet" : "browse-panel"} aria-label={fileOpen ? "File" : "Explore"} className="absolute inset-x-0 bottom-0 top-[76px] z-40 rounded-t-2xl border-t border-line bg-paper shadow-[var(--shadow-sheet)]"

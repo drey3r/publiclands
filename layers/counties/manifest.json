@@ -2,8 +2,8 @@
   "id": "counties",
   "title": "County lines",
   "group": "reference",
-  "module": "base",
-  "order": 40,
+  "module": "oversight",
+  "order": 205,
   "urlParam": {
     "name": "counties",
     "on": null,

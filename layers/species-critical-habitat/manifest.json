@@ -346,9 +346,14 @@
     "priority": 6
   },
   "describe": {
-    "title": "{n}: {st} critical habitat",
-    "subtitle": "{unit} · {by} · {fr}",
-    "page": "{pg}"
+    "title": "{n}",
+    "subtitle": "{st} critical habitat · {by}",
+    "page": "{pg}",
+    "words": {
+      "Final critical habitat": "Critical habitat",
+      "USFWS": "U.S. Fish and Wildlife Service",
+      "NMFS": "NOAA Fisheries"
+    }
   },
   "precision": "Critical habitat as published by the U.S. Fish and Wildlife Service and NOAA Fisheries. The Federal Register rule is the legal boundary; the agencies' map data does not always show every exclusion.",
   "budget": {

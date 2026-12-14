@@ -3,7 +3,6 @@
   "title": "CSLC granted lands",
   "group": "reference",
   "module": "lands",
-  "section": "ownership",
   "order": 10,
   "defaultOn": false,
   "builds": [

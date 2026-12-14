@@ -21,12 +21,14 @@ const catalog = fs.existsSync(catalogFile) ? readJson(catalogFile).datasets : []
 // a manifest is a role of the theme ("@map.oversight.waterBoards"), never a hex value.
 const { theme, name: THEME } = buildTheme();
 const site = siteConfig();
-const LEGACY_PANEL = { lands: ["lands", "ownership"], leases: ["lands", "leases"], agencies: ["oversight"], designations: ["oversight"], species: ["nature"], water: ["base"], reference: ["base"] };
-/** Is this layer's module (and section) part of the site (site.config.json)? A module switched off leaves the build. */
+const LEGACY_PANEL = { lands: "lands", leases: "leases", agencies: "oversight", designations: "oversight", species: "nature", water: "water", reference: "lands" };
+/** Is this layer's module part of the site (site.config.json)? A module switched off leaves the build. */
 const inSite = (m) => {
-  if (m.fixed || m.group === "base") return true;
-  const [mod, sec] = m.module ? [m.module, m.section] : LEGACY_PANEL[m.panel] ?? [m.group === "stack" ? "lands" : "base"];
-  return site.modules?.[mod] !== false && !(sec && site.sections?.[sec] === false);
+  if (m.fixed || m.group === "base" || m.group === "ambient") return true;
+  let mod = m.module ?? LEGACY_PANEL[m.panel] ?? "lands";
+  if (mod === "base") mod = "lands";
+  if (mod === "lands" && m.section === "leases") mod = "leases";
+  return site.modules?.[mod] !== false;
 };
 const REQUIRED = ["id", "title", "group", "order", "defaultOn", "builds"];
 const found = [];

@@ -2,7 +2,7 @@
   "id": "waterlines",
   "title": "High & low water lines",
   "group": "reference",
-  "module": "base",
+  "module": "water",
   "order": 30,
   "defaultOn": false,
   "builds": [

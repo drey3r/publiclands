@@ -62,7 +62,7 @@ class HomeControl implements maplibregl.IControl {
   onAdd() {
     const el = document.createElement("div");
     el.className = "maplibregl-ctrl maplibregl-ctrl-group ca-home";
-    el.innerHTML = `<button type="button" title="Show all of California" aria-label="Show all of California"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="${CA_PATH}" fill="currentColor" stroke="currentColor" stroke-width="0.8" stroke-linejoin="round"/></svg></button>`;
+    el.innerHTML = `<button type="button" id="map-home" title="Whole state" aria-label="Whole state: move the map to all of California; nothing else changes"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="${CA_PATH}" fill="currentColor" stroke="currentColor" stroke-width="0.8" stroke-linejoin="round"/></svg></button>`;
     el.querySelector("button")!.addEventListener("click", () => this.onClick());
     this.el = el;
     return el;
@@ -72,7 +72,7 @@ class HomeControl implements maplibregl.IControl {
   }
 }
 
-/** Map control: start fresh (everything back to the opening view; Undo is offered). */
+/** Map control: start fresh (everything that was clicked is cleared; the map stays where it is; Undo is offered). */
 class FreshControl implements maplibregl.IControl {
   private el?: HTMLDivElement;
   constructor(private onClick: () => void) {}
@@ -80,7 +80,7 @@ class FreshControl implements maplibregl.IControl {
     const el = document.createElement("div");
     el.className = "maplibregl-ctrl maplibregl-ctrl-group map-fresh";
     const i = ICONS.fresh;
-    el.innerHTML = `<button type="button" id="map-fresh" title="Start fresh (Shift + Esc)" aria-label="Start fresh: the California view, the default layers, nothing selected"><svg viewBox="${i?.view ?? "0 0 20 20"}" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${i?.body ?? ""}</svg></button>`;
+    el.innerHTML = `<button type="button" id="map-fresh" title="Start fresh: clear everything, stay here" aria-label="Start fresh: clear everything, stay here (Shift + Esc)"><svg viewBox="${i?.view ?? "0 0 20 20"}" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${i?.body ?? ""}</svg></button>`;
     el.querySelector("button")!.addEventListener("click", () => this.onClick());
     this.el = el;
     return el;

@@ -39,22 +39,26 @@ export type Filters = {
   /** Worth watching (Estimate, map-wide): this map flags it; the state does not. */
   watch: boolean;
   q: string;
+  /** No kind of lease is switched on (the Infrastructure module's switches are all off): no lease shows. */
+  none?: boolean;
 };
 
 export const EMPTY: Filters = { cats: [], types: [], eras: [], minScore: 0, region: "", county: "", waterbody: "", firstOnly: false, status: [], nonop: false, oilgas: false, watch: false, q: "" };
 
 /** The kind a filter shows, when "What is it?" is exactly one kind; otherwise null. */
 export function kindOf(f: Filters): ExploreKind | null {
-  if (f.oilgas) return f.types.length === 0 && (f.cats.length === 0 || (f.cats.length === 1 && f.cats[0] === "commercial")) ? "oilgas" : null;
+  if (f.none) return null;
+  if (f.oilgas) return f.types.length === 0 && f.cats.length === 0 ? "oilgas" : null;
   if (f.types.length === 1 && (f.cats.length === 0 || (f.cats.length === 1 && f.cats[0] === "infra"))) return f.types[0] as ExploreKind;
   if (f.types.length === 0 && f.cats.length === 1 && f.cats[0] !== "infra") return f.cats[0] as ExploreKind;
   return null;
 }
 /** Show only this kind (or, when it is already the only one shown, show everything again). Other filters stay. */
 export function withKind(f: Filters, k: ExploreKind): Filters {
-  if (kindOf(f) === k) return { ...f, cats: [], types: [], oilgas: false };
-  if (k === "oilgas") return { ...f, cats: [], types: [], oilgas: true };
-  return isType(k) ? { ...f, cats: [], types: [k], oilgas: false } : { ...f, cats: [k], types: [], oilgas: false };
+  const { none: _none, ...g } = f;
+  if (kindOf(f) === k) return { ...g, cats: [], types: [], oilgas: false };
+  if (k === "oilgas") return { ...g, cats: [], types: [], oilgas: true };
+  return isType(k) ? { ...g, cats: [], types: [k], oilgas: false } : { ...g, cats: [k], types: [], oilgas: false };
 }
 /** Statewide count per kind (a lease with a cable and a pipeline counts under both). */
 export function kindCounts(all: MiniLease[]): Record<ExploreKind, number> {
@@ -69,7 +73,7 @@ export function kindCounts(all: MiniLease[]): Record<ExploreKind, number> {
 
 export function activeCount(f: Filters) {
   return (
-    (f.cats.length || f.types.length || f.oilgas ? 1 : 0) +
+    (f.cats.length || f.types.length || f.oilgas || f.none ? 1 : 0) +
     (f.eras.length ? 1 : 0) +
     (f.minScore > 0 ? 1 : 0) +
     (f.region ? 1 : 0) +
@@ -95,16 +99,17 @@ export function matchesQuery(l: MiniLease, q: string) {
 export function applyFilters(all: MiniLease[], f: Filters): MiniLease[] {
   const cats = new Set(f.cats);
   const types = new Set(f.types);
-  const what = cats.size > 0 || types.size > 0;
+  // The kinds that are switched on (lib/kinds.ts). A lease shows when any of its kinds is on: for infrastructure,
+  // any kind in its text (not only the first); for the rest its category, and oil and gas (the State's own lease
+  // type, counted within Commercial and industrial) under either.
+  const what = cats.size > 0 || types.size > 0 || f.oilgas;
+  if (f.none) return [];
   const codes = new Set(STATUSES.filter((s) => f.status.includes(s.key)).map((s) => s.code));
   const eras = f.eras.length ? ERAS.filter((e) => f.eras.includes(e.key)) : null;
   return all.filter((l) => {
-    // Infrastructure narrows to the picked types when any are picked; a lease matches when
-    // any of its kinds (not only the primary) is picked.
-    if (what && !(l.k === "infra" ? (types.size ? (l.ts ?? [l.t]).some((t) => types.has(t)) : cats.has("infra")) : cats.has(l.k))) return false;
+    if (what && !(l.k === "infra" ? (types.size ? (l.ts ?? [l.t]).some((t) => types.has(t)) : cats.has("infra")) : cats.has(l.k) || (f.oilgas && !!l.og))) return false;
     if (codes.size && !codes.has(l.xs)) return false;
     if (f.nonop && !l.no) return false;
-    if (f.oilgas && !l.og) return false;
     if (f.watch && !isWatchedLease(l)) return false;
     if (eras) {
       const e = eraOf(l.e);
@@ -124,10 +129,12 @@ export function applyFilters(all: MiniLease[], f: Filters): MiniLease[] {
 export function toQuery(f: Filters): string {
   const p = new URLSearchParams();
   const kind = kindOf(f);
-  if (kind) p.set("kind", kind);
+  if (f.none) p.set("kind", "none");
+  else if (kind) p.set("kind", kind);
   else {
     if (f.cats.length) p.set("cat", f.cats.join(","));
     if (f.types.length) p.set("type", f.types.join(","));
+    if (f.oilgas) p.set("kind", "oilgas");
   }
   if (f.eras.length) p.set("era", f.eras.join(","));
   if (f.minScore) p.set("score", String(f.minScore));
@@ -171,6 +178,7 @@ export function fromQuery(sp: URLSearchParams): Filters {
     oilgas,
     watch: sp.get("watch") === "1",
     q: sp.get("q") ?? "",
+    ...(sp.get("kind") === "none" ? { none: true } : {}),
   };
 }
 

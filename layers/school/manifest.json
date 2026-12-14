@@ -3,7 +3,6 @@
   "title": "CSLC school lands",
   "group": "reference",
   "module": "lands",
-  "section": "ownership",
   "order": 20,
   "defaultOn": false,
   "builds": [

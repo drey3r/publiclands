@@ -214,7 +214,7 @@ export function creaturesOn(ctx: Ctx) {
         // Halos for the endangered and the threatened only; nothing drifts on the map.
         halo: tier <= 2,
         drift: false,
-        onClick: () => ctx.emit("species:select", v.a.id),
+        onClick: () => ctx.emit("species:select", { id: v.a.id, at: [v.x, v.y] }),
       });
       el.dataset.species = v.a.id;
       el.addEventListener("click", (ev) => ev.stopPropagation()); // a tap on a creature is not a tap on the map under it

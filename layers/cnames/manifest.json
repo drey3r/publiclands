@@ -2,8 +2,8 @@
   "id": "cnames",
   "title": "County names",
   "group": "reference",
-  "module": "base",
-  "order": 50,
+  "module": "oversight",
+  "order": 206,
   "urlParam": {
     "name": "cnames",
     "on": "1",

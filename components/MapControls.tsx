@@ -11,26 +11,38 @@ import type { ColorBy } from "./MapView";
 import { KindIcon } from "./KindIcon";
 import { DataDates } from "./DataDates";
 import { DataLabel } from "./ui";
-import { EraFilter, MoreFilters, QuickFilters, StatusFilter, WhatFilter, type FilterProps } from "./FilterPanel";
+import { EraFilter, MoreFilters, QuickFilters, StatusFilter, chip, type FilterProps } from "./FilterPanel";
 import type { Dataset, KindKey } from "@/lib/types";
 import type { ExploreKind } from "@/lib/filters";
 import { BASEMAP_OWN_DATE, basemap } from "@/lib/basemap";
 
 /** Key rows with an icon: the four infrastructure kinds, then roads and bridges and shoreline protection. */
 export const KIND_ROWS: { key: KindKey; label: string }[] = [
-  { key: "cable", label: "Cable" },
+  { key: "cable", label: "Cable and telecom" },
   { key: "pipeline", label: "Pipeline" },
   { key: "outfall", label: "Water / outfall" },
   { key: "power", label: "Power" },
   { key: "roads", label: "Roads and bridges" },
   { key: "shore", label: "Shoreline protection" },
 ];
-const QUIET_ROWS: { key: ExploreKind; label: string; tier: 2 | 3 }[] = [
-  { key: "agency", label: "Public agency", tier: 2 },
-  { key: "commercial", label: "Commercial and industrial", tier: 2 },
-  { key: "rec", label: "Recreation", tier: 3 },
-  { key: "other", label: "Other", tier: 3 },
+/**
+ * The Infrastructure module's rows, one per kind of lease, in order. `find`: other words the panel's search box
+ * matches ("telecom" finds Cable and telecom).
+ */
+const KINDS: { key: ExploreKind; label: string; find: string; tier?: 2 | 3 }[] = [
+  { key: "cable", label: "Cable and telecom", find: "cable telecom telecommunications telephone telegraph fiber fibre optic communications submarine" },
+  { key: "pipeline", label: "Pipeline", find: "pipeline pipelines pipe gas oil fuel" },
+  { key: "outfall", label: "Water / outfall", find: "water outfall sewer intake discharge wastewater" },
+  { key: "power", label: "Power", find: "power electric electricity transmission line wire kv" },
+  { key: "roads", label: "Roads and bridges", find: "roads road bridge bridges highway streets" },
+  { key: "shore", label: "Shoreline protection", find: "shoreline protection seawall riprap revetment bulkhead" },
+  { key: "agency", label: "Public agency", find: "public agency government", tier: 2 },
+  { key: "commercial", label: "Commercial and industrial", find: "commercial industrial business", tier: 2 },
+  { key: "oilgas", label: "Oil and gas", find: "oil gas petroleum drilling" },
+  { key: "rec", label: "Recreation", find: "recreation pier dock marina boat", tier: 3 },
+  { key: "other", label: "Other", find: "other", tier: 3 },
 ];
+const INFRA_FOUR: ExploreKind[] = ["cable", "pipeline", "outfall", "power"];
 
 /** A source of a layer, from the data catalog: who publishes it, under what terms, and where to get it. */
 export type RowSource = { title: string; publisher: string | null; url: string | null; licence: string | null; edition: string | null; lastChecked: string | null };
@@ -44,15 +56,15 @@ export type PanelRow = {
   section?: string;
   /** Lower-cased text the panel's search box matches. */
   search: string; sources: RowSource[];
+  /** An option beside the module's layers (county lines in Oversight): not counted by the master switch, no "only". */
+  aside?: boolean;
   /** The layer's collection: a quiet "Browse" on its row. */
   home?: { path: string; title: string };
   /** A key with parts of its own (State oil & gas, sovereign lands), opened from the row while the layer is on. */
   legend?: React.ReactNode;
-  /** The lease filters open from this row. */
-  filters?: boolean;
   fixture?: string | null;
 };
-/** A module of the Layers panel: Lands, Oversight, Nature, Base map. */
+/** A module of the Layers panel: Leases, Infrastructure (the kinds of lease; it has no layer rows), Lands, Oversight, Nature, Water. */
 export type PanelModule = { key: Module; title: string; letter?: string; icon: string; blurb: string; sections: { key: string; title: string }[]; rows: PanelRow[] };
 
 /** One-click views. */
@@ -83,15 +95,19 @@ type Props = {
   setOverlayVis: (v: Record<string, boolean>) => void;
   terrain: boolean;
   setTerrain: (t: boolean) => void;
-  /** Live clouds are on; their model time once loaded. */
+  /** Live clouds (a map effect, not a layer): on or off, the switch, and their model time once loaded. */
   clouds: boolean;
+  onClouds?: () => void;
   cloudsAt: string | null;
   filterCount: number;
   /** Datasets with pull dates and the source's own last-updated date. */
   datasets: Dataset[];
-  /** Explore by kind: counts per key row, the kind shown alone (if any), and the row click. */
-  kinds: { counts: Record<ExploreKind, number>; active: ExploreKind | null; onPick: (k: ExploreKind) => void };
-  /** The lease filters (behind "Filter leases"), the match line and Clear filters. */
+  /**
+   * The Infrastructure module: statewide counts per kind, the kinds showing on the map (none while Lease sites is
+   * off), and its switches: one kind, "only" (again: what was on before), the master switch, All and None.
+   */
+  kinds: { counts: Record<ExploreKind, number>; on: Set<ExploreKind>; filtered: boolean; toggle: (k: ExploreKind) => void; only: (k: ExploreKind) => void; isOnly: (k: ExploreKind) => boolean; switchAll: () => void; setAll: (to: boolean) => void; set: (ks: ExploreKind[]) => void };
+  /** The lease filters (in the Leases module), the match line and Clear filters. */
   filterProps: FilterProps;
   matchText: string;
   onClearFilters: () => void;
@@ -122,9 +138,17 @@ function TierSwatch({ tier }: { tier: 1 | 2 | 3 }) {
 }
 
 /** What the panel is showing: the modules, or one of the things that used to be tabs. */
-type PanelView = "layers" | "filters" | "arrange" | "sources";
-type FilterTab = "types" | "eras" | "status";
-const FILTER_TABS: { key: FilterTab; label: string }[] = [{ key: "types", label: "Types" }, { key: "eras", label: "Eras" }, { key: "status", label: "Status" }];
+type PanelView = "layers" | "arrange" | "sources";
+/** The Leases module's sections, which open in place: what the old panel's tabs held. */
+type LeaseSec = "status" | "era" | "color" | "reference" | "sources" | "views";
+const LEASE_SECS: { key: LeaseSec; label: string; find: string }[] = [
+  { key: "status", label: "Status", find: "status term current expired end date non-operational abandoned inactive candidates review worth watching score region county waterbody place" },
+  { key: "era", label: "Era", find: "era decade 1940 1950 1960 1970 1980 1990 2000 authorized year" },
+  { key: "color", label: "Color lease sites by", find: "color colour gold category type era score" },
+  { key: "reference", label: "Reference", find: "reference key legend marks candidate completed" },
+  { key: "sources", label: "Sources", find: "sources data dates editions" },
+  { key: "views", label: "Views", find: "views quick filters pre-1960 candidates" },
+];
 
 /** A switch, drawn the same everywhere (36×20, with a 40px-tall row as its hit area). */
 export function SwitchMark({ on }: { on: boolean }) {
@@ -136,11 +160,13 @@ export function SwitchMark({ on }: { on: boolean }) {
 }
 
 /**
- * The Layers panel, as modules: Lands, Oversight, Nature, Base map. Closed, a module is one row with a master switch
- * (it remembers what was on inside). Open, it lists its layers; each has a switch and, quietly, "only", "i" and
- * "Browse". One module is open at a time unless one is pinned, and only an open module's rows are in the page.
- * The lease filters sit behind "Filter leases" in Lands; stacking and looks behind "Arrange"; data dates behind
- * "Sources". Collapsed, the panel is a slim rail of module icons. On phones it fills the Layers sheet.
+ * The Layers panel, as modules: Leases, Infrastructure, Lands, Oversight, Nature, Water. Closed, a module is one row
+ * with a master switch (it remembers what was on inside). Open, it lists its layers; each has a switch and, quietly,
+ * "only", "i" and "Browse". Leases is open when the page loads and holds the lease filters in sections that open in
+ * place (Status, Era, Color, Reference, Sources, Views), with the match line at its foot. Infrastructure is one
+ * switch per kind of lease. One module is open at a time unless one is pinned, and only an open module's rows are in
+ * the page. Stacking and looks sit behind "Arrange"; clouds and 3D terrain under "Map effects". Collapsed, the panel
+ * is a slim rail of module icons. On phones it fills the Layers sheet.
  */
 export function MapControls(p: Props) {
   const { variant = "panel" } = p;
@@ -149,10 +175,11 @@ export function MapControls(p: Props) {
   const scroller = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(!sheet);
   const [view, setView] = useState<PanelView>("layers");
-  const [tab, setTab] = useState<FilterTab>("types");
+  const [sec, setSec] = useState<LeaseSec | null>(null);
   const [more, setMore] = useState(false);
   /** The module that is open, and the one pinned open (it stays when another opens). */
-  const [openMod, setOpenMod] = useState<Module | null>(null);
+  // (Leases is open when the page loads. In the phone's sheet every module starts closed, so all six are in reach at half height.)
+  const [openMod, setOpenMod] = useState<Module | null>(sheet ? null : "leases");
   const [pinned, setPinned] = useState<Module | null>(null);
   const [find, setFind] = useState("");
   /** Naming a view to keep on this device (null: not asked). */
@@ -190,27 +217,22 @@ export function MapControls(p: Props) {
     ro.observe(el);
     if (el.firstElementChild) ro.observe(el.firstElementChild);
     return () => ro.disconnect();
-  }, [checkMore, open, view, tab, openMod]);
-  useEffect(() => { if (scroller.current) scroller.current.scrollTop = 0; }, [view, tab]);
+  }, [checkMore, open, view, sec, openMod]);
+  useEffect(() => { if (scroller.current) scroller.current.scrollTop = 0; }, [view]);
 
   const setOpenByUser = (v: boolean) => {
     userSet.current = true;
     setOpen(v);
   };
 
-  const terrainSwitch = (
-    <button
-      type="button"
-      role="switch"
-      onClick={() => p.setTerrain(!p.terrain)}
-      aria-checked={p.terrain}
-      className="flex min-h-9 items-center gap-2 whitespace-nowrap rounded-lg px-2 text-[13px] font-semibold text-ink-soft hover:bg-sand hover:text-ink"
-      title="Tilt the current view with 3D terrain (or right-drag / two-finger drag to tilt)"
-    >
-      3D terrain
-      <SwitchMark on={p.terrain} />
+  const effect = (id: string, label: string, on: boolean, set: () => void, title: string) => (
+    <button type="button" id={id} role="switch" onClick={set} aria-checked={on} title={title} className={`flex ${sheet ? "min-h-11" : "min-h-8"} items-center gap-2 whitespace-nowrap rounded-lg px-1.5 text-[12.5px] font-semibold text-ink-soft hover:bg-sand hover:text-ink`}>
+      {label}
+      <SwitchMark on={on} />
     </button>
   );
+  const terrainSwitch = effect("terrain-switch", "3D terrain", p.terrain, () => p.setTerrain(!p.terrain), "Tilt the current view with 3D terrain (or right-drag / two-finger drag to tilt)");
+  const cloudsSwitch = p.onClouds ? effect("clouds-switch", "Live clouds", p.clouds, p.onClouds, "Current cloud cover over the map, passed as you zoom in. The marine layer and a few light patches are illustrative.") : null;
 
   // Re-render once a minute while the clouds' time is shown, so its age stays true (the map is not touched).
   const [, setMinute] = useState(0);
@@ -229,8 +251,8 @@ export function MapControls(p: Props) {
     : null;
   const cloudsAge = cloudsAgeMin < 90 ? `${Math.round(cloudsAgeMin)} min old` : `about ${Math.round(cloudsAgeMin / 60)} h old`;
   const cloudsAsOf = p.clouds && cloudsTime ? (
-    <p id="clouds-asof" className={`-mt-2 text-right text-[11px] ${cloudsAgeMin > 240 ? "font-medium text-clay" : "text-ink-faint"}`} title="The weather model's time for the live cloud cover on the map now (Open-Meteo: NOAA HRRR and GFS). The map reads a new grid every three hours. The marine layer along the coast and a few light patches over land are illustrative.">
-      Live clouds as of {cloudsTime} · {cloudsAge}
+    <p id="clouds-asof" className={`px-1.5 text-[11px] ${cloudsAgeMin > 240 ? "font-medium text-clay" : "text-ink-faint"}`} title="The weather model's time for the live cloud cover on the map now (Open-Meteo: NOAA HRRR and GFS). The map reads a new grid every three hours. The marine layer along the coast and a few light patches over land are illustrative.">
+      Clouds as of {cloudsTime} · {cloudsAge}
     </p>
   ) : null;
   const presetSelect = (
@@ -276,7 +298,7 @@ export function MapControls(p: Props) {
             aria-checked={t.on}
             title={t.title}
             // Press and hold (phones): this layer only.
-            onPointerDown={sheet ? () => { held.current = false; hold.current = setTimeout(() => { held.current = true; p.onSet(onlyLayer(mod, t.id, p.on)); }, 550); } : undefined}
+            onPointerDown={sheet && !t.aside ? () => { held.current = false; hold.current = setTimeout(() => { held.current = true; p.onSet(onlyLayer(mod, t.id, p.on)); }, 550); } : undefined}
             onPointerUp={sheet ? () => { if (hold.current) clearTimeout(hold.current); } : undefined}
             onPointerLeave={sheet ? () => { if (hold.current) clearTimeout(hold.current); } : undefined}
             onContextMenu={sheet ? (e) => e.preventDefault() : undefined}
@@ -288,12 +310,11 @@ export function MapControls(p: Props) {
             {t.on && t.status && <span className={`shrink-0 tabular-nums text-ink-faint ${sheet ? "text-[12.5px]" : "text-[11px]"}`}>{t.status}</span>}
             <SwitchMark on={t.on} />
           </button>
-          {!sheet && <button type="button" data-only={t.id} aria-pressed={only} onClick={() => p.onSet(onlyLayer(mod, t.id, p.on))} title={only ? "Bring back the other layers" : `Only ${t.label}: every other layer in this module off`} className={`absolute right-[70px] top-1/2 -translate-y-1/2 rounded-md bg-paper px-1.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide shadow-sm ${only ? "text-primary" : "text-ink-soft opacity-0 hover:text-ink focus-visible:opacity-100 group-hover/row:opacity-100"}`}>{only ? "all" : "only"}</button>}
+          {!sheet && !t.aside && <button type="button" data-only={t.id} aria-pressed={only} onClick={() => p.onSet(onlyLayer(mod, t.id, p.on))} title={only ? "Bring back the other layers" : `Only ${t.label}: every other layer in this module off`} className={`absolute right-[70px] top-1/2 -translate-y-1/2 rounded-md bg-paper px-1.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide shadow-sm ${only ? "text-primary" : "text-ink-soft opacity-0 hover:text-ink focus-visible:opacity-100 group-hover/row:opacity-100"}`}>{only ? "all" : "only"}</button>}
           {t.sources.length > 0 && <button type="button" onClick={() => setInfo(info === t.id ? null : t.id)} aria-expanded={info === t.id} aria-label={`${t.label}: source, licence and download`} title="Source, licence and download" className={`flex ${sheet ? "w-10" : "w-5"} shrink-0 items-center justify-center rounded-md text-[11.5px] font-semibold ${info === t.id ? "bg-primary text-on-primary" : "text-ink-faint hover:bg-sand hover:text-ink"}`}>i</button>}
         </div>
-        {(t.home || t.filters || (t.legend && t.on)) && (
+        {(t.home || (t.legend && t.on)) && (
           <p className={`flex flex-wrap gap-x-3 pl-9 text-[11.5px] text-ink-faint ${sheet ? "min-h-8 items-center" : ""}`}>
-            {t.filters && <button type="button" id="filter-leases" onClick={() => setView("filters")} className="inline-flex items-center gap-1 font-semibold text-ink-soft hover:text-ink"><Icon name="filter" size={12} />Filter leases{p.filterCount > 0 && <span data-filtered className="rounded-full bg-accent px-1.5 text-[10px] text-paper">{p.filterCount}</span>}</button>}
             {t.legend && t.on && <button type="button" onClick={() => setKeyOpen(keyOpen === t.id ? null : t.id)} aria-expanded={keyOpen === t.id} className="font-semibold text-ink-soft hover:text-ink">Key {keyOpen === t.id ? "▴" : "▾"}</button>}
             {t.home && <a href={t.home.path} data-browse={t.id} title={`Browse all ${t.home.title.toLowerCase()}`} className="hover:text-ink hover:underline">Browse</a>}
           </p>
@@ -312,73 +333,6 @@ export function MapControls(p: Props) {
       </li>
     );
   };
-  const toggleOpen = (k: Module) => {
-    const isOpen = openMod === k || pinned === k;
-    if (isOpen) { if (pinned === k) setPinned(null); if (openMod === k) setOpenMod(null); }
-    else setOpenMod(k);
-  };
-  const moduleList = (
-    <div className="space-y-1.5" id="layer-modules">
-      <input
-        type="search"
-        value={find}
-        onChange={(e) => setFind(e.target.value)}
-        placeholder="Find a layer"
-        aria-label="Find a layer"
-        className={`w-full rounded-full border border-line bg-paper px-3 ${sheet ? "min-h-11 text-[16px]" : "min-h-7 text-[12.5px]"} text-ink placeholder:text-ink-faint hover:border-ink-soft`}
-      />
-      {p.modules.map((g) => {
-        const found = q ? g.rows.filter((r) => r.search.includes(q)) : g.rows;
-        if (q && !found.length) return null;
-        const nOn = g.rows.filter((r) => r.on).length;
-        const isOpen = q ? true : openMod === g.key || pinned === g.key;
-        const tip = `${g.blurb}${g.letter && !sheet ? `. Press ${g.letter} to switch it off and on` : ""}`;
-        return (
-          <section key={g.key} data-module={g.key} data-on={nOn > 0 ? "1" : "0"} aria-label={g.title} className={`rounded-xl border ${isOpen ? "border-line bg-white/60" : "border-line/70 bg-paper/60"}`}>
-            <div className="flex items-stretch">
-              <button type="button" data-module-open onClick={() => toggleOpen(g.key)} aria-expanded={isOpen} title={tip} className={`flex ${sheet ? "min-h-12" : "min-h-10"} min-w-0 flex-1 items-center gap-2 rounded-l-xl pl-2.5 text-left hover:bg-sand/60`}>
-                <Icon name={g.icon} className={nOn ? (g.key === "nature" ? "text-accent" : "text-primary") : "text-ink-faint"} />
-                <span className={`min-w-0 flex-1 font-semibold text-ink ${sheet ? "text-[15.5px]" : "text-[13.5px]"}`}>{g.title}{g.key === "lands" && p.filterCount > 0 && <span data-filtered title="Lease filters are on" className="ml-1.5 rounded-full bg-accent px-1.5 py-px align-middle text-[10px] font-semibold text-paper">filtered</span>}</span>
-                <span data-module-count className="shrink-0 text-[11px] tabular-nums text-ink-faint">{nOn} of {g.rows.length}</span>
-                <span aria-hidden className={`shrink-0 text-[10px] text-ink-faint transition-transform ${isOpen ? "rotate-90" : ""}`}>▶</span>
-              </button>
-              <button type="button" role="switch" data-module-switch aria-checked={nOn > 0} aria-label={`${g.title}: whole module`} title={`${nOn ? "Switch off" : "Switch on"} ${g.title}${nOn ? "" : " (as it was)"}${g.letter && !sheet ? ` · ${g.letter}` : ""}`} onClick={() => p.onSet(switchModule(g.key, p.on))} className={`flex ${sheet ? "min-h-12 px-3" : "min-h-10 px-2.5"} shrink-0 items-center rounded-r-xl hover:bg-sand/60`}><SwitchMark on={nOn > 0} /></button>
-            </div>
-            {isOpen && (
-              <div className="px-1 pb-1.5">
-                {!q && (
-                  <p className="flex items-center justify-end gap-2.5 px-1.5 pb-0.5 text-[11px] font-semibold text-ink-faint">
-                    <button type="button" data-all onClick={() => p.onSet(allOf(g.key, true))} className="hover:text-ink">All</button>
-                    <button type="button" data-none onClick={() => p.onSet(allOf(g.key, false))} className="hover:text-ink">None</button>
-                    {!sheet && <button type="button" data-pin aria-pressed={pinned === g.key} onClick={() => { if (pinned === g.key) { setPinned(null); setOpenMod(g.key); } else { setPinned(g.key); if (openMod === g.key) setOpenMod(null); } }} title={pinned === g.key ? "Unpin: let this module close when another opens" : "Pin: keep this module open while others open"} className={pinned === g.key ? "text-primary" : "hover:text-ink"}><Icon name="pin" size={13} /></button>}
-                  </p>
-                )}
-                {(g.sections.length && !q ? g.sections : [{ key: "", title: "" }]).map((sec) => {
-                  const rows = sec.key ? found.filter((r) => r.section === sec.key) : found;
-                  if (!rows.length) return null;
-                  return (
-                    <div key={sec.key} data-section={sec.key || undefined}>
-                      {sec.title && <p className="label-caps px-1.5 pt-1">{sec.title}</p>}
-                      <ul role="group" aria-label={`${sec.title || g.title} layers`}>{rows.map(rowBtn(g.key))}</ul>
-                    </div>
-                  );
-                })}
-                {g.key === "base" && p.overlays.map((o) => (
-                  <label key={o.id} className="flex min-h-8 cursor-pointer items-center gap-2 rounded-lg px-1.5 text-[13px] hover:bg-sand/70" title={o.description ?? undefined}>
-                    <span aria-hidden className="flex h-5 w-5 items-center justify-center"><span className="h-2.5 w-2.5 rounded-full" style={{ background: o.color }} /></span>
-                    <span className="flex-1 text-ink">{o.title}</span>
-                    <span className="text-[11px] text-ink-faint">{o.count}</span>
-                    <input type="checkbox" checked={p.overlayVis[o.id] ?? o.visible} onChange={(e) => p.setOverlayVis({ ...p.overlayVis, [o.id]: e.target.checked })} className="h-4 w-4" />
-                  </label>
-                ))}
-              </div>
-            )}
-          </section>
-        );
-      })}
-      {q && !p.modules.some((g) => g.rows.some((r) => r.search.includes(q))) && <p className="px-1 text-[12px] text-ink-faint">No layer matches “{find.trim()}”.</p>}
-    </div>
-  );
   // Arrange: each layer on the map quieter or stronger, or brought in front of the other areas.
   const onRows = p.modules.flatMap((g) => g.rows.filter((r) => r.on));
   const arrangeBody = (
@@ -428,7 +382,6 @@ export function MapControls(p: Props) {
   const seg = (on: boolean) => `min-h-8 flex-1 rounded-md px-1 text-[12px] font-medium ${on ? "bg-primary text-on-primary" : "text-ink-soft hover:text-ink"}`;
   const colorBy = (
     <div>
-      <p className="mb-1 text-[12px] font-semibold text-ink-soft">Color lease sites by</p>
       <div className="flex gap-0.5 rounded-lg bg-sand p-0.5" role="group" aria-label="Color lease points by">
         {(
           [
@@ -454,47 +407,6 @@ export function MapControls(p: Props) {
     </div>
   );
 
-  const kindsKey = (
-    <div className="space-y-1.5">
-      <H>What it is <DataLabel kind="estimate" title="Estimate: category and kind are this map's reading of the state's lease type and text" /></H>
-      <p className="text-[11.5px] text-ink-faint">Click a row to show only that kind{p.kinds.active ? "; click it again to show all" : ""}.</p>
-      <ul className="-mx-1 text-[12.5px] text-ink" aria-label="Explore by kind">
-        {[
-          ...KIND_ROWS.map((r) => ({ key: r.key as ExploreKind, label: r.label, mark: <KindIcon k={r.key} size={20} /> })),
-          ...QUIET_ROWS.flatMap((r) => [
-            { key: r.key, label: r.label, mark: <TierSwatch tier={r.tier} /> },
-            // Oil and gas: the state's lease types Oil & Gas Lease and Compensatory Agreement, a kind under Commercial and industrial.
-            ...(r.key === "commercial" ? [{ key: "oilgas" as ExploreKind, label: " Oil and gas", mark: <KindIcon k="oilgas" size={20} /> }] : []),
-          ]),
-        ].map((r) => {
-          const on = p.kinds.active === r.key;
-          const dim = !!p.kinds.active && !on;
-          return (
-            <li key={r.key}>
-              <button
-                type="button"
-                aria-pressed={on}
-                onClick={() => p.kinds.onPick(r.key)}
-                title={on ? "Show all kinds again" : `Show only ${r.label.trim().toLowerCase()}`}
-                className={`flex min-h-8 w-full items-center gap-2 rounded-md px-1 text-left ${on ? "bg-ink/10 font-semibold" : "hover:bg-sand"} ${dim ? "opacity-55" : ""}`}
-              >
-                {r.mark}
-                <span className="min-w-0 flex-1 truncate">{r.label}</span>
-                <span className="tabular-nums text-ink-faint">{p.kinds.counts[r.key].toLocaleString()}</span>
-              </button>
-            </li>
-          );
-        })}
-        <li className="flex min-h-8 items-center gap-2 px-1"><span aria-hidden className="inline-flex w-5 justify-center"><LeaseSwatch size={15} /></span> Group of lease sites (count)</li>
-      </ul>
-      <p className="text-[11px] text-ink-faint">Icons from zoom 11; dots and counts below that. A lease with two kinds (say, a pipeline and a cable) counts under both. Oil and gas is the state&apos;s own lease type (source data), counted within Commercial and industrial.</p>
-      <ul className="grid grid-cols-1 gap-y-1 pt-1 text-[12px] text-ink-soft">
-        <li className="flex items-center gap-2"><span aria-hidden className="h-3.5 w-3.5 shrink-0 rounded-full border-[1.5px] border-clay" /> Candidate for review<DataLabel kind="estimate" title="Estimate: this map assigns it; the State Lands Commission does not" /></li>
-        <li className="flex items-center gap-2"><span aria-hidden className="h-3.5 w-3.5 shrink-0 rounded-full border-[1.5px] border-sage-deep" /> Completed<DataLabel kind="finding" /></li>
-      </ul>
-    </div>
-  );
-
   const eraKey = (
     <div className="space-y-2">
       <ul className="grid grid-cols-2 gap-x-2 gap-y-1 text-[12px]">
@@ -507,45 +419,12 @@ export function MapControls(p: Props) {
   );
 
   const matchLine = (
-    <div className="flex items-center justify-between gap-2 text-[12px] text-ink-faint" aria-live="polite">
-      <span>{p.matchText}</span>
+    <div className="mt-1.5 flex items-center justify-between gap-2 px-1.5 text-[12px] text-ink-faint" aria-live="polite">
+      <span id="lease-match">{p.matchText}</span>
       {p.filterCount > 0 && <button type="button" onClick={p.onClearFilters} className="font-medium text-ink-soft underline underline-offset-2 hover:text-ink">Clear filters</button>}
     </div>
   );
   const fp = p.filterProps;
-  const filterBody: Record<FilterTab, React.ReactNode> = {
-    types: (
-      <div className="space-y-4">
-        <QuickFilters f={fp.f} set={fp.set} />
-        {kindsKey}
-        <WhatFilter f={fp.f} set={fp.set} methods={fp.methods} />
-        {colorBy}
-      </div>
-    ),
-    eras: (
-      <div className="space-y-4">
-        <EraFilter f={fp.f} set={fp.set} methods={fp.methods} />
-        {eraKey}
-      </div>
-    ),
-    status: (
-      <div className="space-y-4">
-        <StatusFilter f={fp.f} set={fp.set} methods={fp.methods} />
-        <div className="space-y-1">
-          {watchRow}
-          <p className="text-[11px] text-ink-faint">Map-wide: shows only what this map flags, each with its reason{p.watch.total ? ` (${p.watch.total.toLocaleString()} now)` : ""}.</p>
-        </div>
-        <MoreFilters {...fp} />
-      </div>
-    ),
-  };
-  const filterTabs = (
-    <div role="tablist" aria-label="Lease filters" className="flex gap-1 rounded-full bg-sand p-1">
-      {FILTER_TABS.map((x) => (
-        <button key={x.key} id={`vp-tab-${x.key}`} type="button" role="tab" aria-selected={tab === x.key} aria-controls="filter-body" onClick={() => setTab(x.key)} className={`${sheet ? "min-h-10 text-[14px]" : "min-h-7 text-[12.5px]"} flex-1 rounded-full px-1 font-semibold ${tab === x.key ? "bg-white text-ink shadow-sm" : "text-ink-soft hover:text-ink"}`}>{x.label}</button>
-      ))}
-    </div>
-  );
   const sourcesBody = p.datasets.length ? (
     <div>
       <DataDates datasets={p.datasets} compact />
@@ -567,12 +446,196 @@ export function MapControls(p: Props) {
     </div>
   ) : <p className="text-[12px] text-ink-faint">Loading…</p>;
 
-  const VIEW_TITLE: Record<PanelView, string> = { layers: "Layers", filters: "Filter leases", arrange: "Arrange", sources: "Sources" };
+  // What the lease marks mean, and the keys of the Leases module's layers that have parts of their own.
+  const leaseRows = p.modules.find((g) => g.key === "leases")?.rows ?? [];
+  const referenceBody = (
+    <div className="space-y-2.5">
+      <ul className="grid grid-cols-1 gap-y-1 text-[12px] text-ink-soft" aria-label="Lease marks">
+        <li className="flex items-center gap-2"><span aria-hidden className="inline-flex w-5 justify-center"><LeaseSwatch size={15} /></span> Group of lease sites (count)</li>
+        <li className="flex items-center gap-2"><TierSwatch tier={1} /> Cable, pipeline, water, power; roads; shoreline</li>
+        <li className="flex items-center gap-2"><TierSwatch tier={2} /> Public agency; commercial and industrial</li>
+        <li className="flex items-center gap-2"><TierSwatch tier={3} /> Recreation; other</li>
+        <li className="flex items-center gap-2"><span aria-hidden className="inline-flex w-5 justify-center"><span className="h-3.5 w-3.5 shrink-0 rounded-full border-[1.5px] border-clay" /></span> Candidate for review<DataLabel kind="estimate" title="Estimate: this map assigns it; the State Lands Commission does not" /></li>
+        <li className="flex items-center gap-2"><span aria-hidden className="inline-flex w-5 justify-center"><span className="h-3.5 w-3.5 shrink-0 rounded-full border-[1.5px] border-sage-deep" /></span> Completed<DataLabel kind="finding" /></li>
+      </ul>
+      <p className="text-[11px] text-ink-faint">Icons from zoom 11; dots and counts below that.</p>
+      {leaseRows.filter((t) => t.legend).map((t) => (
+        <div key={t.id}>
+          <H>{t.label}{!t.on && <span className="ml-1.5 text-[11px] font-medium text-ink-faint">off</span>}</H>
+          {t.on ? <div className="mt-1.5">{t.legend}</div> : <button type="button" onClick={() => p.onToggleLayer(t.id)} className="mt-1.5 min-h-8 rounded-full border border-line bg-paper px-3 text-[12.5px] font-medium text-ink-soft hover:border-ink-soft">Turn on {t.label}</button>}
+        </div>
+      ))}
+    </div>
+  );
+  const secBody = (k: LeaseSec): React.ReactNode =>
+    k === "status" ? (
+      <>
+        <StatusFilter f={fp.f} set={fp.set} methods={fp.methods} />
+        <div className="space-y-1">
+          {watchRow}
+          <p className="text-[11px] text-ink-faint">Map-wide: shows only what this map flags, each with its reason{p.watch.total ? ` (${p.watch.total.toLocaleString()} now)` : ""}.</p>
+        </div>
+        <MoreFilters {...fp} />
+      </>
+    ) : k === "era" ? <><EraFilter f={fp.f} set={fp.set} methods={fp.methods} />{eraKey}</>
+    : k === "color" ? colorBy
+    : k === "reference" ? referenceBody
+    : k === "sources" ? sourcesBody
+    : <QuickFilters f={fp.f} set={fp.set} />;
+
+  const toggleOpen = (k: Module) => {
+    const isOpen = openMod === k || pinned === k;
+    if (isOpen) { if (pinned === k) setPinned(null); if (openMod === k) setOpenMod(null); }
+    else setOpenMod(k);
+  };
+  // ---- Infrastructure: one row per kind of lease, each a switch with "only"
+  const kindMark = (r: (typeof KINDS)[number]) => (r.tier ? <TierSwatch tier={r.tier} /> : <KindIcon k={r.key as KindKey} size={20} />);
+  const kindRow = (r: (typeof KINDS)[number]) => {
+    const on = p.kinds.on.has(r.key);
+    const only = p.kinds.isOnly(r.key);
+    return (
+      <li key={r.key} data-kind={r.key} className="group/row relative flex items-stretch">
+        <button
+          type="button"
+          role="switch"
+          aria-checked={on}
+          title={r.key === "oilgas" ? "The State's own lease types Oil & Gas Lease and Compensatory Agreement (source data), counted within Commercial and industrial" : undefined}
+          onPointerDown={sheet ? () => { held.current = false; hold.current = setTimeout(() => { held.current = true; p.kinds.only(r.key); }, 550); } : undefined}
+          onPointerUp={sheet ? () => { if (hold.current) clearTimeout(hold.current); } : undefined}
+          onPointerLeave={sheet ? () => { if (hold.current) clearTimeout(hold.current); } : undefined}
+          onContextMenu={sheet ? (e) => e.preventDefault() : undefined}
+          onClick={() => { if (held.current) { held.current = false; return; } p.kinds.toggle(r.key); }}
+          className={`flex ${sheet ? "min-h-12" : "min-h-8"} min-w-0 flex-1 items-center gap-2 rounded-lg px-1.5 text-left transition-colors hover:bg-sand/70 ${on ? "text-ink" : "text-ink-faint"}`}
+        >
+          <span aria-hidden className={`flex h-5 w-5 shrink-0 items-center justify-center ${on ? "" : "opacity-40 grayscale"}`}>{kindMark(r)}</span>
+          <span className={`min-w-0 flex-1 leading-tight ${on ? "font-semibold" : "font-medium"} ${sheet ? "text-[15px]" : "text-[13px]"}`}>{r.label}</span>
+          <span data-kind-count className={`shrink-0 tabular-nums text-ink-faint ${sheet ? "text-[12.5px]" : "text-[11px]"}`}>{p.kinds.counts[r.key].toLocaleString()}</span>
+          <SwitchMark on={on} />
+        </button>
+        {!sheet && <button type="button" data-only-kind={r.key} aria-pressed={only} onClick={() => p.kinds.only(r.key)} title={only ? "Bring back the other kinds" : `Only ${r.label.toLowerCase()}: every ${r.label.toLowerCase()} lease statewide, and no other lease`} className={`absolute top-1/2 -translate-y-1/2 rounded-md bg-paper px-1.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide shadow-sm ${only ? "right-[88px] text-primary" : "right-[50px] text-ink-soft opacity-0 hover:text-ink focus-visible:opacity-100 group-hover/row:opacity-100"}`}>{only ? "all" : "only"}</button>}
+      </li>
+    );
+  };
+  const four = INFRA_FOUR.every((k) => p.kinds.on.has(k)) && p.kinds.on.size === 4;
+  const infraBody = (found: (typeof KINDS)[number][]) => (
+    <>
+      {!q && (
+        <div className="flex flex-wrap gap-1.5 px-1.5 pb-1.5 pt-0.5" role="group" aria-label="Quick picks">
+          <button type="button" data-chip="utilities" aria-pressed={four} className={chip(four)} title="Cable and telecom, pipeline, water and power together: the four kinds read from a lease's text (the old Infrastructure category)" onClick={() => p.kinds.set(four ? [] : INFRA_FOUR)}>Utilities only</button>
+        </div>
+      )}
+      <ul role="group" aria-label="Kinds of lease">{found.map(kindRow)}</ul>
+      {!q && (
+        <p className="px-1.5 pt-1 text-[11px] leading-snug text-ink-faint">
+          What it is <DataLabel kind="estimate" title="Estimate: category and kind are this map's reading of the state's lease type and text" />. A lease with two kinds (say, a pipeline and a cable) counts under both. Oil and gas is the state&apos;s own lease type (source data), counted within Commercial and industrial. Icons from zoom 11; dots and counts below that.
+        </p>
+      )}
+    </>
+  );
+  // ---- Leases: its sections open in place
+  const leaseSecs = () => {
+    const state: Partial<Record<LeaseSec, string>> = {
+      status: [fp.f.status.length ? `${fp.f.status.length} on` : "", fp.f.nonop || fp.f.firstOnly || p.watch.on || fp.f.minScore > 0 || fp.f.region || fp.f.county || fp.f.waterbody ? "filtered" : ""].filter(Boolean).join(" · "),
+      era: fp.f.eras.length ? `${fp.f.eras.length} on` : "",
+      color: p.colorBy === "lease" ? "Gold" : p.colorBy === "cat" ? "Category" : p.colorBy === "type" ? "Type" : p.colorBy === "era" ? "Era" : "Score",
+    };
+    // One row of small tabs; the one pressed opens in place beneath them.
+    return (
+      <div className="mt-1 border-t border-line/70 px-1 pt-1.5" id="lease-sections">
+        <div className="flex flex-wrap gap-1" role="group" aria-label="Lease filters and keys">
+          {LEASE_SECS.map((x) => {
+            const isOpen = sec === x.key;
+            const mark = x.key === "color" ? (p.colorBy !== "lease" ? state.color : "") : state[x.key];
+            return (
+              <button key={x.key} type="button" id={`lease-sec-${x.key}`} data-lease-sec={x.key} aria-expanded={isOpen} aria-controls="lease-sec-body" title={x.key === "color" ? "Color lease sites by: Gold, Category, Type, Era or Score" : undefined} onClick={() => setSec(isOpen ? null : x.key)} className={`${sheet ? "min-h-10 px-3 text-[13.5px]" : "min-h-6 px-2 text-[11.5px]"} rounded-full border font-semibold ${isOpen ? "border-primary bg-primary text-on-primary" : mark ? "border-accent/60 bg-accent/10 text-ink" : "border-line bg-paper text-ink-soft hover:border-ink-soft"}`}>
+                {x.key === "color" ? "Color by" : x.label}{mark ? ` · ${mark}` : ""}
+              </button>
+            );
+          })}
+        </div>
+        {sec && <div id="lease-sec-body" data-lease-sec-body={sec} className="space-y-3 px-0.5 pb-1 pt-2">{sec === "color" && <p className="text-[12px] font-semibold text-ink-soft">Color lease sites by</p>}{secBody(sec)}</div>}
+      </div>
+    );
+  };
+  const mainRows = (g: PanelModule) => g.rows.filter((r) => !r.aside);
+  const modOn = (g: PanelModule) => (g.key === "infrastructure" ? p.kinds.on.size > 0 : mainRows(g).some((r) => r.on));
+  const modSwitch = (g: PanelModule) => (g.key === "infrastructure" ? p.kinds.switchAll() : p.onSet(switchModule(g.key, p.on)));
+  const moduleList = (
+    <div className="space-y-1.5" id="layer-modules">
+      <input
+        type="search"
+        value={find}
+        onChange={(e) => setFind(e.target.value)}
+        placeholder="Find a layer"
+        aria-label="Find a layer"
+        className={`w-full rounded-full border border-line bg-paper px-3 ${sheet ? "min-h-11 text-[16px]" : "min-h-7 text-[12.5px]"} text-ink placeholder:text-ink-faint hover:border-ink-soft`}
+      />
+      {p.modules.map((g) => {
+        const infra = g.key === "infrastructure";
+        const found = q ? g.rows.filter((r) => r.search.includes(q)) : g.rows;
+        const kinds = infra ? (q ? KINDS.filter((r) => `${r.label} ${r.find} infrastructure`.toLowerCase().includes(q)) : KINDS) : [];
+        if (q && !found.length && !kinds.length) return null;
+        const nOn = infra ? p.kinds.on.size : mainRows(g).filter((r) => r.on).length;
+        const of = infra ? KINDS.length : mainRows(g).length;
+        const isOpen = q ? true : openMod === g.key || pinned === g.key;
+        const tip = `${g.blurb}${g.letter && !sheet ? `. Press ${g.letter} to switch it off and on` : ""}`;
+        const filtered = g.key === "leases" ? p.filterCount > 0 : infra ? p.kinds.filtered : false;
+        return (
+          <section key={g.key} data-module={g.key} data-on={nOn > 0 ? "1" : "0"} aria-label={g.title} className={`rounded-xl border ${isOpen ? "border-line bg-white/60" : "border-line/70 bg-paper/60"}`}>
+            <div className="flex items-stretch">
+              <button type="button" data-module-open onClick={() => toggleOpen(g.key)} aria-expanded={isOpen} title={tip} className={`flex ${sheet ? "min-h-12" : "min-h-10"} min-w-0 flex-1 items-center gap-2 rounded-l-xl pl-2.5 text-left hover:bg-sand/60`}>
+                <Icon name={g.icon} className={nOn ? (g.key === "nature" ? "text-accent" : "text-primary") : "text-ink-faint"} />
+                <span className={`min-w-0 flex-1 truncate font-semibold text-ink ${sheet ? "text-[15.5px]" : "text-[13.5px]"}`}>{g.title}</span>
+                {!filtered && <span data-module-count className="shrink-0 text-[11px] tabular-nums text-ink-faint">{nOn} of {of}</span>}
+                <span aria-hidden className={`shrink-0 text-[10px] text-ink-faint transition-transform ${isOpen ? "rotate-90" : ""}`}>▶</span>
+              </button>
+              {/* Filters are on: the mark says so, and one tap clears them. */}
+              {filtered && <button type="button" data-filtered onClick={() => (infra ? p.kinds.setAll(true) : p.onClearFilters())} title={infra ? "Some kinds are off. Show every kind again" : "Lease filters are on. Clear all lease filters"} aria-label={infra ? "Filtered: show every kind again" : "Filtered: clear all lease filters"} className="my-auto ml-1 flex shrink-0 items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-[10.5px] font-semibold text-paper hover:opacity-85">filtered <span aria-hidden>✕</span></button>}
+              <button type="button" role="switch" data-module-switch aria-checked={nOn > 0} aria-label={`${g.title}: whole module`} title={`${nOn ? "Switch off" : "Switch on"} ${g.title}${nOn ? "" : " (as it was)"}${g.letter && !sheet ? ` · ${g.letter}` : ""}`} onClick={() => modSwitch(g)} className={`flex ${sheet ? "min-h-12 px-3" : "min-h-10 px-2.5"} shrink-0 items-center rounded-r-xl hover:bg-sand/60`}><SwitchMark on={modOn(g)} /></button>
+            </div>
+            {isOpen && (
+              <div className="px-1 pb-1.5">
+                {!q && (
+                  <p className="flex items-center justify-end gap-2.5 px-1.5 pb-0.5 text-[11px] font-semibold text-ink-faint">
+                    <button type="button" data-all onClick={() => (infra ? p.kinds.setAll(true) : p.onSet(allOf(g.key, true)))} className="hover:text-ink">All</button>
+                    <button type="button" data-none onClick={() => (infra ? p.kinds.setAll(false) : p.onSet(allOf(g.key, false)))} className="hover:text-ink">None</button>
+                    {!sheet && <button type="button" data-pin aria-pressed={pinned === g.key} onClick={() => { if (pinned === g.key) { setPinned(null); setOpenMod(g.key); } else { setPinned(g.key); if (openMod === g.key) setOpenMod(null); } }} title={pinned === g.key ? "Unpin: let this module close when another opens" : "Pin: keep this module open while others open"} className={pinned === g.key ? "text-primary" : "hover:text-ink"}><Icon name="pin" size={13} /></button>}
+                  </p>
+                )}
+                {infra ? infraBody(kinds) : found.length > 0 && <ul role="group" aria-label={`${g.title} layers`}>{found.map(rowBtn(g.key))}</ul>}
+                {g.key === "lands" && !q && p.overlays.map((o) => (
+                  <label key={o.id} className="flex min-h-8 cursor-pointer items-center gap-2 rounded-lg px-1.5 text-[13px] hover:bg-sand/70" title={o.description ?? undefined}>
+                    <span aria-hidden className="flex h-5 w-5 items-center justify-center"><span className="h-2.5 w-2.5 rounded-full" style={{ background: o.color }} /></span>
+                    <span className="flex-1 text-ink">{o.title}</span>
+                    <span className="text-[11px] text-ink-faint">{o.count}</span>
+                    <input type="checkbox" checked={p.overlayVis[o.id] ?? o.visible} onChange={(e) => p.setOverlayVis({ ...p.overlayVis, [o.id]: e.target.checked })} className="h-4 w-4" />
+                  </label>
+                ))}
+                {g.key === "leases" && !q && leaseSecs()}
+                {g.key === "leases" && !q && matchLine}
+              </div>
+            )}
+          </section>
+        );
+      })}
+      {q && !p.modules.some((g) => g.rows.some((r) => r.search.includes(q)) || (g.key === "infrastructure" && KINDS.some((r) => `${r.label} ${r.find} infrastructure`.toLowerCase().includes(q)))) && <p className="px-1 text-[12px] text-ink-faint">No layer matches “{find.trim()}”.</p>}
+    </div>
+  );
+
+  const VIEW_TITLE: Record<PanelView, string> = { layers: "Layers", arrange: "Arrange", sources: "Sources" };
   const foot = (
-    <div className={`flex flex-wrap items-center gap-x-1 gap-y-1 ${sheet ? "pt-2" : ""}`}>
-      <button type="button" id="arrange-open" onClick={() => setView("arrange")} title="Stacking and looks: make a layer quieter or stronger, or bring it to the front" className={`inline-flex ${sheet ? "min-h-11" : "min-h-8"} items-center gap-1.5 rounded-full px-2.5 text-[12.5px] font-semibold text-ink-soft hover:bg-sand hover:text-ink`}><Icon name="arrange" size={14} />Arrange{p.arrange && !p.arrange.calibrated && <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-accent" />}</button>
-      <button type="button" id="sources-open" onClick={() => setView("sources")} className={`inline-flex ${sheet ? "min-h-11" : "min-h-8"} items-center rounded-full px-2.5 text-[12.5px] font-semibold text-ink-soft hover:bg-sand hover:text-ink`}>Sources</button>
-      <span className="ml-auto">{terrainSwitch}</span>
+    <div className={sheet ? "pt-2" : ""}>
+      <div className="flex flex-wrap items-center gap-x-1 gap-y-1">
+        <button type="button" id="arrange-open" onClick={() => setView("arrange")} title="Stacking and looks: make a layer quieter or stronger, or bring it to the front" className={`inline-flex ${sheet ? "min-h-11" : "min-h-8"} items-center gap-1.5 rounded-full px-2.5 text-[12.5px] font-semibold text-ink-soft hover:bg-sand hover:text-ink`}><Icon name="arrange" size={14} />Arrange{p.arrange && !p.arrange.calibrated && <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-accent" />}</button>
+        <button type="button" id="sources-open" onClick={() => setView("sources")} className={`inline-flex ${sheet ? "min-h-11" : "min-h-8"} items-center rounded-full px-2.5 text-[12.5px] font-semibold text-ink-soft hover:bg-sand hover:text-ink`}>Sources</button>
+      </div>
+      {/* Not layers: how the map itself is drawn. */}
+      <div id="map-effects" role="group" aria-label="Map effects" className="mt-1 flex flex-wrap items-center gap-x-1 border-t border-line/70 pt-1">
+        <span className="label-caps mr-auto pl-1.5">Map effects</span>
+        {cloudsSwitch}
+        {terrainSwitch}
+      </div>
+      {cloudsAsOf}
     </div>
   );
   const main = (
@@ -580,13 +643,11 @@ export function MapControls(p: Props) {
       {presetSelect}
       {moduleList}
       {p.stackNote}
-      {cloudsAsOf}
       {foot}
     </div>
   );
   const sub = (
     <div className="space-y-3">
-      {view === "filters" && <>{filterTabs}<div id="filter-body" role="tabpanel" aria-labelledby={`vp-tab-${tab}`}>{filterBody[tab]}</div>{matchLine}</>}
       {view === "arrange" && arrangeBody}
       {view === "sources" && sourcesBody}
     </div>
@@ -610,8 +671,8 @@ export function MapControls(p: Props) {
       <div ref={ref} id="view-panel" data-map-cover data-compact="1" role="region" aria-label="Layers (collapsed)" className="pointer-events-auto absolute right-3 top-3 z-10 flex w-11 flex-col items-center gap-1 rounded-full border border-line bg-paper/95 py-1.5 shadow-[0_6px_24px_rgba(43,42,38,0.12)] backdrop-blur">
         {!p.rail && <button type="button" id="rail-handle" onClick={() => setOpenByUser(true)} aria-expanded={false} aria-label="Open the layers panel" title="Open the layers panel" className="flex h-9 w-9 items-center justify-center rounded-full text-ink-soft hover:bg-sand hover:text-ink"><span aria-hidden className="text-[15px]">‹</span></button>}
         {p.modules.map((g) => {
-          const isOn = g.rows.some((r) => r.on);
-          return <button key={g.key} type="button" role="switch" data-rail={g.key} aria-checked={isOn} aria-label={g.title} title={`${g.title}: ${isOn ? "on" : "off"}${g.letter ? ` · ${g.letter}` : ""}`} onClick={() => p.onSet(switchModule(g.key, p.on))} className={`flex h-9 w-9 items-center justify-center rounded-full ${isOn ? (g.key === "nature" ? "bg-accent/15 text-accent" : "bg-primary/10 text-primary") : "text-ink-faint hover:bg-sand"}`}><Icon name={g.icon} /></button>;
+          const isOn = modOn(g);
+          return <button key={g.key} type="button" role="switch" data-rail={g.key} aria-checked={isOn} aria-label={g.title} title={`${g.title}: ${isOn ? "on" : "off"}${g.letter ? ` · ${g.letter}` : ""}`} onClick={() => modSwitch(g)} className={`flex h-9 w-9 items-center justify-center rounded-full ${isOn ? (g.key === "nature" ? "bg-accent/15 text-accent" : "bg-primary/10 text-primary") : "text-ink-faint hover:bg-sand"}`}><Icon name={g.icon} /></button>;
         })}
       </div>
     );

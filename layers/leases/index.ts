@@ -199,12 +199,13 @@ const leases: LayerModule = {
       for (const pt of byPrc.get(p)?.pts ?? st.ringFor?.(p) ?? []) feats.push({ type: "Feature", geometry: { type: "Point", coordinates: pt }, properties: { sel } });
     }
     (m.getSource("hl") as GeoJSONSource).setData({ type: "FeatureCollection", features: feats });
-    // The selection's popup: stays open until a click elsewhere or Esc. Phones show it in the sheet instead.
+    // The selection's card: at the marker, with its pointer; it stays open until a click elsewhere or Esc.
+    // (Phones show it at the tap too; the sheet has the details.)
     const l = st.selected ? byPrc.get(st.selected) : null;
-    if (!l || ctx.touch()) return ctx.unpin();
+    if (!l) return ctx.unpin();
     const el = document.createElement("div");
     el.className = "pop-body";
-    el.innerHTML = `<a class="pop-link" href="/lease/${encodeURIComponent(l.p)}" aria-label="Open the file for PRC ${esc(l.p)}">${leaseHead(l)}<span class="pop-hint">Open lease page →</span></a>`;
+    el.innerHTML = `<a class="pop-link" href="/lease/${encodeURIComponent(l.p)}" aria-label="Open the file for PRC ${esc(l.p)}">${leaseHead(l)}<span class="pop-hint">Open file</span></a>`;
     ctx.pin(clickedAt?.prc === l.p ? clickedAt.at : l.pts[0], el, () => ctx.emit("lease:select", null));
   },
 

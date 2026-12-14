@@ -1,8 +1,7 @@
 {
   "id": "clouds",
-  "title": "Clouds",
+  "title": "Live clouds",
   "group": "ambient",
-  "module": "base",
   "order": 10,
   "defaultOn": true,
   "builds": [
