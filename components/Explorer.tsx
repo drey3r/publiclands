@@ -1444,7 +1444,8 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
   return (
     <SheetCtx.Provider value={sheetApi}>
     <div className="fixed inset-0 flex flex-col bg-cream">
-      <h1 className="sr-only">{THEME.brand.appName}: California State Lands Commission lease records and public spaces</h1>
+      {/* The page's heading: the map's own, unless a file or a collection is open (then theirs is the heading). */}
+      {!route && <h1 className="sr-only">{THEME.brand.appName}: California State Lands Commission lease records and public spaces</h1>}
       {/* Header */}
       <header className="relative z-30 flex items-center gap-3 border-b border-line bg-cream/95 px-3 py-2 backdrop-blur md:px-4" style={{ paddingTop: "max(0.5rem, env(safe-area-inset-top))" }}>
         <button type="button" id="start-fresh" onClick={startFresh} title="Start fresh (Shift + Esc)" aria-label={`${THEME.brand.appName}. Start fresh: the California view, the default layers, nothing selected`} className="shrink-0 rounded-full text-left hover:opacity-85"><Brand /></button>
