@@ -609,8 +609,12 @@ await check("phone at 390 px: card, file, Browse, the layers modules and start f
   await noSide("map");
   // A card at the lease, with its pointer, on a phone too.
   await page.waitForSelector(".sel-pop .pop-hint", { timeout: 15000 });
-  const pop = await page.locator(".sel-pop").boundingBox();
-  assert(pop && pop.x >= 0 && pop.x + pop.width <= 391, "the lease's card is not on the phone's map");
+  // (The card itself: on a phone it is slid sideways inside the popup's wrapper to stay on the screen, and it ends above the sheet.)
+  await page.waitForTimeout(500);
+  const pop = await page.locator(".sel-pop .maplibregl-popup-content").boundingBox();
+  const sheetTop = (await page.locator('[aria-label="Results"]').boundingBox()).y;
+  assert(pop && pop.x >= 0 && pop.x + pop.width <= 391 && pop.y >= 56 && pop.y + pop.height <= sheetTop, `the lease's card is not on the phone's map (${JSON.stringify(pop)})`);
+  assert((await page.locator('[aria-label="Results"] button', { hasText: "Details" }).count()) === 0 && (await page.locator("#sheet-say").count()) === 0, "the sheet shows the lease a second time");
   await page.locator("a[href='/lease/3277']:visible").first().tap();
   await page.waitForSelector("#file-sheet #file-header", { timeout: 15000 });
   const fb = await page.locator("#file-sheet").boundingBox();
