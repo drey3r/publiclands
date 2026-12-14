@@ -78,6 +78,9 @@ async function idle(page) {
 const jump = (page, center, zoom) => page.evaluate(([c, z]) => window.__map.jumpTo({ center: c, zoom: z, pitch: 0, bearing: 0 }), [center, zoom]).then(() => idle(page));
 const toScreen = (page, lngLat) => page.evaluate((c) => { const r = window.__map.getCanvas().getBoundingClientRect(); const q = window.__map.project(c); return { x: r.left + q.x, y: r.top + q.y }; }, lngLat);
 const url = (page) => new URL(page.url());
+// Zoomed in past the whole state the Layers panel may run to the foot of the map, over the places some checks tap or
+// count names in: those checks fold it to its rail first (what a reader does to see the map under it).
+const rail = async (page) => { await page.locator("#view-panel button", { hasText: /Collapse/ }).click(); await page.waitForTimeout(300); };
 const selectedTab = (page, list) => page.locator(`[aria-label="${list}"] [role=tab][aria-selected=true]`).first().textContent();
 
 // ---------------------------------------------------------------- panels
@@ -727,6 +730,7 @@ await check("lease file: a lease with almost nothing on record still reads as a 
 const NOTE = /may have a role here|Not a legal determination/;
 await check("context: a tap lists the agencies for that point with every agency layer off, grouped, with no caution sentence, answered off the main thread in under 100 ms", async (page) => {
   await open(page);
+  await rail(page);
   assert(!(await page.evaluate(() => window.__map.getLayersOrder().some((id) => id.startsWith("agency-")))), "an agency layer is on the map in the default view");
   await jump(page, [-120.08, 38.95], 10);
   // Open water in Lake Tahoe (nothing to select): El Dorado County, Lahontan, TRPA.
@@ -908,6 +912,7 @@ await check("the OpenStreetMap credit on desktop: small quiet text in the bottom
 await check("boundary names: in the Permitting view every agency layer on screen has names; zoomed in, boundaries on screen are named and the name repeats; each line style is told from the others", async (page) => {
   const stats = async () => { await page.waitForTimeout(3200); return page.evaluate(() => window.__names.stats); };
   await open(page, "/?preset=permitting");
+  await rail(page);
   let s = await stats();
   for (const id of ["agency-waterboards-name", "agency-coastal-name", "agency-counties-name", "agency-usace-name", "agency-sanctuaries-name"]) assert(s[id]?.named >= 1, `statewide: no name for ${id}: ${JSON.stringify(s[id])}`);
   assert(s["agency-counties-name"].named >= 12, `statewide: only ${s["agency-counties-name"].named} counties named`);
@@ -992,6 +997,7 @@ await check("phone: the list's intro is one line with More, so the half-open she
 // ---------------------------------------------------------------- living map: species
 await check("species in the tap card: Oversight, then Species (critical habitat first, eight and Show all), each row opening to its status and how its area was drawn; answered in under 100 ms once loaded; no species layer drawn by asking", async (page) => {
   await open(page);
+  await rail(page);
   await jump(page, [-121.9, 37.45], 10);
   // Open ground east of San Jose: nothing to select.
   const pt = await toScreen(page, [-121.62, 37.42]);
