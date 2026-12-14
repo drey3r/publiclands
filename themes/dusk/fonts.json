@@ -1,0 +1,4 @@
+{
+  "heading": { "family": "Fraunces", "weights": ["400", "500", "600"], "fallback": "ui-serif, Georgia, serif" },
+  "body": { "family": "Inter", "fallback": "ui-sans-serif, system-ui, sans-serif" }
+}

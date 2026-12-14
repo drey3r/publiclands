@@ -12,6 +12,7 @@
 import type { Map as MLMap, Marker } from "maplibre-gl";
 import { slotId, type Ctx } from "@/layers/types";
 import ids from "./ids.json";
+import { THEME } from "@/lib/theme.gen";
 import { riskTier } from "@/lib/species";
 import { makeAnimal, rng, type StudioAnimal } from "./studio/studio.js";
 import "./studio/studio.css";
@@ -22,13 +23,13 @@ type Info = { id: string; n: string; md?: string; km2: number; rung: number };
 type Shown = { marker: Marker; el: HTMLElement; id: string };
 
 /** From this zoom inward: town-and-valley scale and closer. None at the statewide or regional view. */
-export const FROM_Z = 9;
+export const FROM_Z: number = THEME.motion.creaturesFromZoom;
 /** The most on screen at once, animals and plants together: desktop, and the low drawing tier (phones). */
-export const CAP = { high: 6, low: 4 };
+export const CAP: { high: number; low: number } = { high: THEME.motion.creaturesInView, low: THEME.motion.creaturesInViewPhone };
 /** Screen distance kept between two creatures, and the clear box kept around lease marks and clusters (px). */
 const GAP = 120, MARK_BOX = 30;
 /** On the map they are smaller than in the browser and the files. */
-const MAP_SCALE = 0.66;
+const MAP_SCALE: number = THEME.motion.creatureScale;
 const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 
 function inRing(x: number, y: number, ring: number[][]) {
@@ -222,6 +223,8 @@ export function creaturesOn(ctx: Ctx) {
       // The marker's own element stays where the map puts it; the creature moves inside it.
       const holder = document.createElement("div");
       holder.className = "cr-holder cr-onmap";
+      holder.style.setProperty("--cr-opacity", String(THEME.motion.creatureOpacity));
+      holder.style.setProperty("--cr-halo", String(THEME.motion.haloStrength));
       holder.appendChild(el);
       const marker = new ctx.gl.Marker({ element: holder, anchor: "center" }).setLngLat([v.x, v.y]).addTo(m);
       shown.set(k, { marker, el, id: v.a.id });

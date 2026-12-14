@@ -127,7 +127,7 @@ const FILTER_TABS: { key: FilterTab; label: string }[] = [{ key: "types", label:
 /** A switch, drawn the same everywhere (36×20, with a 40px-tall row as its hit area). */
 export function SwitchMark({ on }: { on: boolean }) {
   return (
-    <span aria-hidden data-switch={on ? "on" : "off"} className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${on ? "bg-forest" : "bg-line"}`}>
+    <span aria-hidden data-switch={on ? "on" : "off"} className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${on ? "bg-primary" : "bg-line"}`}>
       <span className={`absolute top-[3px] h-[14px] w-[14px] rounded-full bg-paper shadow-sm transition-[left] ${on ? "left-[19px]" : "left-[3px]"}`} />
     </span>
   );
@@ -286,12 +286,12 @@ export function MapControls(p: Props) {
             {t.on && t.status && <span className={`shrink-0 tabular-nums text-ink-faint ${sheet ? "text-[12.5px]" : "text-[11px]"}`}>{t.status}</span>}
             <SwitchMark on={t.on} />
           </button>
-          {!sheet && <button type="button" data-only={t.id} aria-pressed={only} onClick={() => p.onSet(onlyLayer(mod, t.id, p.on))} title={only ? "Bring back the other layers" : `Only ${t.label}: every other layer in this module off`} className={`absolute right-[70px] top-1/2 -translate-y-1/2 rounded-md bg-paper px-1.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide shadow-sm ${only ? "text-forest" : "text-ink-soft opacity-0 hover:text-ink focus-visible:opacity-100 group-hover/row:opacity-100"}`}>{only ? "all" : "only"}</button>}
+          {!sheet && <button type="button" data-only={t.id} aria-pressed={only} onClick={() => p.onSet(onlyLayer(mod, t.id, p.on))} title={only ? "Bring back the other layers" : `Only ${t.label}: every other layer in this module off`} className={`absolute right-[70px] top-1/2 -translate-y-1/2 rounded-md bg-paper px-1.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide shadow-sm ${only ? "text-primary" : "text-ink-soft opacity-0 hover:text-ink focus-visible:opacity-100 group-hover/row:opacity-100"}`}>{only ? "all" : "only"}</button>}
           {t.sources.length > 0 && <button type="button" onClick={() => setInfo(info === t.id ? null : t.id)} aria-expanded={info === t.id} aria-label={`${t.label}: source, licence and download`} title="Source, licence and download" className={`flex ${sheet ? "w-10" : "w-5"} shrink-0 items-center justify-center rounded-md text-[11.5px] font-semibold ${info === t.id ? "bg-ink text-paper" : "text-ink-faint hover:bg-sand hover:text-ink"}`}>i</button>}
         </div>
         {(t.home || t.filters || (t.legend && t.on)) && (
           <p className={`flex flex-wrap gap-x-3 pl-9 text-[11.5px] text-ink-faint ${sheet ? "min-h-8 items-center" : ""}`}>
-            {t.filters && <button type="button" id="filter-leases" onClick={() => setView("filters")} className="inline-flex items-center gap-1 font-semibold text-ink-soft hover:text-ink"><Icon name="filter" size={12} />Filter leases{p.filterCount > 0 && <span data-filtered className="rounded-full bg-poppy px-1.5 text-[10px] text-paper">{p.filterCount}</span>}</button>}
+            {t.filters && <button type="button" id="filter-leases" onClick={() => setView("filters")} className="inline-flex items-center gap-1 font-semibold text-ink-soft hover:text-ink"><Icon name="filter" size={12} />Filter leases{p.filterCount > 0 && <span data-filtered className="rounded-full bg-accent px-1.5 text-[10px] text-paper">{p.filterCount}</span>}</button>}
             {t.legend && t.on && <button type="button" onClick={() => setKeyOpen(keyOpen === t.id ? null : t.id)} aria-expanded={keyOpen === t.id} className="font-semibold text-ink-soft hover:text-ink">Key {keyOpen === t.id ? "▴" : "▾"}</button>}
             {t.home && <a href={t.home.path} data-browse={t.id} title={`Browse all ${t.home.title.toLowerCase()}`} className="hover:text-ink hover:underline">Browse</a>}
           </p>
@@ -335,8 +335,8 @@ export function MapControls(p: Props) {
           <section key={g.key} data-module={g.key} data-on={nOn > 0 ? "1" : "0"} aria-label={g.title} className={`rounded-xl border ${isOpen ? "border-line bg-white/60" : "border-line/70 bg-paper/60"}`}>
             <div className="flex items-stretch">
               <button type="button" data-module-open onClick={() => toggleOpen(g.key)} aria-expanded={isOpen} title={tip} className={`flex ${sheet ? "min-h-12" : "min-h-10"} min-w-0 flex-1 items-center gap-2 rounded-l-xl pl-2.5 text-left hover:bg-sand/60`}>
-                <Icon name={g.icon} className={nOn ? (g.key === "nature" ? "text-poppy" : "text-forest") : "text-ink-faint"} />
-                <span className={`min-w-0 flex-1 font-semibold text-ink ${sheet ? "text-[15.5px]" : "text-[13.5px]"}`}>{g.title}{g.key === "lands" && p.filterCount > 0 && <span data-filtered title="Lease filters are on" className="ml-1.5 rounded-full bg-poppy px-1.5 py-px align-middle text-[10px] font-semibold text-paper">filtered</span>}</span>
+                <Icon name={g.icon} className={nOn ? (g.key === "nature" ? "text-accent" : "text-primary") : "text-ink-faint"} />
+                <span className={`min-w-0 flex-1 font-semibold text-ink ${sheet ? "text-[15.5px]" : "text-[13.5px]"}`}>{g.title}{g.key === "lands" && p.filterCount > 0 && <span data-filtered title="Lease filters are on" className="ml-1.5 rounded-full bg-accent px-1.5 py-px align-middle text-[10px] font-semibold text-paper">filtered</span>}</span>
                 <span data-module-count className="shrink-0 text-[11px] tabular-nums text-ink-faint">{nOn} of {g.rows.length}</span>
                 <span aria-hidden className={`shrink-0 text-[10px] text-ink-faint transition-transform ${isOpen ? "rotate-90" : ""}`}>▶</span>
               </button>
@@ -348,7 +348,7 @@ export function MapControls(p: Props) {
                   <p className="flex items-center justify-end gap-2.5 px-1.5 pb-0.5 text-[11px] font-semibold text-ink-faint">
                     <button type="button" data-all onClick={() => p.onSet(allOf(g.key, true))} className="hover:text-ink">All</button>
                     <button type="button" data-none onClick={() => p.onSet(allOf(g.key, false))} className="hover:text-ink">None</button>
-                    {!sheet && <button type="button" data-pin aria-pressed={pinned === g.key} onClick={() => { if (pinned === g.key) { setPinned(null); setOpenMod(g.key); } else { setPinned(g.key); if (openMod === g.key) setOpenMod(null); } }} title={pinned === g.key ? "Unpin: let this module close when another opens" : "Pin: keep this module open while others open"} className={pinned === g.key ? "text-forest" : "hover:text-ink"}><Icon name="pin" size={13} /></button>}
+                    {!sheet && <button type="button" data-pin aria-pressed={pinned === g.key} onClick={() => { if (pinned === g.key) { setPinned(null); setOpenMod(g.key); } else { setPinned(g.key); if (openMod === g.key) setOpenMod(null); } }} title={pinned === g.key ? "Unpin: let this module close when another opens" : "Pin: keep this module open while others open"} className={pinned === g.key ? "text-primary" : "hover:text-ink"}><Icon name="pin" size={13} /></button>}
                   </p>
                 )}
                 {(g.sections.length && !q ? g.sections : [{ key: "", title: "" }]).map((sec) => {
@@ -395,8 +395,8 @@ export function MapControls(p: Props) {
               <li key={r.id} data-arrange={r.id} data-look={look ?? "normal"} className="flex items-center gap-1.5 px-1 text-[12.5px] text-ink-soft">
                 <span aria-hidden className="flex h-4 w-4 shrink-0 items-center justify-center">{r.swatch}</span>
                 <span className="min-w-0 flex-1 truncate">{r.label}</span>
-                <button type="button" onClick={() => p.arrange!.onLook(r.id)} title="How much this layer stands out: Normal, Strong or Quiet" aria-label={`${r.label}: ${look ?? "normal"}. Change how much it stands out`} className={`shrink-0 rounded-full border px-2 text-[11px] font-semibold ${sheet ? "min-h-9" : "min-h-6"} ${look === "strong" ? "border-forest bg-forest text-paper" : look === "quiet" ? "border-dashed border-line text-ink-faint" : "border-line bg-paper text-ink-soft hover:border-ink-soft"}`}>{look === "strong" ? "Strong" : look === "quiet" ? "Quiet" : "Normal"}</button>
-                <button type="button" onClick={() => p.arrange!.onFront(r.id)} aria-pressed={front} title="Bring this layer in front of the other areas (marks and names stay on top)" aria-label={`${r.label}: bring to front`} className={`shrink-0 rounded-full border px-1.5 text-[11px] font-semibold ${sheet ? "min-h-9 min-w-9" : "min-h-6"} ${front ? "border-forest bg-forest text-paper" : "border-line bg-paper text-ink-soft hover:border-ink-soft"}`}>↑ Front</button>
+                <button type="button" onClick={() => p.arrange!.onLook(r.id)} title="How much this layer stands out: Normal, Strong or Quiet" aria-label={`${r.label}: ${look ?? "normal"}. Change how much it stands out`} className={`shrink-0 rounded-full border px-2 text-[11px] font-semibold ${sheet ? "min-h-9" : "min-h-6"} ${look === "strong" ? "border-primary bg-primary text-paper" : look === "quiet" ? "border-dashed border-line text-ink-faint" : "border-line bg-paper text-ink-soft hover:border-ink-soft"}`}>{look === "strong" ? "Strong" : look === "quiet" ? "Quiet" : "Normal"}</button>
+                <button type="button" onClick={() => p.arrange!.onFront(r.id)} aria-pressed={front} title="Bring this layer in front of the other areas (marks and names stay on top)" aria-label={`${r.label}: bring to front`} className={`shrink-0 rounded-full border px-1.5 text-[11px] font-semibold ${sheet ? "min-h-9 min-w-9" : "min-h-6"} ${front ? "border-primary bg-primary text-paper" : "border-line bg-paper text-ink-soft hover:border-ink-soft"}`}>↑ Front</button>
               </li>
             );
           })}
@@ -568,7 +568,7 @@ export function MapControls(p: Props) {
   const VIEW_TITLE: Record<PanelView, string> = { layers: "Layers", filters: "Filter leases", arrange: "Arrange", sources: "Sources" };
   const foot = (
     <div className={`flex flex-wrap items-center gap-x-1 gap-y-1 ${sheet ? "pt-2" : ""}`}>
-      <button type="button" id="arrange-open" onClick={() => setView("arrange")} title="Stacking and looks: make a layer quieter or stronger, or bring it to the front" className={`inline-flex ${sheet ? "min-h-11" : "min-h-8"} items-center gap-1.5 rounded-full px-2.5 text-[12.5px] font-semibold text-ink-soft hover:bg-sand hover:text-ink`}><Icon name="arrange" size={14} />Arrange{p.arrange && !p.arrange.calibrated && <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-poppy" />}</button>
+      <button type="button" id="arrange-open" onClick={() => setView("arrange")} title="Stacking and looks: make a layer quieter or stronger, or bring it to the front" className={`inline-flex ${sheet ? "min-h-11" : "min-h-8"} items-center gap-1.5 rounded-full px-2.5 text-[12.5px] font-semibold text-ink-soft hover:bg-sand hover:text-ink`}><Icon name="arrange" size={14} />Arrange{p.arrange && !p.arrange.calibrated && <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-accent" />}</button>
       <button type="button" id="sources-open" onClick={() => setView("sources")} className={`inline-flex ${sheet ? "min-h-11" : "min-h-8"} items-center rounded-full px-2.5 text-[12.5px] font-semibold text-ink-soft hover:bg-sand hover:text-ink`}>Sources</button>
       <span className="ml-auto">{terrainSwitch}</span>
     </div>
@@ -609,7 +609,7 @@ export function MapControls(p: Props) {
         <button type="button" id="rail-handle" onClick={() => setOpenByUser(true)} aria-expanded={false} aria-label="Open the layers panel" title="Open the layers panel" className="flex h-9 w-9 items-center justify-center rounded-full text-ink-soft hover:bg-sand hover:text-ink"><span aria-hidden className="text-[15px]">‹</span></button>
         {p.modules.map((g) => {
           const isOn = g.rows.some((r) => r.on);
-          return <button key={g.key} type="button" role="switch" data-rail={g.key} aria-checked={isOn} aria-label={g.title} title={`${g.title}: ${isOn ? "on" : "off"}${g.letter ? ` · ${g.letter}` : ""}`} onClick={() => p.onSet(switchModule(g.key, p.on))} className={`flex h-9 w-9 items-center justify-center rounded-full ${isOn ? (g.key === "nature" ? "bg-poppy/15 text-poppy" : "bg-forest/10 text-forest") : "text-ink-faint hover:bg-sand"}`}><Icon name={g.icon} /></button>;
+          return <button key={g.key} type="button" role="switch" data-rail={g.key} aria-checked={isOn} aria-label={g.title} title={`${g.title}: ${isOn ? "on" : "off"}${g.letter ? ` · ${g.letter}` : ""}`} onClick={() => p.onSet(switchModule(g.key, p.on))} className={`flex h-9 w-9 items-center justify-center rounded-full ${isOn ? (g.key === "nature" ? "bg-accent/15 text-accent" : "bg-primary/10 text-primary") : "text-ink-faint hover:bg-sand"}`}><Icon name={g.icon} /></button>;
         })}
       </div>
     );

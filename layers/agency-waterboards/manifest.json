@@ -19,7 +19,7 @@
   "note": "Water quality: permits for discharges to surface water and groundwater, fill of wetlands and streambeds (401 certification), stormwater, and cleanup orders.",
   "swatch": {
     "kind": "line",
-    "color": "#1d5fa5",
+    "color": "@map.oversight.waterBoards",
     "dashed": true
   },
   "agency": {
@@ -65,7 +65,7 @@
         "line-join": "round"
       },
       "paint": {
-        "line-color": "#1d5fa5",
+        "line-color": "@map.oversight.waterBoards",
         "line-width": [
           "interpolate",
           [
@@ -128,8 +128,8 @@
         "text-ignore-placement": true
       },
       "paint": {
-        "text-color": "#1d5fa5",
-        "text-halo-color": "#f7f3ea",
+        "text-color": "@map.oversight.waterBoards",
+        "text-halo-color": "@map.label.halo",
         "text-halo-width": 1.6,
         "text-opacity": 0.95
       }

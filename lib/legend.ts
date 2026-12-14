@@ -1,3 +1,4 @@
+import { THEME } from "./theme.gen";
 import type { CatKey, StageKey, TypeKey } from "./types";
 
 /**
@@ -79,15 +80,15 @@ export const STAGES: { key: StageKey; label: string }[] = [
  */
 export type LandKey = "state" | "federal" | "local";
 export const LAND: { key: LandKey; label: string; color: string; note: string }[] = [
-  { key: "state", label: "State lands", color: "#2f6b3a", note: "State Parks, Fish & Wildlife, conservancies, State Lands Commission and other state agencies" },
-  { key: "federal", label: "Federal lands", color: "#86ad72", note: "National forests, parks, BLM, wildlife refuges and other federal agencies" },
-  { key: "local", label: "Local and nonprofit", color: "#b3cf98", note: "Counties, cities, special districts, nonprofits (and CPAD's few joint, tribal and private holdings)" },
+  { key: "state", label: "State lands", color: THEME.map.land.state, note: "State Parks, Fish & Wildlife, conservancies, State Lands Commission and other state agencies" },
+  { key: "federal", label: "Federal lands", color: THEME.map.land.federal, note: "National forests, parks, BLM, wildlife refuges and other federal agencies" },
+  { key: "local", label: "Local and nonprofit", color: THEME.map.land.local, note: "Counties, cities, special districts, nonprofits (and CPAD's few joint, tribal and private holdings)" },
 ];
-export const NONPROFIT_COLOR = "#9cc2ad";
+export const NONPROFIT_COLOR: string = THEME.map.land.nonprofit;
 export const landOf = (agencyLevel: string | null | undefined): LandKey => (agencyLevel === "State" ? "state" : agencyLevel === "Federal" ? "federal" : "local");
 
 /** Lease marks: muted gold with a dark outline (treatment a, picked after Round 1). */
-export const LEASE_MARK = { fill: "#d2b06a", line: "#2b2a26", text: "#2b2a26" };
+export const LEASE_MARK: { fill: string; line: string; text: string } = { fill: THEME.map.lease.marker, line: THEME.map.lease.ring, text: THEME.map.lease.text };
 /**
  * Priority by strength, not hue: infrastructure is full gold with a dark outline and a little
  * larger; public agency and commercial are the standard mark; recreation and other are smaller
@@ -95,6 +96,6 @@ export const LEASE_MARK = { fill: "#d2b06a", line: "#2b2a26", text: "#2b2a26" };
  */
 export const LEASE_TIER = {
   1: { fill: LEASE_MARK.fill, line: LEASE_MARK.line, lineOpacity: 1, width: 2, r: [4.8, 7.2, 10.5] },
-  2: { fill: "#e3cd98", line: LEASE_MARK.line, lineOpacity: 0.7, width: 1, r: [3.3, 5, 7.5] },
-  3: { fill: "#efe5c8", line: "#6b6352", lineOpacity: 0.65, width: 0.9, r: [2.5, 3.8, 6] },
-} as const;
+  2: { fill: THEME.map.lease.second as string, line: LEASE_MARK.line, lineOpacity: 0.7, width: 1, r: [3.3, 5, 7.5] },
+  3: { fill: THEME.map.lease.third as string, line: THEME.map.lease.thirdRing as string, lineOpacity: 0.65, width: 0.9, r: [2.5, 3.8, 6] },
+};

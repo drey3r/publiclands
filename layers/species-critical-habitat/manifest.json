@@ -19,16 +19,16 @@
   "note": "Final and proposed critical habitat under the federal Endangered Species Act: areas where federal agencies must consult before acting. Rivers and coast as lines. The Federal Register rule is the legal boundary.",
   "swatch": {
     "kind": "fill",
-    "color": "#e37b2c",
-    "line": "#e37b2c",
+    "color": "@map.nature.habitat",
+    "line": "@map.nature.habitat",
     "opacity": 0.18
   },
   "legend": [
     {
       "swatch": {
         "kind": "fill",
-        "color": "#e37b2c",
-        "line": "#e37b2c",
+        "color": "@map.nature.habitat",
+        "line": "@map.nature.habitat",
         "opacity": 0.18
       },
       "label": "Final critical habitat"
@@ -36,7 +36,7 @@
     {
       "swatch": {
         "kind": "line",
-        "color": "#e37b2c",
+        "color": "@map.nature.habitat",
         "dashed": true
       },
       "label": "Proposed (dashed edge)"
@@ -44,7 +44,7 @@
     {
       "swatch": {
         "kind": "line",
-        "color": "#e37b2c"
+        "color": "@map.nature.habitat"
       },
       "label": "Rivers and coast"
     }
@@ -85,7 +85,7 @@
       "minzoom": 4,
       "slot": "land",
       "paint": {
-        "fill-color": "#e37b2c",
+        "fill-color": "@map.nature.habitat",
         "fill-opacity": [
           "interpolate",
           [
@@ -159,7 +159,7 @@
         "line-join": "round"
       },
       "paint": {
-        "line-color": "#e37b2c",
+        "line-color": "@map.nature.habitat",
         "line-width": [
           "interpolate",
           [
@@ -211,7 +211,7 @@
         "line-join": "round"
       },
       "paint": {
-        "line-color": "#e37b2c",
+        "line-color": "@map.nature.habitat",
         "line-width": [
           "interpolate",
           [
@@ -260,7 +260,7 @@
         "line-cap": "round"
       },
       "paint": {
-        "line-color": "#e37b2c",
+        "line-color": "@map.nature.habitat",
         "line-width": [
           "interpolate",
           [
@@ -331,8 +331,8 @@
         "text-ignore-placement": true
       },
       "paint": {
-        "text-color": "#2b2a26",
-        "text-halo-color": "#f7f3ea",
+        "text-color": "@map.nature.habitatName",
+        "text-halo-color": "@map.label.halo",
         "text-halo-width": 1.4,
         "text-opacity": 0.75
       }

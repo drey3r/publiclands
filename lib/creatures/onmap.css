@@ -8,9 +8,9 @@
 .cr-still, .cr-still * { animation: none !important; }
 .cr-still { position: relative; }
 /* On the map: a little transparent, full strength under the pointer; halos at half the browser's strength. */
-.cr-onmap .cr { opacity: 0.82; animation: cr-in-map 0.6s ease backwards; }
+.cr-onmap .cr { opacity: var(--cr-opacity, 0.82); animation: cr-in-map 0.6s ease backwards; }
 @keyframes cr-in-map { from { opacity: 0; } }
 .cr-onmap .cr:hover, .cr-onmap .cr:focus-visible, .cr-onmap .cr.cr-picked { opacity: 1; }
 .cr-onmap .cr.cr-back { opacity: 0.35; }
-.cr-onmap .cr-halo-1 { --lo: 0.12; --hi: 0.23; }
-.cr-onmap .cr-halo-2 { --lo: 0.1; --hi: 0.19; }
+.cr-onmap .cr-halo-1 { --lo: calc(0.24 * var(--cr-halo, 0.5)); --hi: calc(0.46 * var(--cr-halo, 0.5)); }
+.cr-onmap .cr-halo-2 { --lo: calc(0.2 * var(--cr-halo, 0.5)); --hi: calc(0.38 * var(--cr-halo, 0.5)); }

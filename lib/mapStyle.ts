@@ -1,4 +1,5 @@
 import type { LayerSpecification, StyleSpecification } from "maplibre-gl";
+import { THEME } from "./theme.gen";
 import type { ExpressionSpecification } from "maplibre-gl";
 import { DATA_V, ELEVATION_URL, ELEVATION_URLS, MASK_MODE, v, type MaskMode } from "./config";
 import frame from "@/data/ref/ca-frame.json";
@@ -23,8 +24,10 @@ const ATTRIBUTION_OWN = [
   '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>',
 ].join(" ");
 
+/** The map's own colours come from the theme (themes/<name>/theme.json, "map"). */
+const M: { background: string; water: string; waterLine: string; waterText: string; outside: string; countyLine: string; countyName: string; label: { ink: string; soft: string; halo: string } } = THEME.map;
 const C = {
-  land: "#f4efe4",
+  land: M.background,
   wood: "#dfe3cf",
   grass: "#e7e6d2",
   scrub: "#e9e4d1",
@@ -34,21 +37,21 @@ const C = {
   park: "#dbe2cb",
   parkLine: "#b9c4a6",
   urban: "#ece5d7",
-  water: "#b4c7d2",
-  waterLine: "#98b1c0",
-  waterText: "#47657a",
+  water: M.water,
+  waterLine: M.waterLine,
+  waterText: M.waterText,
   road: "#ffffff",
   roadMajor: "#e8dcc2",
   roadCase: "#d9ccb2",
   boundary: "#a59a84",
-  text: "#57534a",
-  textStrong: "#2b2a26",
-  halo: "#f7f3ea",
-  outside: "#ebe7de",
+  text: M.label.soft,
+  textStrong: M.label.ink,
+  halo: M.label.halo,
+  outside: M.outside,
   outsideLine: "#cfc6b4",
   caLine: "#8a806d",
-  county: "#4d4538",
-  countyText: "#7d7360",
+  county: M.countyLine,
+  countyText: M.countyName,
   range: "#8a7b62",
   pass: "#6f6656",
 };

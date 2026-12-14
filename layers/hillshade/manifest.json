@@ -26,9 +26,9 @@
       "type": "hillshade",
       "source": "hillshadeDem",
       "paint": {
-        "hillshade-shadow-color": "#5a523f",
-        "hillshade-highlight-color": "#fffaf0",
-        "hillshade-accent-color": "#7c6f55",
+        "hillshade-shadow-color": "@map.hill.shadow",
+        "hillshade-highlight-color": "@map.hill.highlight",
+        "hillshade-accent-color": "@map.hill.accent",
         "hillshade-exaggeration": ["interpolate", ["linear"], ["zoom"], 4, 0.42, 10, 0.32, 14, 0.22],
         "hillshade-illumination-direction": 315
       }

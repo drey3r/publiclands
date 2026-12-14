@@ -19,8 +19,8 @@
   "note": "National forests, parks, BLM, wildlife refuges and other federal agencies. Source data: CPAD's owner level (AGNCY_LEV).",
   "swatch": {
     "kind": "fill",
-    "color": "#86ad72",
-    "line": "#3f5e3f"
+    "color": "@map.land.federal",
+    "line": "@map.land.edge"
   },
   "describe": {
     "title": "{name}",

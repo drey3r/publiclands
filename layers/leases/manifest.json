@@ -13,8 +13,8 @@
   "note": "State Lands Commission lease sites (source data: one point per lease, approximate)",
   "swatch": {
     "kind": "dot",
-    "color": "#d2b06a",
-    "line": "#2b2a26"
+    "color": "@map.lease.marker",
+    "line": "@map.lease.ring"
   },
   "describe": {
     "title": "{n}",

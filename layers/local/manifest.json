@@ -19,9 +19,9 @@
   "note": "Counties, cities, special districts, nonprofits (and CPAD's few joint, tribal and private holdings). Source data: CPAD's owner level (AGNCY_LEV).",
   "swatch": {
     "kind": "fill",
-    "color": "#b3cf98",
-    "line": "#3f5e3f",
-    "color2": "#9cc2ad"
+    "color": "@map.land.local",
+    "line": "@map.land.edge",
+    "color2": "@map.land.nonprofit"
   },
   "describe": {
     "title": "{name}",

@@ -19,7 +19,7 @@
   "note": "A fine dark line that reads over cream land and green public land alike.",
   "swatch": {
     "kind": "line",
-    "color": "#4d4538"
+    "color": "@map.countyLine"
   },
   "sources": {
     "caCounties": {
@@ -37,7 +37,7 @@
         "line-cap": "round"
       },
       "paint": {
-        "line-color": "#4d4538",
+        "line-color": "@map.countyLine",
         "line-width": [
           "interpolate",
           [

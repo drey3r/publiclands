@@ -7,6 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkStandards } from "./check-standards.mjs";
+import { buildTheme, role, siteConfig } from "./build-theme.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dir = path.join(root, "layers");
@@ -16,16 +17,36 @@ const BUILD = process.env.MAP_BUILD || (fs.existsSync(buildFile) ? readJson(buil
 const catalogFile = path.join(root, "data/catalog.json");
 const catalog = fs.existsSync(catalogFile) ? readJson(catalogFile).datasets : [];
 
+// The look comes first: the theme's CSS, fonts and values are written, and manifests are read through it. A colour in
+// a manifest is a role of the theme ("@map.oversight.waterBoards"), never a hex value.
+const { theme, name: THEME } = buildTheme();
+const site = siteConfig();
+const LEGACY_PANEL = { lands: ["lands", "ownership"], leases: ["lands", "leases"], agencies: ["oversight"], designations: ["oversight"], species: ["nature"], water: ["base"], reference: ["base"] };
+/** Is this layer's module (and section) part of the site (site.config.json)? A module switched off leaves the build. */
+const inSite = (m) => {
+  if (m.fixed || m.group === "base") return true;
+  const [mod, sec] = m.module ? [m.module, m.section] : LEGACY_PANEL[m.panel] ?? [m.group === "stack" ? "lands" : "base"];
+  return site.modules?.[mod] !== false && !(sec && site.sections?.[sec] === false);
+};
 const REQUIRED = ["id", "title", "group", "order", "defaultOn", "builds"];
 const found = [];
 const problems = [];
+const TOKEN = /^@([A-Za-z][\w.]*)$/;
+/** A manifest with every "@role" string replaced by the theme's value. */
+const resolve = (x, where) => {
+  if (typeof x === "string") { const t = TOKEN.exec(x); if (!t) { if (/^#[0-9a-f]{3,8}$/i.test(x)) problems.push(`${where}: colour ${x} is written in the manifest; name a role of the theme instead ("@map…")`); return x; } const v = role(theme, t[1]); if (v === undefined) problems.push(`${where}: the theme "${THEME}" has no role "${t[1]}"`); return v ?? x; }
+  if (Array.isArray(x)) return x.map((y) => resolve(y, where));
+  if (x && typeof x === "object") return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, resolve(v, where)]));
+  return x;
+};
 for (const name of fs.readdirSync(dir).sort()) {
   const mf = path.join(dir, name, "manifest.json");
   if (!fs.existsSync(mf)) continue;
-  const m = readJson(mf);
+  const m = resolve(readJson(mf), name);
   for (const k of REQUIRED) if (m[k] === undefined) problems.push(`${name}: manifest has no "${k}"`);
   if (m.id !== name) problems.push(`${name}: manifest id "${m.id}" must equal its folder name`);
   if (!Array.isArray(m.builds) || !m.builds.includes(BUILD)) continue;
+  if (!inSite(m)) continue;
   const code = ["index.ts", "index.tsx"].some((f) => fs.existsSync(path.join(dir, name, f)));
   if (!code && !m.styleLayers?.length) problems.push(`${name}: no styleLayers and no index.ts`);
   for (const k of m.catalog ?? []) if (!catalog.some((d) => d.key === k)) problems.push(`${name}: catalog key "${k}" is not in data/catalog.json`);
@@ -59,7 +80,7 @@ const manifests = [
   `import type { Build, Manifest, Provenance } from "./types";`,
   // A lazy layer that is only a manifest keeps its drawing (sources and style layers) out of the page's script: the
   // host fetches the whole manifest the first time the layer is switched on (code.gen.ts SPECS).
-  ...found.map((f, i) => (slim(f) ? `const ${v(i)} = ${JSON.stringify((({ sources: _s, styleLayers: _l, ...rest }) => rest)(f.m))};` : `import ${v(i)} from "./${f.name}/manifest.json";`)),
+  ...found.map((f, i) => (slim(f) ? `const ${v(i)} = ${JSON.stringify((({ sources: _s, styleLayers: _l, ...rest }) => rest)(f.m))};` : `import ${v(i)} from "./_gen/${f.name}.json";`)),
   "",
   `export const BUILD: Build = ${JSON.stringify(BUILD)};`,
   `export const MANIFESTS = ([${found.map((f, i) => `{ ...${v(i)}, code: ${f.code} }`).join(", ")}] as unknown) as Manifest[];`,
@@ -74,10 +95,14 @@ const code = [
   "",
   `export const EAGER: Record<string, LayerModule> = { ${eager.map(({ name }, i) => `${JSON.stringify(name)}: e${i}`).join(", ")} };`,
   `export const LAZY: Record<string, () => Promise<{ default: LayerModule }>> = { ${found.filter((f) => f.code && f.m.lazy).map(({ name }) => `${JSON.stringify(name)}: () => import("./${name}/index")`).join(", ")} };`,
-  `export const SPECS: Record<string, () => Promise<{ default: unknown }>> = { ${found.filter(slim).map(({ name }) => `${JSON.stringify(name)}: () => import("./${name}/manifest.json")`).join(", ")} };`,
+  `export const SPECS: Record<string, () => Promise<{ default: unknown }>> = { ${found.filter(slim).map(({ name }) => `${JSON.stringify(name)}: () => import("./_gen/${name}.json")`).join(", ")} };`,
   "",
 ].join("\n");
 const write = (file, text) => { const out = path.join(dir, file); if (!fs.existsSync(out) || fs.readFileSync(out, "utf8") !== text) fs.writeFileSync(out, text); };
+// The manifests as the app reads them: theme roles resolved (layers/_gen/, generated, not committed).
+fs.rmSync(path.join(dir, "_gen"), { recursive: true, force: true });
+fs.mkdirSync(path.join(dir, "_gen"));
+for (const f of found) fs.writeFileSync(path.join(dir, "_gen", `${f.name}.json`), JSON.stringify(f.m));
 write("registry.gen.ts", manifests);
 write("code.gen.ts", code);
 
@@ -89,4 +114,5 @@ for (const { name } of found) {
   if (fs.existsSync(src)) fs.cpSync(src, path.join(reg, name), { recursive: true });
 }
 
+console.log(`theme: ${THEME}`);
 console.log(`layer registry (${BUILD}): ${found.map((f) => f.name).join(", ") || "none"}`);

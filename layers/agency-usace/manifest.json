@@ -19,7 +19,7 @@
   "note": "Federal permits for dredging, fill and structures in navigable waters, wetlands and other waters of the United States (Clean Water Act section 404, Rivers and Harbors Act section 10).",
   "swatch": {
     "kind": "line",
-    "color": "#33415c",
+    "color": "@map.oversight.armyCorps",
     "dashed": true
   },
   "agency": {
@@ -65,7 +65,7 @@
         "line-join": "round"
       },
       "paint": {
-        "line-color": "#33415c",
+        "line-color": "@map.oversight.armyCorps",
         "line-width": [
           "interpolate",
           [
@@ -126,8 +126,8 @@
         "text-ignore-placement": true
       },
       "paint": {
-        "text-color": "#33415c",
-        "text-halo-color": "#f7f3ea",
+        "text-color": "@map.oversight.armyCorps",
+        "text-halo-color": "@map.label.halo",
         "text-halo-width": 1.6,
         "text-opacity": 0.95
       }

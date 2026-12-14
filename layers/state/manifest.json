@@ -19,8 +19,8 @@
   "note": "State Parks, Fish & Wildlife, conservancies, State Lands Commission and other state agencies. Source data: CPAD's owner level (AGNCY_LEV).",
   "swatch": {
     "kind": "fill",
-    "color": "#2f6b3a",
-    "line": "#3f5e3f"
+    "color": "@map.land.state",
+    "line": "@map.land.edge"
   },
   "describe": {
     "title": "{name}",

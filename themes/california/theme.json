@@ -1,0 +1,124 @@
+{
+  "name": "california",
+  "about": "The default look: a field guide. Warm paper, forest greens, fine ink lines, and poppy orange used sparingly. Every colour, font and shape the app draws comes from this file. docs/skinning.md explains each section.",
+  "brand": {
+    "appName": "California Public Lands Map",
+    "tagline": "State lease records and public spaces, from open data",
+    "logo": "logo.svg"
+  },
+  "color": {
+    "paper": "#f7f1e6",
+    "surface": "#fcf8ef",
+    "sunken": "#efe7d6",
+    "line": "#ddd3bf",
+    "ink": "#2b2a26",
+    "inkSoft": "#57534a",
+    "muted": "#6f6a5f",
+    "primary": "#305536",
+    "primaryHover": "#3e6b45",
+    "onPrimary": "#f7f1e6",
+    "secondary": "#6b8f6a",
+    "soft": "#c9d1bd",
+    "accent": "#e37b2c",
+    "accentSoft": "#f6d9bd",
+    "earth": "#8b6a4d",
+    "water": "#4f7286",
+    "waterSoft": "#a8c7d7",
+    "danger": "#a4553f",
+    "gold": "#c49a4a",
+    "mist": "#dfe5e0",
+    "focus": "#305536"
+  },
+  "type": {
+    "heading": "Source Serif 4",
+    "body": "Inter",
+    "label": {
+      "transform": "uppercase",
+      "tracking": "0.09em",
+      "size": "10.5px",
+      "weight": 600
+    }
+  },
+  "shape": {
+    "radius": {
+      "sm": "8px",
+      "md": "12px",
+      "lg": "16px",
+      "pill": "999px"
+    },
+    "border": "1px",
+    "shadow": {
+      "card": "0 1px 2px rgba(43,42,38,.06), 0 6px 18px rgba(43,42,38,.08)",
+      "sheet": "0 10px 40px rgba(43,42,38,.18)"
+    }
+  },
+  "map": {
+    "land": {
+      "state": "#2f6b3a",
+      "federal": "#86ad72",
+      "local": "#b3cf98",
+      "nonprofit": "#9cc2ad",
+      "edge": "#3f5e3f"
+    },
+    "background": "#f4efe4",
+    "outside": "#ebe7de",
+    "water": "#b4c7d2",
+    "waterLine": "#98b1c0",
+    "waterText": "#47657a",
+    "countyLine": "#4d4538",
+    "countyName": "#7d7360",
+    "label": {
+      "ink": "#2b2a26",
+      "soft": "#57534a",
+      "halo": "#f7f3ea"
+    },
+    "lease": {
+      "marker": "#d2b06a",
+      "ring": "#2b2a26",
+      "text": "#2b2a26",
+      "second": "#e3cd98",
+      "third": "#efe5c8",
+      "thirdRing": "#6b6352"
+    },
+    "oversight": {
+      "counties": "#5a4a3a",
+      "waterBoards": "#1d5fa5",
+      "coastalZone": "#1f8a84",
+      "tahoeRegion": "#7b4fa3",
+      "armyCorps": "#33415c",
+      "sanctuaries": "#4a55a8"
+    },
+    "selected": {
+      "line": "#8a6a1f",
+      "casing": "#faf7f0"
+    },
+    "nature": {
+      "habitat": "#e37b2c",
+      "species": "#e37b2c",
+      "habitatName": "#2b2a26"
+    },
+    "hill": {
+      "shadow": "#5a523f",
+      "highlight": "#fffaf0",
+      "accent": "#7c6f55"
+    },
+    "reference": {
+      "granted": "#5b7b8f",
+      "school": "#a8754f",
+      "waterLines": "#3f6075"
+    }
+  },
+  "risk": {
+    "endangered": "#e2452f",
+    "threatened": "#eda224",
+    "rare": "#e3d24a"
+  },
+  "motion": {
+    "creaturesInView": 6,
+    "creaturesInViewPhone": 4,
+    "creatureScale": 0.66,
+    "creatureOpacity": 0.82,
+    "haloStrength": 0.5,
+    "creaturesFromZoom": 9
+  }
+}

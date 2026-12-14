@@ -19,7 +19,7 @@
   "note": "Coastal Act: coastal development permits and appeals, and review of federal projects for consistency with the coastal program.",
   "swatch": {
     "kind": "line",
-    "color": "#1f8a84",
+    "color": "@map.oversight.coastalZone",
     "dashed": false
   },
   "agency": {
@@ -62,7 +62,7 @@
       "minzoom": 4,
       "slot": "land",
       "paint": {
-        "fill-color": "#1f8a84",
+        "fill-color": "@map.oversight.coastalZone",
         "fill-opacity": 0.06
       }
     },
@@ -77,7 +77,7 @@
         "line-join": "round"
       },
       "paint": {
-        "line-color": "#1f8a84",
+        "line-color": "@map.oversight.coastalZone",
         "line-width": [
           "interpolate",
           [
@@ -134,8 +134,8 @@
         "text-ignore-placement": true
       },
       "paint": {
-        "text-color": "#1f8a84",
-        "text-halo-color": "#f7f3ea",
+        "text-color": "@map.oversight.coastalZone",
+        "text-halo-color": "@map.label.halo",
         "text-halo-width": 1.6,
         "text-opacity": 0.95
       }

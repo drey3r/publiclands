@@ -21,6 +21,7 @@ import { LAND_FAMILY, placeExtent as landExtent, type LandState } from "@/layers
 import type { OgState } from "@/layers/oilgas";
 import { CONTEXT_HEADING, MODULES, MODULE_INFO, SECTIONS, type ContextItem, type HereItem, type NameHit } from "@/layers/types";
 import { NameCard } from "./NameCard";
+import { LOGO, THEME } from "@/lib/theme.gen";
 import { SpeciesCard, NatureGlyph } from "./SpeciesCard";
 import { loadPlaces, type PlaceLite } from "@/lib/places";
 import { highlightPlace } from "@/lib/place-highlight";
@@ -1475,14 +1476,15 @@ function ListSkeleton() {
   );
 }
 
+/** The header mark and name, from the theme (themes/<name>/theme.json "brand", logo.svg). */
 function Brand() {
   return (
-    <a href={ABOUT_URL} className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2.5 md:min-w-0 md:justify-start" aria-label="California Public Lands Map: about this project">
-      <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-full bg-sage-deep text-[14px] font-bold text-paper">CA</span>
+    <span className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2.5 md:min-w-0 md:justify-start">
+      <span aria-hidden className="block h-9 w-9 shrink-0 [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: LOGO }} />
       <span className="hidden min-w-0 flex-col leading-tight sm:flex">
-        <span className="display text-[17px] text-ink">California Public Lands Map</span>
-        <span className="text-[11.5px] text-ink-faint">State lease records and public spaces, from open data</span>
+        <span className="display text-[17px] text-ink">{THEME.brand.appName}</span>
+        <span className="text-[11.5px] text-ink-faint">{THEME.brand.tagline}</span>
       </span>
-    </a>
+    </span>
   );
 }

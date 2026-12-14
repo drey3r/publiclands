@@ -1,0 +1,7 @@
+{
+  "about": "What this site is made of. docs/skinning.md explains each setting. A module switched off here leaves the build with its panel module, its tab, its browser and its data.",
+  "theme": "california",
+  "modules": { "lands": true, "oversight": true, "nature": true, "base": true },
+  "sections": { "leases": true },
+  "defaultView": { "preset": "default" }
+}

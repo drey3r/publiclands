@@ -1,0 +1,5 @@
+{
+  "about": "The fonts to load, from Google Fonts (next/font). Two families at most. Text never waits on them: each is swapped in when it arrives.",
+  "heading": { "family": "Source Serif 4", "weights": ["400", "500", "600"], "fallback": "ui-serif, Georgia, serif" },
+  "body": { "family": "Inter", "fallback": "ui-sans-serif, system-ui, sans-serif" }
+}

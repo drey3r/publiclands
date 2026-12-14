@@ -15,7 +15,7 @@
   "slot": "land",
   "swatch": {
     "kind": "fill",
-    "color": "#5b7b8f",
+    "color": "@map.reference.granted",
     "opacity": 0.7
   },
   "sources": {
@@ -30,7 +30,7 @@
       "type": "fill",
       "source": "ov-granted",
       "paint": {
-        "fill-color": "#5b7b8f",
+        "fill-color": "@map.reference.granted",
         "fill-opacity": 0.22
       }
     },
@@ -39,7 +39,7 @@
       "type": "line",
       "source": "ov-granted",
       "paint": {
-        "line-color": "#5b7b8f",
+        "line-color": "@map.reference.granted",
         "line-width": 1,
         "line-opacity": 0.75
       }

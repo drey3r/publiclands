@@ -18,7 +18,7 @@
   "slot": "names",
   "swatch": {
     "kind": "text",
-    "color": "#7d7360",
+    "color": "@map.countyName",
     "text": "Aa"
   },
   "sources": {
@@ -63,8 +63,8 @@
         "text-padding": 4
       },
       "paint": {
-        "text-color": "#7d7360",
-        "text-halo-color": "#f7f3ea",
+        "text-color": "@map.countyName",
+        "text-halo-color": "@map.label.halo",
         "text-halo-width": 1.4
       }
     }

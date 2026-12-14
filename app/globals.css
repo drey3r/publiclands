@@ -1,49 +1,7 @@
 @import "tailwindcss";
 
-:root {
-  /* Same tokens as the main site (publiclands/app/globals.css). */
-  --cream: #f4efe4;
-  --paper: #faf7f0;
-  --sand: #ebe3d3;
-  --line: #ddd3c1;
-  --ink: #2b2a26;
-  --ink-soft: #57534a;
-  --ink-faint: #736e63; /* darker than the site's #8d887c so small text passes AA on paper */
-  --sage: #8a9a7b;
-  --sage-soft: #c9d1bd;
-  --sage-deep: #56664f;
-  --water: #5b7b8f;
-  --water-soft: #b9cbd5;
-  --earth: #a8754f;
-  --clay: #a4553f;
-  --gold: #c49a4a;
-  --mist: #dfe5e0;
-  --poppy: #e37b2c;
-  --forest: #305536;
-}
-
-@theme inline {
-  --color-cream: var(--cream);
-  --color-paper: var(--paper);
-  --color-sand: var(--sand);
-  --color-line: var(--line);
-  --color-ink: var(--ink);
-  --color-ink-soft: var(--ink-soft);
-  --color-ink-faint: var(--ink-faint);
-  --color-sage: var(--sage);
-  --color-sage-soft: var(--sage-soft);
-  --color-sage-deep: var(--sage-deep);
-  --color-water: var(--water);
-  --color-water-soft: var(--water-soft);
-  --color-earth: var(--earth);
-  --color-clay: var(--clay);
-  --color-gold: var(--gold);
-  --color-mist: var(--mist);
-  --color-poppy: var(--poppy);
-  --color-forest: var(--forest);
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-serif4), ui-serif, Georgia, serif;
-}
+/* Colours, fonts and shapes come from the theme (themes/<name>/theme.json, through scripts/build-theme.mjs). */
+@import "./theme.gen.css";
 
 html { background: var(--cream); color-scheme: light; }
 body { background: var(--cream); color: var(--ink); overflow-wrap: break-word; }
@@ -227,4 +185,4 @@ a.lf-fact:hover .lf-fact-go { color: var(--ink); }
 .maplibregl-canvas-container.name-hover, .maplibregl-canvas-container.name-hover .maplibregl-canvas { cursor: pointer !important; }
 
 /* Section labels: small wide-spaced capitals. */
-.label-caps { font-size: 10.5px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-faint); }
+.label-caps { font-size: var(--label-size); font-weight: var(--label-weight); letter-spacing: var(--label-tracking); text-transform: var(--label-transform); color: var(--ink-faint); }

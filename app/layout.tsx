@@ -1,15 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Source_Serif_4 } from "next/font/google";
+import { body, heading } from "./fonts.gen";
+import { THEME } from "@/lib/theme.gen";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./globals.css";
 import { CLOUDS_URL, MAP_URL } from "@/lib/config";
 
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
-const serif = Source_Serif_4({ variable: "--font-serif4", subsets: ["latin"], weight: ["400", "500", "600"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(MAP_URL),
-  title: { default: "California Public Lands Map", template: "%s · Public Lands Map" },
+  title: { default: THEME.brand.appName, template: `%s · ${THEME.brand.appName}` },
   description: "Browse the California State Lands Commission's public lease records alongside parks and protected lands you can visit.",
   // California outline (same silhouette as the Home button). SVG adapts to light/dark tabs;
   // PNG/ICO fallbacks sit on a cream tile so they read on either.
@@ -26,7 +25,7 @@ export const metadata: Metadata = {
 };
 
 // viewport-fit=cover: the phone layout pads its top bar and sheet with the safe-area insets itself.
-export const viewport: Viewport = { themeColor: "#f4efe4", width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: THEME.color.paper, width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -39,7 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://s3.amazonaws.com" crossOrigin="anonymous" />
         {/^https?:\/\//.test(CLOUDS_URL) && <link rel="preconnect" href={new URL(CLOUDS_URL).origin} crossOrigin="anonymous" />}
       </head>
-      <body className={`${inter.variable} ${serif.variable} font-sans antialiased`}>{children}</body>
+      <body className={`${body.variable} ${heading.variable} font-sans antialiased`}>{children}</body>
     </html>
   );
 }

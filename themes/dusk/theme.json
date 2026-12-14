@@ -1,0 +1,33 @@
+{
+  "name": "dusk",
+  "extends": "california",
+  "about": "A sample second look, to show that a theme is a folder and one word: evening paper, blue ink, a rose accent, a different heading font. Only what differs from california is written here.",
+  "brand": { "tagline": "The same map, in the evening" },
+  "color": {
+    "paper": "#e9ecf1",
+    "surface": "#f4f6f9",
+    "sunken": "#dde2ea",
+    "line": "#c5ccd8",
+    "ink": "#1d2b44",
+    "inkSoft": "#3d4c66",
+    "muted": "#56637a",
+    "primary": "#27496d",
+    "primaryHover": "#33608c",
+    "onPrimary": "#f4f6f9",
+    "secondary": "#5f7fa3",
+    "soft": "#b9c8dc",
+    "accent": "#c2476a",
+    "accentSoft": "#f1d3dc",
+    "focus": "#27496d"
+  },
+  "type": { "heading": "Fraunces" },
+  "map": {
+    "land": { "state": "#356b6b", "federal": "#7fada8", "local": "#b2cfc9", "nonprofit": "#9cc0c4" },
+    "background": "#eef0f2",
+    "outside": "#e2e5ea",
+    "water": "#aebfd6",
+    "lease": { "marker": "#e0b872", "second": "#ecd3a3", "third": "#f3e6cb" },
+    "nature": { "habitat": "#c2476a", "species": "#c2476a" },
+    "label": { "ink": "#1d2b44", "soft": "#3d4c66", "halo": "#f1f3f6" }
+  }
+}

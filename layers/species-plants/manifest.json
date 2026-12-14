@@ -50,7 +50,7 @@
         ""
       ],
       "paint": {
-        "fill-color": "#e37b2c",
+        "fill-color": "@map.nature.species",
         "fill-opacity": 0.16
       }
     },
@@ -73,7 +73,7 @@
         "line-join": "round"
       },
       "paint": {
-        "line-color": "#e37b2c",
+        "line-color": "@map.nature.species",
         "line-width": [
           "interpolate",
           [
