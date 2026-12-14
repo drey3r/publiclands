@@ -183,7 +183,7 @@ const view = (page) => page.evaluate(() => { const m = window.__map, c = m.getCe
 const fileOpen = (page) => page.locator("#file-sheet #file-header").count();
 
 await check("a lease opens as a card and then as a file over the map; the map stays live beside it; closing leaves the view and the selection", async (page) => {
-  await open(page, "/?view=38.05,-121.9,10.5,0,0");
+  await open(page, "/?tab=leases&view=38.05,-121.9,10.5,0,0");
   await page.locator("#list-scroll li[id^=card-] button").first().click(); // the card's title: select it on the map
   await page.waitForFunction(() => new URL(location.href).searchParams.get("prc"), null, { timeout: 10000 });
   await idle(page);
@@ -309,6 +309,7 @@ await check("Browse: the hub, species, counties and leases open in the widened p
 await check("start fresh resets everything to the California view; Undo puts it back; Shift + Esc does the same", async (page) => {
   await open(page);
   const home = await view(page);
+  const defaults = layersOn(page).sort().join(); // (a site may add layers of its own to the default view)
   const messy = "/lease/3277?layers=state,leases,waterboards,animals&select=species:whitebark-pine&view=38.05,-121.9,10.5,0,0&first=1";
   await open(page, messy);
   await page.waitForSelector("#file-sheet #file-header");
@@ -318,7 +319,7 @@ await check("start fresh resets everything to the California view; Undo puts it 
     if (how === "button") await page.locator("#start-fresh").click(); else await page.keyboard.press("Shift+Escape");
     await page.waitForFunction(() => !document.querySelector("#file-sheet") && location.pathname === "/", null, { timeout: 10000 });
     await page.waitForTimeout(1800);
-    assert(layersOn(page).sort().join() === "federal,leases,local,state", `${how}: layers after start fresh are ${layersOn(page)}`);
+    assert(layersOn(page).sort().join() === defaults, `${how}: layers after start fresh are ${layersOn(page)}, the default view has ${defaults}`);
     assert(!param(page, "select") && !param(page, "prc") && !param(page, "first"), `${how}: a selection or a filter is still in the address`);
     assert((await view(page)) === home, `${how}: the view is ${await view(page)}, home is ${home}`);
     assert((await page.locator("#sel-chip").count()) === 0, `${how}: something is still selected`);
@@ -335,7 +336,7 @@ await check("phone at 390 px: card, file, Browse, the layers modules and start f
   await open(page, "/?prc=3277");
   const noSide = async (what) => assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${what}: the page scrolls sideways`);
   await noSide("map");
-  await page.getByRole("link", { name: "Open file" }).first().tap();
+  await page.locator("a[href='/lease/3277']:visible").first().tap();
   await page.waitForSelector("#file-sheet #file-header", { timeout: 15000 });
   const fb = await page.locator("#file-sheet").boundingBox();
   assert(fb.y >= 60 && fb.height > 600, "the file is not a full-height sheet with a strip of map above it");
