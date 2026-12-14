@@ -1,12 +1,8 @@
 // The lease page drawn as a file: cover, timeline, the parts of a mixed lease, an index, and sections that open.
 // It draws whatever the LeaseFile holds; with only the public lease record it is still a complete page.
-import Link from "next/link";
-import { MiniMapLazy } from "@/components/MiniMapLazy";
-import { ShareButton } from "@/components/ShareButton";
+import { FileHeader } from "@/components/sheet/FileHeader";
 import { FixtureBadge, ScoreRing, StageTracker } from "@/components/ui";
-import { ABOUT_URL, BACK_LABEL, BACK_URL } from "@/lib/config";
 import { STAGES } from "@/lib/legend";
-import { BackToMap } from "./BackToMap";
 import { FileNav } from "./FileNav";
 import { Mark, Quotes } from "./parts";
 import { SayHere } from "./SayHere";
@@ -28,27 +24,16 @@ export function FileShell({ file }: { file: LeaseFile }) {
   const few = sections.length <= 2;
 
   return (
-    <div className="lf min-h-screen bg-cream">
-      <header className="sticky top-0 z-30 flex items-center gap-2 overflow-x-auto whitespace-nowrap border-b border-line bg-cream/95 px-3 py-2.5 backdrop-blur sm:gap-3 sm:px-4">
-        <BackToMap href={file.backHref} />
-        {file.flyHref && <Link href={file.flyHref} className="rounded-full bg-ink px-3 py-1.5 text-[13px] font-semibold text-paper hover:bg-ink-soft">Fly in</Link>}
-        <a href={ABOUT_URL} className="hidden text-[13px] font-medium text-ink-soft underline-offset-2 hover:text-ink hover:underline sm:inline">About</a>
-        <a href="/disclaimers" className="hidden text-[13px] font-medium text-ink-soft underline-offset-2 hover:text-ink hover:underline sm:inline">Disclaimers</a>
-        {BACK_URL && <a href={BACK_URL} className="shrink-0 text-[13px] font-medium text-ink-soft underline-offset-2 hover:text-ink hover:underline">{BACK_LABEL}</a>}
-        <span className="ml-auto flex items-center gap-2">
-          {file.fixture && <FixtureBadge />}
-          <ShareButton path={`/lease/${encodeURIComponent(file.prc)}`} title={`PRC ${file.prc} · ${file.title}`} />
-        </span>
-      </header>
+    <div className="lf">
+      <FileHeader tab={`PRC ${file.prc}`} title={file.title} kind="lease" id={file.prc} path={`/lease/${encodeURIComponent(file.prc)}`} fly={!!file.flyHref}>
+        {file.fixture && <FixtureBadge />}
+      </FileHeader>
 
-      <main className="mx-auto max-w-6xl px-3 pb-16 pt-5 sm:px-4">
+      <main className="mx-auto max-w-[860px] px-3 pb-16 pt-5 sm:px-5">
         {/* ---------------- the cover */}
         <article className="lf-cover" aria-labelledby="lf-title">
-          <p className="lf-tab">
-            <span>PRC {file.prc}</span>
-            {file.note ? <span className="font-normal text-ink-faint">· {file.note}</span> : <Mark kind="source" />}
-          </p>
-          <div className="grid grid-cols-1 gap-5 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+          {file.note ? <p className="px-4 pt-3 text-[12.5px] text-ink-faint sm:px-6">{file.note}</p> : null}
+          <div className="p-4 sm:p-6">
             <div className="min-w-0">
               {file.badges.length > 0 && (
                 <p id="lf-badges" className="mb-2 flex flex-wrap items-center gap-1.5 text-[12px]">
@@ -71,12 +56,6 @@ export function FileShell({ file }: { file: LeaseFile }) {
                 ))}
               </div>
             </div>
-            {file.map && (
-              <div className="relative h-[230px] overflow-hidden rounded-xl border border-line bg-sand lg:h-[320px]">
-                <MiniMapLazy points={file.map.points} t={file.map.t} approximate={file.map.approximate} />
-                {file.flyHref && <Link href={file.flyHref} className="absolute bottom-3 left-3 z-10 rounded-full bg-ink/90 px-3 py-1.5 text-[12.5px] font-semibold text-paper shadow hover:bg-ink">Fly in on the full map →</Link>}
-              </div>
-            )}
           </div>
           {file.keyFacts.length > 0 && (
             <dl className="lf-facts" aria-label="Key facts; each links to its evidence">
@@ -141,7 +120,7 @@ export function FileShell({ file }: { file: LeaseFile }) {
         )}
 
         {/* ---------------- index and sections */}
-        <div className="mt-8 lg:grid lg:grid-cols-[190px_minmax(0,1fr)] lg:gap-8">
+        <div className="mt-8 @3xl:grid @3xl:grid-cols-[170px_minmax(0,1fr)] @3xl:gap-7">
           <FileNav items={sections.map((s) => ({ id: s.id, title: s.title, count: s.count ?? null }))} />
           <div className="min-w-0">
             {sections.map((s, i) => (

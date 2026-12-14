@@ -1,7 +1,9 @@
 "use client";
 
+import { setAddress } from "@/lib/address";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { startTransition, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import type { Map as MLMap } from "maplibre-gl";
 import { ABOUT_URL, BACK_LABEL, BACK_URL, DISCLAIMER, REPO_URL, STORIES, maskFrom, v, type MaskMode } from "@/lib/config";
@@ -21,6 +23,9 @@ import { LAND_FAMILY, placeExtent as landExtent, type LandState } from "@/layers
 import type { OgState } from "@/layers/oilgas";
 import { CONTEXT_HEADING, MODULES, MODULE_INFO, SECTIONS, type ContextItem, type HereItem, type NameHit } from "@/layers/types";
 import { NameCard } from "./NameCard";
+import { SheetCtx, type SheetApi } from "./sheet/ctx";
+import { BROWSE_PARAMS, hereNow } from "./home/PlaceHome";
+import { Icon } from "./icons";
 import { LOGO, THEME } from "@/lib/theme.gen";
 import { SpeciesCard, NatureGlyph } from "./SpeciesCard";
 import { loadPlaces, type PlaceLite } from "@/lib/places";
@@ -30,7 +35,7 @@ import { PlaceCard, type Place } from "./PlaceCard";
 import { SearchBox, type Suggestion } from "./SearchBox";
 import { FixtureBadge, whatLabel } from "./ui";
 import { MobileSheet } from "./MobileSheet";
-import { noteLeaving, saveView, savedViewFor } from "@/lib/mapReturn";
+import { saveView, savedViewFor } from "@/lib/mapReturn";
 import { loadSearch, unitById, unitLink } from "@/lib/search";
 import { speciesById, type Species } from "@/lib/species";
 import { CALIBRATED, arrangeFromQuery, arrangeToQuery, isCalibrated, myViews, nextLook, rememberArrangement, removeMyView, saveMyView, savedArrangement, type Arrangement, type MyView } from "@/lib/arrange";
@@ -127,7 +132,32 @@ function bboxOf(geom: GeoJSON.Geometry): [number, number, number, number] {
   return b;
 }
 
-export default function Explorer() {
+/** Addresses that are the map itself with something open over it (app/(map)): a link to one never leaves the map. */
+const IN_MAP = /^\/($|lease\/|species(\/|$)|county\/|agency\/|agencies\/|counties$|explore$|leases$)/;
+type Route = { type: "file"; kind: string; id: string } | { type: "browse" } | null;
+const routeOf = (pathname: string): Route => {
+  const seg = pathname.split("/").filter(Boolean);
+  if (!seg.length) return null;
+  if (seg.length >= 2 && ["lease", "species", "county", "agency"].includes(seg[0])) return { type: "file", kind: seg[0], id: decodeURIComponent(seg[1]) };
+  return { type: "browse" };
+};
+/** What Start fresh put away, for Undo. */
+type Snapshot = { show: OnState; filters: Filters; openOnly: boolean; colorBy: ColorBy; terrain: boolean; arrange: Arrangement; tab: ListTab; selected: string | null; selPlace: Place | null; species: Species | null; here: Here | null; ogSel: OgSel | null; ogParts: Record<OgPart, boolean>; from: string | null; path: string; cam: { center: [number, number]; zoom: number; pitch: number; bearing: number } | null };
+
+export default function Explorer({ children }: { children?: React.ReactNode }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const route = useMemo(() => routeOf(pathname), [pathname]);
+  const fileOpen = route?.type === "file";
+  const browseOpen = route?.type === "browse";
+  /** A file may cover the right panel too. */
+  const [wide, setWide] = useState(false);
+  /** The map area's width, for the file sheet's own (it always leaves a strip of map). */
+  const [mapW, setMapW] = useState(0);
+  const mapBox = useRef<HTMLDivElement>(null);
+  /** Start fresh: what was put away (Undo for a few seconds), and a key that empties the panels' own search boxes. */
+  const [undo, setUndo] = useState<Snapshot | null>(null);
+  const [freshKey, setFreshKey] = useState(0);
   const [data, setData] = useState<LeasesPayload | null>(null);
   const [manifest, setManifest] = useState<LayerManifest | null>(null);
   const [places, setPlaces] = useState<Place[]>([]);
@@ -242,6 +272,8 @@ export default function Explorer() {
       const go = (tries: number) => (map.current?.loaded() ? void map.current.fitBounds([[fit0[0], fit0[1]], [fit0[2], fit0[3]]], { padding: 60, maxZoom: 11, duration: 0 }) : tries > 0 ? void setTimeout(() => go(tries - 1), 300) : undefined);
       go(40);
     }
+    // (On a collection's address, q is that collection's search, never a lease filter.)
+    if (routeOf(location.pathname)?.type === "browse") initial.current.delete("q");
     setFilters(fromQuery(initial.current));
     // ?layers= (the stack), ?ref= and each layer's own parameter. Clouds start off for readers who prefer reduced motion.
     const v0 = onFromQuery(initial.current, reduceMotion());
@@ -272,16 +304,28 @@ export default function Explorer() {
       .catch((e) => setError(String(e)));
   }, []);
 
-  // A lease page opened from here can send the reader back in history (same view, layers and selection).
+  // A link to a lease, a species, a place or a collection never leaves the map: it opens over it. A link back to the
+  // map with something to select ("Map" on a card) selects it here.
+  const applyAddress = useRef<(sp: URLSearchParams) => void>(() => {});
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
-      const a = (e.target as HTMLElement | null)?.closest?.("a[href^='/lease/'], a[href^='/species/'], a[href^='/county/'], a[href^='/agency/']") as HTMLAnchorElement | null;
-      if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey) noteLeaving(new URL(a.href).pathname);
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as HTMLElement | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
+      const u = new URL(a.href, location.href);
+      if (u.origin !== location.origin || !IN_MAP.test(u.pathname)) return;
+      if (u.pathname === location.pathname && u.hash) return; // a jump inside the open file
+      e.preventDefault();
+      if (u.pathname === "/") {
+        // "Map" on a card or a file: the way back is the collection or file the reader is in.
+        if (a.hasAttribute("data-map") && !u.searchParams.has("from") && location.pathname !== "/") u.searchParams.set("from", hereNow());
+        applyAddress.current(u.searchParams);
+        if (location.pathname !== "/") router.push(`/${location.search}`);
+      } else router.push(`${u.pathname}${u.search || location.search}${u.hash}`);
     };
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
-  }, []);
-
+  }, [router]);
   useEffect(() => {
     if (!show.oilgas || og || ogLoading.current) return;
     ogLoading.current = true;
@@ -299,6 +343,8 @@ export default function Explorer() {
     const next = new URLSearchParams(qs);
     onToQuery(next, show, openOnly ? ["open"] : [], reduceMotion());
     for (const k of ["mask", "panelw", "debug", "quality", "basemap"]) if (keep.has(k)) next.set(k, keep.get(k) ?? "");
+    // A collection open in the panel keeps its own filters in the address.
+    if (routeOf(location.pathname)?.type === "browse") for (const k of BROWSE_PARAMS) if (keep.get(k)) next.set(k, keep.get(k)!);
     if (selected) next.set("prc", selected);
     else keep.delete("prc");
     if (tab !== "leases") next.set("tab", tab);
@@ -311,8 +357,8 @@ export default function Explorer() {
     if (viewStr) next.set("view", viewStr);
     if (terrain) next.set("3d", "1");
     const q = next.toString().replace(/%2C/gi, ",").replace(/select=(\w+)%3A/i, "select=$1:"); // readable deep links: ?layers=state,leases,federal,local
-    history.replaceState(null, "", `${location.pathname}${q ? `?${q}` : ""}`);
-  }, [filters, selected, show, openOnly, tab, selectedPlace, ogSel, viewStr, terrain, species, arrange, placeSel, from]);
+    setAddress(`${location.pathname}${q ? `?${q}` : ""}`);
+  }, [filters, selected, show, openOnly, tab, selectedPlace, ogSel, viewStr, terrain, species, arrange, placeSel, from, pathname]);
   useEffect(() => { if (initial.current) rememberArrangement(arrange); }, [arrange]);
 
   const all = data?.leases ?? [];
@@ -387,6 +433,14 @@ export default function Explorer() {
       setSpacesReady(true);
     });
   }, []);
+  useEffect(() => {
+    const el = mapBox.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setMapW(el.clientWidth));
+    ro.observe(el);
+    setMapW(el.clientWidth);
+    return () => ro.disconnect();
+  }, [mobileKnown]);
   const onViewport = useCallback((b: Bounds) => {
     const m = map.current;
     const keep = !!m && restored.current !== "pending";
@@ -456,6 +510,10 @@ export default function Explorer() {
     return cam;
   }, []);
   const [panelMaxH, setPanelMaxH] = useState<number | null>(null);
+  /** The file sheet's width on the map right now (0 when no file is open), for framing things beside it. */
+  const sheetW = useRef(0);
+  const wideRef = useRef(false);
+  wideRef.current = wide;
   /** False while the map shows Home; any other move sets it. A resize at Home re-frames Home. */
   const away = useRef(false);
   // ---- Fly in / fly out
@@ -476,7 +534,7 @@ export default function Explorer() {
     m.once("moveend", () => (away.current = false));
   }, [homeView]);
   const padding = useCallback(
-    () => (mobile ? { top: 70, bottom: Math.min(Math.round(window.innerHeight * 0.6), sheetVisible.current + 16), left: 20, right: 20 } : { top: 40, bottom: 40, left: 40, right: viewPanelRight() }),
+    () => (mobile ? { top: 70, bottom: Math.min(Math.round(window.innerHeight * 0.6), sheetVisible.current + 16), left: 20, right: 20 } : { top: 40, bottom: 40, left: 40 + sheetW.current, right: wideRef.current && sheetW.current ? 20 : viewPanelRight() }),
     [mobile],
   );
 
@@ -882,7 +940,7 @@ export default function Explorer() {
   const editionOf = (keys: string[] = []) => keys.map((k) => PROVENANCE[k]).filter(Boolean).map((d) => `${d.title}: ${d.edition ? `edition ${d.edition}` : "no edition date published"}${d.lastChecked ? ` · checked ${d.lastChecked}` : ""}`);
   // Everything the Layers panel shows is worked out only when the panel is drawn: on a phone that is when the Layers
   // sheet opens, not on every render of the page while it loads.
-  const controls = (variant: "panel" | "sheet") => {
+  const controls = (variant: "panel" | "sheet", rail = false) => {
   // Drawings and keys a manifest names rather than describes.
   const customSwatch: Record<string, React.ReactNode> = { animal: <NatureGlyph kind="animal" />, plant: <NatureGlyph kind="plant" />, oilgas: <MarkIcon glyph={GLYPH.oilgas} st={MARK.terminal} size={16} />, waters: <WatersSwatch /> };
   const keys: Record<string, React.ReactNode> = {
@@ -925,7 +983,7 @@ export default function Explorer() {
         section: sectionOf(l),
         search: [l.title, l.note, l.agency?.name, l.agency?.role, MODULE_INFO[g.module].title, ...sources.map((d) => d.publisher)].filter(Boolean).join(" ").toLowerCase(),
         sources,
-        home: l.home ? { path: l.home.path, title: l.home.title } : undefined,
+        home: l.home ? { path: l.home.path, title: l.home.title } : l.id === "leases" ? { path: "/leases", title: "State leases" } : undefined,
         filters: l.id === "leases",
         fixture: def?.fixture ? def.source ?? "Fixture" : null,
         legend: keys[l.id] ?? (l.legend ? (
@@ -959,7 +1017,9 @@ export default function Explorer() {
 
   return (
     <MapControls
+      key={freshKey}
       variant={variant}
+      rail={rail}
       arrange={{
         look: arrange.look,
         front: arrange.front,
@@ -1117,7 +1177,7 @@ export default function Explorer() {
           </section>
         )}
 
-        {curTab === "species" && <SpeciesPanel selected={species?.id ?? null} onSelect={onSpeciesPick} edition={speciesCounts.edition} />}
+        {curTab === "species" && <SpeciesPanel key={freshKey} selected={species?.id ?? null} onSelect={onSpeciesPick} edition={speciesCounts.edition} />}
         {curTab === "oilgas" && ogCard}
         {curTab === "oilgas" && show.oilgas && (
           <section id="sec-og" aria-label="State oil and gas in view" className="mb-6">
@@ -1192,13 +1252,122 @@ export default function Explorer() {
   const selName = species ? species.n : sel ? sel.n : selPlace ? selPlace.name : ogSel && show.oilgas ? (ogSel.kind === "well" ? `Well API ${ogSel.id}` : ogSel.kind === "terminal" ? `Marine oil terminal, berth ${ogSel.id}` : `Offshore lease PRC ${ogSel.id}`) : here?.name ? here.name.text : null;
   const selNameRef = useRef(selName);
   selNameRef.current = selName;
-  // Esc lets go of the selection (when no text box has the keys).
+  // ---- files and collections over the map
+  const closeSheet = useCallback(() => { setWide(false); if (location.pathname !== "/") router.push(`/${location.search}`); }, [router]);
+  const routeRef = useRef(route);
+  routeRef.current = route;
+  /** Keep a point of the map in the strip beside the open file: pan only if it is hidden, never zoom. */
+  const keepInStrip = useCallback((lngLat: [number, number]) => {
+    const m = map.current;
+    if (!m || mobile) return;
+    const W = m.getContainer().clientWidth, H = m.getContainer().clientHeight;
+    const left = sheetW.current, right = W - (wideRef.current ? 0 : viewPanelRight());
+    if (right - left < 40) return;
+    const p = m.project(lngLat);
+    if (p.x > left + 24 && p.x < right - 24 && p.y > 40 && p.y < H - 40) return;
+    m.panBy([p.x - (left + right) / 2, p.y > 40 && p.y < H - 40 ? 0 : p.y - H / 2], { duration: reduceMotion() ? 0 : 600 });
+  }, [mobile]);
+  const boxInView = (b: [number, number, number, number]) => { const v = map.current?.getBounds(); return !!v && b[0] < v.getEast() && b[2] > v.getWest() && b[1] < v.getNorth() && b[3] > v.getSouth(); };
+  // The address names a file: its item is selected on the map (as its card would), and brought into view.
+  const fileKey = route?.type === "file" ? `${route.kind}:${route.id}` : "";
+  const firstFile = useRef(true);
+  const doneFile = useRef("");
+  useEffect(() => {
+    if (!fileKey) { doneFile.current = ""; firstFile.current = false; return; }
+    if (doneFile.current === fileKey) return;
+    const [kind, id] = [fileKey.slice(0, fileKey.indexOf(":")), fileKey.slice(fileKey.indexOf(":") + 1)];
+    // The first address of the visit (a pasted link): frame the item. Later: leave the view, pan only if it is hidden.
+    const first = firstFile.current && !backView.current;
+    const whenMap = (fn: () => void, tries = 40) => (map.current?.loaded() ? fn() : tries > 0 ? void setTimeout(() => whenMap(fn, tries - 1), 300) : undefined);
+    if (kind === "lease") {
+      if (!byPrc.size) return; // again when the leases are in
+      doneFile.current = fileKey;
+      firstFile.current = false;
+      const l = byPrc.get(id);
+      if (!l) return;
+      if (selected !== id) select(id);
+      whenMap(() => (first ? focusLease(l) : keepInStrip(l.pts[0])));
+    } else if (kind === "species") {
+      doneFile.current = fileKey;
+      firstFile.current = false;
+      speciesById(id).then((sp) => { if (!sp) return; if (speciesRef.current?.id !== id) selectSpeciesRef.current(sp, { fit: false, tab: false, visit: true }); if (sp.bbox) whenMap(() => { if (first || !boxInView(sp.bbox!)) fit(sp.bbox!, 9.5); }); });
+    } else {
+      doneFile.current = fileKey;
+      firstFile.current = false;
+      loadPlaces().then((ps) => { const pl = ps.find((x) => x.href === `/${kind}/${id}`); if (!pl) return; if (placeSelRef.current?.slug !== pl.slug) openPlaceRef.current(pl, false); if (pl.bbox) whenMap(() => { if (first || !boxInView(pl.bbox!)) fit(pl.bbox!, 11); }); });
+    }
+  }, [fileKey, byPrc, selected, select, focusLease, keepInStrip, fit]);
+  const placeSelRef = useRef(placeSel);
+  placeSelRef.current = placeSel;
+  // A link back to the map that names something to select ("Map" on a card, a search result): select it here.
+  applyAddress.current = (sp) => {
+    const sel0 = (sp.get("select") ?? "").split(":");
+    const from0 = sp.get("from");
+    setFrom(from0 && from0.startsWith("/") && !from0.startsWith("//") ? from0 : null);
+    if (sel0.length === 2 && sel0[0] === "species") speciesById(sel0[1]).then((x) => x && selectSpeciesRef.current(x, { visit: true, tab: false }));
+    else if (sel0.length === 2 && (sel0[0] === "county" || sel0[0] === "agency")) loadPlaces().then((ps) => { const pl = ps.find((x) => x.href === `/${sel0[0]}/${sel0[1]}`); if (pl) openPlaceRef.current(pl, true); });
+    else if (sp.get("prc")) { const prc = sp.get("prc")!; const l = byPrc.get(prc); select(prc, sp.get("fly") !== "1"); if (l && sp.get("fly") === "1") void flyInLease(l); }
+    const t0 = sp.get("tab") as ListTab | null;
+    if (t0 && LIST_TABS.includes(t0)) setTab(t0);
+  };
+  const sheetApi = useMemo<SheetApi>(() => ({
+    close: closeSheet,
+    wide,
+    setWide,
+    phone: mobile,
+    // Fly in moves the real map; the file stays open.
+    fly: (kind, id) => {
+      if (kind === "lease") { const l = byPrc.get(id); if (l) void flyInLease(l); }
+      else if (kind === "species") speciesById(id).then((sp) => sp?.bbox && fit(sp.bbox, 9.5));
+      else loadPlaces().then((ps) => { const pl = ps.find((x) => x.href === `/${kind}/${id}`); if (pl?.bbox) fit(pl.bbox, 11); });
+    },
+  }), [closeSheet, wide, mobile, byPrc, flyInLease, fit]);
+
+  // ---- start fresh
+  const freshRef = useRef<() => void>(() => {});
+  const startFresh = () => {
+    const m = map.current;
+    const c = m?.getCenter();
+    setUndo({ show, filters, openOnly, colorBy, terrain, arrange, tab, selected, selPlace, species, here, ogSel, ogParts, from, path: location.pathname + location.search, cam: m && c ? { center: [c.lng, c.lat], zoom: m.getZoom(), pitch: m.getPitch(), bearing: m.getBearing() } : null });
+    visit.current = [];
+    forgetModules();
+    setShow(defaultsOn(reduceMotion()));
+    setFilters(EMPTY);
+    setOpenOnly(false);
+    setColorBy("lease");
+    setArrange(CALIBRATED);
+    setOgParts({ ...OG_DEFAULT });
+    setTab("leases");
+    setFrom(null);
+    setMissingPrc(null);
+    setWide(false);
+    clearSel();
+    setFreshKey((k) => k + 1);
+    if (mobile) { setSheet("peek"); setLayersOpen(false); }
+    if (location.pathname !== "/") router.push("/");
+    goHome();
+  };
+  freshRef.current = startFresh;
+  const undoFresh = () => {
+    const u = undo;
+    if (!u) return;
+    setUndo(null);
+    setShow(u.show); setFilters(u.filters); setOpenOnly(u.openOnly); setColorBy(u.colorBy); setArrange(u.arrange); setOgParts(u.ogParts); setTab(u.tab); setFrom(u.from);
+    setSelected(u.selected); setPinned(u.selected); setSelPlace(u.selPlace); setSelectedPlace(u.selPlace?.id ?? null); setSpecies(u.species); setHere(u.here); setOgSel(u.ogSel); setTerrain(u.terrain);
+    if (u.cam && map.current) { away.current = true; map.current.jumpTo(u.cam); }
+    if (u.path.split("?")[0] !== "/") router.push(u.path);
+  };
+  useEffect(() => { if (!undo) return; const t = setTimeout(() => setUndo(null), 6500); return () => clearTimeout(t); }, [undo]);
+
+  // Esc steps back one level: the file, then the widened panel, then the selection. Shift + Esc starts fresh.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || e.shiftKey || e.defaultPrevented) return;
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      if (e.shiftKey) { e.preventDefault(); freshRef.current(); return; }
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT") && (t as HTMLInputElement).value) return;
-      if (selNameRef.current) clearSelRef.current();
+      if (routeRef.current) closeSheet();
+      else if (selNameRef.current) clearSelRef.current();
     };
     // L, O and N switch the Lands, Oversight and Nature modules off and on (when no text box has the keys).
     const onLetter = (e: KeyboardEvent) => {
@@ -1255,13 +1424,30 @@ export default function Explorer() {
     </PeekCard>
   ) : null;
 
+  // The file sheet: from the left panel's edge, as wide as its content needs (920 px at most), always leaving a strip
+  // of map (96 px) before the right panel. Where there is no room for that, the right panel tucks away meanwhile.
+  const panelRight = VIEW_W + 24;
+  const RAIL = 68;
+  const tuck = fileOpen && !mobile && !wide && mapW > 0 && mapW - panelRight - 96 < 640;
+  /** What the right side keeps beside a file: nothing (Wider), the rail, or the whole panel. */
+  const reserve = wide ? 0 : tuck ? RAIL : panelRight;
+  const fileW = !fileOpen || mobile ? 0 : Math.max(320, Math.min(wide ? 1180 : 920, mapW - reserve - (tuck ? 180 : 96)));
+  sheetW.current = fileW;
+  /** A click on the visible map closes the file and changes nothing else (a drag still moves the map). */
+  const downAt = useRef<[number, number] | null>(null);
+  const sheetBody = (id: string) => (
+    <div id={id} data-sheet-kind={route?.type} className="@container h-full overflow-y-auto overscroll-contain">{children}</div>
+  );
+
   return (
+    <SheetCtx.Provider value={sheetApi}>
     <div className="fixed inset-0 flex flex-col bg-cream">
+      <h1 className="sr-only">{THEME.brand.appName}: California State Lands Commission lease records and public spaces</h1>
       {/* Header */}
       <header className="relative z-30 flex items-center gap-3 border-b border-line bg-cream/95 px-3 py-2 backdrop-blur md:px-4" style={{ paddingTop: "max(0.5rem, env(safe-area-inset-top))" }}>
-        <Brand />
+        <button type="button" id="start-fresh" onClick={startFresh} title="Start fresh (Shift + Esc)" aria-label={`${THEME.brand.appName}. Start fresh: the California view, the default layers, nothing selected`} className="shrink-0 rounded-full text-left hover:opacity-85"><Brand /></button>
         <div className="min-w-0 flex-1 md:max-w-md">
-          <SearchBox leases={all} places={places} applied={filters.q} onPick={onPick} onClear={() => setFilters((f) => ({ ...f, q: "" }))} autoFind={findParam} />
+          <SearchBox key={freshKey} leases={all} places={places} applied={filters.q} onPick={onPick} onClear={() => setFilters((f) => ({ ...f, q: "" }))} autoFind={findParam} />
         </div>
         {meta?.fixture && <span className="hidden lg:inline"><FixtureBadge label={`Fixture data · ${all.length} leases`} /></span>}
         <nav className="ml-auto hidden shrink-0 items-center gap-4 text-[13px] font-medium text-ink-soft md:flex" aria-label="Site">
@@ -1286,13 +1472,44 @@ export default function Explorer() {
             className="w-[360px] shrink-0 border-r border-line bg-cream lg:w-[420px] xl:w-[480px]"
             style={panelW ? { width: panelW } : undefined}
             aria-label="Stories, lease sites and places"
+            inert={browseOpen || undefined}
           >
             {panel}
           </aside>
         )}
+        {/* Browse: the left panel, widened over the map to two thirds of the space left of the layers panel. */}
+        {!mobile && browseOpen && (
+          <section id="browse-panel" aria-label="Explore" className="absolute inset-y-0 left-0 z-20 border-r border-line bg-cream shadow-[var(--shadow-sheet)]" style={{ width: `max(480px, min(1180px, calc((100vw - ${panelRight}px) * 0.667)))` }}>
+            {sheetBody("browse-scroll")}
+          </section>
+        )}
 
         {/* Map */}
-        <div className="relative min-w-0 flex-1" onPointerDown={warmContext}>
+        <div
+          ref={mapBox}
+          className="relative min-w-0 flex-1"
+          onPointerDown={warmContext}
+          onPointerDownCapture={(e) => { downAt.current = [e.clientX, e.clientY]; }}
+          onClickCapture={(e) => {
+            if (!fileOpen || mobile || !(e.target as HTMLElement).closest(".maplibregl-canvas-container")) return;
+            const d = downAt.current;
+            if (d && Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 5) return;
+            e.stopPropagation();
+            closeSheet();
+          }}
+        >
+          {/* A file: a sheet over the map, from the left panel's edge. The map beside it is not dimmed and still moves. */}
+          {!mobile && fileOpen && (
+            <section id="file-sheet" data-map-cover aria-label="File" data-wide={wide ? "1" : undefined} className="file-sheet absolute inset-y-0 left-0 z-20 border-r border-line bg-paper shadow-[var(--shadow-sheet)]" style={{ width: fileW }}>
+              {sheetBody("file-scroll")}
+            </section>
+          )}
+          {undo && (
+            <div id="fresh-toast" role="status" data-map-cover className="absolute bottom-12 left-1/2 z-30 flex -translate-x-1/2 items-center gap-3 rounded-full border border-ink/20 bg-ink px-4 py-2 text-[13px] font-medium text-paper shadow-[var(--shadow-sheet)]">
+              Started fresh.
+              <button type="button" id="fresh-undo" onClick={undoFresh} className="font-semibold underline underline-offset-2">Undo</button>
+            </div>
+          )}
           <MapView
             on={show}
             layerState={layerState}
@@ -1309,13 +1526,14 @@ export default function Explorer() {
             onReady={onReady}
             mask={mask}
             onHome={goHome}
+            onFresh={startFresh}
           />
           {/* The OpenStreetMap credit. Desktop: small quiet text in the bottom corner. Phones: inside the credits that
               the ⓘ button opens (the basemap source's own attribution), not on the map. */}
           {mobileKnown === false && <a id="osm-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="absolute bottom-[7px] right-9 z-[5] text-[10px] leading-none text-ink-soft [text-shadow:0_0_2px_#f7f3ea,0_0_2px_#f7f3ea,0_0_3px_#f7f3ea] hover:text-ink">© OpenStreetMap</a>}
           {/* Top centre of the map: what is selected (with the way out), the way back to a list, the way back from a flight. */}
-          <div id="map-chips" className="pointer-events-none absolute left-1/2 top-3 z-20 flex max-w-[calc(100%-150px)] -translate-x-1/2 flex-col items-center gap-2 md:left-[calc(50%-150px)]">
-            {selName && (
+          <div id="map-chips" className={`pointer-events-none absolute top-3 z-20 flex -translate-x-1/2 flex-col items-center gap-2 ${fileOpen && !mobile ? "max-w-[40%]" : "left-1/2 max-w-[calc(100%-150px)] md:left-[calc(50%-150px)]"}`} style={fileOpen && !mobile ? { left: fileW + Math.max(60, (mapW - fileW - reserve) / 2) } : undefined}>
+            {selName && !(fileOpen && !mobile) && (
               <span id="sel-chip" data-map-cover className="pointer-events-auto flex max-w-full items-center rounded-full border border-ink/20 bg-paper/95 text-[13px] font-semibold text-ink shadow-[0_4px_18px_rgba(43,42,38,0.14)] backdrop-blur">
                 <span className="truncate py-1.5 pl-4 pr-1">{selName}</span>
                 <button type="button" onClick={clearSel} aria-label={`Clear the selection: ${selName}`} title="Clear the selection (Esc)" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-soft hover:bg-sand hover:text-ink">✕</button>
@@ -1354,7 +1572,7 @@ export default function Explorer() {
           )}
           {/* View controls on the right of the map (over Nevada); content on the left. */}
           {/* Drawn once the page knows it is not a phone: a phone never builds the desktop panel, even for one render. */}
-          {mobileKnown === false && controls("panel")}
+          {mobileKnown === false && controls("panel", tuck)}
         </div>
 
         {/* Phones: Layers button on the map, the list sheet, and the Layers sheet */}
@@ -1387,6 +1605,17 @@ export default function Explorer() {
             <p className="truncate px-4 pb-3 text-center text-[14px] font-semibold text-ink" aria-live="polite">{sheetTitle}</p>
           )}>{panel}</MobileSheet>
         )}
+        {mobile && route && (
+          <>
+            <button type="button" id="sheet-strip" aria-label="Close and show the map" onClick={closeSheet} className="absolute inset-x-0 top-0 z-40 h-[76px]" />
+            <section id={fileOpen ? "file-sheet" : "browse-panel"} aria-label={fileOpen ? "File" : "Explore"} className="absolute inset-x-0 bottom-0 top-[76px] z-40 rounded-t-2xl border-t border-line bg-paper shadow-[var(--shadow-sheet)]"
+              onTouchStart={(e) => { downAt.current = [e.touches[0].clientX, e.touches[0].clientY]; }}
+              onTouchEnd={(e) => { const d = downAt.current; const box = document.getElementById(fileOpen ? "file-scroll" : "browse-scroll"); if (d && e.changedTouches[0].clientY - d[1] > 90 && (box?.scrollTop ?? 0) <= 0) closeSheet(); }}>
+              <div aria-hidden className="mx-auto mt-1.5 h-1 w-10 rounded-full bg-line" />
+              <div className="h-[calc(100%-10px)]">{sheetBody(fileOpen ? "file-scroll" : "browse-scroll")}</div>
+            </section>
+          </>
+        )}
         {mobile && layersOpen && (
           <MobileSheet pos={layersPos} setPos={setLayersPos} peekPx={PEEK} label="Layers" z={25} header={
             <div className="flex items-center justify-between px-4 pb-2">
@@ -1399,6 +1628,7 @@ export default function Explorer() {
         )}
       </div>
     </div>
+    </SheetCtx.Provider>
   );
 }
 

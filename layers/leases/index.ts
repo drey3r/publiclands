@@ -204,7 +204,7 @@ const leases: LayerModule = {
     if (!l || ctx.touch()) return ctx.unpin();
     const el = document.createElement("div");
     el.className = "pop-body";
-    el.innerHTML = `<a class="pop-link" href="/lease/${encodeURIComponent(l.p)}" aria-label="Open the lease page for PRC ${esc(l.p)}">${leaseHead(l)}<span class="pop-hint">Open lease page →</span></a>`;
+    el.innerHTML = `<a class="pop-link" href="/lease/${encodeURIComponent(l.p)}" aria-label="Open the file for PRC ${esc(l.p)}">${leaseHead(l)}<span class="pop-hint">Open lease page →</span></a>`;
     ctx.pin(clickedAt?.prc === l.p ? clickedAt.at : l.pts[0], el, () => ctx.emit("lease:select", null));
   },
 

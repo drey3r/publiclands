@@ -1,5 +1,6 @@
 "use client";
 
+import { ICONS } from "@/lib/theme.gen";
 import { useEffect, useRef } from "react";
 import * as maplibregl from "maplibre-gl";
 import type { Map as MLMap, ExpressionSpecification, MapLayerMouseEvent } from "maplibre-gl";
@@ -48,6 +49,8 @@ type Props = {
   mask: MaskMode;
   /** California Home button. */
   onHome: () => void;
+  /** Start fresh: the small button with the zoom controls (the header's mark does the same). */
+  onFresh?: () => void;
   /** Phones: no popups or hover tips (the selection shows in the sheet), and taps search a 22 px box. */
   touch?: boolean;
 };
@@ -60,6 +63,24 @@ class HomeControl implements maplibregl.IControl {
     const el = document.createElement("div");
     el.className = "maplibregl-ctrl maplibregl-ctrl-group ca-home";
     el.innerHTML = `<button type="button" title="Show all of California" aria-label="Show all of California"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="${CA_PATH}" fill="currentColor" stroke="currentColor" stroke-width="0.8" stroke-linejoin="round"/></svg></button>`;
+    el.querySelector("button")!.addEventListener("click", () => this.onClick());
+    this.el = el;
+    return el;
+  }
+  onRemove() {
+    this.el?.remove();
+  }
+}
+
+/** Map control: start fresh (everything back to the opening view; Undo is offered). */
+class FreshControl implements maplibregl.IControl {
+  private el?: HTMLDivElement;
+  constructor(private onClick: () => void) {}
+  onAdd() {
+    const el = document.createElement("div");
+    el.className = "maplibregl-ctrl maplibregl-ctrl-group map-fresh";
+    const i = ICONS.fresh;
+    el.innerHTML = `<button type="button" id="map-fresh" title="Start fresh (Shift + Esc)" aria-label="Start fresh: the California view, the default layers, nothing selected"><svg viewBox="${i?.view ?? "0 0 20 20"}" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${i?.body ?? ""}</svg></button>`;
     el.querySelector("button")!.addEventListener("click", () => this.onClick());
     this.el = el;
     return el;
@@ -133,6 +154,7 @@ export default function MapView(props: Props) {
     m.addControl(new HomeControl(() => cb.current.onHome()), "top-left");
     m.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-left");
     m.addControl(new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: false }, trackUserLocation: false }), "top-left");
+    m.addControl(new FreshControl(() => cb.current.onFresh?.()), "top-left");
     m.addControl(new maplibregl.ScaleControl({ unit: "imperial", maxWidth: 90 }), "bottom-left");
     // North-up and flat: a class the phone layout uses to put the compass away (globals.css).
     const northUp = () => el.current?.classList.toggle("north-up", Math.abs(m.getBearing()) < 0.5 && m.getPitch() < 0.5);
@@ -163,7 +185,8 @@ export default function MapView(props: Props) {
       m.on("moveend", emit);
       m.once("remove", () => restTimer && clearTimeout(restTimer));
       // Esc closes the popup and clears the selection.
-      const onKey = (ev: KeyboardEvent) => { if (ev.key === "Escape") host.current?.clear(); };
+      // (With a file or a collection open over the map, Esc closes that first: the page handles it.)
+      const onKey = (ev: KeyboardEvent) => { if (ev.key === "Escape" && !ev.shiftKey && location.pathname === "/") host.current?.clear(); };
       window.addEventListener("keydown", onKey);
       m.once("remove", () => window.removeEventListener("keydown", onKey));
 

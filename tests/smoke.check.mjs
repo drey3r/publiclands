@@ -179,4 +179,184 @@ await check("Nature says 530 in the tab and on the hub", async (page) => {
   assert(/Nature/.test(tile) && /530/.test(tile), `the hub tile reads "${tile}"`);
 });
 
+const view = (page) => page.evaluate(() => { const m = window.__map, c = m.getCenter(); return [c.lng.toFixed(4), c.lat.toFixed(4), m.getZoom().toFixed(2)].join(","); });
+const fileOpen = (page) => page.locator("#file-sheet #file-header").count();
+
+await check("a lease opens as a card and then as a file over the map; the map stays live beside it; closing leaves the view and the selection", async (page) => {
+  await open(page, "/?view=38.05,-121.9,10.5,0,0");
+  await page.locator("#list-scroll li[id^=card-] button").first().click(); // the card's title: select it on the map
+  await page.waitForFunction(() => new URL(location.href).searchParams.get("prc"), null, { timeout: 10000 });
+  await idle(page);
+  const prc = param(page, "prc");
+  const before = await view(page);
+  const t0 = Date.now();
+  await page.locator(`#list-scroll a[href='/lease/${prc}']`).first().click();
+  await page.waitForSelector("#file-sheet #file-header", { timeout: 15000 });
+  const ms = Date.now() - t0;
+  assert(new URL(page.url()).pathname === `/lease/${prc}`, `the address is ${new URL(page.url()).pathname}`);
+  assert(await page.evaluate(() => !!window.__map && !!document.querySelector(".maplibregl-canvas")), "the map went away");
+  const box = await page.locator("#file-sheet").boundingBox();
+  const mapBox = await page.locator(".maplibregl-canvas").boundingBox();
+  assert(mapBox.x + mapBox.width - (box.x + box.width) >= 96, "less than 96 px of map beside the file");
+  assert((await page.locator("#file-sheet .maplibregl-map").count()) === 0, "the file still has a small locator map");
+  // The map beside it still moves.
+  const z0 = await page.evaluate(() => window.__map.getZoom());
+  await page.mouse.move(box.x + box.width + 60, 500);
+  await page.mouse.wheel(0, -300);
+  await page.waitForTimeout(900);
+  assert((await page.evaluate(() => window.__map.getZoom())) > z0, "the map beside the file does not zoom");
+  // Fly in moves the real map and the file stays.
+  await page.locator("#file-fly").click();
+  await page.waitForTimeout(1500);
+  assert((await fileOpen(page)) === 1, "Fly in closed the file");
+  // Esc closes it; the selection and its card stay.
+  const v1 = await view(page);
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => !document.querySelector("#file-sheet"), null, { timeout: 8000 });
+  assert(new URL(page.url()).pathname === "/" && param(page, "prc") === prc, "closing the file lost the selection");
+  assert(v1 !== before, "Fly in did not move the map");
+  // Open again; a click on the visible map closes it and selects nothing new; Back reopens it.
+  await page.locator(`#list-scroll a[href='/lease/${prc}']`).first().click();
+  await page.waitForSelector("#file-sheet #file-header");
+  await page.waitForTimeout(2500);
+  const v2 = await view(page);
+  const b2 = await page.locator("#file-sheet").boundingBox();
+  await page.mouse.click(b2.x + b2.width + 50, 700);
+  await page.waitForFunction(() => !document.querySelector("#file-sheet"), null, { timeout: 8000 });
+  assert(param(page, "prc") === prc && (await view(page)) === v2, "a click on the map beside the file changed the view or the selection");
+  await page.goBack();
+  await page.waitForSelector("#file-sheet #file-header", { timeout: 8000 });
+  console.log(`      file open ${ms} ms after the click`);
+});
+
+await check("a species and a county open as files too, from their cards", async (page) => {
+  await open(page, "/?select=species:whitebark-pine&view=39.05,-120.05,9.6,0,0");
+  await page.locator("#species-card [data-open-file]").click();
+  await page.waitForSelector("#file-sheet [data-file='species:whitebark-pine']", { timeout: 15000 });
+  assert((await page.locator("#file-sheet h1").textContent()).includes("Whitebark pine"), "the species file has no title");
+  await page.locator("#file-close").click();
+  await page.waitForFunction(() => !document.querySelector("#file-sheet"));
+  assert(param(page, "select") === "species:whitebark-pine", "closing the file dropped the species");
+  await open(page, "/?select=county:placer");
+  await page.locator("#name-card a[href='/county/placer']").first().click();
+  await page.waitForSelector("#file-sheet [data-file='county:placer']", { timeout: 15000 });
+  assert((await page.locator("#file-sheet a[href$='.csv'], #file-sheet a[href*='/county/placer/']").count()) > 0, "the county file has no lists to download");
+});
+
+await check("every old address opens the map in the right state", async (page) => {
+  const map = () => page.waitForFunction(() => window.__map && window.__map.loaded(), null, { timeout: 60000 });
+  const go = async (path) => { await page.goto(`${BASE}${path}${path.includes("?") ? "&" : "?"}debug=1`, { waitUntil: "load" }); await map(); await page.waitForTimeout(1200); };
+  for (const [path, file] of [["/lease/3277", "lease:3277"], ["/species/white-abalone", "species:white-abalone"], ["/county/placer", "county:placer"], ["/agency/lahontan-water-board", null]]) {
+    await go(path);
+    assert((await page.locator("#file-sheet #file-header").count()) === 1, `${path}: no file over the map`);
+    if (file) assert((await page.locator(`#file-sheet [data-file='${file}']`).count()) === 1, `${path}: the wrong file`);
+  }
+  // The file's item is selected on the map.
+  await go("/lease/3277");
+  await page.waitForFunction(() => new URL(location.href).searchParams.get("prc") === "3277", null, { timeout: 15000 });
+  for (const path of ["/explore", "/species", "/counties", "/agencies/water-boards", "/leases"]) {
+    await go(path);
+    assert((await page.locator("#browse-panel #browse-header").count()) === 1, `${path}: not open in the widened panel`);
+  }
+  // (The ten Map-button addresses of the explore report are checked in the full tier; three of them here.)
+  for (const [sel, layer] of [["species:white-abalone", "species-animals-sel-line"], ["county:placer", "place-sel-line"], ["agency:lahontan-water-board", "place-sel-line"]]) {
+    await go(`/?select=${sel}`);
+    await page.waitForFunction((l) => window.__map.getLayer(l) && window.__map.queryRenderedFeatures({ layers: [l] }).length > 0, layer, { timeout: 25000 }).catch(() => { throw new Error(`?select=${sel}: nothing outlined`); });
+    assert((await page.locator("#sel-chip").count()) === 1, `?select=${sel}: no selection chip`);
+  }
+}, DESKTOP);
+
+await check("Browse: the hub, species, counties and leases open in the widened panel; Map and Back to round-trip to the same card; a CSV downloads", async (page) => {
+  await open(page);
+  await page.locator("header a[href='/explore']").click();
+  await page.waitForSelector("#browse-panel #explore-tiles", { timeout: 15000 });
+  assert(await page.evaluate(() => !!window.__map), "the map went away");
+  const wide = (await page.locator("#browse-panel").boundingBox()).width;
+  assert(wide > 600, `the panel is ${wide} px wide`);
+  await page.locator("[data-tile=agency-counties], #explore-tiles a[href='/counties']").first().click();
+  await page.waitForSelector("#browse-panel [data-map]", { timeout: 15000 });
+  assert((await page.locator("#browse-header").textContent()).includes("Counties"), "no breadcrumb");
+  const [dl] = await Promise.all([page.waitForEvent("download", { timeout: 15000 }), page.getByRole("button", { name: /CSV/ }).first().click()]);
+  assert(/\.csv$/.test(dl.suggestedFilename()), "the CSV did not download");
+  const card = page.locator("#browse-panel li", { hasText: "Placer" }).first();
+  await card.scrollIntoViewIfNeeded();
+  const top0 = await page.locator("#browse-scroll").evaluate((e) => e.scrollTop);
+  await card.locator("[data-map]").click();
+  await page.waitForFunction(() => !document.querySelector("#browse-panel") && new URL(location.href).searchParams.get("select") === "county:placer", null, { timeout: 15000 });
+  await page.waitForSelector("#back-chip", { timeout: 8000 });
+  assert((await page.locator("#name-card").count()) === 1, "no card for the county on the map");
+  await page.locator("#back-chip a").click();
+  await page.waitForSelector("#browse-panel [data-map]", { timeout: 15000 });
+  await page.waitForTimeout(600);
+  const top1 = await page.locator("#browse-scroll").evaluate((e) => e.scrollTop);
+  assert(Math.abs(top1 - top0) < 40, `Back to Counties landed at ${top1}, was ${top0}`);
+  // Leases: paged cards, a count that equals what matches.
+  await page.locator("#browse-header a[href='/explore']").click();
+  await page.locator("#explore-tiles a[href='/leases']").click();
+  await page.waitForSelector("#leases-cards li", { timeout: 15000 });
+  assert(/4,206/.test(await page.locator("#leases-count").textContent()), "the leases count is not 4,206");
+  assert((await page.locator("#leases-cards li").count()) <= 180, "every lease card is drawn at once");
+  await page.locator("#leases-home input[type=search]").fill("3277");
+  await page.waitForTimeout(600);
+  assert((await page.locator("#leases-cards li[data-lease='3277']").count()) === 1, "search did not find PRC 3277");
+  // Esc narrows the panel.
+  await page.locator("#leases-home input[type=search]").fill("");
+  await page.locator("#browse-header").click();
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => !document.querySelector("#browse-panel"), null, { timeout: 8000 });
+});
+
+await check("start fresh resets everything to the California view; Undo puts it back; Shift + Esc does the same", async (page) => {
+  await open(page);
+  const home = await view(page);
+  const messy = "/lease/3277?layers=state,leases,waterboards,animals&select=species:whitebark-pine&view=38.05,-121.9,10.5,0,0&first=1";
+  await open(page, messy);
+  await page.waitForSelector("#file-sheet #file-header");
+  await page.waitForTimeout(2500); // (the map brings the lease into the strip beside the file)
+  const was = { layers: layersOn(page).sort().join(), view: await view(page) };
+  for (const how of ["button", "keys"]) {
+    if (how === "button") await page.locator("#start-fresh").click(); else await page.keyboard.press("Shift+Escape");
+    await page.waitForFunction(() => !document.querySelector("#file-sheet") && location.pathname === "/", null, { timeout: 10000 });
+    await page.waitForTimeout(1800);
+    assert(layersOn(page).sort().join() === "federal,leases,local,state", `${how}: layers after start fresh are ${layersOn(page)}`);
+    assert(!param(page, "select") && !param(page, "prc") && !param(page, "first"), `${how}: a selection or a filter is still in the address`);
+    assert((await view(page)) === home, `${how}: the view is ${await view(page)}, home is ${home}`);
+    assert((await page.locator("#sel-chip").count()) === 0, `${how}: something is still selected`);
+    await page.locator("#fresh-undo").click();
+    await page.waitForSelector("#file-sheet #file-header", { timeout: 10000 });
+    await page.waitForTimeout(1500);
+    const now = { layers: layersOn(page).sort().join(), view: await view(page) };
+    assert(now.layers === was.layers && now.view === was.view && param(page, "first") === "1" && param(page, "select") === "species:whitebark-pine", `${how}: Undo did not put everything back: ${JSON.stringify(now)} was ${JSON.stringify(was)}, first=${param(page, "first")}, select=${param(page, "select")}`);
+  }
+  assert((await page.locator("#map-fresh").count()) === 1, "no start fresh button with the zoom controls");
+});
+
+await check("phone at 390 px: card, file, Browse, the layers modules and start fresh; nothing scrolls sideways", async (page) => {
+  await open(page, "/?prc=3277");
+  const noSide = async (what) => assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${what}: the page scrolls sideways`);
+  await noSide("map");
+  await page.getByRole("link", { name: "Open file" }).first().tap();
+  await page.waitForSelector("#file-sheet #file-header", { timeout: 15000 });
+  const fb = await page.locator("#file-sheet").boundingBox();
+  assert(fb.y >= 60 && fb.height > 600, "the file is not a full-height sheet with a strip of map above it");
+  await noSide("file");
+  await page.locator("#sheet-strip").tap();
+  await page.waitForFunction(() => !document.querySelector("#file-sheet"));
+  await page.goto(`${BASE}/counties?debug=1`, { waitUntil: "load" });
+  await page.waitForSelector("#browse-panel [data-map]", { timeout: 20000 });
+  await noSide("browse");
+  await page.locator("#browse-narrow").tap();
+  await page.waitForFunction(() => !document.querySelector("#browse-panel"));
+  await page.getByRole("button", { name: /^Layers/ }).tap();
+  await page.waitForSelector("[data-module=nature] [data-module-switch]");
+  assert((await page.locator("#layer-modules [data-module]").count()) === 4, "the layers sheet does not have four modules");
+  await page.locator("[data-module=nature] [data-module-switch]").tap();
+  await page.waitForTimeout(400);
+  assert(layersOn(page).includes("animals"), "the Nature switch did nothing");
+  await page.getByRole("button", { name: "Close layers" }).tap();
+  await page.locator("#map-fresh").tap();
+  await page.waitForTimeout(1200);
+  assert(!layersOn(page).includes("animals") && !param(page, "prc"), "start fresh on the phone left things on");
+}, PHONE);
+
 await done("quick checks");

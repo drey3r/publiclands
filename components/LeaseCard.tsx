@@ -93,9 +93,9 @@ export const LeaseCard = memo(function LeaseCard({ l, active, selected, onHover,
           onFocus={warm}
           onTouchStart={warm}
           className="flex min-h-8 items-center justify-center rounded-full border border-line bg-paper px-3 text-[12.5px] font-medium text-ink-soft hover:border-ink-soft hover:text-ink"
-          aria-label={`Open lease page for PRC ${l.p}, ${l.n}`}
+          aria-label={`Open the file for PRC ${l.p}, ${l.n}`}
         >
-          Open
+          Open file
         </Link>
       </div>
       <SettingBand s={leaseSetting(l)} />

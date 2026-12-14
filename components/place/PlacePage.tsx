@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BackToMap } from "@/components/lease/BackToMap";
+import { FileHeader } from "@/components/sheet/FileHeader";
 import { ShareButton } from "@/components/ShareButton";
 import { ABOUT_URL } from "@/lib/config";
 import { californiaRings, placeLists, placeRings, type Place } from "@/lib/places-server";
@@ -29,17 +29,10 @@ export function PlacePage({ p }: { p: Place }) {
   const mapHref = `/?select=${p.kind}:${p.slug}`;
   const inCalifornia = p.layer !== "agency-usace";
   return (
-    <div className="min-h-screen bg-cream">
-      <header className="sticky top-0 z-20 flex items-center gap-2 border-b border-line bg-cream/95 px-3 py-2.5 backdrop-blur sm:gap-3 sm:px-4">
-        <BackToMap href={mapHref} />
-        <MapButton kind={p.kind} id={p.slug} />
-        {p.home && <Link href={p.home.path} className="hidden rounded-full border border-line bg-paper px-3 py-1.5 text-[13px] font-medium text-ink hover:border-ink-soft sm:inline-flex">All {p.home.title.toLowerCase()}</Link>}
-        <nav className="hidden gap-3 text-[13px] font-medium text-ink-soft sm:flex">
-          <a href={ABOUT_URL} className="hover:text-ink">About</a>
-          <a href="/disclaimers" className="hover:text-ink">Disclaimers</a>
-        </nav>
-        <span className="ml-auto"><ShareButton path={href} title={p.name} /></span>
-      </header>
+    <div>
+      <FileHeader tab={p.kind === "county" ? "County" : "Oversight"} title={p.name} kind={p.kind} id={p.slug} path={href}>
+        {p.home && <Link href={p.home.path} className="hidden min-h-9 items-center rounded-full px-2 text-[12.5px] font-semibold text-ink-soft hover:text-ink sm:inline-flex">All {p.home.title.toLowerCase()}</Link>}
+      </FileHeader>
       <main className="mx-auto max-w-4xl px-4 pb-16 pt-8 text-[15px] leading-relaxed text-ink-soft">
         <div className="flex flex-wrap items-start gap-6">
           <div className="min-w-0 flex-1 basis-80">

@@ -1,3 +1,4 @@
+import { FileHeader } from "@/components/sheet/FileHeader";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -37,11 +38,8 @@ export default async function SpeciesPage({ params }: { params: Promise<{ id: st
     const ro = rosterOnly(id);
     if (!ro) notFound();
     return (
-      <div className="min-h-screen bg-cream">
-        <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-line bg-cream/95 px-4 py-2.5 backdrop-blur">
-          <Link href="/species" className="rounded-full border border-line bg-paper px-3 py-1.5 text-[13px] font-medium text-ink hover:border-ink-soft">← All species</Link>
-          <Link href="/" className="rounded-full border border-line bg-paper px-3 py-1.5 text-[13px] font-medium text-ink hover:border-ink-soft">Map</Link>
-        </header>
+      <div>
+        <FileHeader tab="Species" title={ro.common} kind="species" id={ro.id} path={`/species/${ro.id}`} fly={false} />
         <main className="mx-auto max-w-3xl px-4 pb-16 pt-8 text-[15px] leading-relaxed text-ink-soft">
           <BigDrawing sid={ro.sid} kind={ro.kind} tier={4} />
           <p className="mt-4 text-[12px] font-semibold uppercase tracking-wide text-ink-faint">{ro.category}</p>
@@ -62,21 +60,15 @@ export default async function SpeciesPage({ params }: { params: Promise<{ id: st
   if (s.fed) rows.push({ law: "Federal", code: s.fed, label: STATUS[s.fed] ?? s.fed, date: s.fd, note: s.entity && s.entity !== "Wherever found" ? `Listed entity: ${s.entity}` : undefined });
   for (const c of s.fedp ?? []) rows.push({ law: "Federal", code: `(${c})`, label: STATUS[c] ?? c, note: "Applies in part, or through a wider listing." });
   return (
-    <div className="min-h-screen bg-cream">
-      <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-line bg-cream/95 px-4 py-2.5 backdrop-blur">
-        <BackToMap href={`/?tab=species&species=${s.id}`} />
-        <Link href="/species" className="hidden rounded-full border border-line bg-paper px-3 py-1.5 text-[13px] font-medium text-ink hover:border-ink-soft sm:inline-flex">All species</Link>
-        {s.rung ? <MapButton kind="species" id={s.id} /> : null}
-        <nav className="ml-auto hidden gap-3 text-[13px] font-medium text-ink-soft sm:flex">
-          <a href={ABOUT_URL} className="hover:text-ink">About</a>
-          <a href="/disclaimers" className="hover:text-ink">Disclaimers</a>
-        </nav>
-      </header>
+    <div>
+      <FileHeader tab={s.k === "a" ? "Animal" : "Plant"} title={s.n} kind="species" id={s.id} path={`/species/${s.id}`} fly={!!s.rung}>
+        <Link href="/species" className="hidden min-h-9 items-center rounded-full px-2 text-[12.5px] font-semibold text-ink-soft hover:text-ink sm:inline-flex">All species</Link>
+      </FileHeader>
       <main className="mx-auto max-w-3xl px-4 pb-16 pt-8 text-[15px] leading-relaxed text-ink-soft">
         {rj && <div className="mb-5"><BigDrawing sid={rj.sid} kind={rj.kind} tier={rj.tier} /></div>}
         <div className="flex flex-wrap items-start gap-5">
           {s.photo ? <SpeciesPicture s={s} size={148} /> : null}
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 basis-60">
             <p className="text-[12px] font-semibold uppercase tracking-wide text-ink-faint">{s.k === "a" ? s.g.replace(/s$/, "").replace("Fishe", "Fish") : "Plant"} · listed species</p>
             <h1 className="display text-[34px] leading-tight text-ink">{s.n}</h1>
             <p className="text-[17px] italic text-ink-soft">{s.sci}</p>

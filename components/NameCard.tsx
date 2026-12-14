@@ -11,7 +11,7 @@ const ANCHOR: Record<string, string> = { leases: "leases", units: "land", specie
 
 /**
  * The card a tapped name opens. A county or an agency area: what it is, a fact or two, what is inside (each count a
- * link to that list on its page), its role and website behind a +, Open page and Fly in. A landmark of the
+ * link to that list on its page), its role and website behind a +, Open file and Fly in. A landmark of the
  * background map: its name and kind (and height, for a peak), then Oversight and Species for that point (`children`).
  */
 export function NameCard({ hit, byName, onClose, onFly, onPlace, tall, children }: { /** Tells the page which place the card is showing (null: a landmark, or none). */ onPlace?: (p: PlaceLite | null) => void; hit: NameHit; /** The name is an agency's own, from an Oversight list (not a label on the map). */ byName?: boolean; onClose: () => void; onFly: (bbox: [number, number, number, number]) => void; tall?: boolean; children?: React.ReactNode }) {
@@ -60,7 +60,7 @@ export function NameCard({ hit, byName, onClose, onFly, onPlace, tall, children 
       )}
       {(place.role || place.url) && <div className="mt-1 border-t border-line/60"><PlusRow name={place.kind === "county" ? "As a permitting body" : "What it does"} text={place.role ?? undefined} href={place.url} tall={tall} /></div>}
       <p className="mt-1.5 flex gap-2">
-        <Link href={place.href} prefetch={false} className={`flex flex-1 items-center justify-center rounded-full bg-ink font-semibold text-paper ${tall ? "min-h-11 text-[14px]" : "min-h-8 text-[12.5px]"}`}>Open page</Link>
+        <Link href={place.href} prefetch={false} className={`flex flex-1 items-center justify-center rounded-full bg-ink font-semibold text-paper ${tall ? "min-h-11 text-[14px]" : "min-h-8 text-[12.5px]"}`}>Open file</Link>
         {place.home && <Link href={place.home.path} prefetch={false} data-all className={`flex flex-1 items-center justify-center rounded-full border border-line bg-paper font-medium text-ink ${tall ? "min-h-11 text-[14px]" : "min-h-8 text-[12.5px]"}`}>All {place.home.title.toLowerCase().replace("regional water boards", "water boards").replace("army corps districts", "districts").replace("marine sanctuaries", "sanctuaries")}</Link>}
         {place.bbox && <button type="button" onClick={() => onFly(place.bbox!)} className={`flex flex-1 items-center justify-center rounded-full border border-line bg-paper font-medium text-ink ${tall ? "min-h-11 text-[14px]" : "min-h-8 text-[12.5px]"}`}>Fly in</button>}
       </p>

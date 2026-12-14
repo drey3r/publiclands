@@ -92,7 +92,7 @@ const Card = memo(function Card({ s, selected, onShow, onClear }: { s: Species; 
             ? <button type="button" onClick={onClear} className="rounded-full border border-line bg-paper px-3 py-1.5 text-[12.5px] font-semibold text-ink hover:border-ink-soft">Clear from map</button>
             : <button type="button" onClick={() => onShow(s)} className="rounded-full bg-ink px-3 py-1.5 text-[12.5px] font-semibold text-paper hover:bg-ink-soft">Show on map</button>
         ) : <span className="text-[12px] text-ink-faint">{s.delisted ? "Delisted · no area" : "No area mapped yet"}</span>}
-        <Link href={`/species/${s.id}`} prefetch={false} className="rounded-full border border-line bg-paper px-3 py-1.5 text-[12.5px] font-medium text-ink hover:border-ink-soft">Open page</Link>
+        <Link href={`/species/${s.id}`} prefetch={false} className="rounded-full border border-line bg-paper px-3 py-1.5 text-[12.5px] font-medium text-ink hover:border-ink-soft">Open file</Link>
         <Link href="/species" prefetch={false} className="text-[12px] text-water underline underline-offset-2">All species</Link>
         {usfwsUrl(s) && <a href={usfwsUrl(s)!} target="_blank" rel="noopener noreferrer" className="text-[12px] text-water underline underline-offset-2">USFWS ↗</a>}
       </div>

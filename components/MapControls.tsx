@@ -97,6 +97,8 @@ type Props = {
   onClearFilters: () => void;
   /** "panel": floating over the map (desktop). "sheet": inside the phone bottom sheet. */
   variant?: "panel" | "sheet";
+  /** Held as the rail (a file is open beside it and the map is narrow); it opens again when the file closes. */
+  rail?: boolean;
   /** Floating panel: tallest it may be (px) so it stays off California at Home; it scrolls inside. */
   maxHeight?: number | null;
   /** Worth watching (Estimate, map-wide): this map flags it; the state does not. */
@@ -603,10 +605,10 @@ export function MapControls(p: Props) {
   }
 
   // Collapsed: a slim rail down the right edge. One icon per module, lit when the module is on; a tap toggles it.
-  if (!open) {
+  if (!open || p.rail) {
     return (
       <div ref={ref} id="view-panel" data-map-cover data-compact="1" role="region" aria-label="Layers (collapsed)" className="pointer-events-auto absolute right-3 top-3 z-10 flex w-11 flex-col items-center gap-1 rounded-full border border-line bg-paper/95 py-1.5 shadow-[0_6px_24px_rgba(43,42,38,0.12)] backdrop-blur">
-        <button type="button" id="rail-handle" onClick={() => setOpenByUser(true)} aria-expanded={false} aria-label="Open the layers panel" title="Open the layers panel" className="flex h-9 w-9 items-center justify-center rounded-full text-ink-soft hover:bg-sand hover:text-ink"><span aria-hidden className="text-[15px]">‹</span></button>
+        {!p.rail && <button type="button" id="rail-handle" onClick={() => setOpenByUser(true)} aria-expanded={false} aria-label="Open the layers panel" title="Open the layers panel" className="flex h-9 w-9 items-center justify-center rounded-full text-ink-soft hover:bg-sand hover:text-ink"><span aria-hidden className="text-[15px]">‹</span></button>}
         {p.modules.map((g) => {
           const isOn = g.rows.some((r) => r.on);
           return <button key={g.key} type="button" role="switch" data-rail={g.key} aria-checked={isOn} aria-label={g.title} title={`${g.title}: ${isOn ? "on" : "off"}${g.letter ? ` · ${g.letter}` : ""}`} onClick={() => p.onSet(switchModule(g.key, p.on))} className={`flex h-9 w-9 items-center justify-center rounded-full ${isOn ? (g.key === "nature" ? "bg-accent/15 text-accent" : "bg-primary/10 text-primary") : "text-ink-faint hover:bg-sand"}`}><Icon name={g.icon} /></button>;

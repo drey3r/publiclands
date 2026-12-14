@@ -11,7 +11,7 @@ export default function ExplorePage() {
   const all = [...EXTRA_HOMES, ...homes()];
   return (
     <HomeShell title="Explore" blurb="Everything on the map with a name has a front door. Pick a collection to see all of it, open any item's page, or press Map to see it outlined on the map." hub={false}>
-      <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" id="explore-tiles">
+      <ul className="mt-6 grid grid-cols-1 gap-3 @xl:grid-cols-2 @4xl:grid-cols-3" id="explore-tiles">
         {all.map((h) => (
           <li key={h.key}>
             <Link href={h.path} data-tile={h.key} className="card flex h-full min-h-32 flex-col p-4 hover:border-ink-soft">

@@ -1,4 +1,5 @@
 "use client";
+import { setAddress } from "@/lib/address";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ANIMALS } from "@/lib/creatures/studio/animals.js";
@@ -44,15 +45,15 @@ export function SpeciesHome({ joins }: { joins: Join[] }) {
     const sp = new URLSearchParams(window.location.search);
     if (sp.get("k") === "plant") setKind("plant");
     if (Number(sp.get("t")) >= 1 && Number(sp.get("t")) <= 4) setTier(Number(sp.get("t")));
-    setQ(sp.get("q") ?? "");
+    setQ(sp.get("bq") ?? "");
     ready.current = true;
   }, []);
   useEffect(() => {
     if (!ready.current) return;
     const u = new URL(window.location.href);
     const set = (k: string, v: string) => (v ? u.searchParams.set(k, v) : u.searchParams.delete(k));
-    set("k", kind === "plant" ? "plant" : ""); set("t", tier ? String(tier) : ""); set("q", q);
-    history.replaceState(null, "", u);
+    set("k", kind === "plant" ? "plant" : ""); set("t", tier ? String(tier) : ""); set("bq", q);
+    setAddress(u);
   }, [kind, tier, q]);
   useScrollMemory();
   const join = useMemo(() => new Map(joins.map((j) => [`${j.kind}:${j.sid}`, j])), [joins]);
@@ -86,7 +87,7 @@ export function SpeciesHome({ joins }: { joins: Join[] }) {
       {groups.map((g) => (
         <div key={g.name} data-group={g.name}>
           <h2 className="display mt-7 text-[22px] text-ink">{g.name} <span className="font-sans text-[13px] font-normal text-ink-faint">{g.items.length}</span></h2>
-          <ul className="mt-2 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+          <ul className="mt-2 grid grid-cols-2 gap-2.5 @lg:grid-cols-3 @3xl:grid-cols-4 @5xl:grid-cols-5">
             {g.items.map(({ rec, j }) => (
               <li key={rec.id} data-tile={j.id} data-tier={j.tier} className="card flex flex-col overflow-hidden">
                 <Link href={`/species/${j.id}`} prefetch={false} aria-label={`${rec.common}: open its page`} className={`relative block h-28 overflow-hidden ${rec.medium === "sea" ? "bg-[#dce8ee]" : rec.medium === "freshwater" ? "bg-[#e3ecea]" : rec.medium === "air" ? "bg-[#eef0ea]" : "bg-[#efe9da]"}`}>
@@ -97,7 +98,7 @@ export function SpeciesHome({ joins }: { joins: Join[] }) {
                   <p className="text-[12px] italic leading-snug text-ink-soft">{rec.sci}</p>
                   <p className="mt-0.5 text-[11.5px] text-ink-faint">{TIERS[j.tier]} · {j.status}</p>
                   <p className="mt-auto flex gap-1.5 pt-2">
-                    <Link href={`/species/${j.id}`} prefetch={false} className="flex min-h-11 flex-1 items-center justify-center rounded-full border border-line bg-paper text-[12.5px] font-medium text-ink hover:border-ink-soft sm:min-h-9">Open page</Link>
+                    <Link href={`/species/${j.id}`} prefetch={false} className="flex min-h-11 flex-1 items-center justify-center rounded-full border border-line bg-paper text-[12.5px] font-medium text-ink hover:border-ink-soft sm:min-h-9">Open file</Link>
                     {j.area
                       ? <a href={mapHref("species", j.id, "")} onClick={(e) => { e.preventDefault(); window.location.href = mapHref("species", j.id); }} data-map className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-ink text-[12.5px] font-semibold text-paper hover:bg-ink-soft sm:min-h-9">Map</a>
                       : <span data-noarea className="flex min-h-11 flex-1 items-center text-[11px] leading-tight text-ink-faint sm:min-h-9">No published area in our data yet</span>}

@@ -186,3 +186,8 @@ a.lf-fact:hover .lf-fact-go { color: var(--ink); }
 
 /* Section labels: small wide-spaced capitals. */
 .label-caps { font-size: var(--label-size); font-weight: var(--label-weight); letter-spacing: var(--label-tracking); text-transform: var(--label-transform); color: var(--ink-faint); }
+
+/* A file over the map: a real folder tab above a sheet of paper. */
+.file-tab { display: inline-block; margin-bottom: -1px; padding: 5px 14px 6px; border: 1px solid var(--line); border-bottom-color: var(--c-surface); border-radius: 10px 10px 0 0; background: var(--c-surface); font-size: 12.5px; font-weight: 600; letter-spacing: 0.02em; color: var(--ink); }
+.map-fresh button { width: 36px !important; height: 36px !important; display: flex; align-items: center; justify-content: center; color: var(--sage-deep); }
+.map-fresh button:hover { color: var(--ink); background: var(--sand) !important; }

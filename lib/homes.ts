@@ -36,7 +36,7 @@ export function homes(): Home[] {
     out.push({ key: m.id, title: m.home.title, path: m.home.path, blurb: m.home.blurb, count: n, unit: n === 1 ? m.home.one : m.home.title.toLowerCase(), layer: m.id, publisher: c?.publisher ?? null, edition: c?.edition ?? null, lastChecked: c?.lastChecked ?? null, facts: m.home.facts ?? [] });
   }
   const leases = JSON.parse(fs.readFileSync(path.join(process.cwd(), "data/generated/leases.full.json"), "utf8")).leases.length as number;
-  out.push({ key: "leases", title: "State leases", path: "/?tab=leases", blurb: "Leases the State Lands Commission has issued on state-owned land and water: the map's own list, with search and filters.", count: leases, unit: "lease sites", publisher: "California State Lands Commission", facts: [] });
+  out.push({ key: "leases", title: "State leases", path: "/leases", blurb: "Leases the State Lands Commission has issued on state-owned land and water: every lease site, with search, files and a CSV.", count: leases, unit: "lease sites", publisher: "California State Lands Commission", facts: [] });
   return out;
 }
 export const homeByPath = (p: string) => homes().find((h) => h.path === p) ?? null;
