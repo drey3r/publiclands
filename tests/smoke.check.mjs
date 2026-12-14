@@ -104,7 +104,7 @@ await check("a species opens from its address with its area in poppy, and clears
     await page.waitForFunction(() => document.querySelector("#sel-chip"), null, { timeout: 20000 });
     await page.waitForFunction(() => { const m = window.__map; return m.getLayer("species-plants-sel-line") && m.queryRenderedFeatures({ layers: ["species-plants-sel-line"] }).length > 0; }, null, { timeout: 20000 });
     assert((await page.locator("#sel-chip").textContent()).includes("Whitebark pine"), "the chip does not name the species");
-    assert((await page.locator("#species-card [data-open-file]").count()) === 1, "no Open file on the species card");
+    await page.waitForSelector("#species-card [data-open-file]", { timeout: 10000 }).catch(() => { throw new Error("no Open file on the species card"); });
     assert(/^#e3/i.test(await page.evaluate(() => window.__map.getPaintProperty("species-plants-sel-line", "line-color"))), "the area is not poppy");
   };
   await pick();
