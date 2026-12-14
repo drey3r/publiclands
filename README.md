@@ -9,6 +9,13 @@ protected lands people can visit.
 
 ![PRC 944 in 3D: Emerald Bay, Lake Tahoe, from the north side of the bay mouth](docs/screenshots/prc-944-3d.jpg)
 
+## Make it yours
+
+The look is one folder and the parts are one settings file, so a fork can change either without touching component
+code: [`docs/skinning.md`](docs/skinning.md) covers themes (`themes/<name>/`), making one from your own design
+board, and switching modules off in `site.config.json`. Adding a layer: [`docs/adding-a-layer.md`](docs/adding-a-layer.md).
+Checking and shipping: [`docs/releasing.md`](docs/releasing.md).
+
 ## Why public lands
 
 California holds the beds of its navigable lakes and rivers, its tidelands, and the ocean floor out to three miles in

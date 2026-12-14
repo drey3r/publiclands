@@ -21,6 +21,7 @@
     "sync:lessees": "node scripts/sync/lessees.mjs",
     "check:ui": "node tests/ui.check.mjs",
     "check:quick": "node tests/smoke.check.mjs",
+    "release": "node scripts/release.mjs",
     "theme": "node scripts/build-theme.mjs",
     "theme:check": "node scripts/theme-check.mjs",
     "theme:preview": "node scripts/theme-preview.mjs",

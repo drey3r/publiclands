@@ -8,10 +8,10 @@ and CI) fails when a manifest breaks a rule marked **checked**. Draw time needs 
 
 | `kind` | What it is | Panel fold | How it is drawn |
 |---|---|---|---|
-| `jurisdiction` | An agency's area of authority | Agencies | A line with its own style; a faint tint at most |
+| `jurisdiction` | An agency's area of authority | Oversight | A line with its own style; a faint tint at most |
 | `designation` | A protected or special area | Designations | A light diagonal hatch |
-| `species` | Listed species: one general area per taxon | Species | A very light tint and a thin dashed edge, one hue for all animals and one for all plants; many areas overlap, so the tint adds up to a wash |
-| `plain` (or none) | Anything else | Lands, Leases, Water or Reference (`panel`) | Its manifest says |
+| `species` | Listed species: one general area per taxon | Nature | Nothing until a species is picked: then that species' area alone, a soft fill and a clear edge in the theme's Nature colour. No wash, no range outlines, no range names. |
+| `plain` (or none) | Anything else | Lands or Base map (`module`, and `section` in Lands) | Its manifest says |
 
 A jurisdiction carries its agency in the manifest: `agency.name`, `agency.role` (one plain line on what it regulates
 or permits), `agency.url` and `agency.boundary` (where the line comes from). Name and website may differ per feature
@@ -32,7 +32,7 @@ A polygon layer with a `context` block answers "what applies here" whether or no
   boundary and critical habitat to about 500 m) and their edge band is a little wider than that tolerance (2.7 km for
   animals, 1 km for plants, 500 m for critical habitat) rather than four times it: wide enough that the simplified
   line can never turn a no into a yes, not so wide that a salmon run is "at the edge" far outside its watershed.
-- Answers are grouped: **Agencies**, **Designations**, **Species** (`context.group`). A species line carries its own
+- Answers are grouped: **Oversight**, **Designations**, **Nature** (`context.group`). A species line carries its own
   text (status, and how its area was drawn) and links to its page; critical habitat comes first, then areas by rung,
   then by name. A short list shows eight species and "Show all". Land units are joined against agencies and
   designations only.
@@ -67,9 +67,8 @@ the pattern of the line, then by weight.
 | Army Corps districts | A federal permitting district. Dark slate, long dashes, the heaviest dashed line. | `#33415c` | 9 3, 2 to 3.6 px | none |
 | National marine sanctuaries | Federal waters under sanctuary rules. Indigo, short-short-long, tinted. | `#4a55a8` | 2 2 6 2, 1.6 to 3 px | 5% |
 
-| Animals (species) | One general area per listed animal. Plum, the finest dashes; the tint of many areas adds up to a wash. | `#a8327e` | 1.5 1.5, 0.4 to 1.3 px; a selected animal's area solid, 1.6 to 3 px | about 2% each |
-| Plants (species) | One general area per listed plant that has one. Slate, long dash and dot. | `#3d5a6c` | 12 2 2 2, 0.4 to 1.3 px | about 2% each |
-| Critical habitat (a designation, in the Species fold) | Where federal agencies must consult. Mauve hatch; proposed with a dashed edge; rivers and coast as violet lines. | `#8a4f7d` (hatch, edge), `#6f3f8f` (rivers) | solid 0.5 to 1.4 px; proposed 4 3; rivers solid 0.5 to 2.2 px | hatch |
+| Animals and Plants (species) | Drawn only for a picked species: its one general area. | the theme's `map.nature.species` (poppy) | solid, 1.6 to 3 px | 16% |
+| Critical habitat (a designation, in Nature) | Where federal agencies must consult. A light highlight; proposed with a dashed edge; rivers and coast as thin lines; unit names from zoom 10, in ink. | the theme's `map.nature.habitat` (poppy) | 0.4 to 1.2 px at 22 to 45% | 4 to 9% |
 
 Free, in the order `layer:new` hands them out: `#2a7f9e` dash and dot (8 3 2 3), `#5c3d8f` dots (1 2.5),
 `#9e2a66` dashes (7 2). Add to this list and to `STYLES` in `scripts/layer-new.mjs` together. A new
@@ -149,7 +148,7 @@ A layer whose features have names gets a front door by adding a `home` block to 
 - **Map** on any card or page opens `/?select=<kind>:<id>`: the layer comes on if it is off, the item is outlined in
   the selected style, the view fits it and its card opens, as if it had been tapped. Clearing the selection switches
   off what was switched on only for it. `&from=<home page>` shows "Back to …" on the map.
-- In the Layers panel a layer with a home shows a quiet "Browse all" link under its row.
+- In the Layers panel a layer with a home shows a quiet "Browse" on its row.
 - `npm run layer:new` writes a `home` block for a jurisdiction.
 
 ## Budgets per layer
@@ -179,3 +178,15 @@ A layer costs nothing until it is switched on or its context is asked for:
 - Its tiles, label lines and code are fetched on first switch-on (`tests/ui.check.mjs` checks that no agency layer
   is on the map in the default view, and that a closed fold renders no rows).
 - Context shapes are fetched by the worker on the first tap; the per-site files when a list or page first needs them.
+
+## Modules
+
+The Layers panel is four modules: **Lands** (sections Ownership and Leases), **Oversight**, **Nature**, **Base map**.
+A layer names its module (and section) in its manifest and lands there with no panel work; `npm run layer:new` writes
+`module` from the layer's kind (jurisdictions and designations to Oversight, anything else to Base map; `--module`
+and `--section` override). A new module is one entry in `MODULES` and `MODULE_INFO` in `layers/types.ts` and one
+icon in the theme. A module's master switch remembers what was on inside it; the first time, it switches on the
+module's default layers, or, where it has none, everything in it except designations.
+
+Nature is quiet by rule, and `npm run check:standards` holds it to that: one colour from the theme and never purple
+or pink; no fill above 12 percent; a species layer draws only a picked species' area.

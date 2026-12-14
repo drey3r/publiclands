@@ -92,7 +92,9 @@ nothing.
    | `precision` | One sentence on how exact the geometry is; shown with "what is here". |
    | `searchable` | `{ "text": ["name"] }`: properties whose values the search box finds (GeoJSON sources; built by `scripts/build-search.mjs`). |
    | `catalog` | Keys in `data/catalog.json`. The build fails if one is missing. The panel shows each one's publisher, licence, edition and a link to the data. |
-   | `panel` | The fold of the Layers panel: `lands`, `leases`, `agencies`, `designations`, `species`, `water`, `reference`. |
+   | `module` | The module of the Layers panel it is listed in: `lands`, `oversight`, `nature` or `base`. A layer lands in its module with no panel work. (`panel`, the older name, is still read.) |
+   | `section` | The group inside its module. Lands has two: `ownership` and `leases`. |
+   | colours | A colour is a role of the theme, written `"@map.oversight.waterBoards"` (any path into `theme.json`). The build refuses a hex value here; add the role to `themes/california/theme.json`. |
    | `kind`, `agency`, `context`, `zoom`, `budget`, `hatch` | For jurisdictions, designations and species: see `docs/layer-standards.md`. `layer:new` writes them. |
 
 4. **Add the dataset to `data/catalog.json`**: `key`, `title`, `publisher`, `url`, `licence`, `edition` (the

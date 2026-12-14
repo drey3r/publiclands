@@ -1,0 +1,13 @@
+{
+  "about": "Copy to release.local.json (not committed) to release a second site, built from another branch in its own worktree, in the same run. Leave it out to release the public map alone.",
+  "words": ["names of the second site that must never appear on main"],
+  "second": {
+    "name": "Second site",
+    "branch": "private",
+    "worktree": "../map-private-wt",
+    "url": "https://example.vercel.app",
+    "env": { "NEXT_PUBLIC_NOINDEX": "1" },
+    "onlyThere": ["themes/second", "layers/its-own-layer"],
+    "deploy": "vercel build --prod && vercel deploy --prebuilt --prod"
+  }
+}
