@@ -1,3 +1,4 @@
+import { THEME } from "./theme.gen";
 // State oil & gas family: shapes of data/state-oil-gas/* (scripts/data/build_state_oil_gas.py),
 // marks, labels, and the "Worth watching" groups. Wording rules: neutral, every status carries its source.
 import { LEASE_TIER } from "./legend";
@@ -71,28 +72,28 @@ export type FormerLease = {
 
 // ---------------------------------------------------------------- marks
 /** Footprint line and fill (dark gold), quieter than the lease marks above them. */
-export const FP = { line: "#7a5a1e", fill: "#d2b06a", hatch: "rgba(122,90,30,0.75)" };
+export const FP: { line: string; fill: string; hatch: string } = { line: THEME.map.oilgas.line, fill: THEME.map.oilgas.fill, hatch: THEME.map.oilgas.hatch };
 /** Wells: one brown, strength by status. Idle is a little stronger than active; plugged is faint (off by default). */
-export const WELL_BROWN = "#8a5a2b";
-export const WELL_IDLE = "#94461c";
+export const WELL_BROWN: string = THEME.map.oilgas.well;
+export const WELL_IDLE: string = THEME.map.oilgas.wellIdle;
 export type WellGroup = "active" | "idle" | "plugged" | "other";
 export const WELL_GROUPS: { key: WellGroup; label: string; color: string; opacity: number; hollow: boolean; on: boolean; note: string }[] = [
   { key: "idle", label: "Idle", color: WELL_IDLE, opacity: 0.85, hollow: false, on: true, note: "CalGEM well status Idle" },
   { key: "active", label: "Active", color: WELL_BROWN, opacity: 0.6, hollow: false, on: true, note: "CalGEM well status Active" },
   { key: "plugged", label: "Plugged", color: WELL_BROWN, opacity: 0.4, hollow: true, on: false, note: "CalGEM well status Plugged" },
-  { key: "other", label: "Other status", color: "#9a8f7c", opacity: 0.5, hollow: true, on: false, note: "CalGEM well status Canceled, Unknown or New" },
+  { key: "other", label: "Other status", color: THEME.map.oilgas.wellOther, opacity: 0.5, hollow: true, on: false, note: "CalGEM well status Canceled, Unknown or New" },
 ];
 export const WELL_GROUP = Object.fromEntries(WELL_GROUPS.map((g) => [g.key, g])) as Record<WellGroup, (typeof WELL_GROUPS)[number]>;
 
 /** Close-up marks (24px from zoom 11). Lighter disc and dashed ring for former leases; wells take their status strength. */
-export const PALE = "#f3ead2";
+export const PALE: string = THEME.map.oilgas.pale;
 export const MARK: Record<"former" | "terminal" | `well-${WellGroup}`, MarkStyle> = {
   former: { fill: PALE, line: INK, lineAlpha: 0.75, glyph: INK, dashed: true, alpha: 0.9 },
   terminal: { fill: LEASE_TIER[2].fill, line: INK, lineAlpha: 0.7, glyph: INK },
   "well-active": { fill: PALE, line: WELL_BROWN, lineAlpha: 0.8, glyph: WELL_BROWN, alpha: 0.85 },
   "well-idle": { fill: PALE, line: WELL_IDLE, lineAlpha: 1, glyph: WELL_IDLE, alpha: 0.95 },
   "well-plugged": { fill: PALE, line: WELL_BROWN, lineAlpha: 0.6, glyph: WELL_BROWN, alpha: 0.5 },
-  "well-other": { fill: PALE, line: "#9a8f7c", lineAlpha: 0.6, glyph: "#7d7360", alpha: 0.55 },
+  "well-other": { fill: PALE, line: THEME.map.oilgas.wellOther, lineAlpha: 0.6, glyph: THEME.map.oilgas.wellOtherGlyph, alpha: 0.55 },
 };
 
 /** The parts of the family, each a row in its key (legend as control). */

@@ -1,10 +1,9 @@
 {
  "about": "Colours still written in code rather than in a theme, by file: the count theme:check holds each file to. It may only go down. The creature studio's drawings (lib/creatures/studio) are art, not theme, and are not counted.",
- "total": 203,
+ "total": 143,
  "files": {
-  "app/(map)/lease/[prc]/opengraph-image.tsx": 15,
-  "app/globals.css": 9,
-  "components/Explorer.tsx": 12,
+  "app/globals.css": 10,
+  "components/Explorer.tsx": 9,
   "components/FilterPanel.tsx": 3,
   "components/MapControls.tsx": 2,
   "components/MapView.tsx": 7,
@@ -27,13 +26,11 @@
   "layers/agency-waterboards/source.json": 1,
   "layers/host.ts": 3,
   "layers/leases/index.ts": 7,
-  "layers/oilgas/index.ts": 12,
+  "layers/oilgas/index.ts": 3,
   "layers/waters/index.ts": 4,
   "layers/waters/style.ts": 4,
   "lib/icons.ts": 1,
-  "lib/legend.ts": 25,
   "lib/mapStyle.ts": 26,
-  "lib/oilgas.ts": 9,
   "lib/water.ts": 2
  }
 }

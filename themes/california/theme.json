@@ -78,7 +78,40 @@
       "text": "#2b2a26",
       "second": "#e3cd98",
       "third": "#efe5c8",
-      "thirdRing": "#6b6352"
+      "thirdRing": "#6b6352",
+      "byType": {
+        "cable": "#3f4f93",
+        "pipeline": "#a4553f",
+        "outfall": "#2286ad",
+        "power": "#8e3b8a",
+        "other": "#d9d2c2"
+      },
+      "byCategory": {
+        "infra": "#b8452c",
+        "roads": "#6b7078",
+        "shore": "#4f7f7a",
+        "agency": "#3f4f93",
+        "commercial": "#5e5141",
+        "rec": "#e3cf9c",
+        "other": "#c9c2b2"
+      },
+      "byScore": {
+        "s0": "#f1e6c8",
+        "s20": "#ddb867",
+        "s40": "#b27a2c",
+        "s60": "#6a3b12",
+        "unknown": "#cfc8b8"
+      },
+      "byEra": {
+        "pre1940": "#4f2a1f",
+        "1940s": "#74392a",
+        "1950s": "#a4553f",
+        "1960s": "#b8784b",
+        "1970s": "#c49a4a",
+        "1980s": "#9fa36f",
+        "2000s": "#a9b79c",
+        "unknown": "#cfc8b8"
+      }
     },
     "oversight": {
       "counties": "#5a4a3a",
@@ -106,6 +139,19 @@
       "granted": "#5b7b8f",
       "school": "#a8754f",
       "waterLines": "#3f6075"
+    },
+    "oilgas": {
+      "line": "#7a5a1e",
+      "fill": "#d2b06a",
+      "hatch": "rgba(122,90,30,0.75)",
+      "well": "#8a5a2b",
+      "wellIdle": "#94461c",
+      "wellOther": "#9a8f7c",
+      "wellOtherGlyph": "#7d7360",
+      "pale": "#f3ead2",
+      "terminal": "#e3cd98",
+      "ink": "#2b2a26",
+      "selWash": "rgba(250,247,240,0.3)"
     }
   },
   "risk": {

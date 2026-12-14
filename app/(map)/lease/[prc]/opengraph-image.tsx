@@ -1,6 +1,11 @@
 import { ImageResponse } from "next/og";
 import { getLease } from "@/lib/server";
 import { CAT_LABEL, LEASE_MARK, TYPE_LABEL } from "@/lib/legend";
+import { LOGO, THEME } from "@/lib/theme.gen";
+
+// Every colour of the share image is the theme's; the mark is the theme's logo.
+const C = THEME.color;
+const MARK_SRC = `data:image/svg+xml;base64,${Buffer.from(LOGO).toString("base64")}`;
 
 export const runtime = "nodejs";
 export const size = { width: 1200, height: 630 };
@@ -34,36 +39,38 @@ export default async function OG({ params }: { params: Promise<{ prc: string }> 
 
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", background: "#f4efe4", fontFamily: "serif", padding: 56 }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", background: THEME.map.background, fontFamily: "serif", padding: 56 }}>
         <div style={{ display: "flex", flexDirection: "column", flex: 1, paddingRight: 40 }}>
-          <div style={{ display: "flex", fontSize: 22, letterSpacing: 4, textTransform: "uppercase", color: "#56664f", fontWeight: 700 }}>
-            California Public Lands Map
+          <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 22, letterSpacing: 4, textTransform: "uppercase", color: C.primary, fontWeight: 700 }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={MARK_SRC} width={52} height={52} alt="" />
+            {THEME.brand.appName}
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 34, fontSize: 30, color: "#57534a" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 34, fontSize: 30, color: C.inkSoft }}>
             <span>PRC {prc}</span>
             {status && (
-              <span style={{ display: "flex", fontSize: 22, padding: "4px 14px", borderRadius: 999, background: l?.completed ? "#56664f" : "#ebe3d3", color: l?.completed ? "#faf7f0" : "#a4553f" }}>{status}</span>
+              <span style={{ display: "flex", fontSize: 22, padding: "4px 14px", borderRadius: 999, background: l?.completed ? C.primary : C.sunken, color: l?.completed ? C.onPrimary : C.danger }}>{status}</span>
             )}
           </div>
-          <div style={{ display: "flex", fontSize: title.length > 40 ? 56 : 68, lineHeight: 1.05, color: "#2b2a26", marginTop: 14, fontWeight: 600 }}>{title}</div>
+          <div style={{ display: "flex", fontSize: title.length > 40 ? 56 : 68, lineHeight: 1.05, color: C.ink, marginTop: 14, fontWeight: 600 }}>{title}</div>
           {l && (
-            <div style={{ display: "flex", fontSize: 26, color: "#57534a", marginTop: 22, lineHeight: 1.35 }}>
+            <div style={{ display: "flex", fontSize: 26, color: C.inkSoft, marginTop: 22, lineHeight: 1.35 }}>
               {(l.facts.improvements ?? "").slice(0, 110)}
             </div>
           )}
-          <div style={{ display: "flex", marginTop: "auto", alignItems: "center", gap: 12, fontSize: 22, color: "#57534a" }}>
+          <div style={{ display: "flex", marginTop: "auto", alignItems: "center", gap: 12, fontSize: 22, color: C.inkSoft }}>
             {l && <div style={{ display: "flex", width: 18, height: 18, borderRadius: 9, background: color }} />}
             {l && <span>{l.derived.categoryKey === "infra" ? TYPE_LABEL[l.derived.typeKey] : CAT_LABEL[l.derived.categoryKey]} (estimate) · {l.derived.county?.value ? `${l.derived.county.value} County` : l.region.value}</span>}
           </div>
-          <div style={{ display: "flex", fontSize: 16, color: "#736e63", marginTop: 10 }}>
+          <div style={{ display: "flex", fontSize: 16, color: C.muted, marginTop: 10 }}>
             {meta.fixture ? "FIXTURE DATA · " : ""}Source: California State Lands Commission lease layer
           </div>
         </div>
         <div style={{ display: "flex", width: 330, alignItems: "center", justifyContent: "center" }}>
           <svg width="330" height="420" viewBox="0 0 330 420">
-            <path d={d} fill="#dfe3cf" stroke="#8a9a7b" strokeWidth="2" />
-            {at && <circle cx={px} cy={py} r="22" fill="none" stroke="#2b2a26" strokeWidth="3" />}
-            {at && <circle cx={px} cy={py} r="10" fill={color} stroke="#faf7f0" strokeWidth="3" />}
+            <path d={d} fill={C.soft} stroke={C.secondary} strokeWidth="2" />
+            {at && <circle cx={px} cy={py} r="22" fill="none" stroke={C.ink} strokeWidth="3" />}
+            {at && <circle cx={px} cy={py} r="10" fill={color} stroke={C.paper} strokeWidth="3" />}
           </svg>
         </div>
       </div>

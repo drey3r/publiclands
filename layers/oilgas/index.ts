@@ -1,3 +1,4 @@
+import { THEME } from "@/lib/theme.gen";
 // State oil & gas: offshore lease footprints, former leases, marine oil terminals (CSLC) and wells on state leases
 // (CalGEM). Fetched and added on first use; everything sits in the band under the lease marks.
 import type { AddLayerObject, ExpressionSpecification, GeoJSONSource, Map as MLMap, MapLayerMouseEvent } from "maplibre-gl";
@@ -67,9 +68,9 @@ function addOg(ctx: Ctx, d: OgData) {
   add({ id: "og-fp-hatch", type: "fill", source: "og-fp", filter: ["==", ["get", "group"], "compensatory"], paint: { "fill-pattern": "og|hatch", "fill-opacity": 0.9 } });
   add({ id: "og-fp-line", type: "line", source: "og-fp", filter: X(["all", prod, ["!", ["get", "dashed"]]]), paint: { "line-color": FP.line, "line-width": X(lineW) } });
   add({ id: "og-fp-line-d", type: "line", source: "og-fp", filter: X(["all", prod, ["get", "dashed"]]), paint: { "line-color": FP.line, "line-opacity": 0.85, "line-dasharray": [3, 2], "line-width": X(lineW) } });
-  add({ id: "og-fp-sel", type: "line", source: "og-fp", filter: ["==", ["get", "prc"], "__none"], paint: { "line-color": "#2b2a26", "line-width": 2.6 } });
+  add({ id: "og-fp-sel", type: "line", source: "og-fp", filter: ["==", ["get", "prc"], "__none"], paint: { "line-color": THEME.map.oilgas.ink, "line-width": 2.6 } });
   // Wells: dots by status below zoom 11, the wellhead mark from zoom 11.
-  const wColor = X(["match", ["get", "statusGroup"], ...WELL_GROUPS.flatMap((g) => [g.key, g.color]), "#9a8f7c"]);
+  const wColor = X(["match", ["get", "statusGroup"], ...WELL_GROUPS.flatMap((g) => [g.key, g.color]), THEME.map.oilgas.wellOther]);
   const wOpacity = X(["match", ["get", "statusGroup"], ...WELL_GROUPS.flatMap((g) => [g.key, g.opacity]), 0.5]);
   const hollow = X(["in", ["get", "statusGroup"], ["literal", WELL_GROUPS.filter((g) => g.hollow).map((g) => g.key)]]);
   add({
@@ -85,18 +86,18 @@ function addOg(ctx: Ctx, d: OgData) {
   });
   // Zoom 11-13: groups of nearby wells as one count mark; single wells as their mark.
   const isC = X(["has", "point_count"]);
-  add({ id: "og-well-cluster", type: "circle", source: "og-wells-c", minzoom: OG_ICON_Z, maxzoom: WELL_CLUSTER_MAX + 1, filter: isC, paint: { "circle-color": "#f3ead2", "circle-opacity": 0.92, "circle-stroke-color": X(["case", [">", ["get", "idle"], 0], WELL_IDLE, WELL_BROWN]), "circle-stroke-width": 1.6, "circle-radius": X(["interpolate", ["linear"], ["sqrt", ["get", "point_count"]], 1, 10, 6, 14, 15, 19]) } });
+  add({ id: "og-well-cluster", type: "circle", source: "og-wells-c", minzoom: OG_ICON_Z, maxzoom: WELL_CLUSTER_MAX + 1, filter: isC, paint: { "circle-color": THEME.map.oilgas.pale, "circle-opacity": 0.92, "circle-stroke-color": X(["case", [">", ["get", "idle"], 0], WELL_IDLE, WELL_BROWN]), "circle-stroke-width": 1.6, "circle-radius": X(["interpolate", ["linear"], ["sqrt", ["get", "point_count"]], 1, 10, 6, 14, 15, 19]) } });
   add({ id: "og-well-cluster-n", type: "symbol", source: "og-wells-c", minzoom: OG_ICON_Z, maxzoom: WELL_CLUSTER_MAX + 1, filter: isC, layout: { "text-field": ["get", "point_count_abbreviated"], "text-font": ["Noto Sans Bold"], "text-size": 10.5, "text-allow-overlap": true, "text-ignore-placement": true }, paint: { "text-color": "#5b3a1c" } });
   add({ id: "og-well-c-icon", type: "symbol", source: "og-wells-c", minzoom: OG_ICON_Z, maxzoom: WELL_CLUSTER_MAX + 1, filter: X(["!", isC]), layout: { "icon-image": X(["concat", "og|well-", ["get", "statusGroup"]]), "icon-allow-overlap": true, "icon-ignore-placement": true } });
   add({ id: "og-well-icon", type: "symbol", source: "og-wells", minzoom: WELL_CLUSTER_MAX + 1, layout: { "icon-image": X(["concat", "og|well-", ["get", "statusGroup"]]), "icon-allow-overlap": true, "icon-ignore-placement": true } });
   // Marine oil terminals and former leases: quiet dots below zoom 11, marks from zoom 11.
   const dot = (id: string, source: string, fill: string, line: string, lineOpacity: number) =>
     add({ id, type: "circle", source, maxzoom: OG_ICON_Z, paint: { "circle-color": fill, "circle-radius": X(["interpolate", ["linear"], ["zoom"], 6, 2.6, 10.99, 4.5]), "circle-stroke-color": line, "circle-stroke-width": 1, "circle-stroke-opacity": lineOpacity } });
-  dot("og-term-dot", "og-term", "#e3cd98", "#2b2a26", 0.7);
+  dot("og-term-dot", "og-term", THEME.map.oilgas.terminal, THEME.map.oilgas.ink, 0.7);
   add({ id: "og-term-icon", type: "symbol", source: "og-term", minzoom: OG_ICON_Z, layout: { "icon-image": "og|terminal", "icon-allow-overlap": true, "icon-ignore-placement": true } });
-  dot("og-former-dot", "og-former", "#f3ead2", "#2b2a26", 0.55);
+  dot("og-former-dot", "og-former", THEME.map.oilgas.pale, THEME.map.oilgas.ink, 0.55);
   add({ id: "og-former-icon", type: "symbol", source: "og-former", minzoom: OG_ICON_Z, layout: { "icon-image": "og|former", "icon-allow-overlap": true, "icon-ignore-placement": true } });
-  add({ id: "og-pt-sel", type: "circle", source: "og-sel", paint: { "circle-radius": X(["step", ["zoom"], 7, OG_ICON_Z, ICON_PX / 2 + 4]), "circle-color": "rgba(250,247,240,0.3)", "circle-stroke-color": "#2b2a26", "circle-stroke-width": 2.5 } });
+  add({ id: "og-pt-sel", type: "circle", source: "og-sel", paint: { "circle-radius": X(["step", ["zoom"], 7, OG_ICON_Z, ICON_PX / 2 + 4]), "circle-color": THEME.map.oilgas.selWash, "circle-stroke-color": THEME.map.oilgas.ink, "circle-stroke-width": 2.5 } });
 }
 
 /** Show or hide the family's parts; apply Worth watching; mark the selection. */
