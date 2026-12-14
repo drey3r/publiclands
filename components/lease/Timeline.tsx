@@ -40,9 +40,10 @@ export function Timeline({ events, today }: { events: TimelineEvent[]; today: st
   }, []);
   useEffect(() => {
     if (!cur) return;
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setSel(null); };
-    window.addEventListener("keydown", esc);
-    return () => window.removeEventListener("keydown", esc);
+    // Esc closes the open event, and only that: the file it is in stays open (the map's own Esc steps back a level).
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape" && !e.shiftKey) { e.preventDefault(); setSel(null); } };
+    window.addEventListener("keydown", esc, true);
+    return () => window.removeEventListener("keydown", esc, true);
   }, [cur]);
 
   // ---- horizontal layout: positions by date over the whole life (so the scale does not jump with the control)

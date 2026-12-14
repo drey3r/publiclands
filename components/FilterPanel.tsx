@@ -140,9 +140,9 @@ export function StatusFilter({ f, set, methods }: Pick<FilterProps, "f" | "set" 
   );
 }
 
-export function MoreFilters({ f, set, counties, waterbodies, methods }: FilterProps) {
+export function MoreFilters({ f, set, counties, waterbodies, methods, startOpen }: FilterProps & { /** Shown open (the layers panel: every control one click from its module). */ startOpen?: boolean }) {
   const on = f.minScore > 0 || !!f.region || !!f.county || !!f.waterbody;
-  const [open, setOpen] = useState(on);
+  const [open, setOpen] = useState(on || !!startOpen);
   return (
     <section className="rounded-lg border border-line">
       <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls="f-advanced" className="flex w-full items-center justify-between px-2.5 py-2 text-left text-[12.5px] font-semibold text-ink">

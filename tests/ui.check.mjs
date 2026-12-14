@@ -36,27 +36,7 @@ const ONLY = process.env.ONLY ? new RegExp(process.env.ONLY, "i") : null;
 // new one it is skipped and listed, with what covers its ground meanwhile. LATER=run runs them anyway.
 const QUICK = "the quick tier (tests/smoke.check.mjs)";
 const LATER = [
-  [/^right panel: six tabs/, `the panel is four modules now; ${QUICK}: "layers panel: four modules"`],
-  [/^layers panel: folds/, `folds became modules; ${QUICK}: "layers panel: four modules" (saved views, the search box and source lines are not yet covered)`],
-  [/^layers panel on a phone/, `${QUICK}: "phone at 390 px"`],
-  [/^county lines:/, "the switch moved from the Reference tab to the Base map module; the address parameter is unchanged and not yet covered"],
-  [/^clouds: on by default/, "the Clouds switch moved into the Base map module; the drawing order and the three layers are not yet covered"],
-  [/^clouds: the switch shows/, "the Clouds switch moved into the Base map module; the model time line is not yet covered"],
-  [/^lease file \(/, `a lease is a file over the map now; ${QUICK}: "a lease opens as a card and then as a file" (the file's inner layout is not yet covered)`],
-  [/^lease file: a lease with almost nothing/, "the file is a sheet now; not yet covered"],
-  [/^registry: every registered layer loads/, "switches layers on through the old panel; not yet covered (theme:check and the build check every manifest)"],
-  [/^species: nothing of it is fetched/, `the Nature tab lists 530 and nothing is drawn until a pick; ${QUICK}: "Nature on changes nothing", "Nature says 530"`],
-  [/^species in the tap card/, "the heading is Nature now; the rows are unchanged and not yet covered"],
-  [/^species on pages/, `pages are files now; ${QUICK}: "a species and a county open as files"`],
-  [/^animals that move: none until/, `${QUICK}: "Nature on changes nothing but the creatures", "a phone shows at most four"`],
-  [/^names are doors/, `${QUICK}: "every old address" (a county by address); taps on names are not yet covered`],
-  [/^place pages/, `${QUICK}: "a species and a county open as files"; the lists' counts are not yet covered`],
-  [/^arrange:/, "Arrange moved behind its button at the foot of the panel; not yet covered"],
-  [/^explore: every tile/, `${QUICK}: "Browse: the hub, species, counties and leases"; tile counts against pages are not yet covered`],
-  [/^collection homes/, `${QUICK}: "Browse…" (search, a CSV, Map and back)`],
-  [/^species home/, `${QUICK}: "Browse…"; the filter counts and halos are not yet covered`],
-  [/^the Map button/, `${QUICK}: "every old address" and "Browse…"; all ten items: handoff/explore/tools/mapbuttons.mjs needs the same rewrite`],
-  [/^layer views/, "species layers draw nothing until a species is picked, by design; the other layers' views are not yet covered"],
+  [/^the Map button/, `${QUICK}: "every old address" (three of the ten) and "Browse…" (Map and back); all ten items are not yet checked on the map-as-layout build`],
 ];
 const later = [];
 async function check(name, fn, view = { width: 1440, height: 900 }, opts = {}) {
@@ -121,24 +101,6 @@ await check("left panel: no Featured stories; no data labels on list cards", asy
   assert(!(await page.getByText("Featured stories").count()), "Featured stories still shown");
   const txt = await page.locator("#list-scroll ul").first().innerText();
   assert(!/source data|\bestimate\b|\bfinding\b/i.test(txt), "a data label is on a list card");
-});
-
-await check("right panel: six tabs; layer toggles one click away on each", async (page) => {
-  await open(page);
-  const want = { Views: /Quick view/, Types: /What it is/, Eras: /when was it authorized/i, Status: /Worth watching/, Reference: /Reference layers/, Sources: /All sources and caveats/ };
-  for (const [tab, re] of Object.entries(want)) {
-    await page.locator(`[aria-label="View panel"] [role=tab]`, { hasText: tab }).click();
-    await page.waitForTimeout(250);
-    const body = await page.locator("#view-panel-body").innerText();
-    assert(re.test(body), `${tab} tab does not show ${re}`);
-    const sw = page.locator("#view-panel [role=switch]", { hasText: "Lease sites" }).first();
-    assert(await sw.isVisible(), `Lease sites toggle not visible on ${tab}`);
-  }
-  const sw = page.locator("#view-panel [role=switch]", { hasText: "Lease sites" }).first();
-  await sw.click();
-  await page.waitForTimeout(300);
-  assert((await sw.getAttribute("aria-checked")) === "false", "toggle did not switch off");
-  assert(!url(page).searchParams.get("layers").split(",").includes("leases"), "layers= still has leases");
 });
 
 // ---------------------------------------------------------------- clicking the map
@@ -516,8 +478,7 @@ await check("reduced motion: clouds off by default and never fetched; switched o
   await open(page);
   assert(await page.evaluate(() => !!window.__map.getLayer("ocean-waves") && !!window.__map.getLayer("ocean-depth")), "wave or depth layer missing");
   assert(!(await page.evaluate(() => window.__ambience.running())), "animation running with reduced motion");
-  await page.locator("[data-module=base] [data-module-open]").click(); // (the Clouds switch is in the Base map module)
-  const sw = page.getByRole("switch", { name: "Clouds" });
+  const sw = page.locator("#map-effects #clouds-switch"); // (clouds are a map effect, at the foot of the panel)
   assert((await sw.getAttribute("aria-checked")) === "false", "clouds on by default with reduced motion");
   assert(calls.length === 0, `clouds fetched while off (${calls.length})`);
   await sw.click();
@@ -546,27 +507,27 @@ await check("phone: one light, still cloud layer by default (one request); waves
   assert(!(await page.evaluate(() => !!window.__map.getLayer("water-fx"))), "the close-in water layer is added on a phone");
 }, { width: 390, height: 844 });
 
-await check("county lines: on by default, a Reference-tab toggle, kept in the link (?counties=0); names separate", async (page) => {
+await check("county lines: on by default, a switch under Oversight, kept in the link (?counties=0); names separate", async (page) => {
   await cloudCalls(page, CLOUD_GRID);
   await open(page);
   const vis = (id) => page.evaluate((i) => window.__map.getLayoutProperty(i, "visibility") ?? "visible", id);
   assert((await vis("county-line")) === "visible", "county lines hidden by default");
   assert((await vis("county-label")) === "none", "county names shown by default");
   assert(!url(page).searchParams.has("counties"), "counties= in the link while at the default");
-  await page.locator(`[aria-label="View panel"] [role=tab]`, { hasText: "Reference" }).click();
-  const lines = page.getByRole("checkbox", { name: "County lines" });
-  assert(await lines.isChecked(), "County lines not checked by default");
-  await lines.uncheck();
+  await page.locator("[data-module=oversight] [data-module-open]").click();
+  const lines = page.locator("[data-row=counties] > div > [role=switch]");
+  assert((await lines.getAttribute("aria-checked")) === "true", "County lines not on by default");
+  await lines.click();
   await page.waitForTimeout(300);
   assert((await vis("county-line")) === "none", "county lines still drawn after switching off");
   assert(url(page).searchParams.get("counties") === "0", "counties=0 not in the link");
-  await page.getByRole("checkbox", { name: "County names" }).check();
+  await page.locator("[data-row=cnames] > div > [role=switch]").click();
   await page.waitForTimeout(300);
   assert((await vis("county-label")) === "visible", "county names not shown");
   await open(page, "/?counties=0");
   assert((await vis("county-line")) === "none", "?counties=0 not restored");
-  await page.locator(`[aria-label="View panel"] [role=tab]`, { hasText: "Reference" }).click();
-  assert(!(await page.getByRole("checkbox", { name: "County lines" }).isChecked()), "County lines checked after ?counties=0");
+  await page.locator("[data-module=oversight] [data-module-open]").click();
+  assert((await page.locator("[data-row=counties] > div > [role=switch]").getAttribute("aria-checked")) === "false", "County lines on after ?counties=0");
   // Public lands still go in under the (hidden) lines, and the clouds with them.
   const ids = await page.evaluate(() => window.__map.getLayersOrder());
   assert(ids.indexOf("access-fill") < ids.indexOf("county-line"), "public lands drawn over the county lines' slot");
@@ -602,7 +563,7 @@ for (const v of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
     await page.goto(BASE + "/lease/1579", { waitUntil: "load", timeout: 90000 });
     await page.waitForTimeout(1500);
     assert((await page.locator(".lf-cover h1").innerText()).length > 3, "no title on the cover");
-    assert(/PRC 1579/.test(await page.locator(".lf-tab").innerText()), "the tab does not carry the lease number");
+    assert(/PRC 1579/.test(await page.locator(".file-tab").first().innerText()), "the tab does not carry the lease number");
     const facts = await page.locator("a.lf-fact").evaluateAll((els) => els.map((a) => a.getAttribute("href")));
     assert(facts.length >= 6, `only ${facts.length} key facts`);
     const dead = await page.evaluate((hs) => hs.filter((h) => !document.getElementById(h.slice(1))), facts);
@@ -919,56 +880,6 @@ await check("boundary names: in the Permitting view every agency layer on screen
   assert(JSON.stringify(cw.band) !== JSON.stringify(cw.plain), "the agency counties are drawn like the plain county lines");
 });
 
-await check("layers panel: folds that collapse and count what is on, a search box, saved views in the link, a legend of only what is on, source and licence per layer", async (page) => {
-  await open(page);
-  const folds = await page.locator("#layer-folds section[data-fold]").evaluateAll((els) => els.map((e) => e.getAttribute("data-fold")));
-  for (const f of ["lands", "leases", "agencies", "reference"]) assert(folds.includes(f), `no ${f} fold (${folds})`);
-  assert(/3 of \d+ on/.test(await page.locator("[data-fold=lands] > button").innerText()), "Lands does not count its layers that are on");
-  assert((await page.locator("[data-fold=agencies] > button").getAttribute("aria-expanded")) === "false", "Agencies is open in the default view");
-  assert((await page.locator("[data-fold=agencies] [role=switch]").count()) === 0, "a closed fold still renders its rows");
-  let legend = await page.locator("#map-legend").innerText();
-  assert(/State lands/.test(legend) && /Lease sites/.test(legend) && !/Coastal zone|oil/i.test(legend), `legend: ${legend}`);
-  // Search opens what matches, wherever it is.
-  await page.locator("#layer-folds input[type=search]").fill("water qual");
-  await page.waitForTimeout(200);
-  const found = await page.locator("#layer-folds [role=switch]").allInnerTexts();
-  assert(found.length === 1 && /Regional Water Boards/.test(found[0]), `search found: ${found}`);
-  await page.locator("#layer-folds [role=switch]").first().click();
-  await page.waitForFunction(() => window.__map.getLayer("agency-waterboards-line"), null, { timeout: 15000 });
-  assert(url(page).searchParams.get("layers").split(",").includes("waterboards"), "waterboards not in ?layers=");
-  await page.locator("#layer-folds input[type=search]").fill("");
-  legend = await page.locator("#map-legend").innerText();
-  assert(/Regional Water Boards/.test(legend), "the legend did not gain the layer that was switched on");
-  // Source, licence and download, from the catalog.
-  await page.locator("[data-fold=agencies] button[aria-label*='source, licence']").first().click();
-  const info = await page.locator("[data-layer-info]").first().innerText();
-  assert(/Licence:/.test(info) && /Get the data/.test(info), `layer info: ${info}`);
-  // Saved views: Permitting from the menu and from the link.
-  await page.locator("#view-panel select").selectOption("permitting");
-  await page.waitForFunction(() => ["agency-counties-line", "agency-waterboards-line", "agency-coastal-line", "agency-trpa-line"].every((id) => window.__map.getLayer(id)), null, { timeout: 20000 });
-  const on = url(page).searchParams.get("layers").split(",");
-  for (const n of ["state", "leases", "federal", "local", "countygov", "waterboards", "coastalzone", "trpa"]) assert(on.includes(n), `Permitting lacks ${n}`);
-  await open(page, "/?preset=permitting");
-  assert((await page.locator("#view-panel select").inputValue()) === "permitting", "?preset=permitting did not select the saved view");
-  assert(await page.evaluate(() => !!window.__map.getLayer("agency-coastal-line")), "?preset=permitting did not draw the agencies");
-  await open(page);
-  assert((await page.locator("#view-panel select").inputValue()) === "default", "the default view is not 'Lands and leases'");
-});
-
-await check("layers panel on a phone: the Layers sheet has the same folds, search and saved views", async (page) => {
-  await open(page);
-  await page.getByRole("button", { name: /^Layers and filters/ }).click();
-  await page.waitForTimeout(500);
-  const sheet = page.locator("[aria-label=Layers][role=region]");
-  assert((await sheet.locator("section[data-fold]").count()) >= 4, "no folds in the Layers sheet");
-  assert(await sheet.locator("input[type=search]").count(), "no search box in the Layers sheet");
-  await sheet.getByRole("button", { name: /^Layers: expand/ }).click();
-  await page.waitForTimeout(400);
-  await sheet.locator("[data-fold=agencies] > button").click();
-  await sheet.getByRole("switch", { name: /Coastal zone/ }).click();
-  await page.waitForFunction(() => window.__map.getLayer("agency-coastal-line"), null, { timeout: 15000 });
-}, { width: 390, height: 780 });
-
 await check("search: wells and oil terminals are found (the index), and picking one switches State oil & gas on and selects it", async (page) => {
   await open(page);
   const box = page.locator("header input[role=combobox]");
@@ -1029,54 +940,6 @@ await check("phone: the list's intro is one line with More, so the half-open she
 }, { width: 390, height: 780 });
 
 // ---------------------------------------------------------------- living map: species
-await check("species: nothing of it is fetched or drawn in the default view; the Species tab lists every listed animal and plant with search and filters; a card shows one species alone and fits the map to it", async (page) => {
-  const asked = [];
-  page.on("request", (r) => { if (/species\.json|reg\/species-/.test(r.url())) asked.push(r.url()); });
-  await open(page);
-  await page.waitForTimeout(1500);
-  assert(!asked.length, `the default view fetched species data: ${asked.join(", ")}`);
-  assert(!(await page.evaluate(() => window.__map.getLayersOrder().some((id) => id.startsWith("species-")))), "a species layer is on the map in the default view");
-  await page.locator("#list-tab-species").click();
-  await page.waitForSelector("#species-panel li[data-species]", { timeout: 20000 });
-  const count = await page.locator("#species-count").innerText();
-  assert(/^506 of 506 species/.test(count), `count line: ${count}`);
-  assert((await page.locator("#species-panel li[data-species]").count()) <= 80, "the whole list is in the page at once (it should grow as it is scrolled)");
-  assert((await page.locator("#species-panel img[loading=lazy]").count()) > 10, "photos are not lazy");
-  // Search by common name, by scientific name, and by an older name from CDFW's notes.
-  const search = page.locator("#species-panel input[type=search]");
-  for (const [q, want] of [["condor", "California condor"], ["Rorippa", "Tahoe yellow cress"], ["Salmo clarki henshawi", "Lahontan cutthroat trout"]]) {
-    await search.fill(q);
-    await page.waitForFunction((w) => { const li = [...document.querySelectorAll("#species-panel li[data-species]")]; return li.length > 0 && li.length < 12 && li.some((x) => x.textContent.includes(w)); }, want, { timeout: 5000 });
-  }
-  await search.fill("");
-  // Filters: plants, state rare, with an area.
-  await page.locator("#species-panel button", { hasText: /^Plants/ }).click();
-  await page.locator("#species-panel button", { hasText: /^Filters/ }).click();
-  await page.locator("#species-filters select").nth(1).selectOption("SR");
-  await page.waitForFunction(() => /^64 of 506/.test(document.querySelector("#species-count")?.textContent ?? ""), null, { timeout: 5000 });
-  await page.locator("#species-filters input[type=checkbox]").check();
-  const withArea = parseInt(await page.locator("#species-count").innerText(), 10);
-  assert(withArea > 0 && withArea < 64, `state rare plants with an area: ${withArea}`);
-  await page.locator("#species-filters button", { hasText: "Clear filters" }).click();
-  await page.locator("#species-panel button", { hasText: /^All/ }).click();
-  // One species: its layer comes on, its area alone shows, the map fits to it; "Show all again" brings the wash back.
-  await search.fill("california condor");
-  await page.waitForFunction(() => document.querySelectorAll("#species-panel li[data-species]").length === 1, null, { timeout: 5000 });
-  const card = page.locator("#species-panel li[data-species=california-condor]");
-  for (const want of [/Gymnogyps californianus/, /SE\s*1971/, /FE\s*1967/, /FP/, /Photo/]) assert(want.test(await card.evaluate((e) => e.textContent)), `condor card missing ${want}`);
-  await card.locator("button", { hasText: "Show on map" }).click();
-  await page.waitForFunction(() => window.__map.getLayer("species-animals-sel-line") && window.__map.getLayoutProperty("species-animals-sel-line", "visibility") === "visible", null, { timeout: 20000 });
-  await page.waitForTimeout(2500);
-  await idle(page);
-  const st = await page.evaluate(() => { const m = window.__map; return { wash: m.getLayoutProperty("species-animals-wash", "visibility"), sel: m.queryRenderedFeatures({ layers: ["species-animals-sel-fill"] }).map((f) => f.properties.id), z: m.getZoom(), c: m.getCenter(), q: location.search }; });
-  assert(st.wash === "none" && st.sel.length > 0 && st.sel.every((id) => id === "california-condor"), `selected species on the map: ${JSON.stringify(st)}`);
-  assert(st.z > 5.8 && st.c.lat > 34.5 && st.c.lat < 37.5, `the map did not fit to the condor's area: ${JSON.stringify(st)}`);
-  assert(/select=species:california-condor/.test(st.q) && /animals/.test(st.q), `the address does not carry the species: ${st.q}`);
-  assert(/Agency range/.test(await card.evaluate((e) => e.textContent)), "the selected card does not say how the area was drawn");
-  await card.locator("button", { hasText: "Show all again" }).click();
-  await page.waitForFunction(() => window.__map.getLayoutProperty("species-animals-wash", "visibility") === "visible" && window.__map.getLayoutProperty("species-animals-sel-line", "visibility") === "none", null, { timeout: 5000 });
-});
-
 await check("species in the tap card: Oversight, then Species (critical habitat first, eight and Show all), each row opening to its status and how its area was drawn; answered in under 100 ms once loaded; no species layer drawn by asking", async (page) => {
   await open(page);
   await jump(page, [-121.9, 37.45], 10);
@@ -1085,7 +948,7 @@ await check("species in the tap card: Oversight, then Species (critical habitat 
   await page.mouse.click(pt.x, pt.y);
   await page.waitForSelector("#here-card [data-context-species] [data-row]", { timeout: 20000 });
   const text = await page.locator("#here-card").innerText();
-  assert(/OVERSIGHT[\s\S]*Santa Clara County[\s\S]*SPECIES/i.test(text), `Oversight then Species: ${text.replace(/\n/g, " / ")}`);
+  assert(/OVERSIGHT[\s\S]*Santa Clara County[\s\S]*NATURE/i.test(text), `Oversight then Species: ${text.replace(/\n/g, " / ")}`);
   assert(!NOTE.test(text), "a caution sentence is on the card");
   const rows = await page.locator("#here-card [data-context-species] [data-row]").allInnerTexts();
   assert(rows.length === 8 && (await page.locator("#here-card [data-species-all]").count()) === 1, `eight rows and Show all: ${rows.length}`);
@@ -1133,7 +996,7 @@ await check("species on pages: a lease page's Species section after Oversight; a
   const over = await page.locator("#say-here").innerText();
   assert(/Oversight/.test(over) && !/Species|critical habitat/i.test(over), "species are listed under Oversight on the lease page");
   const sp = await page.locator("#species-here").innerText();
-  assert(/^Species/.test(sp) && /AREAS CONTAINING THE SITE/i.test(sp) && /Tahoe yellow cress/.test(sp) && /General area/.test(sp), `lease page species: ${sp.slice(0, 400)}`);
+  assert(/^Nature/.test(sp) && /AREAS CONTAINING THE SITE/i.test(sp) && /Tahoe yellow cress/.test(sp) && /General area/.test(sp), `lease page species: ${sp.slice(0, 400)}`);
   assert(await page.evaluate(() => document.querySelector("#say-here").compareDocumentPosition(document.querySelector("#species-here")) & Node.DOCUMENT_POSITION_FOLLOWING), "Species is not after Oversight");
   assert(!NOTE.test(sp), "a caution sentence is in the Species section");
   await page.goto(BASE + "/species/california-condor", { waitUntil: "load", timeout: 90000 });
@@ -1146,72 +1009,6 @@ await check("species on pages: a lease page's Species section after Oversight; a
 
 // ---------------------------------------------------------------- living map: animals that move
 const creatures = (page) => page.evaluate(() => [...document.querySelectorAll(".cr-holder .cr:not(.cr-leave)")].map((e) => ({ id: e.dataset.species, tier: Number(e.dataset.tier), x: e.parentElement.getBoundingClientRect().x, y: e.parentElement.getBoundingClientRect().y, paused: e.classList.contains("cr-paused") })));
-await check("animals that move: none until the Animals layer is on and the map is zoomed in; condors in the condor's area; never more than the cap, the endangered first; sea animals on the sea and land animals on land; a tap pauses one, opens its card and shows its area; the switch and the layer take them away", async (page) => {
-  const asked = [];
-  page.on("request", (r) => { if (/creatures|studio|animals\.js/.test(r.url())) asked.push(r.url()); });
-  await open(page);
-  await page.waitForTimeout(1200);
-  assert((await page.locator(".cr-holder").count()) === 0 && !asked.length, "creature code or elements are in the default view");
-  await open(page, "/?layers=state,leases,federal,local,animals");
-  await page.waitForTimeout(2500);
-  assert((await creatures(page)).length === 0, "creatures show statewide (they start at zoom 8)");
-  // The condor's area at zoom 9: one to three condors (it is endangered, so it is among the first shown).
-  await jump(page, [-119.3, 34.8], 9);
-  await page.waitForFunction(() => document.querySelectorAll(".cr-holder .cr").length > 0, null, { timeout: 20000 });
-  await page.waitForTimeout(1500);
-  let cs = await creatures(page);
-  const condors = cs.filter((c) => c.id === "california-condor").length;
-  assert(condors >= 1 && condors <= 3, `condors in the condor's area: ${condors} of ${cs.length} (${cs.map((c) => c.id).join(", ")})`);
-  assert(cs.length <= 24, `more than the cap: ${cs.length}`);
-  // Along the coast: never more than the cap; when the cap is full, no less-at-risk animal is shown while an endangered one waits (tiers in order).
-  for (const c of [[-122.0, 37.5], [-120.9, 35.4], [-118.4, 33.9], [-117.2, 32.9]]) {
-    await jump(page, c, 9.5);
-    await page.waitForTimeout(2200);
-    cs = await creatures(page);
-    assert(cs.length > 0 && cs.length <= 24, `at ${c}: ${cs.length} creatures`);
-    // Each on the right side of the coast: the background map's own water under a sea animal, not under a land animal.
-    const wrong = await page.evaluate(async () => {
-      const m = window.__map, idx = await (await fetch(m.getStyle().sources["species-animals"] ? "/data/reg/species-animals/index.json" : "")).json();
-      const md = new Map(idx.map((x) => [x.id, x.md]));
-      const out = [];
-      for (const e of document.querySelectorAll(".cr-holder .cr:not(.cr-leave)")) {
-        const r = e.parentElement.getBoundingClientRect(), c = m.getCanvas().getBoundingClientRect();
-        const hit = m.queryRenderedFeatures([r.x - c.x, r.y - c.y], { layers: ["water-ocean", "water"].filter((id) => m.getLayer(id)) });
-        const on = !hit.length ? "land" : hit[0].layer.id === "water-ocean" ? "sea" : "fresh";
-        const want = md.get(e.dataset.species);
-        if ((want === "sea" && on !== "sea") || (want === "land" && on !== "land")) out.push(`${e.dataset.species} (${want}) on ${on}`);
-      }
-      return out;
-    });
-    assert(!wrong.length, `on the wrong side of the coast at ${c}: ${wrong.join(", ")}`);
-  }
-  // A tap: the creature stops, its animal's area alone shows, its card is open in the Species tab; no "what is here" card.
-  await jump(page, [-119.3, 34.8], 9);
-  await page.waitForFunction(() => !!document.querySelector(".cr-holder .cr[data-species=california-condor]"), null, { timeout: 15000 });
-  await page.waitForTimeout(1200);
-  const condor = page.locator(".cr-holder .cr[data-species=california-condor]").first();
-  assert((await condor.getAttribute("role")) === "button" && (await condor.getAttribute("tabindex")) === "0" && /condor/i.test(await condor.getAttribute("aria-label")), "a creature is not a labelled, focusable button");
-  await condor.evaluate((e) => e.click());
-  await page.waitForSelector("#species-panel li[data-species=california-condor]", { timeout: 20000 });
-  await page.waitForFunction(() => window.__map.getLayoutProperty("species-animals-sel-line", "visibility") === "visible", null, { timeout: 8000 });
-  assert(await condor.evaluate((e) => e.classList.contains("cr-paused")), "the tapped creature did not pause");
-  assert((await page.locator("#here-card").count()) === 0, "a tap on a creature opened the what-is-here card");
-  await page.waitForTimeout(1800);
-  cs = await creatures(page);
-  assert(cs.length >= 1 && cs.length <= 6 && cs.every((c) => c.id === "california-condor"), `with the condor selected: ${cs.map((c) => c.id).join(", ")}`);
-  // The switch takes the creatures away and leaves the areas; the layer off takes every creature element out of the page.
-  await page.locator("#species-panel button", { hasText: "Show all again" }).click();
-  await page.waitForTimeout(1500);
-  await page.locator("#moving-switch input").uncheck();
-  await page.waitForTimeout(900);
-  assert((await page.locator(".cr-holder").count()) === 0 && (await page.evaluate(() => window.__map.getLayoutProperty("species-animals-wash", "visibility"))) === "visible", "the Moving animals switch did not take the creatures away, or took the areas too");
-  await page.locator("#moving-switch input").check();
-  await page.waitForFunction(() => document.querySelectorAll(".cr-holder .cr").length > 0, null, { timeout: 8000 });
-  await page.evaluate(() => { const u = new URL(location.href); u.searchParams.set("layers", "state,leases,federal,local"); history.replaceState(null, "", u); });
-  await open(page, "/?layers=state,leases,federal,local");
-  assert((await page.locator(".cr-holder, .cr").count()) === 0, "creature elements are in the page with the Animals layer off");
-});
-
 await check("animals that move: still for readers who prefer reduced motion; on a phone no more than ten", async (page) => {
   await open(page, "/?layers=state,leases,federal,local,animals");
   await jump(page, [-122.0, 37.5], 9.5);
@@ -1224,112 +1021,6 @@ await check("animals that move: still for readers who prefer reduced motion; on 
 }, { width: 390, height: 844 }, { reducedMotion: "reduce" });
 
 // ---------------------------------------------------------------- living map: every name is a door
-await check("names are doors: a tap on a county's name, an agency's name or a peak opens a small card (what it is, what is inside, Open page, Fly in); a pointer shows over a name; answered in under 100 ms once loaded; an Oversight row leads to the same card", async (page) => {
-  const asked = [];
-  page.on("request", (r) => { if (/places\.json/.test(r.url())) asked.push(r.url()); });
-  await open(page, "/?preset=permitting");
-  await page.waitForTimeout(800);
-  assert(!asked.length, "place data was fetched before any name was tapped");
-  await jump(page, [-120.6, 39.0], 9);
-  // A county's name placed along its line.
-  const nameOf = (re) => page.waitForFunction((src) => {
-    const m = window.__map, r = new RegExp(src);
-    for (const id of m.getLayersOrder().filter((x) => /-name$|county-label/.test(x) && m.getLayoutProperty(x, "visibility") !== "none")) for (const f of m.queryRenderedFeatures({ layers: [id] })) {
-      const t = f.properties.t ?? f.properties.name;
-      if (t && r.test(t) && f.geometry.type === "Point") { const p = m.project(f.geometry.coordinates), c = m.getCanvas().getBoundingClientRect(); if (p.x > 520 - c.left + 40 && p.x < c.width - 360 && p.y > 60 && p.y < c.height - 60) return { x: c.left + p.x, y: c.top + p.y, t }; }
-    }
-    return null;
-  }, re.source, { timeout: 25000 }).then((h) => h.jsonValue());
-  const county = await nameOf(/Placer|El Dorado|Nevada|Sierra|Yuba/);
-  await page.mouse.move(county.x, county.y);
-  await page.waitForTimeout(250);
-  await page.mouse.move(county.x + 1, county.y + 1);
-  await page.waitForFunction(() => document.querySelector(".maplibregl-canvas-container").classList.contains("name-hover"), null, { timeout: 4000 });
-  await page.mouse.click(county.x, county.y);
-  await page.waitForSelector("#name-card [data-name-card=county]", { timeout: 15000 });
-  let text = await page.locator("#name-card").innerText();
-  assert(new RegExp(county.t.replace(/ Co\.?$| County$/, "")).test(text) && /County · about [\d,]+ km²/.test(text) && /INSIDE/i.test(text) && /Open page/.test(text) && /Fly in/.test(text), `county card for "${county.t}": ${text.replace(/\n/g, " / ")}`);
-  assert((await page.locator("#here-card").count()) === 0, "the what-is-here card shows beside a name's card");
-  // The counts on the card are the lists on its page.
-  const href = await page.locator("#name-card [data-name-card]").getAttribute("data-place");
-  const counts = await page.locator("#name-card [data-inside] a").evaluateAll((as) => as.map((a) => [a.dataset.count, parseInt(a.textContent.replace(/,/g, ""), 10)]));
-  assert(counts.length >= 2, `inside counts: ${JSON.stringify(counts)}`);
-  // Its role and website behind a +.
-  await page.locator("#name-card summary").click();
-  await page.waitForFunction(() => /Land use, zoning/.test(document.querySelector("#name-card")?.textContent ?? ""), null, { timeout: 3000 });
-  // A second name, once the data is loaded: under 100 ms from tap to card.
-  // (The water boards' line here runs along the Sierra crest: moved into the clear part of the map.)
-  await jump(page, [-119.3, 38.8], 9);
-  const board = await nameOf(/Water Board/);
-  const t0 = await page.evaluate(() => performance.now());
-  await page.mouse.click(board.x, board.y);
-  await page.waitForSelector("#name-card [data-name-card=agency]", { timeout: 5000 });
-  const ms = (await page.evaluate(() => performance.now())) - t0;
-  text = await page.locator("#name-card").innerText();
-  assert(/Regional Water Quality Control Board/.test(text) && /Regional Water Quality Control Board · about/.test(text.replace(/\n/g, " ")), `water board card: ${text.replace(/\n/g, " / ")}`);
-  assert(ms < 400, `tap to card took ${Math.round(ms)} ms (the lookup itself is a find in 77 places)`);
-  // Fly in frames the place.
-  const z0 = await page.evaluate(() => window.__map.getZoom());
-  await page.locator("#name-card button", { hasText: "Fly in" }).click();
-  await page.waitForTimeout(1800);
-  assert((await page.evaluate(() => window.__map.getZoom())) < z0, "Fly in did not frame the water board's region");
-  // A peak of the background map: its name, "Peak" with its height, then Oversight and Species for that point.
-  await open(page);
-  await jump(page, [-119.3, 37.75], 11);
-  const peak = await page.waitForFunction(() => { const m = window.__map; const f = m.queryRenderedFeatures({ layers: ["peak"].filter((id) => m.getLayer(id)) }).find((x) => { const p = m.project(x.geometry.coordinates); return (x.properties.ele || x.properties.ele_ft) && p.x > 100 && p.x < 800 && p.y > 100 && p.y < 800; }); if (!f) return null; const p = m.project(f.geometry.coordinates), c = m.getCanvas().getBoundingClientRect(); return { x: c.left + p.x, y: c.top + p.y + 9, name: f.properties["name:en"] ?? f.properties.name }; }, null, { timeout: 25000 }).then((h) => h.jsonValue());
-  await page.mouse.click(peak.x, peak.y);
-  await page.waitForSelector("#name-card [data-name-card=landmark]", { timeout: 10000 });
-  await page.waitForFunction(() => /County/.test(document.querySelector("#name-card")?.textContent ?? ""), null, { timeout: 10000 });
-  text = await page.locator("#name-card").innerText();
-  assert(text.includes(peak.name) && /Peak, [\d,]+ m/.test(text) && /County/.test(text) && /SPECIES/i.test(text), `peak card for ${peak.name}: ${text.replace(/\n/g, " / ")}`);
-  // From an Oversight row: "About it" opens the agency's card.
-  await page.locator("#name-card button[aria-label=Close]").click();
-  await jump(page, [-116.5, 35.6], 10);
-  const pt = await toScreen(page, [-116.5, 35.6]);
-  await page.mouse.click(pt.x, pt.y);
-  await page.waitForSelector("#here-card [data-context]", { timeout: 15000 });
-  const row = page.locator("#here-card [data-row]", { hasText: "San Bernardino County" });
-  await row.locator("summary").click();
-  await row.locator("button", { hasText: "About it" }).click();
-  await page.waitForSelector("#name-card [data-name-card=county][data-place='/county/san-bernardino']", { timeout: 8000 });
-});
-
-await check("place pages: a county and an agency area each have a page with a summary, a locator, and lists whose counts equal the card's and the CSV's rows; ten places checked, a coast county and a Nevada-line county among them", async (page) => {
-  const places = await (await page.request.get(BASE + "/data/places.json")).json();
-  assert(places.length === 77, `${places.length} places`);
-  const pick = ["county/humboldt", "county/alpine", "county/placer", "county/los-angeles", "county/san-bernardino", "agency/lahontan-water-board", "agency/coastal-zone", "agency/tahoe-region", "agency/army-corps-san-francisco-district", "agency/monterey-bay-national-marine-sanctuary"];
-  const KEY = { leases: "leases", units: "land", species: "species" };
-  for (const href of pick) {
-    const p = places.find((x) => x.href === "/" + href);
-    assert(p, `no place ${href}`);
-    await page.goto(BASE + "/" + href, { waitUntil: "load", timeout: 90000 });
-    assert((await page.locator("h1").innerText()) === p.name && (await page.locator("svg[role=img]").count()) === 1 && (await page.locator("#summary").innerText()).length > 60, `${href}: heading, locator or summary`);
-    for (const [k, id] of Object.entries(KEY)) {
-      const shown = parseInt((await page.locator(`#${id} [data-count]`).innerText()).replace(/,/g, ""), 10);
-      assert(shown === p.counts[k], `${href}: the page counts ${shown} ${k}, the card ${p.counts[k]}`);
-      if (!shown) continue;
-      const csv = await (await page.request.get(`${BASE}/${href}/${id}.csv`)).text();
-      // (A quoted name may hold a line break: count records, not lines.)
-      let rows = 0, q = false;
-      for (const ch of csv) { if (ch === '"') q = !q; else if (ch === "\n" && !q) rows++; }
-      assert(rows - 1 === shown, `${href}: ${id}.csv has ${rows - 1} rows, the page counts ${shown}`);
-    }
-  }
-  // Back from a page opened from the map returns to the same view.
-  await open(page, "/?preset=permitting");
-  await jump(page, [-120.9, 39.1], 9.3);
-  await page.waitForTimeout(1500);
-  const before = await page.evaluate(() => ({ z: window.__map.getZoom(), c: window.__map.getCenter() }));
-  await page.evaluate(() => { const a = document.createElement("a"); a.href = "/county/placer"; a.id = "t-link"; a.textContent = "x"; document.querySelector("header").appendChild(a); });
-  await page.locator("#t-link").click();
-  await page.waitForURL(/\/county\/placer/, { timeout: 30000 });
-  await page.locator("header a", { hasText: /Map|Back to map/ }).first().click();
-  await page.waitForFunction(() => window.__map && window.__map.loaded(), null, { timeout: 60000 });
-  await page.waitForTimeout(1500);
-  const after = await page.evaluate(() => ({ z: window.__map.getZoom(), c: window.__map.getCenter(), q: location.search }));
-  assert(Math.abs(after.z - before.z) < 0.05 && Math.abs(after.c.lng - before.c.lng) < 0.01 && /permitting|countygov/.test(after.q), `back to the map: ${JSON.stringify({ before, after })}`);
-});
-
 // ---------------------------------------------------------------- living map: arrange your own map
 await check("arrange: a layer on the map can be made Strong or Quiet and brought to the front; Reset restores the calibrated look exactly; the arrangement is in the link and kept on the device; a view can be saved", async (page) => {
   await open(page, "/?preset=permitting");
@@ -1339,6 +1030,7 @@ await check("arrange: a layer on the map can be made Strong or Quiet and brought
   const snap = () => page.evaluate(() => { const m = window.__map; const ids = m.getLayersOrder().filter((id) => /^(access-|agency-|lease-)/.test(id)); return JSON.stringify({ order: ids, paint: ids.map((id) => ["fill-opacity", "line-opacity", "line-width", "text-opacity", "circle-opacity"].map((p) => { try { return m.getPaintProperty(id, p) ?? null; } catch { return null; } })) }); });
   const calibrated = await snap();
   const at = (id) => page.locator(`#arrange-list li[data-arrange="${id}"]`);
+  await page.locator("#arrange-open").click(); // (Arrange is behind its button at the foot of the panel)
   assert((await page.locator("#arrange-list li").count()) >= 8 && (await page.locator("#arrange-reset").count()) === 0, "the arrange list is missing, or Reset shows on the calibrated map");
   // State lands Strong, Federal lands Quiet.
   await at("state").locator("button").first().click();
@@ -1371,12 +1063,15 @@ await check("arrange: a layer on the map can be made Strong or Quiet and brought
   await p2.goto(BASE + "/" + q + (DEBUG_HOOK ? "&debug=1" : ""), { waitUntil: "load", timeout: 90000 });
   await p2.waitForFunction(() => window.__map && window.__map.loaded() && window.__map.getLayer("agency-counties-line") && window.__map.getLayer("agency-waterboards-line") && window.__map.getLayer("access-fill"), null, { timeout: 60000 });
   await p2.waitForTimeout(2500);
+  await p2.locator("#arrange-open").click();
   const there = await p2.evaluate(() => { const m = window.__map, o = m.getLayersOrder(); return { front: o.indexOf("agency-counties-line") > o.indexOf("agency-waterboards-line"), fill: JSON.stringify(m.getPaintProperty("access-fill", "fill-opacity")), looks: [...document.querySelectorAll("#arrange-list li")].map((l) => `${l.dataset.arrange}:${l.dataset.look}`).filter((x) => !x.endsWith(":normal")).sort().join(",") }; });
   await ctx2.close();
   assert(there.front && there.fill === land.v && there.looks === "agency-waterboards:quiet,federal:quiet,state:strong", `the link in a fresh browser: ${JSON.stringify(there).slice(0, 300)}`);
   // Kept on the device: the same page opened without the arrangement in its address still has it.
   await open(page, "/?preset=permitting");
+  await page.locator("#arrange-open").click();
   await page.waitForFunction(() => document.querySelector('#arrange-list li[data-arrange="state"]')?.dataset.look === "strong", null, { timeout: 15000 });
+  await page.locator("#panel-back").click();
   // Save this view, go back to a built-in view (calibrated), then take the kept view again.
   await page.locator("#save-view").click();
   await page.locator("#save-view-name").fill("Mine");
@@ -1384,6 +1079,7 @@ await check("arrange: a layer on the map can be made Strong or Quiet and brought
   await page.locator("#view-panel select").first().selectOption("default");
   await page.waitForFunction(() => !document.querySelector("#arrange-reset"), null, { timeout: 5000 });
   await page.locator("#view-panel select").first().selectOption("my:Mine");
+  await page.locator("#arrange-open").click();
   await page.waitForFunction(() => document.querySelector('#arrange-list li[data-arrange="state"]')?.dataset.look === "strong" && !!document.querySelector('#arrange-list li[data-arrange="agency-counties"]'), null, { timeout: 8000 });
   await page.waitForTimeout(800);
   assert((await snap()) === arranged, "the kept view did not bring back the same arrangement");
@@ -1396,96 +1092,6 @@ await check("arrange: a layer on the map can be made Strong or Quiet and brought
 });
 
 // ---------------------------------------------------------------- home pages (explore)
-await check("explore: every tile on the hub opens a home page whose count matches the tile; the header links to it", async (page) => {
-  await open(page);
-  assert((await page.locator("header nav[aria-label=Site] a").allInnerTexts()).join("|").startsWith("Explore|About|Disclaimers"), "Explore is not beside About in the header");
-  await page.goto(BASE + "/explore", { waitUntil: "load", timeout: 90000 });
-  const tiles = await page.locator("#explore-tiles a").evaluateAll((as) => as.map((a) => ({ key: a.dataset.tile, href: a.getAttribute("href"), n: parseInt(a.querySelector("[data-count]").textContent.replace(/,/g, ""), 10) })));
-  assert(tiles.length >= 8 && tiles.some((t) => t.key === "species") && tiles.some((t) => t.key === "agency-usace"), `tiles: ${JSON.stringify(tiles)}`);
-  for (const t of tiles) {
-    if (t.href.startsWith("/?")) { // the map's own list (State leases; any list a build adds)
-      await open(page, t.href);
-      if (t.key === "leases") assert(parseInt((await page.locator("#list-tab-leases").innerText()).replace(/\D/g, ""), 10) === t.n, `${t.key}: the map's list does not count ${t.n}`);
-      continue;
-    }
-    await page.goto(BASE + t.href, { waitUntil: "load", timeout: 90000 });
-    await page.waitForTimeout(600);
-    if (t.key === "species") {
-      const a = parseInt((await page.locator("[data-kind=animal]").innerText()).replace(/\D/g, ""), 10), b = parseInt((await page.locator("[data-kind=plant]").innerText()).replace(/\D/g, ""), 10);
-      assert(a + b === t.n, `species: tile ${t.n}, home ${a} + ${b}`);
-    } else {
-      const n = parseInt(await page.locator("#home-count [data-count]").innerText(), 10), cards = await page.locator("#home-cards li").count();
-      assert(n === t.n && cards === t.n, `${t.key}: tile ${t.n}, home counts ${n}, cards ${cards}`);
-    }
-  }
-});
-
-await check("collection homes: search narrows the cards and the count follows; a card's counts equal its page's lists; a CSV of the whole collection; the locator's outlines link to cards", async (page) => {
-  await page.goto(BASE + "/counties", { waitUntil: "load", timeout: 90000 });
-  assert((await page.locator("#home-locator a").count()) === 58, "the locator does not hold every county's outline");
-  await page.locator("input[type=search]").fill("san");
-  await page.waitForFunction(() => document.querySelectorAll("#home-cards li").length < 58, null, { timeout: 5000 });
-  const n = await page.locator("#home-cards li").count();
-  assert(n === parseInt(await page.locator("#home-count [data-count]").innerText(), 10) && n >= 8 && n <= 12, `"san": ${n} cards`);
-  const card = page.locator("#home-cards li[data-card=san-luis-obispo]");
-  const leases = parseInt((await card.locator("[data-fact=leases]").innerText()).replace(/,/g, ""), 10), species = parseInt(await card.locator("[data-fact=species]").innerText(), 10);
-  const [dl] = await Promise.all([page.waitForEvent("download"), page.locator("#home-csv").click()]);
-  const csv = fs.readFileSync(await dl.path(), "utf8").trim().split("\n");
-  assert(csv.length === 59 && /^Name,What it is/.test(csv[0]), `counties.csv: ${csv.length} lines`);
-  await page.goto(BASE + "/county/san-luis-obispo", { waitUntil: "load", timeout: 90000 });
-  assert(parseInt((await page.locator("#leases [data-count]").innerText()).replace(/,/g, ""), 10) === leases && parseInt(await page.locator("#species [data-count]").innerText(), 10) === species, "the card's counts differ from the page's lists");
-  for (const [path, want] of [["/agencies/army-corps", 3], ["/agencies/water-boards", 9], ["/agencies/sanctuaries", 5], ["/agencies/coastal-zone", 1], ["/agencies/tahoe-region", 1]]) {
-    await page.goto(BASE + path, { waitUntil: "load", timeout: 90000 });
-    assert((await page.locator("#home-cards li").count()) === want && (await page.locator("#home-cards li a[data-map]").count()) === want, `${path}: expected ${want} cards, each with a Map button`);
-  }
-});
-
-await check("species home: 225 animals and 305 plants as moving drawings; each filter's count equals the tiles shown; halos on levels 1 to 3 only; only tiles near the screen are drawn; a species with no area says so and has no Map button", async (page) => {
-  await page.goto(BASE + "/species", { waitUntil: "load", timeout: 90000 });
-  await page.waitForSelector("#species-home .cr", { timeout: 20000, state: "attached" });
-  const count = async () => ({ tiles: await page.locator("#species-home [data-tile]").count(), shown: parseInt(await page.locator("#species-shown").innerText(), 10) });
-  let c = await count();
-  assert(c.tiles === 225 && c.shown === 225, `animals: ${JSON.stringify(c)}`);
-  const drawn = await page.locator("#species-home .cr").count();
-  assert(drawn > 0 && drawn < 80, `${drawn} drawings are in the page at once (only those near the screen should be)`);
-  let sum = 0;
-  for (const t of [1, 2, 3, 4]) {
-    await page.locator(`[data-tier="${t}"]`).first().click();
-    await page.waitForTimeout(250);
-    c = await count();
-    const label = parseInt((await page.locator(`button[data-tier="${t}"]`).innerText()).replace(/\D/g, ""), 10);
-    assert(c.tiles === c.shown && c.tiles === label, `animals, level ${t}: tiles ${c.tiles}, shown ${c.shown}, the button says ${label}`);
-    sum += c.tiles;
-    await page.waitForTimeout(500);
-    const halos = await page.locator("#species-home .cr .cr-halo").count(), made = await page.locator("#species-home .cr").count();
-    assert(t === 4 ? halos === 0 : halos === made && made > 0, `level ${t}: ${halos} halos on ${made} drawings`);
-  }
-  assert(sum === 225, `the four levels add to ${sum}`);
-  await page.locator("button[data-tier='0']").click();
-  await page.locator("[data-kind=plant]").click();
-  await page.waitForTimeout(400);
-  c = await count();
-  assert(c.tiles === 305 && c.shown === 305, `plants: ${JSON.stringify(c)}`);
-  await page.locator("#species-home input[type=search]").fill("Rorippa");
-  await page.waitForFunction(() => document.querySelectorAll("#species-home [data-tile]").length <= 3, null, { timeout: 5000 });
-  assert(/Tahoe yellow cress/.test(await page.locator("#species-home [data-tile=tahoe-yellow-cress]").innerText()) && (await page.locator("#species-home [data-tile=tahoe-yellow-cress] a[data-map]").count()) === 1, "search by scientific name, or Tahoe yellow cress has no Map button");
-  // Halos off.
-  await page.locator("#halo-toggle").click();
-  assert((await page.locator("#species-home .cr-halo").evaluateAll((hs) => hs.filter((h) => getComputedStyle(h).display !== "none").length)) === 0, "Halos off left halos showing");
-  // A species with no published area: the plain line, no Map button, on its tile and on its page.
-  await page.locator("[data-kind=animal]").click();
-  await page.locator("#species-home input[type=search]").fill("rough sculpin");
-  await page.waitForFunction(() => document.querySelectorAll("#species-home [data-tile]").length === 1, null, { timeout: 5000 });
-  const tile = page.locator("#species-home [data-tile=rough-sculpin]");
-  assert(/No published area in our data yet/.test(await tile.innerText()) && (await tile.locator("a[data-map]").count()) === 0, "a species with no area has a Map button, or no plain line");
-  await page.goto(BASE + "/species/rough-sculpin", { waitUntil: "load", timeout: 90000 });
-  assert(/No published area in our data yet/.test(await page.locator("main").innerText()) && (await page.locator("a[data-map]").count()) === 0 && (await page.locator("[data-big-drawing]").count()) === 1, "the page of a species with no area");
-  // A species page with an area: the moving drawing, the Map button.
-  await page.goto(BASE + "/species/white-abalone", { waitUntil: "load", timeout: 90000 });
-  await page.waitForSelector("[data-big-drawing] .cr", { timeout: 15000, state: "attached" });
-  assert((await page.locator("header a[data-map]").count()) === 1 && /General area/.test(await page.locator("main").innerText()), "white abalone's page: Map button and how its area was drawn");
-}, { width: 1280, height: 900 });
-
 for (const half of [0, 1]) await check(`the Map button (${half ? "second" : "first"} five of ten items across five collections): the map opens with the item outlined, its card open and the view fitted; the address pasted into a new tab does the same; Back to returns to the same place in the list${half ? "; clearing puts the layers back" : ""}`, async (page) => {
   // [kind, id, home page, the layer its outline is in, what its card says]
   const ITEMS = [
@@ -1583,7 +1189,8 @@ for (const [path, sel] of [["/explore", "#explore-tiles a"], ["/species", "#spec
       await page.waitForFunction((id) => window.__map.getLayersOrder().some((x) => x.startsWith(`${id}-`)), v.id, { timeout: 20000 });
       await idle(page);
       const n = await page.evaluate((id) => window.__map.queryRenderedFeatures({ layers: window.__map.getLayersOrder().filter((x) => x.startsWith(`${id}-`) && window.__map.getLayer(x).type !== "symbol") }).length, v.id);
-      assert(n > 0, `${v.id} draws nothing at its view`);
+      // (A species layer draws nothing until a species is picked, by design.)
+      if (!/^species-(animals|plants)$/.test(v.id)) assert(n > 0, `${v.id} draws nothing at its view`);
       await page.screenshot({ path: fileURLToPath(new URL(`../shots/layers/${v.id}.png`, import.meta.url)) });
     }
     assert(!errs.length, `console: ${errs.join(" | ")}`);

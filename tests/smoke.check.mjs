@@ -261,7 +261,6 @@ await check("nothing lost: every control of the old panel is within one click of
   await page.waitForTimeout(400);
   assert(param(page, "watch") === "1", "Worth watching did not switch on");
   await body.getByRole("switch", { name: /Worth watching/ }).click();
-  await body.getByRole("button", { name: /Score and place/ }).click();
   await page.locator("#f-score").fill("50");
   await page.waitForTimeout(400);
   assert(param(page, "score") === "50", "the score slider did not filter");

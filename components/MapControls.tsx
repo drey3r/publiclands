@@ -15,6 +15,7 @@ import { EraFilter, MoreFilters, QuickFilters, StatusFilter, chip, type FilterPr
 import type { Dataset, KindKey } from "@/lib/types";
 import type { ExploreKind } from "@/lib/filters";
 import { BASEMAP_OWN_DATE, basemap } from "@/lib/basemap";
+import { THEME } from "@/lib/theme.gen";
 
 /** Key rows with an icon: the four infrastructure kinds, then roads and bridges and shoreline protection. */
 export const KIND_ROWS: { key: KindKey; label: string }[] = [
@@ -475,7 +476,7 @@ export function MapControls(p: Props) {
           {watchRow}
           <p className="text-[11px] text-ink-faint">Map-wide: shows only what this map flags, each with its reason{p.watch.total ? ` (${p.watch.total.toLocaleString()} now)` : ""}.</p>
         </div>
-        <MoreFilters {...fp} />
+        <MoreFilters {...fp} startOpen />
       </>
     ) : k === "era" ? <><EraFilter f={fp.f} set={fp.set} methods={fp.methods} />{eraKey}</>
     : k === "color" ? colorBy
@@ -721,5 +722,15 @@ function Row({ color, label }: { color: string; label: string }) {
       <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: color }} />
       {label}
     </li>
+  );
+}
+
+/** A small marker shape for a key (a site's own layers may draw their marks as shapes). */
+export function Shape({ shape, color, hollow = false }: { shape: "triangle" | "diamond" | "square"; color: string; hollow?: boolean }) {
+  const d = shape === "triangle" ? "M6 1 L11 10.5 L1 10.5 Z" : shape === "diamond" ? "M6 0.5 L11.5 6 L6 11.5 L0.5 6 Z" : "M1.5 1.5 H10.5 V10.5 H1.5 Z";
+  return (
+    <svg aria-hidden width="12" height="12" viewBox="0 0 12 12" className="shrink-0">
+      <path d={d} fill={hollow ? THEME.color.paper : color} stroke={hollow ? color : THEME.color.paper} strokeWidth={hollow ? 1.5 : 1} strokeDasharray={hollow ? "2.2 1.5" : undefined} strokeLinejoin="round" />
+    </svg>
   );
 }
