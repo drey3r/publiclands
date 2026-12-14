@@ -29,7 +29,7 @@ import { SheetCtx, type SheetApi } from "./sheet/ctx";
 import { BROWSE_PARAMS, hereNow } from "./home/PlaceHome";
 import { Icon } from "./icons";
 import { LOGO, THEME } from "@/lib/theme.gen";
-import { SpeciesCard, NatureGlyph } from "./SpeciesCard";
+import { NatureGlyph } from "./NatureGlyph";
 import { loadPlaces, type PlaceLite } from "@/lib/places";
 import { highlightPlace } from "@/lib/place-highlight";
 import { LAND, NONPROFIT_COLOR, landOf, type LandKey } from "@/lib/legend";
@@ -57,6 +57,9 @@ import { FootprintCard, FormerTable, OgKey, TerminalCard, WatchSummary, WatersKe
 
 // The Nature tab: its list, cards and drawings are fetched the first time the tab is opened.
 const SpeciesPanel = dynamic(() => import("./SpeciesPanel"), { ssr: false, loading: () => <div className="card h-[120px] animate-pulse bg-sand/40" /> });
+// A picked species' card: it draws the creature, so it brings the studio's drawing code. Fetched when first needed,
+// not with the page (it added about 70 kB to the first script and a tenth of a second on a phone).
+const SpeciesCard = dynamic(() => import("./SpeciesCard").then((m) => m.SpeciesCard), { ssr: false, loading: () => <div className="h-[150px] animate-pulse rounded-xl bg-sand/40" /> });
 const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: () => <div className="absolute inset-0 animate-pulse bg-sand" /> });
 
 // (36, not 40: with the Leases module open in the layers panel the default page stays under its element budget.)
