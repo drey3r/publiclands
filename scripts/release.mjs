@@ -120,9 +120,9 @@ if (doSecond) {
   const before = g("rev-parse --short HEAD");
   const tag = `pre-release-${new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "")}`;
   say(`merge main into ${second.branch}`);
+  if (!DRY) g(`tag ${tag}`); // the rollback point: this branch as it is before this release
   if (g("merge-base --is-ancestor main HEAD; echo $?") === "0") console.log("  already merged");
   else {
-    if (!DRY) g(`tag ${tag}`);
     if (DRY) undo.push(() => g("merge --abort"));
     try { g(`merge main --no-edit ${DRY ? "--no-commit --no-ff" : ""}`); }
     catch { const files = g("diff --name-only --diff-filter=U"); g("merge --abort"); stop(`the merge of main into ${second.branch} has conflicts in:\n  ${files.split("\n").join("\n  ")}\nResolve them in ${second.worktree}, commit, and run the release again with --second-only.`); }
