@@ -118,7 +118,7 @@ export function SpeciesHome({ joins }: { joins: Join[] }) {
                   <p className="mt-auto flex gap-1.5 pt-2">
                     <Link href={`/species/${j.id}`} prefetch={false} className="flex min-h-11 flex-1 items-center justify-center rounded-full border border-line bg-paper text-[12.5px] font-medium text-ink hover:border-ink-soft sm:min-h-9">Open file</Link>
                     {j.area
-                      ? <a href={mapHref("species", j.id, "")} onClick={(e) => { e.preventDefault(); window.location.href = mapHref("species", j.id); }} data-map className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-primary text-[12.5px] font-semibold text-on-primary hover:bg-primary-hover sm:min-h-9">Map</a>
+                      ? <a href={mapHref("species", j.id, "")} data-map className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-primary text-[12.5px] font-semibold text-on-primary hover:bg-primary-hover sm:min-h-9">Map</a>
                       : <span data-noarea className="flex min-h-11 flex-1 items-center text-[11px] leading-tight text-ink-faint sm:min-h-9">No published area in our data yet</span>}
                   </p>
                 </div>
