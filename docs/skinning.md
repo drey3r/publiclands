@@ -36,7 +36,7 @@ Which theme: `"theme"` in `site.config.json`, or `THEME=<name>` for one run:
 
     THEME=dusk npm run dev
 
-A theme can extend another and write only what differs. `themes/dusk/` is a sample: evening paper, blue ink, a rose
+A theme can extend another and write only what differs. `themes/dusk/` is a sample: evening paper, blue ink, an amber
 accent, a different heading font, about thirty lines.
 
     { "name": "mine", "extends": "california", "color": { "primary": "#1f4e79" } }
