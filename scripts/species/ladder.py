@@ -170,51 +170,6 @@ def context_shape(g, tol):
     return only_polys(make_valid(s))
 
 
-def wash(geoms, cell=0.02):
-    """How many areas cover each place, as nested shapes: "at least t areas here" for a few values of t.
-
-    Drawn with one light tint each, they add up to a wash that is deeper where more areas overlap. (Two hundred
-    overlapping fills, each almost transparent, do not add up on screen: the steps are smaller than a colour value.)
-    """
-    import numpy as np
-    x0, y0, x1, y1 = -130.0, 32.0, -114.0, 42.1
-    nx, ny = int(round((x1 - x0) / cell)), int(round((y1 - y0) / cell))
-    xs = x0 + (np.arange(nx) + 0.5) * cell
-    ys = y0 + (np.arange(ny) + 0.5) * cell
-    count = np.zeros((ny, nx), dtype=np.int16)
-    for g in geoms:
-        b = g.bounds
-        i0, i1 = max(0, int((b[0] - x0) / cell)), min(nx, int((b[2] - x0) / cell) + 1)
-        j0, j1 = max(0, int((b[1] - y0) / cell)), min(ny, int((b[3] - y0) / cell) + 1)
-        if i1 <= i0 or j1 <= j0:
-            continue
-        gx, gy = np.meshgrid(xs[i0:i1], ys[j0:j1])
-        count[j0:j1, i0:i1] += shapely.contains_xy(g, gx, gy)
-    top = int(count.max())
-    if top == 0:
-        return [], 0
-    # thresholds: 1, then even steps to the most that overlap anywhere (seven shapes at most)
-    steps = sorted({1} | {max(2, round(top * k / 7)) for k in range(1, 7)})
-    feats = []
-    for t in steps:
-        rects = []
-        for j in range(ny):
-            row = count[j] >= t
-            if not row.any():
-                continue
-            d = np.diff(np.concatenate(([0], row.view(np.int8), [0])))
-            for a, b2 in zip(np.where(d == 1)[0], np.where(d == -1)[0]):
-                rects.append(box(x0 + a * cell, y0 + j * cell, x0 + b2 * cell, y0 + (j + 1) * cell))
-        if not rects:
-            continue
-        u = unary_union(rects)
-        # round the stair-steps off: out and in by half a cell, then a light simplify
-        u = only_polys(u.buffer(cell * 0.7, join_style=1).buffer(-cell * 0.7, join_style=1).simplify(cell * 0.2))
-        if u is not None:
-            feats.append({"type": "Feature", "properties": {"t": t}, "geometry": rounded(u, 3)})
-    return feats, top
-
-
 def km2(g):
     import math
     lat = g.centroid.y
@@ -520,9 +475,6 @@ def cmd_ladder(args):
         fc = [{"type": "Feature", "id": i + 1, "properties": {"id": e["id"], "n": e["common"], "sci": e["sci"], "st": status(e), "rung": e["rung"], "label": e["label"], "g": e["group"], "km2": e["km2"],
                                                               **({"cr": e["creature"], "md": e["medium"]} if kingdom == "animal" else {})}, "geometry": rounded(g)} for i, (e, g) in enumerate(feats)]
         json.dump({"type": "FeatureCollection", "features": fc}, open(os.path.join(out_dir, f"{name}.geojson"), "w"))
-        wf, top = wash([g for _, g in feats])
-        json.dump({"type": "FeatureCollection", "features": wf}, open(os.path.join(out_dir, f"{name}-wash.geojson"), "w"))
-        print(f"{name}: wash of {len(wf)} nested shapes; the most areas over one place: {top}")
         # context shapes: coarser (about 500 m), by rung then name, each line carrying its status and how it was drawn
         ctx = []
         for e, g in sorted(best_feats[kingdom], key=lambda t: (t[0]["rung"], t[0]["common"].lower())):

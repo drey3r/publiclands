@@ -124,7 +124,7 @@ How today's layers follow it:
 | National marine sanctuaries | 1.6 px and tint, "Monterey Bay NMS" | 2.2 px | 3 px, "Monterey Bay National Marine Sanctuary · NOAA" |
 | Public land (state, federal, local) | Large units only, no outlines, no names | Outlines fade in (from zoom 5 to 9) | Every unit (from zoom 10), its name (from 10), who manages it on a second line (from 12.5), a firmer outline |
 | Lease marks | Clusters with counts | Single marks | Icons by kind (from zoom 11) |
-| Animals, Plants | A wash, deeper where many areas overlap | Each area's dashed edge; the names of the few largest in view (from zoom 7) | Firmer edges; for animals, the moving creatures (from zoom 8) |
+| Animals, Plants | Nothing until a species is picked; then its area alone, a soft fill and a clear edge | The same | The same; for animals, the moving creatures (from zoom 8) |
 | Critical habitat | Hatch | Hatch, edges, river lines; names (from zoom 7) | The same, heavier lines |
 
 ## Home pages

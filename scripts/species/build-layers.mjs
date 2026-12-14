@@ -55,8 +55,8 @@ for (const [id, name] of [["species-animals", "animals"], ["species-plants", "pl
   if (!fs.existsSync(src)) die(`${src} is missing: run build_species.py ladder first`);
   const fc = readJson(src);
   const mf = readJson(path.join(root, "layers", id, "manifest.json"));
-  // Two source layers in one tileset: each taxon's own area, and the wash (how many areas overlap, as nested shapes).
-  const out = tiles(id, [[id, src], ["wash", path.join(A, `${name}-wash.geojson`)]], { minzoom: 4, maxzoom: 10, tileBytes: mf.budget.tileBytes, extra: ["--simplification=6", "--generate-ids"] });
+  // One source layer: each taxon's own area (drawn only for a species that has been picked).
+  const out = tiles(id, [[id, src]], { minzoom: 4, maxzoom: 10, tileBytes: mf.budget.tileBytes, extra: ["--simplification=6", "--generate-ids"] });
   const dir = path.dirname(out);
   fs.copyFileSync(path.join(A, `${name}.context.geojson`), path.join(dir, "context.geojson"));
   // Names: largest areas first (the file's order), so the cap on names per view keeps "the few largest in view". One
