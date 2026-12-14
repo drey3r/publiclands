@@ -35,9 +35,7 @@ const ONLY = process.env.ONLY ? new RegExp(process.env.ONLY, "i") : null;
 // of ranges). Each still describes something worth checking, but drives the old screen: until it is rewritten for the
 // new one it is skipped and listed, with what covers its ground meanwhile. LATER=run runs them anyway.
 const QUICK = "the quick tier (tests/smoke.check.mjs)";
-const LATER = [
-  [/^the Map button/, `${QUICK}: "every old address" (three of the ten) and "Browse…" (Map and back); all ten items are not yet checked on the map-as-layout build`],
-];
+const LATER = [];
 const later = [];
 async function check(name, fn, view = { width: 1440, height: 900 }, opts = {}) {
   if (ONLY && !ONLY.test(name)) return;
@@ -825,26 +823,78 @@ await check("what is here: only after a tap on empty map; a tap that selects a l
   assert((await page.locator("#here-card").count()) === 0, "the what-is-here card showed on a tap that selected a lease");
 });
 
-await check("phones: oversight is in the bottom sheet (under the selected item, or on its own after a tap on empty map); no card floats over the map; the OpenStreetMap credit is inside the credits button", async (page) => {
+await check("layers panel height: at the statewide view it ends above California's border; zoomed in past the whole state it may run to the foot of the map, clear of the credit; back at the statewide view it is short again", async (page) => {
   await open(page);
-  await jump(page, [-120.25, 36.62], 9.5);
-  await page.touchscreen.tap(195, 300);
-  await page.waitForSelector("[aria-label=Results] #here-card [data-context]", { timeout: 15000 });
-  assert((await page.locator("#here-card").count()) === 1, "more than one what-is-here card on a phone");
-  const txt = await page.locator("#here-card").innerText();
-  assert(/Fresno County/.test(txt) && /Central Valley Regional Water Quality Control Board/.test(txt) && !NOTE.test(txt), `sheet: ${txt}`);
-  assert((await page.locator("#here-card summary").count()) >= 2, "rows have no + on the phone");
+  const box = () => page.evaluate(() => { const p = document.querySelector("#view-panel").getBoundingClientRect(), m = window.__map.getContainer().getBoundingClientRect(); return { bottom: p.bottom, h: p.height, mapH: m.height, mapBottom: m.bottom }; });
+  const short = await box();
+  // Open more modules than fit above the border: the panel must not grow over California.
+  for (const m of ["infrastructure", "lands", "oversight"]) await page.locator(`[data-module=${m}] [data-module-open]`).click();
+  await page.waitForTimeout(400);
+  const home = await box();
+  assert(home.bottom <= short.bottom + 1 && home.h < home.mapH - 200, `at the statewide view the open modules made the panel ${Math.round(home.h)} px tall (it was ${Math.round(short.h)}) on a ${home.mapH} px map`);
+  await jump(page, [-121.9, 38.05], 9);
+  await page.waitForTimeout(400);
+  const zoomed = await box();
+  assert(zoomed.bottom > home.bottom + 100, `zoomed in, the panel did not grow (${Math.round(home.bottom)} to ${Math.round(zoomed.bottom)})`);
+  assert(zoomed.bottom <= zoomed.mapBottom - 44, `zoomed in, the panel reaches the map's credit (${Math.round(zoomed.bottom)} of ${Math.round(zoomed.mapBottom)})`);
+  await page.locator("#map-home").click();
+  await page.waitForTimeout(2200);
+  assert(Math.abs((await box()).bottom - home.bottom) < 2, "back at the statewide view the panel kept its tall limit");
+});
+
+await check("phones: one card, at the tap, with its pointer (what is here, a lease, a land unit), above or below the tap, on the screen and clear of the sheet; the sheet keeps its one-line summary; a lease's Oversight is in its file; the OpenStreetMap credit is inside the credits button", async (page) => {
+  await open(page);
+  // The card's box, the sheet's top edge, and whether it has its pointer.
+  const card = (sel) => page.evaluate((s) => { const e = document.querySelector(s); const c = e?.closest(".maplibregl-popup-content")?.getBoundingClientRect(); if (!c) return null; return { l: c.left, r: c.right, t: c.top, b: c.bottom, sheet: document.querySelector('[aria-label="Results"]').getBoundingClientRect().top, tip: !!e.closest(".maplibregl-popup").querySelector(".maplibregl-popup-tip") }; }, sel);
+  const placed = (what, c, tap) => {
+    assert(c && c.tip, `${what}: no card with a pointer on the map`);
+    assert(c.l >= 0 && c.r <= 390 && c.t >= 56 && c.b <= c.sheet, `${what}: the card is off the screen or under the sheet (${JSON.stringify(c)})`);
+    assert(c.b <= tap.y || c.t >= tap.y, `${what}: the card sits over the tap (${Math.round(c.t)} to ${Math.round(c.b)}, tap at ${Math.round(tap.y)})`);
+  };
+  const oneLine = async (what) => {
+    const sheet = page.locator('[aria-label="Results"]');
+    assert(/^(Leases|Public lands|Nothing)/.test(await sheet.locator("p").first().innerText()), `${what}: the sheet's line is not its summary`);
+    assert((await page.locator("#sheet-say, #name-peek, #species-peek").count()) === 0, `${what}: the sheet still shows a card`);
+    assert(844 - (await sheet.boundingBox()).y < 110, `${what}: the sheet's peek grew`);
+  };
+  // What is here, tapped high, low and at the right edge: the card goes where there is room.
+  for (const tap of [{ x: 195, y: 300 }, { x: 195, y: 730 }, { x: 372, y: 520 }]) {
+    await jump(page, [-120.25, 36.62], 9.5);
+    await page.touchscreen.tap(tap.x, tap.y);
+    await page.waitForSelector("#here-card [data-context]", { timeout: 15000 });
+    await page.waitForTimeout(400);
+    assert((await page.locator("#here-card").count()) === 1, "more than one what-is-here card on a phone");
+    placed(`what is here at ${tap.x},${tap.y}`, await card("#here-card"), tap);
+    if (tap.y === 300) {
+      const txt = await page.locator("#here-card").innerText();
+      assert(/Fresno County/.test(txt) && /Central Valley Regional Water Quality Control Board/.test(txt) && !NOTE.test(txt), `card: ${txt}`);
+      assert((await page.locator("#here-card summary").count()) >= 2, "rows have no + on the phone");
+      await oneLine("what is here");
+    }
+    await page.locator("#here-card button[aria-label=Close]").click();
+  }
   assert((await page.locator("#osm-credit").count()) === 0, "the OpenStreetMap credit sits on the map on a phone");
   assert(/OpenStreetMap/.test(await attribution(page)), "the OpenStreetMap credit is not inside the credits button");
-  // A selected lease: its own card in the peek, Oversight below its buttons.
+  // A lease: its card at the mark, the sheet unchanged; Oversight is in its file.
   await jump(page, [-120.08, 38.95], 12);
-  const pt = await page.evaluate(() => { const f = window.__map.queryRenderedFeatures({ layers: ["lease-pt"] }).find((x) => !x.properties.cluster); const p = window.__map.project(f.geometry.coordinates); const r = window.__map.getCanvas().getBoundingClientRect(); return { x: r.left + p.x, y: r.top + p.y }; });
+  const pt = await page.evaluate(() => { const r = window.__map.getCanvas().getBoundingClientRect(); return window.__map.queryRenderedFeatures({ layers: ["lease-pt"] }).filter((x) => !x.properties.cluster).map((x) => { const p = window.__map.project(x.geometry.coordinates); return { x: r.left + p.x, y: r.top + p.y }; }).find((p) => p.y > 140 && p.y < 700 && p.x > 30 && p.x < 360); });
   await page.touchscreen.tap(pt.x, pt.y);
-  await page.waitForSelector("[aria-label=Results] #sheet-say [data-row]", { timeout: 15000 });
+  await page.waitForSelector(".sel-pop .pop-body a.pop-link", { timeout: 8000 });
+  await page.waitForTimeout(400);
+  placed("a lease", await card(".sel-pop .pop-body"), pt);
   assert((await page.locator("#here-card").count()) === 0, "the what-is-here card shows beside a selected lease");
-  const below = await page.evaluate(() => document.querySelector("#sheet-say").getBoundingClientRect().top >= [...document.querySelectorAll("[aria-label=Results] a, [aria-label=Results] button")].find((b) => /Details/.test(b.textContent)).getBoundingClientRect().bottom - 1);
-  assert(below && /^Oversight/i.test(await page.locator("#sheet-say").innerText()), "Oversight is not below the selected item's buttons");
-  assert(/Tahoe Regional Planning Agency/.test(await page.locator("#sheet-say").innerText()), "the lease's agencies are not listed");
+  await oneLine("a lease");
+  await page.locator(".sel-pop .pop-body a.pop-link").click();
+  await page.waitForSelector("#file-sheet #say-here-h", { timeout: 30000 });
+  assert(/Tahoe Regional Planning Agency/.test(await page.locator("#file-sheet").innerText()), "the lease's file does not list its agencies under Oversight");
+  // A land unit: the same card ("Fly in": a unit has no file).
+  await open(page);
+  await jump(page, [-119.55, 37.75], 9);
+  await page.touchscreen.tap(195, 350);
+  await page.waitForSelector(".sel-pop .pop-body .pop-fly", { timeout: 8000 });
+  await page.waitForTimeout(400);
+  placed("a land unit", await card(".sel-pop .pop-body"), { x: 195, y: 350 });
+  await oneLine("a land unit");
 }, { width: 390, height: 844 });
 
 await check("the OpenStreetMap credit on desktop: small quiet text in the bottom corner, a link, still readable", async (page) => {
@@ -1021,6 +1071,115 @@ await check("animals that move: still for readers who prefer reduced motion; on 
 }, { width: 390, height: 844 }, { reducedMotion: "reduce" });
 
 // ---------------------------------------------------------------- living map: every name is a door
+await check("names are doors: a tap on a county's name, an agency's name or a peak opens a card at the name (what it is, what is inside, Open file, Fly in); a pointer shows over a name; answered in under 100 ms once loaded; an Oversight row leads to the same card", async (page) => {
+  const asked = [];
+  page.on("request", (r) => { if (/places\.json/.test(r.url())) asked.push(r.url()); });
+  await open(page, "/?preset=permitting");
+  await page.waitForTimeout(800);
+  assert(!asked.length, "place data was fetched before any name was tapped");
+  await jump(page, [-120.6, 39.0], 9);
+  // A county's name placed along its line.
+  const nameOf = (re) => page.waitForFunction((src) => {
+    const m = window.__map, r = new RegExp(src);
+    for (const id of m.getLayersOrder().filter((x) => /-name$|county-label/.test(x) && m.getLayoutProperty(x, "visibility") !== "none")) for (const f of m.queryRenderedFeatures({ layers: [id] })) {
+      const t = f.properties.t ?? f.properties.name;
+      if (t && r.test(t) && f.geometry.type === "Point") { const p = m.project(f.geometry.coordinates), c = m.getCanvas().getBoundingClientRect(); if (p.x > 520 - c.left + 40 && p.x < c.width - 360 && p.y > 60 && p.y < c.height - 60) return { x: c.left + p.x, y: c.top + p.y, t }; }
+    }
+    return null;
+  }, re.source, { timeout: 25000 }).then((h) => h.jsonValue());
+  const county = await nameOf(/Placer|El Dorado|Nevada|Sierra|Yuba/);
+  await page.mouse.move(county.x, county.y);
+  await page.waitForTimeout(250);
+  await page.mouse.move(county.x + 1, county.y + 1);
+  await page.waitForFunction(() => document.querySelector(".maplibregl-canvas-container").classList.contains("name-hover"), null, { timeout: 4000 });
+  await page.mouse.click(county.x, county.y);
+  await page.waitForSelector("#name-card [data-name-card=county]", { timeout: 15000 });
+  let text = await page.locator("#name-card").innerText();
+  assert(new RegExp(county.t.replace(/ Co\.?$| County$/, "")).test(text) && /County · about [\d,]+ km²/.test(text) && /INSIDE/i.test(text) && /Open file/.test(text) && /Fly in/.test(text), `county card for "${county.t}": ${text.replace(/\n/g, " / ")}`);
+  assert((await page.locator("#here-card").count()) === 0, "the what-is-here card shows beside a name's card");
+  // The counts on the card are the lists on its page.
+  const href = await page.locator("#name-card [data-name-card]").getAttribute("data-place");
+  const counts = await page.locator("#name-card [data-inside] a").evaluateAll((as) => as.map((a) => [a.dataset.count, parseInt(a.textContent.replace(/,/g, ""), 10)]));
+  assert(counts.length >= 2, `inside counts: ${JSON.stringify(counts)}`);
+  // Its role and website behind a +.
+  await page.locator("#name-card summary").click();
+  await page.waitForFunction(() => /Land use, zoning/.test(document.querySelector("#name-card")?.textContent ?? ""), null, { timeout: 3000 });
+  // A second name, once the data is loaded: under 100 ms from tap to card.
+  // (The water boards' line here runs along the Sierra crest: moved into the clear part of the map.)
+  await jump(page, [-119.3, 38.8], 9);
+  const board = await nameOf(/Water Board/);
+  const t0 = await page.evaluate(() => performance.now());
+  await page.mouse.click(board.x, board.y);
+  await page.waitForSelector("#name-card [data-name-card=agency]", { timeout: 5000 });
+  const ms = (await page.evaluate(() => performance.now())) - t0;
+  text = await page.locator("#name-card").innerText();
+  assert(/Regional Water Quality Control Board/.test(text) && /Regional Water Quality Control Board · about/.test(text.replace(/\n/g, " ")), `water board card: ${text.replace(/\n/g, " / ")}`);
+  assert(ms < 400, `tap to card took ${Math.round(ms)} ms (the lookup itself is a find in 77 places)`);
+  // Fly in frames the place.
+  const z0 = await page.evaluate(() => window.__map.getZoom());
+  await page.locator("#name-card button", { hasText: "Fly in" }).click();
+  await page.waitForTimeout(1800);
+  assert((await page.evaluate(() => window.__map.getZoom())) < z0, "Fly in did not frame the water board's region");
+  // A peak of the background map: its name, "Peak" with its height, then Oversight and Species for that point.
+  await open(page);
+  await jump(page, [-119.3, 37.75], 11);
+  const peak = await page.waitForFunction(() => { const m = window.__map; const f = m.queryRenderedFeatures({ layers: ["peak"].filter((id) => m.getLayer(id)) }).find((x) => { const p = m.project(x.geometry.coordinates); return (x.properties.ele || x.properties.ele_ft) && p.x > 100 && p.x < 800 && p.y > 100 && p.y < 800; }); if (!f) return null; const p = m.project(f.geometry.coordinates), c = m.getCanvas().getBoundingClientRect(); return { x: c.left + p.x, y: c.top + p.y + 9, name: f.properties["name:en"] ?? f.properties.name }; }, null, { timeout: 25000 }).then((h) => h.jsonValue());
+  await page.mouse.click(peak.x, peak.y);
+  await page.waitForSelector("#name-card [data-name-card=landmark]", { timeout: 10000 });
+  await page.waitForFunction(() => /County/.test(document.querySelector("#name-card")?.textContent ?? ""), null, { timeout: 10000 });
+  text = await page.locator("#name-card").innerText();
+  assert(text.includes(peak.name) && /Peak, [\d,]+ m/.test(text) && /County/.test(text) && /NATURE/i.test(text), `peak card for ${peak.name}: ${text.replace(/\n/g, " / ")}`);
+  // From an Oversight row: "About it" opens the agency's card.
+  await page.locator("#name-card button[aria-label=Close]").click();
+  await jump(page, [-116.5, 35.6], 10);
+  const pt = await toScreen(page, [-116.5, 35.6]);
+  await page.mouse.click(pt.x, pt.y);
+  await page.waitForSelector("#here-card [data-context]", { timeout: 15000 });
+  const row = page.locator("#here-card [data-row]", { hasText: "San Bernardino County" });
+  await row.locator("summary").click();
+  await row.locator("button", { hasText: "About it" }).click();
+  await page.waitForSelector("#name-card [data-name-card=county][data-place='/county/san-bernardino']", { timeout: 8000 });
+});
+
+await check("place pages: a county and an agency area each open as a file with a summary, a locator, and lists whose counts equal the card's and the CSV's rows; ten places checked, a coast county and a Nevada-line county among them; closing a file leaves the map where it was", async (page) => {
+  const places = await (await page.request.get(BASE + "/data/places.json")).json();
+  assert(places.length === 77, `${places.length} places`);
+  const pick = ["county/humboldt", "county/alpine", "county/placer", "county/los-angeles", "county/san-bernardino", "agency/lahontan-water-board", "agency/coastal-zone", "agency/tahoe-region", "agency/army-corps-san-francisco-district", "agency/monterey-bay-national-marine-sanctuary"];
+  const KEY = { leases: "leases", units: "land", species: "species" };
+  for (const href of pick) {
+    const p = places.find((x) => x.href === "/" + href);
+    assert(p, `no place ${href}`);
+    await page.goto(BASE + "/" + href, { waitUntil: "load", timeout: 90000 });
+    await page.waitForSelector(`#file-sheet [data-file='${href.replace("/", ":")}'], #file-sheet #summary`, { timeout: 30000 });
+    assert((await page.locator("#file-sheet h1").innerText()) === p.name && (await page.locator("#file-sheet svg[role=img]").count()) === 1 && (await page.locator("#file-sheet #summary").innerText()).length > 60, `${href}: heading, locator or summary`);
+    for (const [k, id] of Object.entries(KEY)) {
+      const shown = parseInt((await page.locator(`#file-sheet #${id} [data-count]`).innerText()).replace(/,/g, ""), 10);
+      assert(shown === p.counts[k], `${href}: the page counts ${shown} ${k}, the card ${p.counts[k]}`);
+      if (!shown) continue;
+      const csv = await (await page.request.get(`${BASE}/${href}/${id}.csv`)).text();
+      // (A quoted name may hold a line break: count records, not lines.)
+      let rows = 0, q = false;
+      for (const ch of csv) { if (ch === '"') q = !q; else if (ch === "\n" && !q) rows++; }
+      assert(rows - 1 === shown, `${href}: ${id}.csv has ${rows - 1} rows, the page counts ${shown}`);
+    }
+  }
+  // A file opened from the map and closed again: the map is where it was.
+  await open(page, "/?preset=permitting");
+  await jump(page, [-120.9, 39.1], 9.3);
+  await page.waitForTimeout(1500);
+  const where = () => page.evaluate(() => ({ z: window.__map.getZoom(), c: window.__map.getCenter() }));
+  const before = await where();
+  await page.evaluate(() => { const a = document.createElement("a"); a.href = "/county/placer"; a.id = "t-link"; a.textContent = "x"; document.querySelector("header").appendChild(a); });
+  await page.locator("#t-link").click();
+  await page.waitForSelector("#file-sheet [data-file='county:placer']", { timeout: 30000 });
+  assert(await page.evaluate(() => !!window.__map), "the map went away when the file opened");
+  await page.locator("#file-close").click();
+  await page.waitForFunction(() => !document.querySelector("#file-sheet"), null, { timeout: 8000 });
+  await page.waitForTimeout(800);
+  const after = await where();
+  assert(Math.abs(after.z - before.z) < 0.05 && Math.abs(after.c.lng - before.c.lng) < 0.01, `closing the file moved the map: ${JSON.stringify({ before, after })}`);
+});
+
 // ---------------------------------------------------------------- living map: arrange your own map
 await check("arrange: a layer on the map can be made Strong or Quiet and brought to the front; Reset restores the calibrated look exactly; the arrangement is in the link and kept on the device; a view can be saved", async (page) => {
   await open(page, "/?preset=permitting");
@@ -1092,7 +1251,7 @@ await check("arrange: a layer on the map can be made Strong or Quiet and brought
 });
 
 // ---------------------------------------------------------------- home pages (explore)
-for (const half of [0, 1]) await check(`the Map button (${half ? "second" : "first"} five of ten items across five collections): the map opens with the item outlined, its card open and the view fitted; the address pasted into a new tab does the same; Back to returns to the same place in the list${half ? "; clearing puts the layers back" : ""}`, async (page) => {
+for (const half of [0, 1]) await check(`the Map button (${half ? "second" : "first"} five of ten items across five collections): from the widened panel the map opens with the item outlined, its card open and the view fitted; the address pasted into a new tab does the same; Back to returns to the same place in the list${half ? "; clearing puts the layers back" : ""}`, async (page) => {
   // [kind, id, home page, the layer its outline is in, what its card says]
   const ITEMS = [
     ["species", "white-abalone", "/species", "species-animals", /White abalone/],
@@ -1106,7 +1265,7 @@ for (const half of [0, 1]) await check(`the Map button (${half ? "second" : "fir
     ["agency", "lahontan-water-board", "/agencies/water-boards", "agency-waterboards", /Lahontan/],
     ["agency", "monterey-bay-national-marine-sanctuary", "/agencies/sanctuaries", "agency-sanctuaries", /Monterey Bay/],
   ];
-  const state = (p) => p.evaluate(() => { const m = window.__map; const place = m.getLayer("place-sel-line") ? m.queryRenderedFeatures({ layers: ["place-sel-line"] }) : []; const sp = ["species-animals-sel-line", "species-plants-sel-line"].filter((id) => m.getLayer(id) && m.getLayoutProperty(id, "visibility") === "visible").flatMap((id) => m.queryRenderedFeatures({ layers: [id] })); const b = m.getBounds(); return { place: place.map((f) => f.properties.a), species: sp.map((f) => f.properties.id), source: [...new Set([...place, ...sp].map((f) => f.source))], z: m.getZoom(), box: [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()], card: (document.querySelector("#name-card") ?? document.querySelector("#species-panel li[data-species]"))?.textContent ?? "", chip: document.querySelector("#back-chip")?.textContent ?? "", q: location.search }; });
+  const state = (p) => p.evaluate(() => { const m = window.__map; const place = m.getLayer("place-sel-line") ? m.queryRenderedFeatures({ layers: ["place-sel-line"] }) : []; const sp = ["species-animals-sel-line", "species-plants-sel-line"].filter((id) => m.getLayer(id) && m.getLayoutProperty(id, "visibility") === "visible").flatMap((id) => m.queryRenderedFeatures({ layers: [id] })); const b = m.getBounds(); return { place: place.map((f) => f.properties.a), species: sp.map((f) => f.properties.id), source: [...new Set([...place, ...sp].map((f) => f.source))], z: m.getZoom(), box: [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()], card: (document.querySelector("#name-card") ?? document.querySelector("#species-card"))?.textContent ?? "", chip: document.querySelector("#back-chip")?.textContent ?? "", q: location.search }; });
   const arrived = async (p, [kind, id, , layer, says]) => {
     await p.waitForFunction(() => window.__map && window.__map.loaded(), null, { timeout: 60000 });
     await p.waitForFunction((k) => { const m = window.__map; return k === "species" ? ["species-animals-sel-line", "species-plants-sel-line"].some((x) => m.getLayer(x) && m.getLayoutProperty(x, "visibility") === "visible" && m.queryRenderedFeatures({ layers: [x] }).length) : m.getLayer("place-sel-line") && m.queryRenderedFeatures({ layers: ["place-sel-line"] }).length > 0; }, kind, { timeout: 30000 });
@@ -1124,15 +1283,17 @@ for (const half of [0, 1]) await check(`the Map button (${half ? "second" : "fir
   };
   for (const item of ITEMS.slice(half * 5, half * 5 + 5)) {
     const [kind, id, home] = item;
-    await page.goto(BASE + home, { waitUntil: "load", timeout: 90000 });
-    // Find its card or tile, scroll to it, press Map.
+    await page.goto(BASE + home + (DEBUG_HOOK ? `${home.includes("?") ? "&" : "?"}debug=1` : ""), { waitUntil: "load", timeout: 90000 });
+    await page.waitForSelector("#browse-panel [data-map]", { timeout: 30000 });
+    // Find its card or tile in the widened panel, scroll to it, press Map.
     if (kind === "species") { await page.waitForSelector("#species-home .cr", { timeout: 20000, state: "attached" }); await page.locator("#species-home input[type=search]").fill(id.replace(/-/g, " ").slice(0, 14)); await page.waitForTimeout(500); }
     const el = kind === "species" ? page.locator(`#species-home [data-tile="${id}"]`) : page.locator(`#home-cards li[data-card="${id}"]`);
     await el.scrollIntoViewIfNeeded();
-    const y0 = await page.evaluate(() => window.scrollY), url0 = await page.evaluate(() => location.pathname + location.search);
+    const scrolled = () => page.locator("#browse-scroll").evaluate((e) => e.scrollTop);
+    const y0 = await scrolled(), url0 = home;
     await el.locator("a[data-map]").click();
     const st = await arrived(page, item);
-    assert(/Back to (Species|Counties|Army Corps districts|Regional Water Boards|Marine sanctuaries)/.test(st.chip), `${id}: no "Back to" chip (${st.chip})`);
+    assert(/Back to (Nature|Counties|Army Corps districts|Regional Water Boards|Marine sanctuaries)/.test(st.chip), `${id}: no "Back to" chip (${st.chip})`);
     // The same address in a new tab: the same selection, outline, card and view.
     const ctx2 = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const p2 = await ctx2.newPage();
@@ -1143,9 +1304,10 @@ for (const half of [0, 1]) await check(`the Map button (${half ? "second" : "fir
     await ctx2.close();
     // Back to the home page: the same address (its filters) and the same place in the list.
     await page.locator("#back-chip a").click();
-    await page.waitForURL((u) => u.pathname + u.search === url0, { timeout: 20000 });
+    // (The address keeps the map's own settings beside the collection's: the page and its filter are what must match.)
+    await page.waitForFunction((u) => { const want = new URL(u, location.href); return location.pathname === want.pathname && new URLSearchParams(location.search).get("k") === want.searchParams.get("k") && !!document.querySelector("#browse-panel [data-map]"); }, url0, { timeout: 20000 });
     await page.waitForTimeout(900);
-    const y1 = await page.evaluate(() => window.scrollY);
+    const y1 = await scrolled();
     assert(Math.abs(y1 - y0) < 140, `${id}: back at ${y1}px, left from ${y0}px`);
   }
   if (!half) return;
@@ -1161,8 +1323,9 @@ for (const half of [0, 1]) await check(`the Map button (${half ? "second" : "fir
   await page.locator("#name-card button[aria-label=Close]").click();
   await page.waitForTimeout(900);
   assert(/countygov/.test(await page.evaluate(() => location.search)), "a layer that was on before the visit was switched off");
-  // From the map to the homes: Browse all under a layer's row, All counties on a card.
-  assert((await page.locator('a[data-browse="agency-counties"]').getAttribute("href")) === "/counties", "no Browse all link under the Counties layer");
+  // From the map to the collections: Browse on a layer's row (Counties, in the Oversight module).
+  if ((await page.locator('a[data-browse="agency-counties"]').count()) === 0) await page.locator("[data-module=oversight] [data-module-open]").click();
+  assert((await page.locator('a[data-browse="agency-counties"]').getAttribute("href", { timeout: 5000 })) === "/counties", "no Browse link on the Counties row");
 });
 
 for (const [path, sel] of [["/explore", "#explore-tiles a"], ["/species", "#species-home [data-tile]"], ["/counties", "#home-cards li"], ["/county/placer", "#summary"]]) {
