@@ -81,6 +81,8 @@ const VIEW_W = 296;
 /** Bottom-sheet height at peek on phones (handle and one summary line), plus room for a card when one is selected. */
 const PEEK = 72;
 const PEEK_CARD = 132;
+/** A picked species: its drawing, names, status, one line on its area, and Open file. */
+const PEEK_SPECIES = 216;
 /** Phones: the peek after a tap on empty map (the place and its oversight, in two lines). */
 const PEEK_HERE = 92;
 /** A tapped name's card: tall enough for what is inside it and its buttons. */
@@ -1367,7 +1369,7 @@ export default function Explorer() {
           </button>
         )}
         {mobile && (
-          <MobileSheet pos={sheet} setPos={setSheet} peekPx={peekCard ? PEEK_CARD : hereOnly ? (here?.name ? PEEK_NAME : PEEK_HERE) : PEEK} label="Results" onVisible={onSheetVisible} hidden={layersOpen} header={peekCard ? <>{peekCard}{sayUnder}</> : hereOnly && here?.name ? (
+          <MobileSheet pos={sheet} setPos={setSheet} peekPx={peekCard ? (species ? PEEK_SPECIES : PEEK_CARD) : hereOnly ? (here?.name ? PEEK_NAME : PEEK_HERE) : PEEK} label="Results" onVisible={onSheetVisible} hidden={layersOpen} header={peekCard ? <>{peekCard}{sayUnder}</> : hereOnly && here?.name ? (
             <div id="name-card" className="px-4 pb-2" role="region" aria-label={here.name.text}>{nameCard(true)}</div>
           ) : hereOnly && here ? (
             <div id="here-card" data-context-ms={hereCtx ? hereCtx.ms.toFixed(2) : undefined} data-context-wait={hereCtx ? Math.round(hereCtx.wait) : undefined} role="region" aria-label="What is here">

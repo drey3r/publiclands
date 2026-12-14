@@ -3,6 +3,31 @@
 Changes to the California Public Lands Map, newest first. Data snapshots and
 counts are unchanged unless an entry says otherwise.
 
+## 2026-12-13 · Quiet nature, the layers panel as modules, 530 species
+
+**Data:** the species list the map reads now includes the 24 delisted entries of the State's lists, marked
+Delisted (506 + 24 = **530**, the same number as the species browser). Risk counts for animals are corrected to
+**111 endangered, 75 threatened, 21 rare, candidate or proposed, 18 other** (were 111 / 69 / 27 / 18): six animals
+that are State threatened through a wider listing of their species (three Shasta salamanders, three island foxes)
+had been counted one level too low. Nothing else changed.
+
+- **Nature is quiet.** Switching Animals or Plants on no longer tints the map: the wash of ranges, the dashed range
+  outlines and the range names are gone. A species' area is drawn only when that species is picked, in light poppy
+  orange, and goes when the selection is cleared. Critical habitat is a light poppy highlight (off by default), with
+  unit names only close in.
+- **A handful of animals and plants**, only once zoomed in: at most six on screen (four on a phone), one of a
+  species, the endangered first, of different kinds, smaller and fainter, kept apart from each other and off the
+  lease marks, and the same ones each time a view is visited.
+- **Picking and letting go.** Whatever is selected is named in a chip at the top of the map; its ✕, the card's ✕,
+  Esc and a click on empty map all clear it, with any layer that was switched on only for it.
+- **The layers panel is four modules: Lands, Oversight, Nature, Base map.** Each has a master switch that remembers
+  what was on inside; each layer has "only" (everything else in the module off; again to bring it back); All and
+  None; one module open at a time, with a pin. The lease filters are behind "Filter leases" in Lands, stacking and
+  looks behind "Arrange", data dates behind "Sources". Collapsed, the panel is a slim rail of module icons. L, O
+  and N switch the modules from the keyboard.
+- **Names.** "Agencies" is Oversight and "Species" is Nature wherever they name a module, tab or tile.
+- The desktop page is back under its 1,500-element budget (about 1,400; it was 1,519).
+
 ## 2026-12-12 · Home pages: Explore, a front door for every collection, and a Map button
 
 **Data:** unchanged.
