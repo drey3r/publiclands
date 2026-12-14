@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Chips, SpeciesPicture } from "@/components/SpeciesPanel";
 import { ABOUT_URL } from "@/lib/config";
-import { STATUS, cdfwUrl, chips, usfwsUrl } from "@/lib/species";
+import { generalAreaNote, STATUS, cdfwUrl, chips, usfwsUrl } from "@/lib/species";
 import { speciesData } from "@/lib/species-server";
 import { speciesRings } from "@/lib/places-server";
 import { Locator } from "@/components/place/PlacePage";
@@ -107,6 +107,7 @@ export default async function SpeciesPage({ params }: { params: Promise<{ id: st
         <h2 id="areas" className="display mt-9 scroll-mt-16 text-[24px] text-ink">Areas on the map</h2>
         {s.areas?.length ? (
           <>
+            {generalAreaNote(s) && <p className="mt-1 rounded-xl border border-line bg-paper p-3 text-[14px]" data-general-area>{generalAreaNote(s)}</p>}
             <p className="mt-1 text-[14px]">Every area found for it, best first. The map shows the first. They are general areas: they do not show where individual {s.k === "a" ? "animals" : "plants"} are.</p>
             <ol className="mt-3 space-y-3">
               {s.areas.map((a, i) => (

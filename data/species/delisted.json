@@ -1,0 +1,222 @@
+[
+ {
+  "id": "american-peregrine-falcon",
+  "n": "American peregrine falcon",
+  "sci": "Falco peregrinus anatum",
+  "k": "a",
+  "g": "Birds",
+  "st": "SDR",
+  "fed": "FDR",
+  "delisted": 1
+ },
+ {
+  "id": "arctic-peregrine-falcon",
+  "n": "Arctic peregrine falcon",
+  "sci": "Falco peregrinus tundrius",
+  "k": "a",
+  "g": "Birds",
+  "fed": "FDR",
+  "delisted": 1
+ },
+ {
+  "id": "beach-monkeyflower",
+  "n": "Beach monkeyflower",
+  "sci": "Erythranthe arenicola",
+  "k": "p",
+  "g": "Plants",
+  "st": "SD",
+  "delisted": 1
+ },
+ {
+  "id": "blasdales-bent-grass",
+  "n": "Blasdale's bent grass",
+  "sci": "Agrostis blasdalei var. marinensis",
+  "k": "p",
+  "g": "Plants",
+  "st": "SD",
+  "delisted": 1
+ },
+ {
+  "id": "cackling-aleutian-canada-goose",
+  "n": "Cackling (Aleutian Canada) goose",
+  "sci": "Branta hutchinsii leucopareia",
+  "k": "a",
+  "g": "Birds",
+  "fed": "FDR",
+  "delisted": 1
+ },
+ {
+  "id": "california-brown-pelican",
+  "n": "California brown pelican",
+  "sci": "Pelecanus occidentalis californicus",
+  "k": "a",
+  "g": "Birds",
+  "st": "SDR",
+  "fed": "FDR",
+  "delisted": 1
+ },
+ {
+  "id": "gray-whale-eastern-north-pacific",
+  "n": "Gray whale, eastern North Pacific",
+  "sci": "Eschrichtius robustus",
+  "k": "a",
+  "g": "Mammals",
+  "fed": "FDR",
+  "delisted": 1
+ },
+ {
+  "id": "hidden-lake-bluecurls",
+  "n": "Hidden Lake bluecurls",
+  "sci": "Trichostema austromontanum ssp. compactum",
+  "k": "p",
+  "g": "Plants",
+  "fed": "FD",
+  "delisted": 1
+ },
+ {
+  "id": "hoovers-woolly-star",
+  "n": "Hoover's woolly-star",
+  "sci": "Eriastrum hooveri",
+  "k": "p",
+  "g": "Plants",
+  "fed": "FD",
+  "delisted": 1
+ },
+ {
+  "id": "island-night-lizard",
+  "n": "Island night lizard",
+  "sci": "Xantusia riversiana",
+  "k": "a",
+  "g": "Reptiles",
+  "fed": "FDR",
+  "delisted": 1
+ },
+ {
+  "id": "lassen-parsley",
+  "n": "Lassen parsley",
+  "sci": "Lomatium ravenii",
+  "k": "p",
+  "g": "Plants",
+  "st": "SD",
+  "delisted": 1
+ },
+ {
+  "id": "lesser-long-nosed-bat",
+  "n": "Lesser long-nosed bat",
+  "sci": "Leptonycteris yerbabuenae",
+  "k": "a",
+  "g": "Mammals",
+  "fed": "FDR",
+  "delisted": 1
+ },
+ {
+  "id": "little-sur-manzanita",
+  "n": "Little Sur manzanita",
+  "sci": "Arctostaphylos edmundsii var. parvifolia",
+  "k": "p",
+  "g": "Plants",
+  "st": "SD",
+  "delisted": 1
+ },
+ {
+  "id": "pubescent-needle-grass",
+  "n": "Pubescent needle grass",
+  "sci": "Stipa lemmonii var. pubescens",
+  "k": "p",
+  "g": "Plants",
+  "st": "SD",
+  "delisted": 1
+ },
+ {
+  "id": "san-benito-evening-primrose",
+  "n": "San Benito evening-primrose",
+  "sci": "Camissonia benitensis",
+  "k": "p",
+  "g": "Plants",
+  "fed": "FD",
+  "delisted": 1
+ },
+ {
+  "id": "san-bernardino-birds-beak",
+  "n": "San Bernardino bird's-beak",
+  "sci": "Cordylanthus eremicus var. pubescens",
+  "k": "p",
+  "g": "Plants",
+  "st": "SD",
+  "delisted": 1
+ },
+ {
+  "id": "san-clemente-bell-s-sparrow",
+  "n": "San Clemente Bell's sparrow",
+  "sci": "Artemisiospiza belli clementeae",
+  "k": "a",
+  "g": "Birds",
+  "fed": "FDR",
+  "delisted": 1
+ },
+ {
+  "id": "santa-barbara-song-sparrow",
+  "n": "Santa Barbara song sparrow",
+  "sci": "Melospiza melodia graminea",
+  "k": "a",
+  "g": "Birds",
+  "fed": "FDE",
+  "delisted": 1
+ },
+ {
+  "id": "slender-pod-jewelflower",
+  "n": "Slender-pod jewelflower",
+  "sci": "Caulanthus stenocarpus",
+  "k": "p",
+  "g": "Plants",
+  "st": "SD",
+  "delisted": 1
+ },
+ {
+  "id": "steller-sea-lion-eastern-population",
+  "n": "Steller sea lion, eastern population",
+  "sci": "Eumetopias jubatus",
+  "k": "a",
+  "g": "Mammals",
+  "fed": "FDR",
+  "delisted": 1
+ },
+ {
+  "id": "tecopa-pupfish",
+  "n": "Tecopa pupfish",
+  "sci": "Cyprinodon nevadensis calidae",
+  "k": "a",
+  "g": "Fishes",
+  "st": "SDE",
+  "fed": "FDE",
+  "delisted": 1
+ },
+ {
+  "id": "thicktail-chub",
+  "n": "Thicktail chub",
+  "sci": "Gila crassicauda",
+  "k": "a",
+  "g": "Fishes",
+  "st": "SDE",
+  "delisted": 1
+ },
+ {
+  "id": "truckee-barberry",
+  "n": "Truckee barberry",
+  "sci": "Berberis sonnei",
+  "k": "p",
+  "g": "Plants",
+  "st": "SD",
+  "fed": "FD",
+  "delisted": 1
+ },
+ {
+  "id": "water-howellia",
+  "n": "Water howellia",
+  "sci": "Howellia aquatilis",
+  "k": "p",
+  "g": "Plants",
+  "fed": "FD",
+  "delisted": 1
+ }
+]

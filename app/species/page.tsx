@@ -4,7 +4,7 @@ import { SpeciesHome } from "@/components/home/SpeciesHome";
 import { roster } from "@/lib/species-roster";
 import { speciesData } from "@/lib/species-server";
 
-export const metadata: Metadata = { title: "Species", description: "Every animal and plant on California's endangered species lists, each with its own moving drawing, its status, a page and a Map button." };
+export const metadata: Metadata = { title: "Nature", description: "Every animal and plant on California's endangered species lists, each with its own moving drawing, its status, a page and a Map button." };
 
 export default function SpeciesHomePage() {
   const { meta } = speciesData();
@@ -12,7 +12,7 @@ export default function SpeciesHomePage() {
   const joins = roster();
   const withArea = joins.filter((j) => j.area).length;
   return (
-    <HomeShell title="Species" blurb="Every animal and plant on California's endangered species lists, each with its own drawing. The halo is the risk: red for endangered, amber for threatened, pale yellow for rare, candidate or proposed. Tap a drawing for its page; Map shows the general area mapped for it." source={`List: California Department of Fish and Wildlife${ed ? `, ${ed} editions` : ""}. ${withArea} of ${joins.length} have a published area in our data; the rest say so. Drawings are original, one per species; areas are general and never show where individual animals or plants are.`}>
+    <HomeShell title="Nature" blurb="Every animal and plant on California's endangered species lists, each with its own drawing. The halo is the risk: red for endangered, amber for threatened, pale yellow for rare, candidate or proposed. Tap a drawing for its page; Map shows the general area mapped for it." source={`List: California Department of Fish and Wildlife${ed ? `, ${ed} editions` : ""}. ${withArea} of ${joins.length} have a published area in our data; the rest say so. Drawings are original, one per species; areas are general and never show where individual animals or plants are.`}>
       <SpeciesHome joins={joins} />
     </HomeShell>
   );

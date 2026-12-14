@@ -3,12 +3,12 @@ import ids from "@/lib/creatures/ids.json";
 import { ANIMALS } from "@/lib/creatures/studio/animals.js";
 import { PLANTS } from "@/lib/creatures/studio/plants.js";
 import { speciesData } from "./species-server";
-import { chips } from "./species";
+import { chips, riskTier } from "./species";
 
 /** One tile of the species home: the studio's roster entry joined to the map's species data, where it has any. */
 export type RosterJoin = { sid: string; /** The map's species id (its page address); the studio's own id where the map's list does not show it. */ id: string; kind: "animal" | "plant"; inData: boolean; tier: number; status: string; area: boolean };
 
-const tierOf = (codes: string[]) => (codes.some((c) => ["SE", "SE1", "SE2", "FE"].includes(c)) ? 1 : codes.some((c) => ["ST", "FT"].includes(c)) ? 2 : codes.some((c) => ["SC", "SR", "FPE", "FPT", "FC"].includes(c) || c.startsWith("(")) ? 3 : 4);
+const tierOf = riskTier;
 let cache: RosterJoin[] | null = null;
 /** Every animal and plant of the studio's roster (225 and 305), joined to the species data by id. */
 export function roster(): RosterJoin[] {

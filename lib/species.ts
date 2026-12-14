@@ -29,6 +29,8 @@ export type Species = {
   rung?: number; label?: string; bbox?: [number, number, number, number]; km2?: number;
   areas?: SpeciesArea[];
   counties?: string[];
+  /** On the State's lists with no current listing (kept for the record: no area, no Map button). */
+  delisted?: 1;
 };
 
 export const STATUS: Record<string, string> = {
@@ -82,3 +84,24 @@ export function generalAreaNote(s: Species): string | null {
   }
   return null;
 }
+
+const LEVEL: Record<string, number> = { SE: 1, SE1: 1, SE2: 1, FE: 1, ST: 2, FT: 2, SC: 3, SR: 3, FPE: 3, FPT: 3, FC: 3 };
+/**
+ * Risk, one rule everywhere (the browser's filters, the halos, who is shown first on the map): 1 endangered,
+ * 2 threatened, 3 rare, candidate or proposed, 4 none. Codes as the cards write them; a code in brackets reaches the
+ * taxon in part or through a wider listing. A State status in brackets counts in full (the State's list protects the
+ * taxon at that level through the wider entry). A federal status in brackets covers only some populations, which have
+ * entries of their own, so here it counts as level 3.
+ */
+export function riskTier(codes: string[]): number {
+  let t = 4;
+  for (const raw of codes) {
+    const part = raw.startsWith("(");
+    const c = raw.replace(/[()]/g, "");
+    const l = LEVEL[c];
+    if (!l) continue;
+    t = Math.min(t, part && c.startsWith("F") ? 3 : l);
+  }
+  return t;
+}
+export const riskOf = (s: Species) => riskTier(chips(s).map((c) => c.code));

@@ -5,10 +5,7 @@ import ids from "@/lib/creatures/ids.json";
 import { makeAnimal } from "@/lib/creatures/studio/studio.js";
 import "@/lib/creatures/studio/studio.css";
 import "@/lib/creatures/onmap.css";
-import { chips, generalAreaNote, type Species } from "@/lib/species";
-
-/** Risk, as the creature studio draws it: 1 endangered, 2 threatened, 3 rare or proposed, 4 none. */
-const tierOf = (s: Species) => { const st = chips(s).map((c) => c.code).join(" "); return /\b(SE|SE1|SE2|FE)\b/.test(st) ? 1 : /\b(ST|FT)\b/.test(st) ? 2 : /\b(SC|SR|FPE|FPT|FC)\b/.test(st) || /\(/.test(st) ? 3 : 4; };
+import { chips, generalAreaNote, riskOf, type Species } from "@/lib/species";
 
 /** The studio's moving drawing of one species, at full size with its halo (the map's own are smaller and fainter). */
 function Moving({ s, size }: { s: Species; size: number }) {
@@ -20,7 +17,7 @@ function Moving({ s, size }: { s: Species; size: number }) {
     (s.k === "a" ? import("@/lib/creatures/studio/animals.js").then((x) => x.ANIMALS) : import("@/lib/creatures/studio/plants.js").then((x) => x.PLANTS)).then((list) => {
       const rec = list.find((a) => a.id === ((ids as Record<string, string>)[s.id] ?? s.id));
       if (!live || !rec) return;
-      host.replaceChildren(makeAnimal({ ...rec, tier: tierOf(s) }, { seed: 7, reach: 5, scale: Math.min(1.5, size / 48), anchor: s.k === "p" ? "base" : "center" }));
+      host.replaceChildren(makeAnimal({ ...rec, tier: riskOf(s) }, { seed: 7, reach: 5, scale: Math.min(1.5, size / 48), anchor: s.k === "p" ? "base" : "center" }));
     });
     return () => { live = false; host.replaceChildren(); };
   }, [s, size]);

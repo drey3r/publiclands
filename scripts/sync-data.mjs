@@ -284,7 +284,13 @@ fs.writeFileSync(path.join(root, "public/data/cameras.json"), JSON.stringify(cam
 // MapLibre v6's ESM worker can't be resolved by webpack; serve it statically.
 mkdirp(path.join(root, "public/maplibre"));
 // Listed species: the list the Species tab and cards read (built by scripts/species/; data/species/species.json).
-if (fs.existsSync(path.join(root, "data/species/species.json"))) fs.copyFileSync(path.join(root, "data/species/species.json"), path.join(root, "public/data/species.json"));
+// The delisted entries of the State's lists (data/species/delisted.json, from scripts/species/delisted.mjs) follow the
+// current ones, marked delisted, so the Nature tab and the species browser count the same 530.
+if (fs.existsSync(path.join(root, "data/species/species.json"))) {
+  const cur = JSON.parse(fs.readFileSync(path.join(root, "data/species/species.json"), "utf8"));
+  const gone = fs.existsSync(path.join(root, "data/species/delisted.json")) ? JSON.parse(fs.readFileSync(path.join(root, "data/species/delisted.json"), "utf8")) : [];
+  fs.writeFileSync(path.join(root, "public/data/species.json"), JSON.stringify([...cur, ...gone]));
+}
 fs.copyFileSync(path.join(root, "node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs"), path.join(root, "public/maplibre/maplibre-gl-worker.mjs"));
 
 console.log(`sync: ${isFixture ? "FIXTURE" : "snapshot"} ${rel(snapshot)}: ${min.length} leases, ${L.candidates.length} candidates for review (${L.candidates.map((c) => c.prc).join(", ")})`);

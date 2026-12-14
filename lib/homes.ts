@@ -28,7 +28,7 @@ export const placesOfLayer = (layer: string): Place[] => placesData().places.fil
 export function homes(): Home[] {
   const cat = catalog();
   const sp = speciesData();
-  const out: Home[] = [{ key: "species", title: "Species", path: "/species", blurb: "Every animal and plant on California's endangered species lists, each with its own drawing, its status, and where the law and the agencies map it.", count: roster().length, unit: "animals and plants on the State's lists", publisher: "California Department of Fish and Wildlife", edition: sp.meta.editions?.cdfw_animals?.edition ?? null, facts: [] }];
+  const out: Home[] = [{ key: "species", title: "Nature", path: "/species", blurb: "Every animal and plant on California's endangered species lists, each with its own drawing, its status, and where the law and the agencies map it.", count: roster().length, unit: "animals and plants on the State's lists", publisher: "California Department of Fish and Wildlife", edition: sp.meta.editions?.cdfw_animals?.edition ?? null, facts: [] }];
   for (const m of layerManifests()) {
     if (!m.home || m.home.hub === false) continue;
     const c = cat.find((d) => (m.catalog ?? []).includes(d.key));

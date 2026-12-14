@@ -81,7 +81,7 @@ const Card = memo(function Card({ s, selected, onShow, onClear }: { s: Species; 
         <div className="min-w-0 flex-1">
           <p className="text-[14.5px] font-semibold leading-snug text-ink">{s.n}</p>
           <p className="text-[12.5px] italic leading-snug text-ink-soft">{s.sci}</p>
-          <div className="mt-1"><Chips s={s} /></div>
+          <div className="mt-1 flex flex-wrap items-center gap-1">{s.delisted && <span data-delisted className="rounded-full border border-line bg-sand px-1.5 py-[1px] text-[10.5px] font-semibold leading-tight text-ink-soft">Delisted</span>}<Chips s={s} /></div>
         </div>
       </div>
       {s.sum && <p className="mt-2 line-clamp-2 text-[12.5px] leading-snug text-ink-soft">{s.sum}</p>}
@@ -89,9 +89,9 @@ const Card = memo(function Card({ s, selected, onShow, onClear }: { s: Species; 
       <div className="mt-2 flex flex-wrap items-center gap-2">
         {s.rung ? (
           selected
-            ? <button type="button" onClick={onClear} className="rounded-full border border-line bg-paper px-3 py-1.5 text-[12.5px] font-semibold text-ink hover:border-ink-soft">Show all again</button>
+            ? <button type="button" onClick={onClear} className="rounded-full border border-line bg-paper px-3 py-1.5 text-[12.5px] font-semibold text-ink hover:border-ink-soft">Clear from map</button>
             : <button type="button" onClick={() => onShow(s)} className="rounded-full bg-ink px-3 py-1.5 text-[12.5px] font-semibold text-paper hover:bg-ink-soft">Show on map</button>
-        ) : <span className="text-[12px] text-ink-faint">No area mapped yet</span>}
+        ) : <span className="text-[12px] text-ink-faint">{s.delisted ? "Delisted · no area" : "No area mapped yet"}</span>}
         <Link href={`/species/${s.id}`} prefetch={false} className="rounded-full border border-line bg-paper px-3 py-1.5 text-[12.5px] font-medium text-ink hover:border-ink-soft">Open page</Link>
         <Link href="/species" prefetch={false} className="text-[12px] text-water underline underline-offset-2">All species</Link>
         {usfwsUrl(s) && <a href={usfwsUrl(s)!} target="_blank" rel="noopener noreferrer" className="text-[12px] text-water underline underline-offset-2">USFWS ↗</a>}
@@ -136,7 +136,7 @@ export default function SpeciesPanel({ selected, onSelect, edition, onCount }: {
   return (
     <section aria-label="Listed species" id="species-panel">
       <p className="mb-2 text-[12px] text-ink-faint">
-        Animals and plants listed, proposed or candidates under California or federal law{edition ? ` (CDFW list, ${edition} edition)` : ""}. Areas are general; they do not show where individual animals or plants are.
+        Every animal and plant on California&apos;s endangered species lists{edition ? ` (CDFW, ${edition} edition)` : ""}, the delisted included. Pick one to see its area on the map. Areas are general; they do not show where individual animals or plants are.
       </p>
       <div className="mb-2 flex items-center gap-2">
         <input type="search" value={f.q} onChange={(e) => setF((v) => ({ ...v, q: e.target.value }))} placeholder="Search species by name" aria-label="Search species by common or scientific name" className="min-w-0 flex-1 rounded-full border border-line bg-paper px-3.5 py-2 text-[13.5px] text-ink placeholder:text-ink-faint focus:border-ink-soft focus:outline-none" />

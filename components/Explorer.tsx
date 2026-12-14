@@ -35,6 +35,7 @@ import { speciesById, type Species } from "@/lib/species";
 import { CALIBRATED, arrangeFromQuery, arrangeToQuery, isCalibrated, myViews, nextLook, rememberArrangement, removeMyView, saveMyView, savedArrangement, type Arrangement, type MyView } from "@/lib/arrange";
 import type { SpeciesState } from "@/layers/_species/species";
 import speciesCounts from "@/data/species/counts.json";
+import delisted from "@/data/species/delisted.json";
 import type { Bounds, ColorBy } from "./MapView";
 import type * as maplibregl from "maplibre-gl";
 import { AUTO_PITCH, AUTO_ZOOM, bearingWithin, type Camera, type CameraOverride } from "@/lib/camera";
@@ -46,7 +47,7 @@ import type { OgSel } from "./MapView";
 import { MarkIcon } from "./KindIcon";
 import { FootprintCard, FormerTable, OgKey, TerminalCard, WatchSummary, WatersKey, WatersSwatch, WellCard, WellDot, recordsFor } from "./OgPanel";
 
-// The Species tab: its list, cards and drawings are fetched the first time the tab is opened.
+// The Nature tab: its list, cards and drawings are fetched the first time the tab is opened.
 const SpeciesPanel = dynamic(() => import("./SpeciesPanel"), { ssr: false, loading: () => <div className="card h-[120px] animate-pulse bg-sand/40" /> });
 const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: () => <div className="absolute inset-0 animate-pulse bg-sand" /> });
 
@@ -108,7 +109,7 @@ const viewFromParam = (raw: string | null) => {
 };
 
 /** A home page's name from its address ("/counties", "/agencies/water-boards", "/species"). */
-const backTitle = (from: string) => { const p = from.split("?")[0]; return p === "/species" ? "Species" : p === "/explore" ? "Explore" : LAYERS.find((l) => l.home?.path === p)?.home?.title ?? "the list"; };
+const backTitle = (from: string) => { const p = from.split("?")[0]; return p === "/species" ? "Nature" : p === "/explore" ? "Explore" : LAYERS.find((l) => l.home?.path === p)?.home?.title ?? "the list"; };
 const reduceMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function bboxOf(geom: GeoJSON.Geometry): [number, number, number, number] {
@@ -1003,7 +1004,7 @@ export default function Explorer() {
     { key: "leases", label: listLabel("leases", "Leases"), count: loaded.leases ? inView.length : null, on: show.leases },
     { key: "lands", label: listLabel("lands", "Public lands"), count: landLoaded ? placesInView.length : null, on: spacesOn },
     ...(show.oilgas ? [{ key: "oilgas" as ListTab, label: listLabel("oilgas", "Oil & gas"), count: loaded.oilgas ? ogCount : null, on: true }] : []),
-    { key: "species", label: "Species", count: speciesCounts.shown, on: true },
+    { key: "species", label: "Nature", count: speciesCounts.shown + delisted.length, on: true },
   ];
   const curTab: ListTab = tab === "oilgas" && !show.oilgas ? "leases" : tab;
   const tabBar = (

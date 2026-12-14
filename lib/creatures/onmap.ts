@@ -12,6 +12,7 @@
 import type { Map as MLMap, Marker } from "maplibre-gl";
 import { slotId, type Ctx } from "@/layers/types";
 import ids from "./ids.json";
+import { riskTier } from "@/lib/species";
 import { makeAnimal, rng, type StudioAnimal } from "./studio/studio.js";
 import "./studio/studio.css";
 import "./onmap.css";
@@ -40,13 +41,8 @@ function inRing(x: number, y: number, ring: number[][]) {
 }
 const inside = (a: Area, x: number, y: number) => a.polys.some((p) => inRing(x, y, p[0]) && !p.slice(1).some((h) => inRing(x, y, h)));
 
-/** Risk, from the map's own record of the status (the studio's roster is a first pass): 1 endangered … 4 none. */
-function tierOf(st: string): number {
-  if (/\b(SE|SE1|SE2|FE)\b/.test(st)) return 1;
-  if (/\b(ST|FT)\b/.test(st)) return 2;
-  if (/\b(SC|SR|FPE|FPT|FC)\b/.test(st) || /\(/.test(st)) return 3;
-  return 4;
-}
+/** Risk, from the map's own record of the status ("ST · (FE)"): 1 endangered … 4 none (lib/species.ts). */
+const tierOf = (st: string) => riskTier(st.split(" · "));
 
 /** One species that could be shown in this view: ranked first, its point worked out only if it is reached. */
 type Cand = { a: Area; tier: number; group: string; rank: number; point(): { x: number; y: number; key: string } | null };

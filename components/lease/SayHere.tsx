@@ -38,7 +38,7 @@ export function SayHere({ prc }: { prc: string }) {
       )}
       {(habitat.length > 0 || areas.length > 0) && (
         <section id="species-here" className="mt-8 rounded-2xl border border-line bg-paper p-5 sm:p-6" aria-labelledby="species-here-h">
-          <h2 id="species-here-h" className="display text-[20px] text-ink">Species</h2>
+          <h2 id="species-here-h" className="display text-[20px] text-ink">Nature</h2>
           <p className="mt-1 text-[12.5px] text-ink-soft">Listed species mapped at the lease&apos;s point: {habitat.length ? `${habitat.length} with critical habitat here, ` : ""}{areas.length} whose general area contains it. Each line says how the area was drawn.</p>
           {habitat.length > 0 && (<><h3 className="mt-3 text-[11px] font-semibold uppercase tracking-wide text-ink-faint">Critical habitat at the site</h3>{list(habitat)}</>)}
           {areas.length > 0 && (<><h3 className="mt-3 text-[11px] font-semibold uppercase tracking-wide text-ink-faint">Areas containing the site</h3>{list(areas)}</>)}
