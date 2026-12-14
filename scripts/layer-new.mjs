@@ -218,7 +218,7 @@ spec.style = style;
 if (taken.has(styleKey(style.color, style.dash))) die(`line style ${styleKey(style.color, style.dash)} is already used by another boundary layer`);
 /** The context group a kind answers under, and the module of the Layers panel it lands in (--module overrides). */
 const PANEL = { jurisdiction: "agencies", designation: "designations", plain: "reference" };
-const MODULE = { jurisdiction: "oversight", designation: "oversight", plain: "base" };
+const MODULE = { jurisdiction: "oversight", designation: "oversight", plain: "lands" };
 const mfFile = path.join(layerDir, "manifest.json");
 const others = manifests.filter((m) => m.id !== spec.id && (m.module ?? "") === (spec.module ?? MODULE[spec.kind]));
 const order = spec.order ?? (fs.existsSync(mfFile) ? readJson(mfFile).order : 200 + others.length * 10 + (spec.kind === "designation" ? 200 : spec.kind === "plain" ? 400 : 0));

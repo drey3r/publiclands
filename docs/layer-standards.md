@@ -11,7 +11,7 @@ and CI) fails when a manifest breaks a rule marked **checked**. Draw time needs 
 | `jurisdiction` | An agency's area of authority | Oversight | A line with its own style; a faint tint at most |
 | `designation` | A protected or special area | Designations | A light diagonal hatch |
 | `species` | Listed species: one general area per taxon | Nature | Nothing until a species is picked: then that species' area alone, a soft fill and a clear edge in the theme's Nature colour. No wash, no range outlines, no range names. |
-| `plain` (or none) | Anything else | Lands or Base map (`module`, and `section` in Lands) | Its manifest says |
+| `plain` (or none) | Anything else | The module its manifest names (`module`: leases, lands, oversight, nature or water); Lands if it names none | Its manifest says |
 
 A jurisdiction carries its agency in the manifest: `agency.name`, `agency.role` (one plain line on what it regulates
 or permits), `agency.url` and `agency.boundary` (where the line comes from). Name and website may differ per feature
@@ -181,12 +181,24 @@ A layer costs nothing until it is switched on or its context is asked for:
 
 ## Modules
 
-The Layers panel is four modules: **Lands** (sections Ownership and Leases), **Oversight**, **Nature**, **Base map**.
-A layer names its module (and section) in its manifest and lands there with no panel work; `npm run layer:new` writes
-`module` from the layer's kind (jurisdictions and designations to Oversight, anything else to Base map; `--module`
-and `--section` override). A new module is one entry in `MODULES` and `MODULE_INFO` in `layers/types.ts` and one
-icon in the theme. A module's master switch remembers what was on inside it; the first time, it switches on the
-module's default layers, or, where it has none, everything in it except designations.
+The Layers panel is six modules, in this order: **Leases**, **Infrastructure**, **Lands**, **Oversight**, **Nature**,
+**Water**. Leases and the infrastructure on them are the subject of the map and come first; the rest is context.
+There is no "Base map" module: a layer belongs to a subject.
+
+- A layer names its module in its manifest (`"module": "water"`) and lands there with no panel work;
+  `npm run layer:new` writes `module` from the layer's kind (jurisdictions and designations to Oversight, anything
+  else to Lands; `--module` overrides: rivers and watersheds belong in `water`).
+- **Infrastructure has no layers.** Its rows are the kinds of lease (pipeline, cable and telecom…): switches that
+  filter Lease sites (`lib/kinds.ts`). It is in the panel whenever Lease sites is.
+- A module's rows of the layer stack are what its switches act on. A row that is not of the stack (Oversight's
+  County lines and County names) is an option beside them: the master switch, "only", All and None leave it alone.
+- A map effect (clouds, 3D terrain) is not a layer and has no row: its switch is at the foot of the panel under
+  "Map effects" (`"group": "ambient"`).
+- A new module is one entry in `MODULES` and `MODULE_INFO` in `layers/types.ts` (with its keyboard letter: L, I, A,
+  O, N and W are taken) and one icon in the theme.
+- A module's master switch remembers what was on inside it; the first time, it switches on the module's default
+  layers, or, where it has none, everything in it except designations. Nature comes on whole, critical habitat
+  included.
 
 Nature is quiet by rule, and `npm run check:standards` holds it to that: one colour from the theme and never purple
 or pink; no fill above 12 percent; a species layer draws only a picked species' area.

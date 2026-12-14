@@ -88,12 +88,11 @@ nothing.
    | `swatch`, `legend` | The row's picture: `fill` (with `color2` for a split), `dot`, `line`, `text`. |
    | `note`, `status` | The row's tooltip; a word shown instead of a count ("Reference"). |
    | `interactive` | Style layers a tap answers from, and its `priority` among layers (leases are 50, land 10). `near: true` also takes the nearest point within a finger's width on phones. |
-   | `describe` | The "what is here" line and hover tip: `{property}` templates for `title`, `subtitle` and an optional `page` link. |
+   | `describe` | The "what is here" line and hover tip: `{property}` templates for `title`, `subtitle` and an optional `page` link. `words` replaces the source's own words with plain ones after filling (`"USFWS": "U.S. Fish and Wildlife Service"`): a hover says what the thing is, never a raw source note. |
    | `precision` | One sentence on how exact the geometry is; shown with "what is here". |
    | `searchable` | `{ "text": ["name"] }`: properties whose values the search box finds (GeoJSON sources; built by `scripts/build-search.mjs`). |
    | `catalog` | Keys in `data/catalog.json`. The build fails if one is missing. The panel shows each one's publisher, licence, edition and a link to the data. |
-   | `module` | The module of the Layers panel it is listed in: `lands`, `oversight`, `nature` or `base`. A layer lands in its module with no panel work. (`panel`, the older name, is still read.) |
-   | `section` | The group inside its module. Lands has two: `ownership` and `leases`. |
+   | `module` | The module of the Layers panel it is listed in: `leases`, `lands`, `oversight`, `nature` or `water` (left out: Lands). A layer lands in its module with no panel work. (`panel`, the older name, is still read, and so is `lands` with `"section": "leases"`.) |
    | colours | A colour is a role of the theme, written `"@map.oversight.waterBoards"` (any path into `theme.json`). The build refuses a hex value here; add the role to `themes/california/theme.json`. |
    | `kind`, `agency`, `context`, `zoom`, `budget`, `hatch` | For jurisdictions, designations and species: see `docs/layer-standards.md`. `layer:new` writes them. |
 

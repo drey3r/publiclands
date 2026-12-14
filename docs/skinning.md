@@ -46,7 +46,9 @@ accent, a different heading font, about thirty lines.
 1. `cp -r themes/california themes/mine` (or start from the three-line `extends` file above).
 2. In `themes/mine/theme.json` change `name`, then five colours: `paper`, `ink`, `primary`, `accent`, and
    `map.land.state`.
-3. Replace `logo.svg` with your mark. Keep it readable at 28 px; it is drawn at 36.
+3. Replace `logo.svg` with your mark. Keep it readable at 28 px; it is drawn at 36. It is the header's start-fresh
+   button, the browser tab's icon and the mark on the share images. Run `npm run theme:icons` to redraw the small
+   icon files from it and commit them.
 4. `npm run theme:check`. It fails if a role the app uses is missing from your theme, or if text on its background
    falls below normal reading contrast (4.5 to 1), and says which.
 5. `npm run theme:preview -- mine`. Five screenshots land in `themes/mine/`: the default map, the layers panel, a
@@ -79,17 +81,24 @@ repo open and paste this:
 `site.config.json` lists what the site is made of:
 
     { "theme": "california",
-      "modules": { "lands": true, "oversight": true, "nature": true, "base": true },
-      "sections": { "leases": true } }
+      "modules": { "leases": true, "infrastructure": true, "lands": true, "oversight": true, "nature": true, "water": true } }
 
 Set a module to `false` and build. Its layers leave the build (their code and their data are not bundled or copied),
-so its module disappears from the layers panel, and its tab, hub tile and browser go with it. `"sections": {
-"leases": false }` removes the lease layers from Lands and keeps land ownership. To add your own layer, see
+so its module disappears from the layers panel, and its tab, hub tile, browser and pages go with it (a site without
+Nature builds no species pages). `"leases": false` removes the lease layers, and Infrastructure with them, and keeps
+land ownership. To add your own layer, see
 `docs/adding-a-layer.md`; it lands in the module its manifest names.
 
 ## What is not themed yet
 
 `npm run theme:check` prints how many colours are still written in code (`themes/baseline.json` lists them by file):
-mostly the background map's fine detail (roads, parks, woods), the State oil & gas marks, the lease page's timeline
-and the share image. They are held to their current count and may only go down. The animals' and plants' own
-drawing colours (`lib/creatures/studio`) are art, not theme.
+the background map's fine detail (roads, parks, woods, water close in), the setting bands on list cards, and small
+fixed inks in a few components. They are held to their current count and may only go down. The animals' and plants'
+own drawing colours (`lib/creatures/studio`) are art, not theme.
+
+What a skin would notice is in the theme: the interface, the land and lease marks, the lease palettes for "Color
+by" (`map.lease.byType`, `byCategory`, `byEra`, `byScore`), State oil & gas (`map.oilgas`), every Oversight
+boundary, Nature, and the share images (they use the interface colours and the logo). **The background map's fine
+detail is left in code on purpose** (`lib/mapStyle.ts`): the greys of minor roads, the tints of parks and woods and
+the water effects are tuned against each other and against the terrain shading, not chosen for a look. A theme
+changes the background, the water, the labels and the land colours, which is what reads as the map's character.
