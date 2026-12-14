@@ -3,6 +3,23 @@
 Changes to the California Public Lands Map, newest first. Data snapshots and
 counts are unchanged unless an entry says otherwise.
 
+## 2026-12-14 (later) · Phones: one card at the tap; a taller layers panel when zoomed in
+
+**Data:** unchanged. The Animals and Plants tiles were rebuilt without a layer nothing drew (smaller files; the
+areas are the same).
+
+- **Phones show one card, at the tap,** as a wide screen does: a lease, a land unit, a species, a county or agency
+  area, or "what is here". It opens above the tap, or below when there is no room above, and stays on the screen
+  and clear of the bottom sheet. The sheet keeps its one-line summary. A lease's Oversight is in its file. A well, a
+  terminal or an offshore lease has a small card that leads to its details.
+- **The layers panel** still ends above California's border at the statewide view. Zoomed in past the whole state
+  it may run to the foot of the map.
+- **Fixed:** the Map button in the Nature browser reloaded the page, and after a search "Back to Nature" landed on
+  the bare map. It now selects the species on the map already open, and the way back returns to the browser.
+- `site.config.json` no longer carries `defaultView`: nothing read it.
+- Checks: "names are doors", "place pages" and the Map button's ten items are back in the full tier, rewritten for
+  the cards and files.
+
 ## 2026-12-14 · Leases and infrastructure back to the front; one card on the map; the poppy
 
 **Data:** unchanged.
