@@ -3,6 +3,31 @@
 Changes to the California Public Lands Map, newest first. Data snapshots and
 counts are unchanged unless an entry says otherwise.
 
+## 2026-12-14 · At the map the whole time; a look anyone can change; one release command
+
+**Data:** unchanged.
+
+- **You never leave the map.** A lease, a species, a county or an agency area opens as a file: a sheet with a folder
+  tab that slides out from the left panel over the map, the map still live beside it. "Fly in" moves the real map and
+  the file stays open; "Wider" lets it cover the layers panel. Esc, the ✕ or a click on the map closes it and leaves
+  the map as it was. Explore and every collection (Nature, Counties, agency areas, State leases) open in the left
+  panel, widened over the map, with a breadcrumb. Every address that worked before still works and now opens the
+  map in that state (`/lease/3277`, `/species/white-abalone`, `/county/placer`, `/explore`, `?select=…`); the
+  content is still in the page for search engines.
+- **State leases is a collection** (`/leases`): all 4,206 lease sites as cards, with search, Map, Open file and a
+  CSV.
+- **Start fresh.** The mark at the top left, a button with the zoom controls, or Shift + Esc: the California view,
+  the default layers, nothing selected, no file, searches and filters cleared. "Undo" for a few seconds puts it all
+  back. Saved views are kept.
+- **Themes.** The look lives in `themes/<name>/` (colours, type, shapes, every colour the map draws, the mark, the
+  icons, the fonts) and nowhere else in new code; `THEME=<name>` or `site.config.json` picks it; a theme can extend
+  another. `themes/dusk` is a sample. `npm run theme:check` and `npm run theme:preview`. `site.config.json` can
+  switch whole modules off. Guide: `docs/skinning.md`.
+- **The default look**, one notch up: a California poppy as the mark, forest green for filled buttons, active tabs
+  and switches (no more black), small capitals for section labels, line icons for the modules.
+- **One release command**: `npm run release` checks, pushes, waits and verifies; `docs/releasing.md`. Checks come in
+  two tiers: quick (`npm run check:quick`, about two minutes) and full.
+
 ## 2026-12-13 · Quiet nature, the layers panel as modules, 530 species
 
 **Data:** the species list the map reads now includes the 24 delisted entries of the State's lists, marked

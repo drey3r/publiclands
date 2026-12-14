@@ -1,4 +1,5 @@
 import "server-only";
+import { MANIFESTS } from "@/layers/registry.gen";
 import fs from "node:fs";
 import path from "node:path";
 import type { Manifest } from "@/layers/types";
@@ -28,7 +29,8 @@ export const placesOfLayer = (layer: string): Place[] => placesData().places.fil
 export function homes(): Home[] {
   const cat = catalog();
   const sp = speciesData();
-  const out: Home[] = [{ key: "species", title: "Nature", path: "/species", blurb: "Every animal and plant on California's endangered species lists, each with its own drawing, its status, and where the law and the agencies map it.", count: roster().length, unit: "animals and plants on the State's lists", publisher: "California Department of Fish and Wildlife", edition: sp.meta.editions?.cdfw_animals?.edition ?? null, facts: [] }];
+  // (No Nature tile on a site built without the Nature module: site.config.json.)
+  const out: Home[] = !MANIFESTS.some((m) => m.id === "species-animals" || m.id === "species-plants") ? [] : [{ key: "species", title: "Nature", path: "/species", blurb: "Every animal and plant on California's endangered species lists, each with its own drawing, its status, and where the law and the agencies map it.", count: roster().length, unit: "animals and plants on the State's lists", publisher: "California Department of Fish and Wildlife", edition: sp.meta.editions?.cdfw_animals?.edition ?? null, facts: [] }];
   for (const m of layerManifests()) {
     if (!m.home || m.home.hub === false) continue;
     const c = cat.find((d) => (m.catalog ?? []).includes(d.key));

@@ -13,7 +13,8 @@ const readJson = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
 const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
 const merge = (a, b) => { const out = { ...a }; for (const [k, v] of Object.entries(b)) out[k] = isObj(v) && isObj(a[k]) ? merge(a[k], v) : v; return out; };
 
-export const siteConfig = () => readJson(path.join(root, "site.config.json"));
+/** site.config.json. SITE_OFF=nature,oversight switches modules off for one run (to try a build without them). */
+export const siteConfig = () => { const c = readJson(path.join(root, "site.config.json")); for (const m of (process.env.SITE_OFF ?? "").split(",").filter(Boolean)) c.modules = { ...c.modules, [m]: false }; return c; };
 export const themeName = () => process.env.THEME || siteConfig().theme || "california";
 export const themeNames = () => fs.readdirSync(path.join(root, "themes")).filter((n) => fs.existsSync(path.join(root, "themes", n, "theme.json")));
 

@@ -68,6 +68,7 @@ type ListTab = "leases" | "lands" | "oilgas" | "species";
 const LIST_TABS: ListTab[] = ["leases", "lands", "oilgas", "species"];
 /** The two species area layers: one row each, by kingdom (a animal, p plant). */
 const SPECIES_LAYER = { a: "species-animals", p: "species-plants" } as const;
+const HAS_NATURE = BY_MODULE.some((g) => g.module === "nature");
 
 /** Is the screen phone-sized; null until the page has mounted and can tell. */
 function useIsMobileKnown() {
@@ -1067,7 +1068,8 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
     { key: "leases", label: listLabel("leases", "Leases"), count: loaded.leases ? inView.length : null, on: show.leases },
     { key: "lands", label: listLabel("lands", "Public lands"), count: landLoaded ? placesInView.length : null, on: spacesOn },
     ...(show.oilgas ? [{ key: "oilgas" as ListTab, label: listLabel("oilgas", "Oil & gas"), count: loaded.oilgas ? ogCount : null, on: true }] : []),
-    { key: "species", label: "Nature", count: speciesCounts.shown + delisted.length, on: true },
+    // (No Nature tab on a site built without the Nature module: site.config.json.)
+    ...(HAS_NATURE ? [{ key: "species" as ListTab, label: "Nature", count: speciesCounts.shown + delisted.length, on: true }] : []),
   ];
   const curTab: ListTab = tab === "oilgas" && !show.oilgas ? "leases" : tab;
   const tabBar = (
