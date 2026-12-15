@@ -55,14 +55,14 @@ type Props = {
   touch?: boolean;
 };
 
-/** Map control: a California silhouette that returns to the whole state. */
+/** Map control: a California silhouette that returns to the whole state and lets go of the selection (layers and filters stay). */
 class HomeControl implements maplibregl.IControl {
   private el?: HTMLDivElement;
   constructor(private onClick: () => void) {}
   onAdd() {
     const el = document.createElement("div");
     el.className = "maplibregl-ctrl maplibregl-ctrl-group ca-home";
-    el.innerHTML = `<button type="button" id="map-home" title="Whole state" aria-label="Whole state: move the map to all of California; nothing else changes"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="${CA_PATH}" fill="currentColor" stroke="currentColor" stroke-width="0.8" stroke-linejoin="round"/></svg></button>`;
+    el.innerHTML = `<button type="button" id="map-home" title="Whole state: show all of California and clear the selection (layers and filters stay)" aria-label="Whole state: show all of California and clear the selection. Layers and filters stay as they are."><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="${CA_PATH}" fill="currentColor" stroke="currentColor" stroke-width="0.8" stroke-linejoin="round"/></svg></button>`;
     el.querySelector("button")!.addEventListener("click", () => this.onClick());
     this.el = el;
     return el;
@@ -80,7 +80,7 @@ class FreshControl implements maplibregl.IControl {
     const el = document.createElement("div");
     el.className = "maplibregl-ctrl maplibregl-ctrl-group map-fresh";
     const i = ICONS.fresh;
-    el.innerHTML = `<button type="button" id="map-fresh" title="Start fresh: clear everything, stay here" aria-label="Start fresh: clear everything, stay here (Shift + Esc)"><svg viewBox="${i?.view ?? "0 0 20 20"}" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${i?.body ?? ""}</svg></button>`;
+    el.innerHTML = `<button type="button" id="map-fresh" title="Start fresh: clear the selection, filters and layers; the map stays here" aria-label="Start fresh: clear the selection, filters and layers; the map stays here (Shift + Esc)"><svg viewBox="${i?.view ?? "0 0 20 20"}" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${i?.body ?? ""}</svg></button>`;
     el.querySelector("button")!.addEventListener("click", () => this.onClick());
     this.el = el;
     return el;

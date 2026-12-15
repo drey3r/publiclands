@@ -26,6 +26,8 @@ export function MobileSheet({
   onVisible,
   z = 20,
   hidden = false,
+  halfPx,
+  scrollAtHalf = false,
 }: {
   pos: SheetPos;
   setPos: (p: SheetPos) => void;
@@ -38,8 +40,14 @@ export function MobileSheet({
   z?: number;
   /** Kept mounted (scroll position and all) but not shown, e.g. while the Layers sheet is open. */
   hidden?: boolean;
+  /** The height of the middle position, when it is not half the map (the Layers sheet: as tall as its six modules). */
+  halfPx?: number | null;
+  /** The list scrolls at the middle position too, inside the part of the sheet that shows (the Layers sheet). */
+  scrollAtHalf?: boolean;
 }) {
   const root = useRef<HTMLDivElement>(null);
+  const head = useRef<HTMLDivElement>(null);
+  const [headH, setHeadH] = useState(0);
   const [hostH, setHostH] = useState(0);
   const [safe, setSafe] = useState(0);
   const drag = useRef<{ y0: number; off0: number; moved: boolean; pts: { y: number; t: number }[]; id: number; pull?: boolean } | null>(null);
@@ -62,10 +70,13 @@ export function MobileSheet({
 
   const fullH = Math.max(0, hostH - 8);
   const visible = useCallback(
-    (p: SheetPos) => (p === "peek" ? Math.min(fullH, peekPx + safe) : p === "half" ? Math.round(hostH * 0.5) : fullH),
-    [fullH, hostH, peekPx, safe],
+    (p: SheetPos) => (p === "peek" ? Math.min(fullH, peekPx + safe) : p === "half" ? Math.min(fullH, halfPx ? halfPx + safe : Math.round(hostH * 0.5)) : fullH),
+    [fullH, hostH, peekPx, safe, halfPx],
   );
   const offsetFor = (p: SheetPos) => fullH - visible(p);
+  /** Does the list scroll at this position (so the sheet drags only by its handle and header, or by a pull from the list's top)? */
+  const scrolls = pos === "full" || (scrollAtHalf && pos === "half");
+  useLayoutEffect(() => { if (scrollAtHalf && head.current) setHeadH(head.current.offsetHeight); }, [scrollAtHalf, header]);
   const off = dragOff ?? offsetFor(pos);
 
   useEffect(() => {
@@ -96,7 +107,7 @@ export function MobileSheet({
     const inList = (e.target as HTMLElement).closest("[data-sheet-scroll]");
     // At full the list scrolls: everything but the list (handle, header, tabs) drags. The list itself drags the sheet
     // only from its very top, and only downward (a pull): see onMove and the touchmove listener below.
-    const pull = !!inList && pos === "full";
+    const pull = !!inList && scrolls;
     if (pull && (inList as HTMLElement).scrollTop > 0) return;
     drag.current = { y0: e.clientY, off0: off, moved: false, pts: [{ y: e.clientY, t: e.timeStamp }], id: e.pointerId, pull };
   };
@@ -148,7 +159,7 @@ export function MobileSheet({
         height: fullH || "calc(100% - 8px)",
         transform: `translate3d(0, ${off}px, 0)`,
         transition: dragOff == null ? "transform 220ms cubic-bezier(.2,.8,.2,1)" : "none",
-        touchAction: pos === "full" ? "auto" : "none",
+        touchAction: scrolls ? "auto" : "none",
         paddingBottom: "env(safe-area-inset-bottom)",
         overscrollBehavior: "contain",
         willChange: "transform",
@@ -158,10 +169,10 @@ export function MobileSheet({
       onPointerUp={onUp}
       onPointerCancel={() => { drag.current = null; setDragOff(null); }}
     >
-      <div className="shrink-0" style={{ touchAction: "none" }}>
+      <div ref={head} className="shrink-0" style={{ touchAction: "none" }}>
         <button
           type="button"
-          className="flex h-8 w-full items-center justify-center"
+          className="flex h-6 w-full items-center justify-center"
           aria-label={`${label}: ${pos === "full" ? "collapse" : "expand"}`}
           onClick={() => setPos(ORDER[(ORDER.indexOf(pos) + 1) % 3])}
         >
@@ -169,7 +180,7 @@ export function MobileSheet({
         </button>
         {header}
       </div>
-      <div className="min-h-0 flex-1 overflow-hidden" aria-hidden={pos === "peek" ? true : undefined}>
+      <div className={`min-h-0 overflow-hidden ${scrollAtHalf && pos === "half" && headH ? "shrink-0" : "flex-1"}`} style={scrollAtHalf && pos === "half" && headH ? { height: Math.max(80, visible("half") - headH - safe) } : undefined} aria-hidden={pos === "peek" ? true : undefined}>
         {children}
       </div>
     </div>

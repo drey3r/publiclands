@@ -311,6 +311,8 @@ export class LayerHost {
         const popup = this.pinned?.popup ?? new this.gl.Popup({ closeButton: true, closeOnClick: false, closeOnMove: false, offset: 14, className: "sel-pop", maxWidth: "260px", focusAfterOpen: false });
         this.pinned = { owner: l.id, popup };
         popup.setLngLat(at).setDOMContent(el).addTo(m);
+        // The page hears where the card is (it lets go of a selection whose place has left the screen).
+        this.emit(l.id, "card:at", at);
         // A phone: above the tap, or below it, wherever the card fits and the sheet does not cover it.
         if (this.input().touch) (this.keep ??= keepCardInView(m, popup)).fix();
         else if (this.keep) { this.keep.stop(); this.keep = null; }
@@ -318,7 +320,7 @@ export class LayerHost {
         popup.getElement()?.querySelector(".maplibregl-popup-close-button")?.addEventListener("click", onClose, { once: true });
       },
       unpin: () => {
-        if (this.pinned?.owner === l.id) this.pinned.popup.remove();
+        if (this.pinned?.owner === l.id && this.pinned.popup.isOpen()) { this.pinned.popup.remove(); this.emit(l.id, "card:at", null); }
       },
       dataManifest: () => this.input().data,
       pmtiles: () => (this.pm ??= import("pmtiles").then(({ Protocol }) => void this.gl.addProtocol("pmtiles", new Protocol().tile))),

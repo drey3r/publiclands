@@ -26,7 +26,7 @@ function matches(s: Species, f: F, q: string) {
 }
 
 /** The studio's drawing of one taxon, standing still. */
-function Drawing({ s, size }: { s: Species; size: number }) {
+export function Drawing({ s, size }: { s: Pick<Species, "id" | "k">; size: number }) {
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const host = ref.current;
@@ -61,12 +61,12 @@ export function SpeciesPicture({ s, size = 64 }: { s: Species; size?: number }) 
   );
 }
 
-export function Chips({ s, years = true }: { s: Species; years?: boolean }) {
+export function Chips({ s, years = true, words = false }: { s: Species; years?: boolean; /** The status in words ("State endangered"), larger: the species file. */ words?: boolean }) {
   return (
     <span className="flex flex-wrap gap-1">
       {chips(s).map((c) => (
-        <span key={c.code + (c.year ?? "")} title={`${c.label}${c.year ? `, listed ${c.year}` : ""}`} className={`rounded-full border px-1.5 py-[1px] text-[10.5px] font-semibold leading-tight ${c.part || c.quiet ? "border-line text-ink-faint" : c.code.startsWith("F") && c.code !== "FP" ? "border-water/40 bg-water/10 text-water" : "border-clay/40 bg-clay/10 text-clay"}`}>
-          {c.code}{years && c.year ? <span className="font-normal"> {c.year}</span> : null}
+        <span key={c.code + (c.year ?? "")} title={`${c.label}${c.year ? `, listed ${c.year}` : ""}`} className={`whitespace-nowrap rounded-full border font-semibold leading-tight ${words ? "px-2.5 py-1 text-[12px]" : "px-1.5 py-[1px] text-[10.5px]"} ${c.part || c.quiet ? "border-line text-ink-faint" : c.code.startsWith("F") && c.code !== "FP" ? "border-water/40 bg-water/10 text-water" : "border-clay/40 bg-clay/10 text-clay"}`}>
+          {words ? c.label.replace(", in part or through a wider listing", " (in part)") : c.code}{years && c.year ? <span className="font-normal"> {c.year}</span> : null}
         </span>
       ))}
     </span>

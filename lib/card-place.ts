@@ -19,10 +19,13 @@ export function setCardCover(c: Partial<typeof cover>) {
 export function cardPlace(p: { x: number; y: number }, card: { w: number; h: number }, map: { W: number; H: number }, cov = cover, gap = 26, edge = 8) {
   const above = p.y - gap - cov.top;
   const below = map.H - cov.bottom - p.y - gap;
-  const anchor: "bottom" | "top" = card.h <= above ? "bottom" : card.h <= below ? "top" : above >= below ? "bottom" : "top";
+  const h = Math.min(card.h, Math.floor((map.H - cov.bottom) * 0.5));
+  const anchor: "bottom" | "top" = h <= above ? "bottom" : h <= below ? "top" : above >= below ? "bottom" : "top";
   const left = p.x - card.w / 2;
   const dx = left < edge ? edge - left : left + card.w > map.W - edge ? map.W - edge - left - card.w : 0;
-  return { anchor, maxH: Math.max(96, Math.floor(anchor === "bottom" ? above : below)), dx: Math.round(dx) };
+  // Compact: never taller than about half the map that shows (above the sheet).
+  const half = Math.floor((map.H - cov.bottom) * 0.5);
+  return { anchor, maxH: Math.max(96, Math.min(half, Math.floor(anchor === "bottom" ? above : below))), dx: Math.round(dx) };
 }
 
 /** Keep a popup placed as above while the map moves, the sheet moves or the card's content changes size. */
