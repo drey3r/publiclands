@@ -21,6 +21,13 @@ const catalog = fs.existsSync(catalogFile) ? readJson(catalogFile).datasets : []
 // a manifest is a role of the theme ("@map.oversight.waterBoards"), never a hex value.
 const { theme, name: THEME } = buildTheme();
 const site = siteConfig();
+// Reserved, not built: a map of one region (docs/skinning.md, "A map of one region (planned)"). Filled in, it changes
+// nothing yet, and the build says so plainly rather than let someone think it did.
+{
+  const r = site.region ?? {};
+  const filled = ["name", "bounds", "keepInside", "dataInsideOnly"].filter((k) => r[k] != null && r[k] !== false);
+  if (filled.length) console.warn(`\nsite.config.json: "region" (${filled.join(", ")}) is filled in, but a map of one region is NOT ACTIVE YET.\n  Nothing reads it: this build is the whole of California, as before. See docs/skinning.md, "A map of one region (planned)".\n`);
+}
 const LEGACY_PANEL = { lands: "lands", leases: "leases", agencies: "oversight", designations: "oversight", species: "nature", water: "water", reference: "lands" };
 /** Is this layer's module part of the site (site.config.json)? A module switched off leaves the build. */
 const inSite = (m) => {

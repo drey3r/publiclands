@@ -20,6 +20,9 @@ const pageHref = (s: Src) => (s.url ? (s.page ? `${s.url}#page=${s.page}` : s.ur
 
 const LANES = [-1, 1, -2, 2]; // above, below, further above, further below
 const LABEL_W = 132;
+/** Key events closer than this on the line (their dots would more than half cover each other) share one marker; the rest are staggered. */
+const GROUP_PX = 8;
+const years = (g: { date: string }[]) => { const a = g[0].date.slice(0, 4), b = g[g.length - 1].date.slice(0, 4); return a === b ? a : `${a} to ${b}`; };
 
 export function Timeline({ events, today }: { events: TimelineEvent[]; today: string }) {
   const [sel, setSel] = useState<string | null>(null);
@@ -54,17 +57,27 @@ export function Timeline({ events, today }: { events: TimelineEvent[]; today: st
     const span = Math.max(t1 - t0, 365 * 864e5);
     const pad = 22;
     const xOf = (d: string) => pad + ((T(d) - t0) / span) * (W - 2 * pad);
-    const pts = shown.map((e) => ({ e, x: xOf(e.date) }));
+    // Key events whose dates fall within a few pixels of each other (1982, 1982, 1983 on a line a century long) share
+    // one marker with their count; it opens to show each of them. So no label is ever drawn over another.
+    const pts: { e: TimelineEvent; x: number; group: TimelineEvent[] }[] = [];
+    for (const e of shown) {
+      const x = xOf(e.date);
+      const last = pts[pts.length - 1];
+      if (e.key && last && last.e.key && x - xOf(last.group[0].date) < GROUP_PX) { last.group.push(e); last.x = (xOf(last.group[0].date) + x) / 2; }
+      else pts.push({ e, x, group: [e] });
+    }
     // Markers never sit on top of each other: push right, then pull back from the right edge.
-    for (let i = 1; i < pts.length; i++) pts[i].x = Math.max(pts[i].x, pts[i - 1].x + (pts[i].e.key && pts[i - 1].e.key ? 19 : 12));
-    for (let i = pts.length - 1; i >= 0; i--) pts[i].x = Math.min(pts[i].x, (i === pts.length - 1 ? W - pad : pts[i + 1].x - (pts[i].e.key && pts[i + 1].e.key ? 19 : 12)));
-    // Labels: the first lane with room; none left means the marker goes without (its detail still opens).
+    const gap = (a: (typeof pts)[number], b: (typeof pts)[number]) => (a.e.key && b.e.key ? (a.group.length > 1 || b.group.length > 1 ? 24 : 19) : 12);
+    for (let i = 1; i < pts.length; i++) pts[i].x = Math.max(pts[i].x, pts[i - 1].x + gap(pts[i], pts[i - 1]));
+    for (let i = pts.length - 1; i >= 0; i--) pts[i].x = Math.min(pts[i].x, (i === pts.length - 1 ? W - pad : pts[i + 1].x - gap(pts[i], pts[i + 1])));
+    // Labels: the first lane with room, kept clear of the label before it in that lane; none left means the marker
+    // goes without (its detail still opens).
     const right: number[] = LANES.map(() => -Infinity);
     const labels = new Map<string, { lane: number; left: number }>();
     for (const p of pts) {
       if (!p.e.key) continue;
       const left = Math.min(Math.max(p.x - LABEL_W / 2, 0), W - LABEL_W);
-      const lane = LANES.findIndex((_, i) => left >= right[i] + 6);
+      const lane = LANES.findIndex((_, i) => left >= right[i] + 10);
       if (lane < 0) continue;
       right[lane] = left + LABEL_W;
       labels.set(p.e.id, { lane: LANES[lane], left });
@@ -75,8 +88,8 @@ export function Timeline({ events, today }: { events: TimelineEvent[]; today: st
     for (let y = Math.ceil(y0 / step) * step; y <= y1; y += step) ticks.push({ y, x: xOf(`${y}-01-01`) });
     // Only as tall as the labels need: a thin file gets a short line.
     const lanes = [...labels.values()].map((l) => l.lane);
-    const railY = lanes.includes(-2) ? 112 : lanes.includes(-1) ? 64 : 22;
-    const H = railY + (lanes.includes(2) ? 108 : lanes.includes(1) ? 62 : 14) + 22;
+    const railY = lanes.includes(-2) ? 120 : lanes.includes(-1) ? 66 : 22;
+    const H = railY + (lanes.includes(2) ? 116 : lanes.includes(1) ? 64 : 14) + 22;
     const todayX = xOf(today);
     return { W, pts, labels, ticks: ticks.filter((t) => t.x >= pad - 1 && t.x <= W - pad + 1 && Math.abs(t.x - todayX) > 44), todayX, pad, railY, H };
   }, [events, shown, width, today]);
@@ -85,7 +98,7 @@ export function Timeline({ events, today }: { events: TimelineEvent[]; today: st
     const i = shown.findIndex((e) => e.id === id);
     const next = shown[Math.min(shown.length - 1, Math.max(0, i + by))];
     if (!next) return;
-    document.querySelectorAll<HTMLElement>(`[data-ev="${next.id}"]`).forEach((el) => { if (el.offsetParent) el.focus(); });
+    document.querySelectorAll<HTMLElement>(`[data-ev~="${next.id}"]`).forEach((el) => { if (el.offsetParent) el.focus(); });
     if (sel) setSel(next.id);
   };
   const onKey = (id: string) => (k: React.KeyboardEvent) => {
@@ -119,27 +132,28 @@ export function Timeline({ events, today }: { events: TimelineEvent[]; today: st
           <span key={t.y} className="lf-tick" style={{ left: t.x }}><i style={{ bottom: lay.H - lay.railY - 9 }} />{t.y}</span>
         ))}
         <span className="lf-today" style={{ left: Math.min(lay.todayX, lay.W - 20) }}><i style={{ height: lay.H - lay.railY - 20 }} />Today</span>
-        {lay.pts.map(({ e, x }) => {
+        {lay.pts.map(({ e, x, group }) => {
           const lab = lay.labels.get(e.id);
-          const on = sel === e.id;
+          const many = group.length > 1;
+          const on = group.some((g) => g.id === sel);
           return (
             <div key={e.id}>
-              {lab && <i aria-hidden className="lf-stem" style={{ left: x, height: Math.abs(lab.lane) === 2 ? 52 : 6, top: lab.lane < 0 ? lay.railY - 8 - (Math.abs(lab.lane) === 2 ? 52 : 6) : lay.railY + 8 }} />}
+              {lab && <i aria-hidden className="lf-stem" style={{ left: x, height: Math.abs(lab.lane) === 2 ? 58 : 6, top: lab.lane < 0 ? lay.railY - (many ? 11 : 8) - (Math.abs(lab.lane) === 2 ? 58 : 6) : lay.railY + (many ? 11 : 8) }} />}
               <button
                 type="button"
-                data-ev={e.id}
+                data-ev={group.map((g) => g.id).join(" ")}
                 aria-expanded={on}
                 aria-controls="lf-detail"
-                aria-label={`${when(e)}: ${e.label}${e.state ? ` (${e.state})` : ""}`}
-                onClick={() => toggle(e.id)}
-                onKeyDown={onKey(e.id)}
-                className={`${dotClass(e, today)} ${on ? "lf-on" : ""}`}
+                aria-label={many ? `${group.length} events, ${years(group)}: ${group.map((g) => g.label).join("; ")}` : `${when(e)}: ${e.label}${e.state ? ` (${e.state})` : ""}`}
+                onClick={() => (on ? setSel(null) : setSel(e.id))}
+                onKeyDown={onKey(on && sel ? sel : e.id)}
+                className={`${dotClass(e, today)} ${many ? "lf-dot-group" : ""} ${on ? "lf-on" : ""}`}
                 style={{ left: x, top: lay.railY }}
-              />
+              >{many ? group.length : null}</button>
               {lab && (
-                <button type="button" tabIndex={-1} aria-hidden onClick={() => toggle(e.id)} className={`lf-label ${on ? "lf-on" : ""}`} style={{ left: lab.left, width: LABEL_W, ...(lab.lane < 0 ? { bottom: lay.H - lay.railY + 14 + (lab.lane === -2 ? 46 : 0) } : { top: lay.railY + 14 + (lab.lane === 2 ? 46 : 0) }) }}>
-                  <b>{e.date.slice(0, 4)}{e.state ? <em> · {e.state}</em> : null}</b>
-                  <span>{e.label}</span>
+                <button type="button" tabIndex={-1} aria-hidden onClick={() => (on ? setSel(null) : setSel(e.id))} className={`lf-label ${on ? "lf-on" : ""}`} style={{ left: lab.left, width: LABEL_W, ...(lab.lane < 0 ? { bottom: lay.H - lay.railY + 16 + (lab.lane === -2 ? 52 : 0) } : { top: lay.railY + 16 + (lab.lane === 2 ? 52 : 0) }) }}>
+                  <b>{many ? years(group) : e.date.slice(0, 4)}{!many && e.state ? <em> · {e.state}</em> : null}</b>
+                  <span>{many ? `${group.length} events` : e.label}</span>
                 </button>
               )}
             </div>
@@ -148,6 +162,14 @@ export function Timeline({ events, today }: { events: TimelineEvent[]; today: st
       </div>
       {shown.some((e) => e.unchecked) && <p className="lf-hint hidden md:block"><i aria-hidden className="lf-dot lf-dot-unchecked lf-dot-key" /> Dashed ring: the date was found in the records by a script and is not yet checked by a person.</p>}
       <div id="lf-detail" className="hidden md:block" aria-live="polite">
+        {/* A shared marker: its events, one a tap away from the next. */}
+        {cur && (lay.pts.find((p) => p.group.some((g) => g.id === cur.id))?.group.length ?? 1) > 1 && (
+          <p id="lf-group" className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="The events at this marker">
+            {lay.pts.find((p) => p.group.some((g) => g.id === cur.id))!.group.map((g) => (
+              <button key={g.id} type="button" aria-pressed={g.id === cur.id} onClick={() => setSel(g.id)} className={`rounded-full border px-3 py-1 text-left text-[12.5px] ${g.id === cur.id ? "border-ink bg-paper font-semibold text-ink" : "border-line bg-paper text-ink-soft hover:border-ink-soft"}`}><b className="font-semibold tabular-nums">{when(g)}</b> · {g.label}</button>
+            ))}
+          </p>
+        )}
         {cur ? <Detail e={cur} onClose={() => setSel(null)} /> : <p className="lf-hint">Select an event to read what the record says.</p>}
       </div>
 

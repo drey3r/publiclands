@@ -1,8 +1,9 @@
 "use client";
 
-// The file's index: stays in view on wide screens, collapses to one bar on phones. It also makes every in-page
+// The file's index: a row of section chips that stays in view (a column beside the content when the file is set to
+// Wider). It also makes every in-page
 // link work with the folding sections: a link to something inside a closed section opens the section first.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 type Item = { id: string; title: string; count?: number | null };
 const calm = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -25,7 +26,6 @@ function reveal(id: string, focus = false) {
 export function FileNav({ items }: { items: Item[] }) {
   const [active, setActive] = useState<string | null>(null);
   const [allOpen, setAllOpen] = useState(false);
-  const bar = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
@@ -35,7 +35,6 @@ export function FileNav({ items }: { items: Item[] }) {
       if (!id || !reveal(id, true)) return;
       e.preventDefault();
       history.replaceState(null, "", `#${id}`);
-      if (bar.current) bar.current.open = false;
     };
     document.addEventListener("click", onClick);
     if (location.hash.length > 1) reveal(decodeURIComponent(location.hash.slice(1)));
@@ -47,7 +46,7 @@ export function FileNav({ items }: { items: Item[] }) {
     const io = new IntersectionObserver(
       (entries) => {
         const vis = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-        if (vis) setActive(vis.target.id);
+        if (vis) { setActive(vis.target.id); document.querySelector(`.lf-chips a[href="#${vis.target.id}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest" }); }
       },
       { rootMargin: "-90px 0px -55% 0px" },
     );
@@ -78,20 +77,18 @@ export function FileNav({ items }: { items: Item[] }) {
   );
   return (
     <>
-      <nav aria-label="In this file" className="lf-nav hidden lg:block">
-        <p className="kicker mb-2">In this file</p>
+      {/* The file's normal width: a row of sections across the top of the content, in view while it scrolls. */}
+      <nav aria-label="In this file" className="lf-chips">
+        <span className="label-caps shrink-0 max-sm:hidden">In this file</span>
         {links}
         {control}
       </nav>
-      <details ref={bar} className="lf-nav lf-nav-bar lg:hidden">
-        <summary>
-          <span className="kicker">In this file</span>
-          <span className="text-[12.5px] text-ink-soft">{items.length} section{items.length === 1 ? "" : "s"}</span>
-          <span aria-hidden className="lf-chev" />
-        </summary>
+      {/* Wider: a column beside the content, with room for every label on one line (app/globals.css decides which shows). */}
+      <nav aria-label="In this file" className="lf-nav lf-nav-side">
+        <p className="label-caps mb-2">In this file</p>
         {links}
         {control}
-      </details>
+      </nav>
     </>
   );
 }

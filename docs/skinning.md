@@ -83,11 +83,62 @@ repo open and paste this:
     { "theme": "california",
       "modules": { "leases": true, "infrastructure": true, "lands": true, "oversight": true, "nature": true, "water": true } }
 
+(`region` in that file is reserved for a map of one region: see the next section. It does nothing yet.)
+
 Set a module to `false` and build. Its layers leave the build (their code and their data are not bundled or copied),
 so its module disappears from the layers panel, and its tab, hub tile, browser and pages go with it (a site without
 Nature builds no species pages). `"leases": false` removes the lease layers, and Infrastructure with them, and keeps
 land ownership. To add your own layer, see
 `docs/adding-a-layer.md`; it lands in the module its manifest names.
+
+## A map of one region (planned)
+
+Not built. This section keeps the idea and says what it would take, so it can be picked up as its own job.
+
+**What someone would want.** A map of Lake Tahoe only, say, for a basin group. Three things:
+
+1. It **opens on their region**: the first view, the California button and "zoomed all the way out" are the Tahoe
+   basin, not the state.
+2. It **cannot wander far outside it**: panning and zooming out stop a little beyond the basin.
+3. It **shows only data inside it**: lease sites, land units, species and the lists, counts, search and browse pages
+   are those in the basin. Nothing from Monterey turns up in a search.
+
+**The settings it would take**, in `site.config.json` under `region` (the place is reserved there now):
+
+    "region": {
+      "name": "Lake Tahoe",                          the words for the home button and the page titles
+      "bounds": [-120.25, 38.75, -119.85, 39.35],     west, south, east, north; or a path to an outline file
+      "keepInside": true,                             2: the map stops a little beyond the bounds
+      "dataInsideOnly": true                          3: data outside is left out when the site is built
+    }
+
+**What exists today that it would build on.**
+
+- The home view is already one function: `lib/home.ts` frames a box as large as the map allows and sets the limits
+  (no zooming out past it, panning held to it plus a margin). Today the box is California (`CA_BOUNDS` in
+  `lib/config.ts`). Points 1 and 2 are mostly a matter of giving it the region's box.
+- The mask outside California (`lib/mapStyle.ts`, `?mask=`) is drawn from one outline file. A region would need its
+  own outline, or no mask.
+- `?view=` and `?fit=` in an address already open the map anywhere, so a link to Tahoe works now. It is a link, not
+  a site: the California button still goes to the state, and everything else is statewide.
+- Modules can be cut out of a build (above). That is by kind of data, not by place.
+- Themes: the name, the mark and the colours are already yours to change.
+
+**What is not built.**
+
+- Nothing reads `region`. If you fill it in, the build prints that it is not active and builds the whole state.
+- The home button's drawing (a California silhouette) and its words.
+- Point 3, which is most of the work: the build steps that write lease data, the search index, place pages, species
+  lists and the counts would each have to drop what is outside the bounds, and the tiles would either be cut to the
+  region or left whole and merely never seen. Counts written into text ("530 species") come from those steps.
+- County and agency pages for places only partly inside the region: keep, cut, or mark them.
+- The checks assume California (counts, the statewide view).
+
+**The worked example, Tahoe.** Set the four values above and `"theme"` to a Tahoe theme. Expected result: the site
+opens on the basin with the lake centred; the home button says "Lake Tahoe"; the map stops near Truckee, South Lake
+Tahoe and the crest; the lists hold the pier and buoy leases on the California side, the basin's land units, the
+Tahoe Regional Planning Agency's area, and the species whose areas reach the basin. The Nevada side is a decision for
+whoever builds it: the State Lands Commission's leases stop at the state line, and so does this map's data.
 
 ## What is not themed yet
 

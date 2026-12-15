@@ -595,8 +595,8 @@ for (const v of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
     assert(await page.locator("#facts").evaluate((d) => d.open), "the key fact did not open its section");
     assert(await page.locator("#estimates").isVisible(), "the evidence is not in view");
     // The index lists every section; a quote id is never used twice.
-    if (!wide) await page.locator(".lf-nav-bar > summary").click();
-    const nav = page.locator(wide ? "nav.lf-nav a" : ".lf-nav-bar a");
+    const nav = page.locator(".lf-chips a");
+    assert((await page.locator(".lf-chips a").evaluateAll((els) => els.filter((a) => a.getBoundingClientRect().height > 40 || getComputedStyle(a).whiteSpace !== "nowrap").length)) === 0, "a section chip wraps onto two lines");
     assert((await nav.count()) === (await folds.count()), "the index and the sections disagree");
     await nav.first().click();
     await page.waitForTimeout(600);
@@ -857,7 +857,9 @@ await check("phones: one card, at the tap, with its pointer (what is here, a lea
   };
   const oneLine = async (what) => {
     const sheet = page.locator('[aria-label="Results"]');
-    assert(/^(Leases|Public lands|Nothing)/.test(await sheet.locator("p").first().innerText()), `${what}: the sheet's line is not its summary`);
+    const kind = await page.locator("#sheet-line").getAttribute("data-kind");
+    if (what === "what is here") assert(kind === "view" && /^(Leases|Public lands|Nothing)/.test(await page.locator("#sheet-line").innerText()), `${what}: the sheet's line is not what is in view`);
+    else assert(kind === "selected" && (await page.locator("#sheet-line a, #sheet-line button").count()) === 1, `${what}: the sheet's line is not the selected item with its one button`);
     assert((await page.locator("#sheet-say, #name-peek, #species-peek").count()) === 0, `${what}: the sheet still shows a card`);
     assert(844 - (await sheet.boundingBox()).y < 110, `${what}: the sheet's peek grew`);
   };

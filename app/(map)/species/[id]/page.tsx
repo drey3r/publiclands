@@ -2,7 +2,7 @@ import { FileHeader } from "@/components/sheet/FileHeader";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Chips, SpeciesPicture } from "@/components/SpeciesPanel";
+import { Chips } from "@/components/SpeciesPanel";
 import { ABOUT_URL } from "@/lib/config";
 import { generalAreaNote, STATUS, cdfwUrl, chips, usfwsUrl } from "@/lib/species";
 import { speciesData } from "@/lib/species-server";
@@ -46,10 +46,10 @@ export default async function SpeciesPage({ params }: { params: Promise<{ id: st
     return (
       <div>
         <FileHeader tab="Species" title={ro.common} kind="species" id={ro.id} path={`/species/${ro.id}`} fly={false} />
-        <main className="mx-auto max-w-3xl px-4 pb-16 pt-8 text-[15px] leading-relaxed text-ink-soft">
-          <BigDrawing sid={ro.sid} kind={ro.kind} tier={4} />
-          <p className="mt-4 text-[12px] font-semibold uppercase tracking-wide text-ink-faint">{ro.category}</p>
-          <h1 className="display text-[34px] leading-tight text-ink">{ro.common}</h1>
+        <main className="mx-auto max-w-3xl px-4 pb-16 pt-5 text-[15px] leading-relaxed text-ink-soft sm:px-6 sm:pt-7">
+          <BigDrawing sid={ro.sid} kind={ro.kind} tier={4} className="h-44 w-full sm:max-w-[560px]" />
+          <p className="label-caps mt-5">{ro.category}</p>
+          <h1 className="display mt-1 text-[30px] leading-tight text-ink sm:text-[36px]">{ro.common}</h1>
           <p className="text-[17px] italic text-ink-soft">{ro.sci}</p>
           <p className="mt-3">On the California Department of Fish and Wildlife&apos;s list with no current listing: {ro.status || "delisted"}. It is kept here for the record.</p>
           <p className="mt-3 rounded-xl border border-line bg-paper p-3 text-[14px]" data-noarea>No published area in our data yet.</p>
@@ -70,18 +70,21 @@ export default async function SpeciesPage({ params }: { params: Promise<{ id: st
       <FileHeader tab={s.k === "a" ? "Animal" : "Plant"} title={s.n} kind="species" id={s.id} path={`/species/${s.id}`} fly={!!s.rung}>
         <Link href="/species" className="hidden min-h-9 items-center rounded-full px-2 text-[12.5px] font-semibold text-ink-soft hover:text-ink sm:inline-flex">All species</Link>
       </FileHeader>
-      <main className="mx-auto max-w-3xl px-4 pb-16 pt-8 text-[15px] leading-relaxed text-ink-soft">
-        {rj && <div className="mb-5"><BigDrawing sid={rj.sid} kind={rj.kind} tier={rj.tier} /></div>}
-        <div className="flex flex-wrap items-start gap-5">
-          {s.photo ? <SpeciesPicture s={s} size={148} /> : null}
-          <div className="min-w-0 flex-1 basis-60">
-            <p className="text-[12px] font-semibold uppercase tracking-wide text-ink-faint">{s.k === "a" ? s.g.replace(/s$/, "").replace("Fishe", "Fish") : "Plant"} · listed species</p>
-            <h1 className="display text-[34px] leading-tight text-ink">{s.n}</h1>
-            <p className="text-[17px] italic text-ink-soft">{s.sci}</p>
-            <div className="mt-2"><Chips s={s} /></div>
-            {s.photo && <p className="mt-2 text-[11.5px] text-ink-faint">Photo{s.photo.sp ? " (of the species, not this subspecies or population)" : ""}: {s.photo.c.replace(/^\(c\)\s*/, "© ")} · {s.photo.l.toUpperCase()}{s.inat ? <> · <a href={`https://www.inaturalist.org/taxa/${s.inat}`} className="underline underline-offset-2">iNaturalist</a></> : null}</p>}
+      <main className="mx-auto max-w-3xl px-4 pb-16 pt-5 text-[15px] leading-relaxed text-ink-soft sm:px-6 sm:pt-7">
+        {/* The drawing and the photo, side by side at one size, across the width (a drawing alone takes it all). */}
+        {(rj || s.photo) && (
+          <div id="species-pictures" className={`grid gap-3 ${rj && s.photo ? "grid-cols-2" : "grid-cols-1"} sm:max-w-[560px]`}>
+            {rj && <BigDrawing sid={rj.sid} kind={rj.kind} tier={rj.tier} className={s.photo ? "aspect-[4/3] w-full" : "h-44 w-full"} />}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {s.photo && <img src={s.photo.u} alt={`Photograph of ${s.n}`} loading="lazy" decoding="async" className={`w-full rounded-2xl border border-line bg-sand object-cover ${rj ? "aspect-[4/3]" : "aspect-[16/9]"}`} />}
           </div>
-          {s.rung ? <Locator rings={speciesRings(s.k, s.id)} label={`the general area mapped for ${s.n}`} /> : null}
+        )}
+        {s.photo && <p className="mt-1.5 text-[11.5px] text-ink-faint">Photo{s.photo.sp ? " (of the species, not this subspecies or population)" : ""}: {s.photo.c.replace(/^\(c\)\s*/, "© ")} · {s.photo.l.toUpperCase()}{s.inat ? <> · <a href={`https://www.inaturalist.org/taxa/${s.inat}`} className="underline underline-offset-2">iNaturalist</a></> : null}</p>}
+        <div className="mt-5">
+          <p className="label-caps">{s.k === "a" ? s.g.replace(/s$/, "").replace("Fishe", "Fish") : "Plant"} · listed species</p>
+          <h1 className="display mt-1 text-[30px] leading-tight text-ink sm:text-[36px]">{s.n}</h1>
+          <p className="text-[16.5px] italic text-ink-soft">{s.sci}</p>
+          <div className="mt-2.5" id="species-status"><Chips s={s} words /></div>
         </div>
         {s.sum && <p className="mt-5">{s.sum} <span className="text-[12.5px] text-ink-faint">({s.wiki ? <a href={s.wiki} className="underline underline-offset-2">Wikipedia</a> : "Wikipedia"}, via iNaturalist)</span></p>}
 
@@ -103,6 +106,7 @@ export default async function SpeciesPage({ params }: { params: Promise<{ id: st
         <p className="mt-2 text-[12.5px] text-ink-faint">From the California Department of Fish and Wildlife&apos;s list{edition ? `, ${edition} edition` : ""}. Dates are the dates the listing took effect.</p>
 
         <h2 id="areas" className="display mt-9 scroll-mt-16 text-[24px] text-ink">Areas on the map</h2>
+        {s.rung ? <div className="mt-2 flex justify-center sm:float-right sm:mb-3 sm:ml-5 sm:mt-1"><Locator rings={speciesRings(s.k, s.id)} label={`the general area mapped for ${s.n}`} /></div> : null}
         {s.areas?.length ? (
           <>
             {generalAreaNote(s) && <p className="mt-1 rounded-xl border border-line bg-paper p-3 text-[14px]" data-general-area>{generalAreaNote(s)}</p>}
@@ -125,7 +129,7 @@ export default async function SpeciesPage({ params }: { params: Promise<{ id: st
         ) : <p className="mt-1 rounded-xl border border-line bg-paper p-3 text-[14px]" data-noarea>No published area in our data yet. No published boundary, range or county list was found that the map could use, and none is guessed.</p>}
         {s.counties?.length ? <p className="mt-3 text-[13.5px]"><b className="font-semibold text-ink">Counties (federal list):</b> {s.counties.join(", ")}.</p> : null}
 
-        <h2 id="links" className="display mt-9 scroll-mt-16 text-[24px] text-ink">More</h2>
+        <h2 id="links" className="display mt-9 clear-both scroll-mt-16 text-[24px] text-ink">More</h2>
         <ul className="mt-2 space-y-1 text-[14px]">
           {usfwsUrl(s) && <li><a href={usfwsUrl(s)!} target="_blank" rel="noopener noreferrer" className="text-water underline underline-offset-2">U.S. Fish and Wildlife Service species page ↗</a></li>}
           <li><a href={cdfwUrl(s)} target="_blank" rel="noopener noreferrer" className="text-water underline underline-offset-2">California Department of Fish and Wildlife: {s.k === "a" ? "threatened and endangered species" : "listed plants"} ↗</a></li>

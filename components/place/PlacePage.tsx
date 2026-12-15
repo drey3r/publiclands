@@ -33,12 +33,12 @@ export function PlacePage({ p }: { p: Place }) {
       <FileHeader tab={p.kind === "county" ? "County" : "Oversight"} title={p.name} kind={p.kind} id={p.slug} path={href}>
         {p.home && <Link href={p.home.path} className="hidden min-h-9 items-center rounded-full px-2 text-[12.5px] font-semibold text-ink-soft hover:text-ink sm:inline-flex">All {p.home.title.toLowerCase()}</Link>}
       </FileHeader>
-      <main className="mx-auto max-w-4xl px-4 pb-16 pt-8 text-[15px] leading-relaxed text-ink-soft">
-        <div className="flex flex-wrap items-start gap-6">
+      <main className="mx-auto max-w-4xl px-4 pb-16 pt-5 text-[15px] leading-relaxed text-ink-soft sm:px-6 sm:pt-7">
+        <div className="flex flex-wrap items-start justify-center gap-6">
           <div className="min-w-0 flex-1 basis-80">
-            <p className="text-[12px] font-semibold uppercase tracking-wide text-ink-faint">{p.what}</p>
-            <h1 className="display text-[34px] leading-tight text-ink">{p.name}</h1>
-            <p className="mt-3" id="summary">
+            <p className="label-caps">{p.what}</p>
+            <h1 className="display mt-1 text-[30px] leading-tight text-ink sm:text-[36px]">{p.name}</h1>
+            <p className="mt-3 max-w-[70ch]" id="summary">
               {p.kind === "county" ? `${p.name} is one of California's 58 counties` : `${p.name}: ${p.what.charAt(0).toLowerCase()}${p.what.slice(1)}`}
               {p.km2 && inCalifornia ? `, about ${p.km2.toLocaleString()} km² as drawn here` : ""}.
               {!inCalifornia && " The district reaches beyond California; the lists below are for the part on this map."}
@@ -58,8 +58,8 @@ export function PlacePage({ p }: { p: Place }) {
         </div>
 
         {lists.map((l) => (
-          <details key={l.key} id={l.key} className="group mt-6 scroll-mt-16 rounded-2xl border border-line bg-paper" open={l.rows.length > 0 && l.rows.length <= 12}>
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
+          <details key={l.key} id={l.key} className="group mt-5 scroll-mt-16 rounded-2xl border border-line bg-paper" open={l.rows.length > 0 && l.rows.length <= 12}>
+            <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-4 py-3 [&::-webkit-details-marker]:hidden">
               <h2 className="display text-[20px] text-ink">{l.title} <span className="ml-1 rounded-full bg-sand px-2 py-0.5 align-middle font-sans text-[12px] font-semibold tabular-nums text-ink-soft" data-count>{l.rows.length.toLocaleString()}</span></h2>
               <span className="flex items-center gap-3">
                 {l.rows.length > 0 && <a href={`${href}/${l.key}.csv`} download className="rounded-full border border-line bg-cream px-3 py-1 text-[12.5px] font-semibold text-ink hover:border-ink-soft">Download CSV</a>}

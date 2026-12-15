@@ -1,5 +1,19 @@
 {
   "about": "What this site is made of. docs/skinning.md explains each setting. A module switched off here leaves the build with its panel module, its tab, its browser and its data.",
   "theme": "california",
-  "modules": { "leases": true, "infrastructure": true, "lands": true, "oversight": true, "nature": true, "water": true }
+  "modules": {
+    "leases": true,
+    "infrastructure": true,
+    "lands": true,
+    "oversight": true,
+    "nature": true,
+    "water": true
+  },
+  "region": {
+    "about": "RESERVED, NOT ACTIVE YET. A map of one region (docs/skinning.md, 'A map of one region (planned)'). The build does not read these yet; leave them as they are. If you fill them in, the build says so and carries on with the whole of California.",
+    "name": null,
+    "bounds": null,
+    "keepInside": false,
+    "dataInsideOnly": false
+  }
 }

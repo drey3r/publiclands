@@ -425,7 +425,7 @@ await check("the mark in the header is the theme's logo, it is the tab's icon, a
   await page.locator("#start-fresh").click();
   await page.waitForTimeout(800);
   assert(!param(page, "first"), "pressing the mark did not start fresh");
-  assert((await page.locator("#start-fresh").getAttribute("title")) === "Start fresh: clear everything, stay here" && (await page.locator("#map-fresh").getAttribute("title")) === "Start fresh: clear everything, stay here" && (await page.locator("#map-home").getAttribute("title")) === "Whole state", "the tooltips are not as asked");
+  assert((await page.locator("#start-fresh").getAttribute("title")) === "Start fresh: clear the selection, filters and layers; the map stays here" && (await page.locator("#map-fresh").getAttribute("title")) === "Start fresh: clear the selection, filters and layers; the map stays here" && (await page.locator("#map-home").getAttribute("title")) === "Whole state: show all of California and clear the selection (layers and filters stay)", "the tooltips are not as asked");
 });
 
 await check("Nature says 530 in the tab and on the hub", async (page) => {
@@ -567,11 +567,11 @@ await check("Browse: the hub, species, counties and leases open in the widened p
   await page.waitForFunction(() => !document.querySelector("#browse-panel"), null, { timeout: 8000 });
 });
 
-await check("start fresh clears everything that was clicked and leaves the map where it is; Undo puts it back; Shift + Esc does the same; the California button moves the map and changes nothing else", async (page) => {
+await check("start fresh clears everything that was clicked and leaves the map where it is; Undo puts it back; Shift + Esc does the same; the California button moves the map and lets go of the selection, and leaves layers and filters", async (page) => {
   await open(page);
   const home = await view(page);
   const defaults = layersOn(page).sort().join(); // (a site may add layers of its own to the default view)
-  const messy = "/lease/3277?layers=state,leases,waterboards,animals&select=species:whitebark-pine&view=38.05,-121.9,10.5,0,0&first=1&kind=pipeline&era=1950s";
+  const messy = "/lease/3277?layers=state,leases,waterboards,animals&view=38.05,-121.9,10.5,0,0&first=1&kind=pipeline&era=1950s";
   await open(page, messy);
   await page.waitForSelector("#file-sheet #file-header");
   await page.waitForTimeout(2500); // (the map brings the lease into the strip beside the file)
@@ -589,9 +589,9 @@ await check("start fresh clears everything that was clicked and leaves the map w
     await page.waitForSelector("#file-sheet #file-header", { timeout: 10000 });
     await page.waitForTimeout(1500);
     const now = { layers: layersOn(page).sort().join(), view: await view(page) };
-    assert(now.layers === was.layers && now.view === was.view && param(page, "first") === "1" && param(page, "kind") === "pipeline" && param(page, "select") === "species:whitebark-pine", `${how}: Undo did not put everything back: ${JSON.stringify(now)} was ${JSON.stringify(was)}, first=${param(page, "first")}, kind=${param(page, "kind")}, select=${param(page, "select")}`);
+    assert(now.layers === was.layers && now.view === was.view && param(page, "first") === "1" && param(page, "kind") === "pipeline" && param(page, "prc") === "3277", `${how}: Undo did not put everything back: ${JSON.stringify(now)} was ${JSON.stringify(was)}, first=${param(page, "first")}, kind=${param(page, "kind")}, prc=${param(page, "prc")}`);
   }
-  // The California button: the camera only.
+  // The California button: the whole state, and the selection let go; layers and filters stay.
   await page.keyboard.press("Escape"); // close the file
   await page.waitForFunction(() => !document.querySelector("#file-sheet"));
   await page.waitForTimeout(800);
@@ -599,8 +599,9 @@ await check("start fresh clears everything that was clicked and leaves the map w
   await page.locator("#map-home").click();
   await page.waitForTimeout(2200);
   assert((await view(page)) === home, `the California button left the view at ${await view(page)}; home is ${home}`);
-  const after = { layers: layersOn(page).sort().join(), first: param(page, "first"), kind: param(page, "kind"), select: param(page, "select"), prc: param(page, "prc") };
-  assert(JSON.stringify(after) === JSON.stringify(keep), `the California button changed more than the view: ${JSON.stringify(after)} was ${JSON.stringify(keep)}`);
+  const after = { layers: layersOn(page).filter((l) => l !== "plants").sort().join(), first: param(page, "first"), kind: param(page, "kind") };
+  assert(after.layers === keep.layers.split(",").filter((l) => l !== "plants").join() && after.first === keep.first && after.kind === keep.kind, `the California button changed layers or filters: ${JSON.stringify(after)} was ${JSON.stringify(keep)}`);
+  assert((keep.select || keep.prc) && !param(page, "select") && !param(page, "prc") && (await page.locator("#sel-chip").count()) === 0 && (await page.locator(".card-pop, .sel-pop").count()) === 0, `the California button left the selection (${param(page, "select")}), its chip or its card`);
 });
 
 await check("phone at 390 px: card, file, Browse, the layers modules and start fresh; nothing scrolls sideways", async (page) => {
@@ -614,7 +615,7 @@ await check("phone at 390 px: card, file, Browse, the layers modules and start f
   const pop = await page.locator(".sel-pop .maplibregl-popup-content").boundingBox();
   const sheetTop = (await page.locator('[aria-label="Results"]').boundingBox()).y;
   assert(pop && pop.x >= 0 && pop.x + pop.width <= 391 && pop.y >= 56 && pop.y + pop.height <= sheetTop, `the lease's card is not on the phone's map (${JSON.stringify(pop)})`);
-  assert((await page.locator('[aria-label="Results"] button', { hasText: "Details" }).count()) === 0 && (await page.locator("#sheet-say").count()) === 0, "the sheet shows the lease a second time");
+  assert((await page.locator("#sheet-say").count()) === 0 && (await page.locator("#sheet-line[data-kind=selected] a[href='/lease/3277']").count()) === 1, "the sheet's line is not the lease with Open file (or the sheet shows a card)");
   await page.locator("a[href='/lease/3277']:visible").first().tap();
   await page.waitForSelector("#file-sheet #file-header", { timeout: 15000 });
   const fb = await page.locator("#file-sheet").boundingBox();
@@ -648,5 +649,196 @@ await check("phone at 390 px: card, file, Browse, the layers modules and start f
   assert(!layersOn(page).includes("animals") && !param(page, "prc") && !param(page, "kind"), "start fresh on the phone left things on");
   assert((await view(page)) === v0, "start fresh on the phone moved the map");
 }, PHONE);
+
+// ---------------------------------------------------------------- the phone round: one card, cards and their place, the sheet's line, the buttons
+/** A phone as Safari lays it out with its bottom toolbar showing: 390 wide, the short viewport. */
+const SAFARI = { width: 390, height: 664 };
+const popups = (page) => page.locator(".maplibregl-popup.sel-pop").count();
+const boxOf = (page, sel) => page.locator(sel).first().evaluate((e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; });
+
+await check("phone: a tap on a creature over a park opens one card, the creature's; with the park's card already open, the creature's replaces it", async (page) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  // A view where a creature stands on public land: the first of these that has one.
+  let hit = null;
+  for (const view of ["37.86,-121.93,10.6", "37.6,-122.1,10", "38.58,-121.6,9.2", "37.75,-119.55,9.5", "34.2,-118.1,9.8"]) {
+    await open(page, `/?${NATURE}&view=${view},0,0`);
+    await page.waitForSelector(".cr-holder .cr", { timeout: 20000, state: "attached" }).catch(() => {});
+    await page.waitForTimeout(1500);
+    hit = await page.evaluate(() => {
+      const m = window.__map, box = m.getCanvas().getBoundingClientRect();
+      const sheet = document.querySelector('[aria-label="Results"]').getBoundingClientRect().top;
+      for (const h of document.querySelectorAll(".cr-holder")) {
+        const r = h.getBoundingClientRect();
+        for (const [dx, dy] of [[0, 0], [0, -6], [6, 0], [-6, 0], [0, 6], [0, -12], [10, -8], [-10, -8]]) {
+          const x = r.left + r.width / 2 + dx, y = r.top + r.height / 2 + dy;
+          if (y < box.top + 70 || y > sheet - 20 || x < 20 || x > 310) continue;
+          if (!document.elementFromPoint(x, y)?.closest(".cr")) continue;
+          const land = m.queryRenderedFeatures([x - box.left, y - box.top], { layers: ["access-fill"] });
+          if (!land.length || m.queryRenderedFeatures([[x - box.left - 14, y - box.top - 14], [x - box.left + 14, y - box.top + 14]], { layers: ["lease-pt", "cluster"] }).length) continue;
+          // A point of the same park away from any creature, to open the park's card first.
+          for (const [ox, oy] of [[40, 40], [-40, 40], [40, -40], [-40, -40], [60, 0], [0, 60], [-60, 0]]) {
+            const px = x + ox, py = y + oy;
+            if (py < box.top + 70 || py > sheet - 20 || px < 20 || px > 370 || document.elementFromPoint(px, py)?.closest(".cr, .maplibregl-ctrl, button")) continue;
+            // (Not on a lease mark, and not on a name: a name under the finger opens that place's card, as it should.)
+            if (m.queryRenderedFeatures([[px - box.left - 18, py - box.top - 18], [px - box.left + 18, py - box.top + 18]]).some((f) => f.layer.type === "symbol" || f.layer.type === "circle")) continue;
+            if (m.queryRenderedFeatures([px - box.left, py - box.top], { layers: ["access-fill"] }).length) return { x, y, px, py };
+          }
+        }
+      }
+      return null;
+    });
+    if (hit) break;
+  }
+  assert(hit, "no view with a creature standing on public land was found (the check needs one)");
+  // One tap on the creature: one card, and it is the creature's, not the park's.
+  await page.touchscreen.tap(hit.x, hit.y);
+  await page.waitForSelector("#species-card [data-open-file]", { timeout: 15000 });
+  await page.waitForTimeout(900);
+  assert((await popups(page)) === 1, `${await popups(page)} cards after one tap on a creature over a park`);
+  assert(!param(page, "place") && /^species:/.test(param(page, "select") ?? ""), `the tap selected the park too (place=${param(page, "place")}, select=${param(page, "select")})`);
+  await page.locator("#species-card button[aria-label^=Close]").tap();
+  await page.waitForTimeout(500);
+  assert((await popups(page)) === 0, "closing the creature's card left a card");
+  // The park first, then the creature: the park's card goes.
+  await page.touchscreen.tap(hit.px, hit.py);
+  await page.waitForSelector(".sel-pop .pop-body .pop-fly", { timeout: 8000 });
+  await page.touchscreen.tap(hit.x, hit.y);
+  await page.waitForSelector("#species-card [data-open-file]", { timeout: 15000 });
+  await page.waitForTimeout(900);
+  assert((await popups(page)) === 1 && (await page.locator(".sel-pop .pop-fly").count()) === 0, `the park's card stayed under the creature's (${await popups(page)} cards)`);
+  assert(!param(page, "place"), "the park is still selected beside the species");
+  // And the other way: a park tapped while a species is picked leaves one card, the park's.
+  // (A point of public land that the species' card does not cover.)
+  const free = await page.evaluate(() => {
+    const m = window.__map, box = m.getCanvas().getBoundingClientRect(), sheet = document.querySelector('[aria-label="Results"]').getBoundingClientRect().top;
+    const c = document.querySelector(".card-pop .maplibregl-popup-content").getBoundingClientRect();
+    for (let y = box.top + 80; y < sheet - 20; y += 24) for (let x = 24; x < 320; x += 24) {
+      if (x > c.left - 12 && x < c.right + 12 && y > c.top - 24 && y < c.bottom + 24) continue;
+      if (document.elementFromPoint(x, y)?.closest(".cr, .maplibregl-ctrl, button, .maplibregl-popup")) continue;
+      if (m.queryRenderedFeatures([[x - box.left - 18, y - box.top - 18], [x - box.left + 18, y - box.top + 18]]).some((f) => f.layer.type === "symbol" || f.layer.type === "circle")) continue;
+      if (m.queryRenderedFeatures([x - box.left, y - box.top], { layers: ["access-fill"] }).length) return { x, y };
+    }
+    return null;
+  });
+  assert(free, "no public land clear of the species' card to tap");
+  await page.touchscreen.tap(free.x, free.y);
+  await page.waitForSelector(".sel-pop .pop-body .pop-fly", { timeout: 8000 });
+  await page.waitForTimeout(700);
+  assert((await popups(page)) === 1 && (await page.locator("#species-card").count()) === 0 && !param(page, "select"), "a park tapped while a species was picked left two cards");
+}, SAFARI);
+
+await check("phone: the California button goes to the whole state and clears the selection, its card, its chip and its outline; layers and filters stay; zooming out to the state does the same", async (page) => {
+  await open(page, "/?prc=3277&kind=pipeline&layers=state,leases,federal,local,counties");
+  await page.waitForSelector("#sel-chip", { timeout: 15000 });
+  await page.waitForSelector(".sel-pop .pop-hint", { timeout: 15000 });
+  await page.waitForTimeout(1800);
+  const layers = layersOn(page).sort().join();
+  await page.locator("#map-home").tap();
+  await page.waitForTimeout(2200);
+  assert((await page.locator("#sel-chip").count()) === 0 && (await popups(page)) === 0, "the chip or the card is still there after the California button");
+  assert(!param(page, "prc"), "prc= is still in the address");
+  assert((await page.evaluate(() => window.__map.getSource("hl")._data?.features?.length ?? window.__map.querySourceFeatures("hl").length)) === 0, "the selection ring is still drawn");
+  assert(layersOn(page).sort().join() === layers && param(page, "kind") === "pipeline", `the California button changed layers or filters (${layersOn(page)}, kind=${param(page, "kind")})`);
+  assert(!param(page, "view"), "the map is not at the whole state");
+  // A species picked close in, then the map zoomed out to the whole state by hand: let go as well.
+  await open(page, "/?select=species:whitebark-pine&view=39.05,-120.05,9.6,0,0");
+  await page.waitForSelector("#species-card [data-open-file]", { timeout: 20000 });
+  await page.evaluate(() => { const m = window.__map; m.jumpTo({ zoom: m.getMinZoom() }); });
+  await page.waitForTimeout(1200);
+  assert((await page.locator("#sel-chip").count()) === 0 && (await page.locator("#species-card").count()) === 0 && !param(page, "select"), "zoomed out to the whole state, the species and its card stayed");
+  // And a lease whose mark has left the screen.
+  await open(page, "/?prc=3277");
+  await page.waitForSelector(".sel-pop .pop-hint", { timeout: 15000 });
+  await page.waitForTimeout(1800);
+  await page.evaluate(() => { const m = window.__map; m.panBy([1200, 0], { duration: 0 }); });
+  await page.waitForTimeout(1200);
+  assert((await page.locator("#sel-chip").count()) === 0 && (await popups(page)) === 0 && !param(page, "prc"), "the lease stayed selected after its mark left the screen");
+}, SAFARI);
+
+await check("phone: the sheet's line says what is in view, Nature included when it is on; a tap opens the lists with a Nature tab, rarest first; with something selected the line is that thing, a fact and Open file", async (page) => {
+  await open(page);
+  const line = page.locator("#sheet-line");
+  await page.waitForFunction(() => /Leases [\d,]+ · Public lands [\d,]+/.test(document.querySelector("#sheet-line")?.textContent ?? ""), null, { timeout: 20000 });
+  assert((await line.getAttribute("data-kind")) === "view" && !/Nature/.test(await line.textContent()), `with Nature off the line is "${await line.textContent()}"`);
+  // The line sits whole above the foot of the screen.
+  const lb = await boxOf(page, "#sheet-line");
+  assert(lb.b <= 664 && lb.t >= 664 - 80, `the line is not in the sheet's peek, clear of the foot of the screen (${Math.round(lb.t)} to ${Math.round(lb.b)} of 664)`);
+  await open(page, `/?${NATURE}&${SAC}`);
+  await page.waitForFunction(() => /Nature \d/.test(document.querySelector("#sheet-line")?.textContent ?? ""), null, { timeout: 25000 });
+  const said = Number((await line.textContent()).match(/Nature ([\d,]+)/)[1].replace(/,/g, ""));
+  await line.tap();
+  await page.waitForSelector("#list-tab-species", { timeout: 8000 });
+  await page.waitForTimeout(600);
+  const sheetTop = (await page.locator('[aria-label="Results"]').boundingBox()).y;
+  assert(sheetTop < 664 - 200, "a tap on the line did not open the lists");
+  await page.locator("#list-tab-species").tap();
+  await page.waitForSelector("[data-nature-row]", { timeout: 15000 });
+  const rows = await page.locator("[data-nature-row]").evaluateAll((els) => els.map((e) => ({ id: e.dataset.natureRow, tier: Number(e.dataset.tier), text: e.innerText, drawn: !!e.querySelector(".cr, svg") })));
+  assert(rows.length > 0 && (rows.length === said || rows.length === 30), `the Nature list has ${rows.length} rows; the line said ${said}`);
+  assert(rows.every((r, i) => i === 0 || r.tier >= rows[i - 1].tier) && rows[0].tier === 1, "the Nature list is not rarest first");
+  assert(rows.every((r) => /endangered|threatened|rare|candidate|proposed|protected|Listed/i.test(r.text)), "a Nature row has no status");
+  await page.waitForFunction(() => document.querySelectorAll("[data-nature-row] .cr").length > 0, null, { timeout: 15000 }).catch(() => { throw new Error("no drawing in the Nature rows"); });
+  // A tap on a row selects it on the map: its card, and the line becomes that species.
+  await page.locator("[data-nature-row]").first().tap();
+  await page.waitForSelector("#species-card [data-open-file]", { timeout: 20000 });
+  await page.waitForFunction(() => document.querySelector("#sheet-line")?.dataset.kind === "selected", null, { timeout: 8000 });
+  const name = (await page.locator("#species-card p").first().innerText()).trim();
+  const txt = await line.innerText();
+  assert(txt.includes(name.slice(0, 12)) && /endangered|threatened|rare|candidate|proposed|protected|Listed/i.test(txt), `the line does not name the species and its status: "${txt}"`);
+  assert((await line.locator(`a[href='/species/${rows[0].id}']`).innerText()).trim() === "Open file", "the line has no Open file for the species");
+  assert((await popups(page)) === 1, "the species' card is not the one card on the map");
+  const lb2 = await boxOf(page, "#sheet-line");
+  assert(lb2.b <= 664 && (await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)), "the selected line runs under the foot of the screen, or the page scrolls sideways");
+  // Cleared: the line is the view again.
+  await page.locator("#sel-chip button").tap();
+  await page.waitForFunction(() => document.querySelector("#sheet-line")?.dataset.kind === "view", null, { timeout: 8000 });
+}, SAFARI);
+
+await check("phone: the California, locate and start-fresh buttons are one size, at least 44 px, in a column under Layers; the selection chip overlaps none of them and cuts a long name short; California is clear of every button at the statewide view; the Layers sheet opens on all six modules", async (page) => {
+  await open(page, "/?select=species:large-flowered-fiddleneck");
+  await page.waitForSelector("#sel-chip", { timeout: 20000 });
+  await page.waitForTimeout(1500);
+  const chip = await boxOf(page, "#sel-chip");
+  const names = { Layers: "button[aria-label^='Layers']", California: "#map-home", locate: ".maplibregl-ctrl-geolocate", "start fresh": "#map-fresh" };
+  const boxes = {};
+  for (const [k, sel] of Object.entries(names)) boxes[k] = await boxOf(page, sel);
+  for (const [k, b] of Object.entries(boxes)) assert(chip.r <= b.l || chip.l >= b.r || chip.b <= b.t || chip.t >= b.b, `the chip overlaps the ${k} button (chip ${JSON.stringify(chip)}, button ${JSON.stringify(b)})`);
+  assert(chip.l >= 0 && chip.r <= 390, "the chip runs off the screen");
+  assert(await page.locator("#sel-chip span").first().evaluate((e) => getComputedStyle(e).textOverflow === "ellipsis"), "a long name in the chip is not cut short with an ellipsis");
+  const three = [boxes.California, boxes.locate, boxes["start fresh"]];
+  assert(three.every((b) => Math.round(b.w) === Math.round(three[0].w) && Math.round(b.h) === Math.round(three[0].h) && b.w >= 44 && b.h >= 44), `the three buttons are not one size of at least 44 px: ${three.map((b) => `${Math.round(b.w)}x${Math.round(b.h)}`).join(", ")}`);
+  assert(three.every((b) => Math.abs(b.l - three[0].l) < 2 && b.t >= boxes.Layers.b), "the three buttons are not a column under Layers");
+  // The statewide view: no button over California.
+  await open(page);
+  await page.waitForTimeout(800);
+  // (California, roughly: west of 120°W below Oregon, and south-west of the slanted Nevada line east of it.)
+  const covered = await page.evaluate(() => {
+    const m = window.__map, box = m.getCanvas().getBoundingClientRect();
+    const out = [];
+    for (const el of document.querySelectorAll("button[aria-label^='Layers'], #map-home, .maplibregl-ctrl-geolocate, #map-fresh")) {
+      const r = el.getBoundingClientRect();
+      for (const [x, y] of [[r.left, r.top], [r.right, r.top], [r.left, r.bottom], [r.right, r.bottom], [(r.left + r.right) / 2, (r.top + r.bottom) / 2]]) {
+        const ll = m.unproject([x - box.left, y - box.top]);
+        if (ll.lat < 42 && ll.lat > 32.5 && ll.lng > -124.5 && ll.lng < -114.1 && (ll.lng < -120 ? true : ll.lat < 39 - (ll.lng + 120) * (4 / 5.4))) out.push(`${el.id || el.getAttribute("aria-label")} at ${ll.lng.toFixed(2)},${ll.lat.toFixed(2)}`);
+      }
+    }
+    const sw = m.project([-124.41, 32.53]), ne = m.project([-114.13, 42.01]);
+    return { out, w: ne.x - sw.x, left: sw.x, right: box.width - ne.x, top: ne.y, bottom: box.height - sw.y, sheet: box.bottom - document.querySelector('[aria-label="Results"]').getBoundingClientRect().top };
+  });
+  assert(!covered.out.length, `a button covers California at the statewide view: ${covered.out.join("; ")}`);
+  assert(covered.w > 350 && Math.abs(covered.left - covered.right) < 6, `California is not centred across the width (${Math.round(covered.w)} px wide, ${Math.round(covered.left)} px left, ${Math.round(covered.right)} px right)`);
+  assert(Math.abs(covered.top - (covered.bottom - covered.sheet)) < 20, `California is not centred between the header and the sheet (${Math.round(covered.top)} px above, ${Math.round(covered.bottom - covered.sheet)} px below)`);
+  // The Layers sheet: six module rows in view when it opens.
+  await page.getByRole("button", { name: /^Layers/ }).tap();
+  await page.waitForSelector("[data-module=water] [data-module-switch]");
+  await page.waitForTimeout(900);
+  const mods = await page.locator("#layer-modules [data-module]").evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { k: e.dataset.module, t: r.top, b: r.bottom }; }));
+  assert(mods.length === 6 && mods.every((m) => m.t >= 0 && m.b <= 664), `not all six modules are in view when the Layers sheet opens: ${mods.filter((m) => m.b > 664).map((m) => m.k).join(", ")} cut off`);
+  // Opening a module scrolls inside the sheet.
+  await page.locator("[data-module=oversight] [data-module-open]").tap();
+  await page.waitForTimeout(500);
+  const sc = await page.locator('[aria-label="Layers"] [data-sheet-scroll]').evaluate((e) => { e.scrollTop = 9999; return { top: e.scrollTop, bottom: e.getBoundingClientRect().bottom }; });
+  assert(sc.top > 0 && sc.bottom <= 665, `with a module open the sheet does not scroll inside itself (scrolled ${sc.top}, its foot at ${Math.round(sc.bottom)})`);
+}, SAFARI);
 
 await done("quick checks");

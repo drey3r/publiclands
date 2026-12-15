@@ -67,9 +67,10 @@ export class Quotes implements QuoteBook {
 /** Label and value rows. */
 export function Rows({ rows, dashed = false }: { rows: { k: ReactNode; v: ReactNode; id?: string }[]; dashed?: boolean }) {
   return (
-    <dl className={`divide-y divide-line rounded-xl border bg-paper ${dashed ? "border-dashed border-line" : "border-line"}`}>
+    // One grid for the whole table: the label column is as wide as its longest label needs (190 px at most), no wider.
+    <dl className={`grid grid-cols-1 gap-x-5 rounded-xl border bg-paper sm:grid-cols-[fit-content(190px)_minmax(0,1fr)] ${dashed ? "border-dashed border-line" : "border-line"}`}>
       {rows.map((r, i) => (
-        <div key={i} id={r.id} className="grid scroll-mt-28 gap-x-3 gap-y-0.5 px-3 py-2 text-[13px] sm:grid-cols-[170px_1fr]">
+        <div key={i} id={r.id} className={`col-span-full grid scroll-mt-28 grid-cols-subgrid gap-y-0.5 px-3.5 py-2 text-[13.5px] leading-snug ${i ? "border-t border-line" : ""}`}>
           <dt className="text-ink-faint">{r.k}</dt>
           <dd className="min-w-0 text-ink">{r.v}</dd>
         </div>
@@ -78,5 +79,5 @@ export function Rows({ rows, dashed = false }: { rows: { k: ReactNode; v: ReactN
   );
 }
 
-export const H3 = ({ children, id }: { children: ReactNode; id?: string }) => <h3 id={id} className="mb-2 mt-5 scroll-mt-28 text-[13px] font-semibold text-ink first:mt-0">{children}</h3>;
+export const H3 = ({ children, id }: { children: ReactNode; id?: string }) => <h3 id={id} className="label-caps mb-2 mt-6 scroll-mt-28 first:mt-0">{children}</h3>;
 export const Note = ({ children }: { children: ReactNode }) => <p className="mt-2 text-[12px] leading-relaxed text-ink-faint">{children}</p>;

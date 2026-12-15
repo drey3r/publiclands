@@ -133,11 +133,11 @@ export function SpeciesHome({ joins }: { joins: Join[] }) {
 }
 
 /** One species' drawing, large and moving, with its halo (the top of its page). */
-export function BigDrawing({ sid, kind, tier }: { sid: string; kind: "animal" | "plant"; tier: number }) {
+export function BigDrawing({ sid, kind, tier, className = "h-40 w-full max-w-[260px]" }: { sid: string; kind: "animal" | "plant"; tier: number; /** Its size (the species file sets it beside the photo). */ className?: string }) {
   const rec = useMemo(() => (kind === "animal" ? (ANIMALS as Rec[]) : (PLANTS as Rec[])).find((r) => r.id === sid), [sid, kind]);
   if (!rec) return null;
   return (
-    <span data-big-drawing className={`relative block h-40 w-full max-w-[260px] shrink-0 overflow-hidden rounded-2xl border border-line ${rec.medium === "sea" ? "bg-[#dce8ee]" : rec.medium === "freshwater" ? "bg-[#e3ecea]" : "bg-[#efe9da]"}`}>
+    <span data-big-drawing className={`relative block ${className} shrink-0 overflow-hidden rounded-2xl border border-line ${rec.medium === "sea" ? "bg-[#dce8ee]" : rec.medium === "freshwater" ? "bg-[#e3ecea]" : "bg-[#efe9da]"}`}>
       <Pen rec={rec} tier={tier} kind={kind} scale={3} />
     </span>
   );

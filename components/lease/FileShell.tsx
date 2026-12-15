@@ -29,7 +29,7 @@ export function FileShell({ file }: { file: LeaseFile }) {
         {file.fixture && <FixtureBadge />}
       </FileHeader>
 
-      <main className="mx-auto max-w-[860px] px-3 pb-16 pt-5 sm:px-5">
+      <main className="mx-auto max-w-[860px] px-4 pb-16 pt-5 sm:px-6">
         {/* ---------------- the cover */}
         <article className="lf-cover" aria-labelledby="lf-title">
           {file.note ? <p className="px-4 pt-3 text-[12.5px] text-ink-faint sm:px-6">{file.note}</p> : null}
@@ -40,7 +40,7 @@ export function FileShell({ file }: { file: LeaseFile }) {
                   {file.badges.map((b) => <span key={b.text} title={b.title} className={`rounded-full px-2 py-0.5 font-semibold ${TONE[b.tone]}`}>{b.text}</span>)}
                 </p>
               )}
-              <h1 id="lf-title" className="display text-[30px] text-ink sm:text-[40px]">{file.title}</h1>
+              <h1 id="lf-title" className="display text-[28px] text-ink sm:text-[38px]">{file.title}</h1>
               {file.place && <p className="mt-2 text-[14.5px] leading-relaxed text-ink-soft">{file.place}{file.note ? null : <Mark kind="source" />}</p>}
               {file.lessee}
               <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-ink-soft">
@@ -94,7 +94,7 @@ export function FileShell({ file }: { file: LeaseFile }) {
 
         {/* ---------------- a mixed lease: its parts side by side */}
         {file.parts.length > 0 && (
-          <section aria-labelledby="parts" className="mt-8">
+          <section aria-labelledby="parts" className="mt-9">
             <div className="flex flex-wrap items-baseline gap-x-3">
               <h2 id="parts" className="display text-[22px] text-ink">What this lease covers</h2>
               <p className="text-[12.5px] text-ink-faint">{file.parts.length} part{file.parts.length === 1 ? "" : "s"}, each with its own status<Mark kind="finding" /></p>
@@ -120,7 +120,7 @@ export function FileShell({ file }: { file: LeaseFile }) {
         )}
 
         {/* ---------------- index and sections */}
-        <div className="mt-8 @3xl:grid @3xl:grid-cols-[170px_minmax(0,1fr)] @3xl:gap-7">
+        <div className="lf-index mt-9">
           <FileNav items={sections.map((s) => ({ id: s.id, title: s.title, count: s.count ?? null }))} />
           <div className="min-w-0">
             {sections.map((s, i) => (
