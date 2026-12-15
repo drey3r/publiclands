@@ -901,16 +901,19 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
     return [c.lng, c.lat];
   }, [clearBox]);
   const [speciesAt, setSpeciesAt] = useState<[number, number] | null>(null);
+  const anchoredFor = useRef("");
   /** Bumped when a card's own point has left the screen while its item is still in view: the card finds a new point. */
   const [anchorTick, setAnchorTick] = useState(0);
   // A species' card: at the creature that was clicked; chosen from a list or an address, at a point on its area
   // that is in view (the nearest to the middle of the clear map), found once the area is drawn.
   useEffect(() => {
-    if (!species) { setSpeciesAt(null); return; }
+    if (!species) { setSpeciesAt(null); anchoredFor.current = ""; return; }
     const c = speciesClick.current;
     if (c && c.id === species.id) { setSpeciesAt(c.at); return; }
     speciesClick.current = null;
-    setSpeciesAt(null);
+    // (The same species finding a new point for its card keeps the card where it is meanwhile.)
+    if (anchoredFor.current !== species.id) setSpeciesAt(null);
+    anchoredFor.current = species.id;
     let live = true, tries = 0;
     const layer = `${SPECIES_LAYER[species.k]}-sel-fill`;
     const mid: [number, number] | null = species.bbox ? [(species.bbox[0] + species.bbox[2]) / 2, (species.bbox[1] + species.bbox[3]) / 2] : null;
