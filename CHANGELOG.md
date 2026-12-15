@@ -3,6 +3,33 @@
 Changes to the California Public Lands Map, newest first. Data snapshots and
 counts are unchanged unless an entry says otherwise.
 
+## 2026-12-15 · The phone round: one card always, cards that follow their place, a sheet that knows what is going on
+
+**Data:** unchanged.
+
+- **One card at a time, always.** Picking a species, a lease, a land unit, a well or a place lets go of whatever was
+  picked before. A tap on a creature selects the creature, never the land under it as well.
+- **Cards do not outlive their place** (phones and wide screens). The California button now goes to the whole state
+  and clears the selection, its card, its chip and its outline; layers and filters stay. A selection is also let go
+  when the thing it points at leaves the screen, or when the map is zoomed out so far that a pointer to it means
+  nothing. A file open beside the map keeps its item. Start fresh is unchanged. Both tooltips say what they do.
+- **The phone's bottom sheet.** With nothing selected its line says what is in view for every kind that is on,
+  Nature included; a tap opens the lists. With something selected the line is that thing: its name, one fact, and
+  Open file. On a phone the Nature tab lists what is in view, rarest first, each with its small drawing and status.
+- **The phone's map buttons** (California, locate, start fresh) are one size, 44 px, in a column under Layers over
+  Nevada. California is framed across the whole width with nothing over it. The selection chip has its own space
+  and cuts a long name short.
+- **The Layers sheet** opens on all six modules; an opened module scrolls inside the sheet.
+- **Cards on a phone** are never taller than half the map. A well, a terminal or an offshore lease has its small
+  "Details" card on wide screens too.
+- **Files.** The name is shown once. On a phone, Share and Copy link are behind one share button. The species file
+  shows the drawing and the photo side by side across the width. The lease file's index is a row of section chips
+  that stays in view; it is a side column only when the file is set to Wider. Timeline events on near-identical
+  dates share one marker that opens to show each. The facts table's label column is only as wide as it needs.
+- **A map of one region** (a Tahoe-only map, say) is written up in `docs/skinning.md` and reserved in
+  `site.config.json`. It is not built; the build says so if the setting is filled in.
+- Checks: four phone checks added to the quick tier (23 in all).
+
 ## 2026-12-14 (later) · Phones: one card at the tap; a taller layers panel when zoomed in
 
 **Data:** unchanged. The Animals and Plants tiles were rebuilt without a layer nothing drew (smaller files; the
