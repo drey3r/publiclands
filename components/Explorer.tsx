@@ -920,7 +920,9 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
     const look = () => {
       if (!live) return;
       const m = map.current;
-      if (!m || !m.loaded() || m.isMoving()) { if (tries++ < 60) setTimeout(look, 250); else setSpeciesAt((v) => v ?? anchorAt(mid)); return; }
+      if (!m || m.isMoving()) { if (tries++ < 60) setTimeout(look, 250); else setSpeciesAt((v) => (v && anchorAt(v) === v ? v : anchorAt(mid))); return; }
+      // The map is at rest but still fetching tiles: the card opens now, at a point in view, and moves onto the area once it is drawn.
+      if (!m.loaded()) { setSpeciesAt((v) => (v && anchorAt(v) === v ? v : anchorAt(mid))); if (tries++ < 60) setTimeout(look, 250); return; }
       if (species.rung && m.getLayer(layer)) {
         // (A phone: a point low on the clear map, so the card has room above it and is never cut short.)
         const b = clearBox(), cx = (b.l + b.r) / 2, cy = window.innerWidth < 768 ? Math.max((b.t + b.b) / 2, b.b - 60) : (b.t + b.b) / 2;
@@ -930,7 +932,7 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
         const hit = pts.find((p) => m.queryRenderedFeatures(p, { layers: [layer] }).some((f) => f.properties?.id === species.id));
         if (hit) { const c2 = m.unproject(hit); setSpeciesAt([c2.lng, c2.lat]); return; }
       }
-      setSpeciesAt((v) => v ?? anchorAt(mid));
+      setSpeciesAt((v) => (v && anchorAt(v) === v ? v : anchorAt(mid)));
       if (species.rung && tries++ < 40) setTimeout(look, 300);
     };
     look();
