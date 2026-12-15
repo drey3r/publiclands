@@ -46,7 +46,7 @@ export function ShareButton({ path, title, text, tone = "light", className = "",
           <svg aria-hidden viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M10 12.5V3m0 0L6.8 6.2M10 3l3.2 3.2" /><path d="M5.5 9.5H4.8A1.3 1.3 0 0 0 3.5 10.8v5.4a1.3 1.3 0 0 0 1.3 1.3h10.4a1.3 1.3 0 0 0 1.3-1.3v-5.4a1.3 1.3 0 0 0-1.3-1.3h-.7" /></svg>
         </button>
         {open && (
-          <span role="menu" id="share-menu" className="absolute right-0 top-full z-40 mt-1.5 flex w-44 flex-col rounded-xl border border-line bg-paper p-1 shadow-[0_8px_26px_rgba(43,42,38,0.18)]">
+          <span role="menu" id="share-menu" className="absolute right-0 top-full z-40 mt-1.5 flex w-44 flex-col rounded-xl border border-line bg-paper p-1 shadow-[var(--shadow-sheet)]">
             {native && <button type="button" role="menuitem" onClick={() => { setOpen(false); share(); }} className={item}>Share…</button>}
             <button type="button" role="menuitem" onClick={async () => { await copy(); setTimeout(() => setOpen(false), 900); }} className={item} aria-live="polite">{copied ? "Link copied ✓" : "Copy link"}</button>
           </span>
