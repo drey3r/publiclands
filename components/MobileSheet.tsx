@@ -151,6 +151,7 @@ export function MobileSheet({
       ref={root}
       role="region"
       aria-label={label}
+      data-phone-sheet
       className="absolute inset-x-0 flex flex-col rounded-t-2xl border-t border-line bg-cream shadow-[0_-8px_30px_rgba(43,42,38,0.14)]"
       style={{
         zIndex: z,

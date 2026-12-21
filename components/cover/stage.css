@@ -1,0 +1,27 @@
+/* The cover (components/cover): while it is up, the map's instruments wait off-stage and the map fills the window.
+   Driven by <html data-cover-stage="up | leaving | arriving">: set before the page first paints (app/layout.tsx)
+   and by Explorer afterwards. Nothing here applies once the attribute is gone, so a site without the cover, and the
+   map after Explore, are laid out exactly as before.
+     up, leaving   the header is above the window, the list to its left, the layers panel to its right
+     arriving      they slide in over the map (still laid over it; the map has not been resized yet)
+   `translate` is used, not `transform`: some of these elements already move themselves with a transform. */
+html[data-cover-stage] #site-header { position: absolute; left: 0; right: 0; top: 0; transition: translate 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
+html[data-cover-stage] #left-panel { position: absolute; left: 0; top: var(--cover-head, 61px); bottom: 0; z-index: 20; transition: translate 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.08s; }
+html[data-cover-stage] #view-panel { margin-top: var(--cover-head, 61px); transition: translate 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.16s; }
+html[data-cover-stage] [data-phone-sheet] { transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), translate 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.08s !important; }
+html[data-cover-stage] [data-phone-layers] { transition: opacity 0.5s 0.3s; }
+
+html[data-cover-stage="up"] #site-header, html[data-cover-stage="leaving"] #site-header { translate: 0 -110%; }
+html[data-cover-stage="up"] #left-panel, html[data-cover-stage="leaving"] #left-panel { translate: -104% 0; }
+html[data-cover-stage="up"] #view-panel, html[data-cover-stage="leaving"] #view-panel { translate: calc(100% + 28px) 0; }
+html[data-cover-stage="up"] [data-phone-sheet], html[data-cover-stage="leaving"] [data-phone-sheet] { translate: 0 110%; }
+html[data-cover-stage="up"] [data-phone-layers], html[data-cover-stage="leaving"] [data-phone-layers] { opacity: 0; }
+
+/* The map keeps drawing (clouds, water) but takes no pointer; its buttons wait with the instruments. Its credit stays. */
+html[data-cover-stage] .maplibregl-canvas-container, html[data-cover-stage] .cr-holder { pointer-events: none; }
+.maplibregl-ctrl-top-left, .maplibregl-ctrl-top-right { transition: opacity 0.5s; }
+html[data-cover-stage] .maplibregl-ctrl-top-left, html[data-cover-stage] .maplibregl-ctrl-top-right { opacity: 0; pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-cover-stage] #site-header, html[data-cover-stage] #left-panel, html[data-cover-stage] #view-panel, html[data-cover-stage] [data-phone-sheet], html[data-cover-stage] [data-phone-layers], .maplibregl-ctrl-top-left, .maplibregl-ctrl-top-right { transition: none !important; }
+}

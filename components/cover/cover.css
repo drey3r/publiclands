@@ -1,0 +1,44 @@
+/* The cover's own look. Every colour, font, corner and shadow is the theme's (app/theme.gen.css); the art's colours
+   are in the art (themes/<name>/cover). Classes start with cv-. */
+.cv-root { position: absolute; inset: 0; z-index: 50; overflow: hidden; }
+.cv-root[data-stage="leaving"], .cv-root[data-stage="arriving"] { pointer-events: none; }
+
+/* A very light vignette between the map and the panel. */
+.cv-veil { position: absolute; inset: 0; background: radial-gradient(ellipse at center, color-mix(in srgb, var(--c-paper) 0%, transparent) 35%, color-mix(in srgb, var(--c-primary) 20%, transparent) 100%); transition: opacity 0.9s; animation: cv-fade 0.9s ease-out both; }
+.cv-root:not([data-stage="up"]) .cv-veil { opacity: 0; }
+@keyframes cv-fade { from { opacity: 0; } }
+
+/* ---------- the floating panel */
+.cv-stage { position: absolute; inset: 0; display: grid; place-items: center; padding: 18px; perspective: 1600px; transition: transform 0.8s cubic-bezier(0.5, 0, 0.2, 1), opacity 0.6s; animation: cv-arrive 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes cv-arrive { from { opacity: 0; transform: translateY(-3%) scale(0.97); } }
+.cv-root:not([data-stage="up"]) .cv-stage { transform: translateY(-8%) scale(0.92); opacity: 0; }
+.cv-panel { position: relative; display: flex; flex-direction: column; width: min(1040px, 100%); max-height: calc(100dvh - 36px); overflow: hidden; color: var(--c-ink); background: linear-gradient(180deg, var(--c-surface), var(--c-paper)); border: var(--border) solid color-mix(in srgb, var(--c-earth) 34%, var(--c-line)); border-radius: 28px; box-shadow: 0 30px 80px color-mix(in srgb, var(--c-ink) 28%, transparent), var(--shadow-sheet), inset 0 2px 0 color-mix(in srgb, var(--c-surface) 80%, transparent); animation: cv-float 7s ease-in-out infinite; }
+@keyframes cv-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+
+/* ---------- the strip of art across its head, and the name */
+.cv-art { position: relative; flex: none; height: 170px; overflow: hidden; }
+.cv-art > svg { position: absolute; bottom: 0; height: 100%; }
+.cv-ridge { left: 0; width: 100%; }
+.cv-poppies { left: 0; width: auto; aspect-ratio: 200 / 170; }
+.cv-redwoods { right: 0; width: auto; aspect-ratio: 250 / 170; }
+.cv-art .sway { animation: cv-sway 5s ease-in-out infinite; }
+@keyframes cv-sway { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2.5deg); } }
+.cv-title { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0 12px 14px; text-align: center; pointer-events: none; }
+.cv-title h1 { display: flex; align-items: center; gap: 12px; margin: 0; font-family: var(--font-heading), ui-serif, Georgia, serif; font-weight: 600; font-size: clamp(30px, 4.6vw, 50px); line-height: 1.1; letter-spacing: -0.01em; color: var(--c-primary); }
+.cv-title h1 em { font-style: normal; color: var(--c-accent); }
+.cv-logo { display: block; flex: none; width: 1em; height: 1em; }
+.cv-logo > svg { display: block; width: 100%; height: 100%; }
+.cv-title p { margin: 0; font-family: var(--font-heading), ui-serif, Georgia, serif; font-style: italic; font-size: 15px; color: var(--c-ink-soft); text-shadow: 0 0 6px var(--c-surface), 0 0 6px var(--c-surface); }
+
+/* ---------- pages */
+.cv-pages { position: relative; flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 18px 34px 8px; }
+.cv-go { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; margin: 16px 0 12px; }
+.cv-cta { border: 0; border-radius: var(--radius-pill); padding: 13px 28px; font-family: var(--font-heading), ui-serif, Georgia, serif; font-size: 19px; color: var(--c-on-primary); background: var(--c-primary); box-shadow: 0 6px 16px color-mix(in srgb, var(--c-primary) 30%, transparent); cursor: pointer; transition: transform 0.2s, background 0.2s; }
+.cv-cta:hover { background: var(--c-primary-hover); transform: translateY(-2px); }
+.cv-root :focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cv-root *, .cv-root { animation: none !important; }
+  .cv-stage { transition: opacity 0.3s !important; }
+  .cv-root:not([data-stage="up"]) .cv-stage { transform: none; }
+}

@@ -6,13 +6,15 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { startTransition, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import type { Map as MLMap } from "maplibre-gl";
-import { ABOUT_URL, BACK_LABEL, BACK_URL, DISCLAIMER, REPO_URL, STORIES, maskFrom, v, type MaskMode } from "@/lib/config";
+import { ABOUT_URL, BACK_LABEL, BACK_URL, COVER, DISCLAIMER, REPO_URL, STORIES, maskFrom, v, type MaskMode } from "@/lib/config";
+import "./cover/stage.css";
+import type { CoverChoice, CoverModule } from "./cover/Cover";
 import { EMPTY, EXPLORE_KINDS, activeCount, applyFilters, fromQuery, inBounds, kindCounts, sortForList, toQuery, type ExploreKind, type Filters } from "@/lib/filters";
 import { allKinds, forgetKinds, isOnlyKind, kindsFiltered, kindsOn, onlyKind, switchKinds, toggleKind, withKinds } from "@/lib/kinds";
 import type { LayerManifest, LeasesPayload, MiniLease, OverlayDef } from "@/lib/types";
 import { LeaseCard } from "./LeaseCard";
 import { MapControls, type PanelModule } from "./MapControls";
-import { forgetModules, isAside, switchModule } from "@/lib/modules";
+import { forgetModules, isAside, layersOf, switchModule } from "@/lib/modules";
 import { ContextList, PlusRow } from "./ContextList";
 import { contextAt, loadSites, warmContext } from "@/lib/context";
 import { resolveSite, type SiteFile } from "@/lib/context-shared";
@@ -64,6 +66,11 @@ const SpeciesPanel = dynamic(() => import("./SpeciesPanel"), { ssr: false, loadi
 const SpeciesCard = dynamic(() => import("./SpeciesCard").then((m) => m.SpeciesCard), { ssr: false, loading: () => <div className="h-[150px] animate-pulse rounded-xl bg-sand/40" /> });
 // The phone sheet's Nature list (what is in view): it draws each row's creature, so it comes with the studio too.
 const NatureList = dynamic(() => import("./NatureList"), { ssr: false, loading: () => <div className="card h-[120px] animate-pulse bg-sand/40" /> });
+// The cover (the front panel at the bare address) is its own piece of script, fetched only when it is shown.
+const Cover = dynamic(() => import("./cover/Cover"), { ssr: false });
+/** Where the cover is: up over the map, lifting away, the instruments arriving, or gone (the map as it always was). */
+type CoverStage = "up" | "leaving" | "arriving" | "off";
+const coverUp = () => typeof document !== "undefined" && !!document.documentElement.dataset.coverStage;
 const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: () => <div className="absolute inset-0 animate-pulse bg-sand" /> });
 
 // (36, not 40: with the Leases module open in the layers panel the default page stays under its element budget.)
@@ -239,6 +246,19 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
     return () => cancelAnimationFrame(id);
   }, [mobile, layersOpen]);
   const [findParam, setFindParam] = useState<string | null>(null);
+  // ---- the cover (components/cover). Its stage is written on <html> (components/cover/stage.css lays the
+  // instruments out from it, and the page's first paint already has it: app/layout.tsx) and mirrored here.
+  const [cover, setCover] = useState<CoverStage>("off");
+  /** The next resize is the cover's doing: the map keeps its place on the screen through it. */
+  const holdStill = useRef(false);
+  const stageTo = useCallback((s: CoverStage) => {
+    const el = document.documentElement;
+    const was = el.dataset.coverStage ?? "off";
+    if ((was === "off") !== (s === "off")) holdStill.current = true;
+    if (s === "off") delete el.dataset.coverStage;
+    else { el.style.setProperty("--cover-head", `${document.getElementById("site-header")?.offsetHeight ?? 0}px`); el.dataset.coverStage = s; }
+    setCover(s);
+  }, []);
   // Read before the map mounts: ?mask=fade|blank|outline compares outside-California treatments.
   const [mask] = useState<MaskMode>(() => (typeof window === "undefined" ? maskFrom(null) : maskFrom(new URLSearchParams(window.location.search).get("mask"))));
   const map = useRef<MLMap | null>(null);
@@ -271,6 +291,9 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
   useEffect(() => {
     initial.current = new URLSearchParams(window.location.search);
     initialSearch.current = window.location.search;
+    // The bare address: the cover is up (the page was painted that way). Anything else opens as the map always has.
+    if (COVER && coverUp()) stageTo("up");
+    else delete document.documentElement.dataset.coverStage;
     // A return from a lease page (the saved camera), or a shared link that carries its view.
     backView.current = savedViewFor(window.location.search) ?? viewFromParam(initial.current.get("view"));
     if (backView.current) restored.current = "pending";
@@ -370,7 +393,8 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
 
   // ---- filters → URL (shareable)
   useEffect(() => {
-    if (!initial.current) return;
+    // (While the cover is up the address stays bare: it is the front door, and a reload shows it again.)
+    if (!initial.current || cover !== "off") return;
     const qs = toQuery(filters);
     const keep = new URLSearchParams(window.location.search);
     const next = new URLSearchParams(qs);
@@ -391,7 +415,7 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
     if (terrain) next.set("3d", "1");
     const q = next.toString().replace(/%2C/gi, ",").replace(/select=(\w+)%3A/i, "select=$1:"); // readable deep links: ?layers=state,leases,federal,local
     setAddress(`${location.pathname}${q ? `?${q}` : ""}`);
-  }, [filters, selected, show, openOnly, tab, selectedPlace, ogSel, viewStr, terrain, species, arrange, placeSel, from, pathname]);
+  }, [filters, selected, show, openOnly, tab, selectedPlace, ogSel, viewStr, terrain, species, arrange, placeSel, from, pathname, cover]);
   useEffect(() => { if (initial.current) rememberArrangement(arrange); }, [arrange]);
 
   const all = data?.leases ?? [];
@@ -533,6 +557,10 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
     const phone = window.innerWidth < 768;
     // (A phone's map buttons are a column under Layers, over Nevada: California has the whole width between the header and the sheet.)
     const pad = phone ? { top: 8, bottom: PEEK + 8, left: 8, right: 8 } : { top: 18, bottom: 26, left: 58, right: 18 };
+    // While the cover is up the map fills the window, behind where the header and the list will be. California is
+    // framed where it will sit once they are in, so nothing moves when the map takes its usual place.
+    const headH = coverUp() ? document.getElementById("site-header")?.offsetHeight ?? 0 : 0;
+    if (headH) { pad.top += headH; if (!phone) pad.left += document.getElementById("left-panel")?.offsetWidth ?? 0; }
     const cam = homeCamera(m, pad);
     limitToHome(m, cam);
     homeZoom.current = cam.zoom;
@@ -541,7 +569,7 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
     if (!phone) {
       const W = m.getContainer().clientWidth;
       const top = 12;
-      setPanelMaxH(Math.max(230, Math.round(roomBeside(m, cam, W - 12 - VIEW_W) - top - 10)));
+      setPanelMaxH(Math.max(230, Math.round(roomBeside(m, cam, W - 12 - VIEW_W) - headH - top - 10)));
     }
     return cam;
   }, []);
@@ -764,11 +792,19 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
       m.on("resize", zoomed);
       // Resizes are handled here (trackResize is off): lift the limits so the old ones can't pin the
       // view, resize, then re-frame Home if the visitor hasn't moved, else just reset the limits.
+      const boxMid = () => { const r = m.getContainer().getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+      let mid = boxMid();
       const ro = new ResizeObserver(() => {
         quiet = true;
         m.setMaxBounds(null);
         m.setMinZoom(0);
         m.resize();
+        // The cover going up or coming down changes the map's box, not what the visitor was looking at: a map that
+        // was moved keeps every place where it was on the screen.
+        const now = boxMid();
+        if (holdStill.current && away.current && (now[0] !== mid[0] || now[1] !== mid[1])) { const c = m.getContainer(); m.jumpTo({ center: m.unproject([c.clientWidth / 2 + (mid[0] - now[0]), c.clientHeight / 2 + (mid[1] - now[1])]) }); }
+        holdStill.current = false;
+        mid = now;
         quiet = false;
         if (!away.current) jumpHome();
         else homeView();
@@ -1550,7 +1586,7 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
   // Esc steps back one level: the file, then the widened panel, then the selection. Shift + Esc starts fresh.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || e.defaultPrevented) return;
+      if (e.key !== "Escape" || e.defaultPrevented || coverUp()) return;
       if (e.shiftKey) { e.preventDefault(); freshRef.current(); return; }
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT") && (t as HTMLInputElement).value) return;
@@ -1559,7 +1595,7 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
     };
     // A module's letter (L, I, A, O, N, W) switches it off and on (when no text box has the keys).
     const onLetter = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented || coverUp()) return;
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
       const mod = MODULES.find((m) => MODULE_INFO[m].key === e.key.toUpperCase());
@@ -1637,6 +1673,39 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
   // The file sheet: from the left panel's edge, as wide as its content needs (920 px at most), always leaving a strip
   // of map (96 px) before the right panel. Where there is no room for that, the right panel tucks away meanwhile.
   const panelRight = VIEW_W + 24;
+  // ---- the cover's first page: the layers panel's own modules, and Explore.
+  const coverModules: CoverModule[] = useMemo(() => {
+    if (cover === "off") return [];
+    const offered = (l: (typeof LAYERS)[number]) => !l.requires || !manifest || !!manifest[l.requires as keyof LayerManifest];
+    const hasLeases = LAYERS.some((l) => l.id === "leases");
+    return MODULES.flatMap((k): CoverModule[] => {
+      const info = MODULE_INFO[k];
+      if (k === "infrastructure") return hasLeases ? [{ key: k, title: info.title, icon: info.icon, blurb: info.blurb, count: EXPLORE_KINDS.length }] : [];
+      const n = layersOf(k).filter(offered).length;
+      return n ? [{ key: k, title: info.title, icon: info.icon, blurb: info.blurb, count: n }] : [];
+    });
+  }, [cover, manifest]);
+  /**
+   * Explore: the cover's choices become the map's, the panel lifts away, the header drops in and the two panels
+   * slide in from their sides, and then the map takes its usual place (nothing on it moves: homeView) and the pointer.
+   */
+  const explore = useCallback((c: CoverChoice) => {
+    setShow((v) => ({ ...v, ...c.on }));
+    setOpenOnly(c.openOnly);
+    setFilters((f) => (c.infra === kindsOn(f).size > 0 ? f : allKinds(f, c.infra)));
+    if (c.preset) setArrange(CALIBRATED);
+    const live = () => {
+      stageTo("off");
+      if (c.frame) fit(c.frame, 10);
+      // The search field takes the keys (not on a touch screen, where that would raise the keyboard over the map).
+      if (!window.matchMedia("(pointer: coarse)").matches) requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector<HTMLInputElement>("#site-header input")?.focus({ preventScroll: true })));
+    };
+    if (reduceMotion()) { live(); return; }
+    stageTo("leaving");
+    window.setTimeout(() => stageTo("arriving"), 480);
+    window.setTimeout(live, 480 + 900);
+  }, [stageTo, fit]);
+
   const RAIL = 68;
   const tuck = fileOpen && !mobile && !wide && mapW > 0 && mapW - panelRight - 96 < 640;
   /** What the right side keeps beside a file: nothing (Wider), the rail, or the whole panel. */
@@ -1671,7 +1740,7 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
       {/* The page's heading: the map's own, unless a file or a collection is open (then theirs is the heading). */}
       {!route && <h1 className="sr-only">{THEME.brand.appName}: California State Lands Commission lease records and public spaces</h1>}
       {/* Header */}
-      <header className="relative z-30 flex items-center gap-3 border-b border-line bg-cream/95 px-3 py-2 backdrop-blur md:px-4" style={{ paddingTop: "max(0.5rem, env(safe-area-inset-top))" }}>
+      <header id="site-header" inert={cover !== "off" || undefined} className="relative z-30 flex items-center gap-3 border-b border-line bg-cream/95 px-3 py-2 backdrop-blur md:px-4" style={{ paddingTop: "max(0.5rem, env(safe-area-inset-top))" }}>
         <button type="button" id="start-fresh" onClick={startFresh} title="Start fresh: clear the selection, filters and layers; the map stays here" aria-label={`${THEME.brand.appName}. Start fresh: clear the selection, filters and layers; the map stays here (Shift + Esc)`} className="shrink-0 rounded-full text-left hover:opacity-85"><Brand /></button>
         <div className="min-w-0 flex-1 md:max-w-md">
           <SearchBox key={freshKey} leases={all} places={places} applied={filters.q} onPick={onPick} onClear={() => setFilters((f) => ({ ...f, q: "" }))} autoFind={findParam} />
@@ -1692,10 +1761,11 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
         </div>
       )}
 
-      <div className="relative flex min-h-0 flex-1">
+      <div className="relative flex min-h-0 flex-1" inert={cover !== "off" || undefined}>
         {/* Desktop list */}
         {!mobile && (
           <aside
+            id="left-panel"
             className="w-[360px] shrink-0 border-r border-line bg-cream lg:w-[420px] xl:w-[480px]"
             style={panelW ? { width: panelW } : undefined}
             aria-label="Stories, lease sites and places"
@@ -1822,6 +1892,7 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
           <button
             type="button"
             onClick={() => { setLayersOpen(true); setLayersPos("half"); }}
+            data-phone-layers
             className="absolute right-2.5 top-2.5 z-10 flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-paper/95 px-3 text-[14px] font-semibold text-ink shadow-[0_4px_14px_rgba(43,42,38,0.12)] backdrop-blur"
             aria-label={`Layers and filters${nActive ? `, ${nActive} filters on` : ""}`}
           >
@@ -1866,6 +1937,17 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
           </MobileSheet>
         )}
       </div>
+      {COVER && cover !== "off" && (
+        <Cover
+          stage={cover}
+          modules={coverModules}
+          on={show}
+          infra={!!show.leases && kindsOn(filters).size > 0}
+          openOnly={openOnly}
+          counts={{ leases: all.length || null, animals: speciesCounts.animals, plants: speciesCounts.plants, kinds: EXPLORE_KINDS.length }}
+          onExplore={explore}
+        />
+      )}
     </div>
     </SheetCtx.Provider>
   );

@@ -3,7 +3,7 @@ import { body, heading } from "./fonts.gen";
 import { THEME } from "@/lib/theme.gen";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./globals.css";
-import { CLOUDS_URL, MAP_URL } from "@/lib/config";
+import { CLOUDS_URL, COVER, MAP_URL } from "@/lib/config";
 
 
 export const metadata: Metadata = {
@@ -29,8 +29,12 @@ export const viewport: Viewport = { themeColor: THEME.color.paper, width: "devic
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        {/* The cover (components/cover): at the bare address the instruments start off-stage, decided before the first
+            paint so they never flash. Any address that carries a view opens as the map always has. Campaign tags
+            alone do not count as a view. */}
+        {COVER && <script dangerouslySetInnerHTML={{ __html: `try{var l=location;if(l.pathname==="/"&&l.search.replace(/[?&](utm_[a-z]+|fbclid|gclid)=[^&]*/g,"").length<2)document.documentElement.dataset.coverStage="up"}catch(e){}` }} />}
         {/* The map's other hosts: basemap tiles and fonts, elevation tiles, and (on a second deployment) clouds and ocean. */}
         <link rel="preconnect" href="https://tiles.openfreemap.org" crossOrigin="anonymous" />
         {/* One early connection to the elevation host, as before. Its two other names (lib/config ELEVATION_URLS) are
