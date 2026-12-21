@@ -56,9 +56,9 @@ export const COVER = {
     /** One or two lines for each module. A module not listed here shows its own line from the layers panel. */
     cards: {
       leases: "{leases} State Lands Commission lease sites, each one a file you can open, plus the State's offshore oil and gas leases, wells and marine oil terminals.",
-      infrastructure: "What each lease is for, in {kinds} kinds: cable and telecom, pipelines, water intakes and outfalls, power, roads and bridges, shoreline protection and more.",
+      infrastructure: "What each lease is for, in {kinds} kinds: cable and telecom, pipelines, outfalls, power, roads and bridges, shoreline protection and more.",
       lands: "Federal, state, local and nonprofit public land in shades of green, and the State's own tide and submerged lands.",
-      oversight: "The agencies with a say over a place: counties, Regional Water Boards, the coastal zone, Army Corps districts, national marine sanctuaries and the Tahoe Regional Planning Agency.",
+      oversight: "The agencies with a say over a place: counties, water boards, the coastal zone, Army Corps districts, marine sanctuaries and the Tahoe Regional Planning Agency.",
       nature: "{animals} listed animals and {plants} listed plants, where they occur, and federal critical habitat.",
       water: "The State's high and low water lines, where public trust land begins. The newest element, with more to come.",
     } as Partial<Record<Module, string>>,
