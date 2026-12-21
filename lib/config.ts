@@ -1,6 +1,14 @@
+import site from "@/site.config.json";
+
 /** This build's version of the files under /data and /maplibre (next.config.ts); `v()` adds it to a local URL. */
 export const DATA_V = process.env.NEXT_PUBLIC_DATA_V ?? "";
 export const v = (u: string) => (DATA_V && u.startsWith("/") && !u.startsWith("//") ? `${u}${u.includes("?") ? "&" : "?"}v=${DATA_V}` : u);
+
+/**
+ * The front panel over the map at the bare address (components/cover): `"cover": true` in site.config.json.
+ * Off, or left out: the site opens straight to the map.
+ */
+export const COVER = (site as { cover?: boolean }).cover === true;
 
 /** Public URL of this map app (for OG images and share links). */
 export const MAP_URL = process.env.NEXT_PUBLIC_MAP_URL ?? "http://localhost:3100";

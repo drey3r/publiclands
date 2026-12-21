@@ -12,6 +12,7 @@ Everything about the look lives in `themes/<name>/`. Nothing about the look is w
       logo.svg        the mark in the header (the poppy); also the start-fresh button
       icons/          module and collection icons, one SVG each, one line weight
       fonts.json      which fonts to load (two families at most)
+      cover/          the art on the cover (the front panel): see "The cover" below
       preview.png     screenshots, made by `npm run theme:preview`
 
 `theme.json` has plain sections:
@@ -81,6 +82,7 @@ repo open and paste this:
 `site.config.json` lists what the site is made of:
 
     { "theme": "california",
+      "cover": true,
       "modules": { "leases": true, "infrastructure": true, "lands": true, "oversight": true, "nature": true, "water": true } }
 
 (`region` in that file is reserved for a map of one region: see the next section. It does nothing yet.)
@@ -90,6 +92,39 @@ so its module disappears from the layers panel, and its tab, hub tile, browser a
 Nature builds no species pages). `"leases": false` removes the lease layers, and Infrastructure with them, and keeps
 land ownership. To add your own layer, see
 `docs/adding-a-layer.md`; it lands in the module its manifest names.
+
+## The cover
+
+The site's bare address (`/`, with nothing after it) opens with a floating panel over the live map: four pages
+(Explore the map, Our aspirations, Elements, Build your own), a strip of art across its head and a few animals. Any
+address that carries a view (a shared link, a lease, a species, a saved view) skips it and opens as the map always
+has. It all lives in `components/cover/`, apart from the map, and its art lives with the theme.
+
+- **Switch it off.** `"cover": false` in `site.config.json` (or leave the line out). The site then opens straight to
+  the map, and none of the cover is loaded.
+- **Change the words.** Every word is in one file, `components/cover/content.ts`: the line under the name, the four
+  page names, each tile's line, each element's description, the form's labels and its replies. Numbers in braces
+  (`{leases}`, `{animals}`, `{plants}`, `{kinds}`) are filled in from the data when the page is drawn; do not type
+  counts. The name itself is the theme's (`brand.appName`); an ending such as `.dev` is drawn in the accent colour.
+- **Change the art.** `themes/<name>/cover/` holds it, beside the logo and the icons:
+
+      themes/california/cover/
+        ridge.svg        the wide band behind the name: far range, mist, near hills, water along the foot
+        poppies.svg      stands in the bottom left corner; anything with class "sway" moves in the wind
+        redwoods.svg     stands in the bottom right corner
+        tahoe-lead.png   the picture on the "Our aspirations" card (the words stand in if it is missing)
+
+  Replace a file with your own drawing of the same name and proportions. Colours inside these files are yours (they
+  are art, like the logo); the panel around them takes its colours, type and corners from `theme.json`. A theme that
+  extends another inherits its art. A theme with no `cover/` folder gets a plain head with the name alone.
+- **Change the animals.** `COVER_ANIMALS` at the foot of `content.ts` names four drawings from the creature studio
+  (`lib/creatures/studio/animals.js`): one that glides across the screen, one that hops along the ground, one about
+  the flowers, one that breaks the water. They hold still for readers who prefer reduced motion.
+- **The modules and the Quick view on its first page** are the layers panel's own (`layers/types.ts`,
+  `layers/presets.ts`): a module switched off in `site.config.json`, or a new one, shows up there with no change here.
+- **The form** on "Build your own" posts to a form relay (Web3Forms) when `NEXT_PUBLIC_CONTACT_KEY` is set in the
+  deployment's environment, and opens the visitor's own mail app when it is not. The address it writes to is
+  `build.form.to` in `content.ts`. A fork should set its own key and its own address.
 
 ## A map of one region (planned)
 

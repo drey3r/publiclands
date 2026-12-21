@@ -20,6 +20,8 @@ app/theme.gen.css
 app/fonts.gen.ts
 lib/theme.gen.ts
 public/logo.svg
+components/cover/art.gen.ts
+public/cover/
 data/tiles/
 shots/
 tools/

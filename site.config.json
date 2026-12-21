@@ -1,6 +1,7 @@
 {
-  "about": "What this site is made of. docs/skinning.md explains each setting. A module switched off here leaves the build with its panel module, its tab, its browser and its data.",
+  "about": "What this site is made of. docs/skinning.md explains each setting. A module switched off here leaves the build with its panel module, its tab, its browser and its data. \"cover\": the front panel over the map at the bare address (components/cover); false opens straight to the map.",
   "theme": "california",
+  "cover": true,
   "modules": {
     "leases": true,
     "infrastructure": true,
