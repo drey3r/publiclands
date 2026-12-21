@@ -249,6 +249,8 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
   // ---- the cover (components/cover). Its stage is written on <html> (components/cover/stage.css lays the
   // instruments out from it, and the page's first paint already has it: app/layout.tsx) and mirrored here.
   const [cover, setCover] = useState<CoverStage>("off");
+  /** "Front" (the way back to the cover), for the pieces of the page drawn before it is defined. */
+  const toFrontRef = useRef<() => void>(() => {});
   /** The next resize is the cover's doing: the map keeps its place on the screen through it. */
   const holdStill = useRef(false);
   const stageTo = useCallback((s: CoverStage) => {
@@ -802,7 +804,7 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
         // The cover going up or coming down changes the map's box, not what the visitor was looking at: a map that
         // was moved keeps every place where it was on the screen.
         const now = boxMid();
-        if (holdStill.current && away.current && (now[0] !== mid[0] || now[1] !== mid[1])) { const c = m.getContainer(); m.jumpTo({ center: m.unproject([c.clientWidth / 2 + (mid[0] - now[0]), c.clientHeight / 2 + (mid[1] - now[1])]) }); }
+        if (holdStill.current && away.current && (now[0] !== mid[0] || now[1] !== mid[1])) { const c = m.getContainer(); m.jumpTo({ center: m.unproject([c.clientWidth / 2 - (mid[0] - now[0]), c.clientHeight / 2 - (mid[1] - now[1])]) }); }
         holdStill.current = false;
         mid = now;
         quiet = false;
@@ -1423,7 +1425,7 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
           </section>
         )}
 
-        <SourceNote meta={meta} manifest={manifest} overlays={overlays} />
+        <SourceNote meta={meta} manifest={manifest} overlays={overlays} onFront={COVER ? toFrontRef : undefined} />
       </div>
     </div>
   );
@@ -1706,6 +1708,20 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
     window.setTimeout(live, 480 + 900);
   }, [stageTo, fit]);
 
+  /**
+   * Back to the front: the cover comes up again over the map as it is (nothing reloads; the switches on its first
+   * page show what is on now). An open file or collection closes, and the address is the bare one again.
+   */
+  const toFront = useCallback(() => {
+    setWide(false);
+    setSheet("peek");
+    setLayersOpen(false);
+    if (location.pathname !== "/") router.push("/");
+    else setAddress("/");
+    stageTo("up");
+  }, [router, stageTo]);
+  toFrontRef.current = toFront;
+
   const RAIL = 68;
   const tuck = fileOpen && !mobile && !wide && mapW > 0 && mapW - panelRight - 96 < 640;
   /** What the right side keeps beside a file: nothing (Wider), the rail, or the whole panel. */
@@ -1748,6 +1764,7 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
         {meta?.fixture && <span className="hidden lg:inline"><FixtureBadge label={`Fixture data · ${all.length} leases`} /></span>}
         <nav className="ml-auto hidden shrink-0 items-center gap-4 text-[13px] font-medium text-ink-soft md:flex" aria-label="Site">
           {BACK_URL && <a href={BACK_URL} className="underline-offset-2 hover:text-ink hover:underline">← {BACK_LABEL}</a>}
+          {COVER && <button type="button" id="to-front" onClick={toFront} title="Back to the front panel" className="underline-offset-2 hover:text-ink hover:underline">Front</button>}
           <a href="/explore" className="underline-offset-2 hover:text-ink hover:underline">Explore</a>
           <a href={ABOUT_URL} className="underline-offset-2 hover:text-ink hover:underline">About</a>
           <a href="/disclaimers" className="underline-offset-2 hover:text-ink hover:underline">Disclaimers</a>
@@ -1953,7 +1970,7 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
   );
 }
 
-function SourceNote({ meta, manifest, overlays }: { meta?: LeasesPayload["meta"]; manifest: LayerManifest | null; overlays: OverlayDef[] }) {
+function SourceNote({ meta, manifest, overlays, onFront }: { meta?: LeasesPayload["meta"]; manifest: LayerManifest | null; overlays: OverlayDef[]; onFront?: { current: () => void } }) {
   if (!meta) return null;
   const fx = manifest ? (Object.entries(manifest).filter(([, v]) => v?.fixture).map(([k]) => k) as string[]) : [];
   return (
@@ -1978,6 +1995,7 @@ function SourceNote({ meta, manifest, overlays }: { meta?: LeasesPayload["meta"]
       ))}
       <p className="font-medium text-ink-soft">{DISCLAIMER}</p>
       <p>
+        {onFront && <><button type="button" data-to-front onClick={() => onFront.current()} className="underline underline-offset-2 hover:text-ink">Front</button> ·{" "}</>}
         <a href="/explore" className="underline underline-offset-2 hover:text-ink">Explore</a> ·{" "}
         <a href={ABOUT_URL} className="underline underline-offset-2 hover:text-ink">About</a> ·{" "}
         <a href="/disclaimers" className="underline underline-offset-2 hover:text-ink">Disclaimers</a> ·{" "}
