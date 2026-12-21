@@ -418,7 +418,7 @@ await check("the mark in the header is the theme's logo, it is the tab's icon, a
   const r = await page.request.get(new URL(icon, BASE).href);
   assert(r.ok(), `the tab icon ${icon} does not load`);
   // The public site's mark is the poppy (a second site keeps its own).
-  if ((await page.title()).includes("California Public Lands Map")) {
+  if ((await page.title()).includes("publiclands.dev")) {
     assert(/poppy/i.test((await page.locator("#start-fresh svg").getAttribute("aria-label")) ?? ""), "the header mark is not the poppy");
     assert(/logo\.svg/.test(icon) && /poppy/i.test(await r.text()), "the tab icon is not the poppy");
   }

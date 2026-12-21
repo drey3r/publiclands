@@ -2,7 +2,7 @@
   "name": "california",
   "about": "The default look: a field guide. Warm paper, forest greens, fine ink lines, and poppy orange used sparingly. Every colour, font and shape the app draws comes from this file. docs/skinning.md explains each section.",
   "brand": {
-    "appName": "California Public Lands Map",
+    "appName": "publiclands.dev",
     "tagline": "State lease records and public spaces, from open data",
     "logo": "logo.svg"
   },

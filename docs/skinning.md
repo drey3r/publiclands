@@ -113,6 +113,8 @@ has. It all lives in `components/cover/`, apart from the map, and its art lives 
         poppies.svg      stands in the bottom left corner; anything with class "sway" moves in the wind
         redwoods.svg     stands in the bottom right corner
         tahoe-lead.png   the picture on the "Our aspirations" card (the words stand in if it is missing)
+        social.jpg       the share image, 1200 x 630: a picture of the cover over the map (without it, the share
+                         image is the mark, the name and the line, as on a site with no cover)
 
   Replace a file with your own drawing of the same name and proportions. Colours inside these files are yours (they
   are art, like the logo); the panel around them takes its colours, type and corners from `theme.json`. A theme that

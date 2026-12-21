@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ABOUT_URL, CSLC_URL, REPO_URL } from "@/lib/config";
+import { THEME } from "@/lib/theme.gen";
 
 export const metadata: Metadata = {
   title: "Disclaimers",
@@ -8,11 +9,27 @@ export const metadata: Metadata = {
 };
 
 /** The map's cautions, gathered in one place, in plain language. Cards, lists and sheets carry none of them. */
+const A = "text-water underline underline-offset-2";
 const ITEMS: { id: string; head: string; body: React.ReactNode }[] = [
   {
+    id: "side-project",
+    head: "A side project, not an agency",
+    body: <>{THEME.brand.appName} is independent. It is not affiliated with, endorsed by or speaking for the California State Lands Commission or any other agency.</>,
+  },
+  {
     id: "not-official",
-    head: "This is not an official record",
-    body: <>The map is a reading aid for public records. It is not legal or survey data. For official records, contact the <a href={CSLC_URL} className="text-water underline underline-offset-2">California State Lands Commission</a> or the agency that holds the record.</>,
+    head: "Not legal, survey or permitting advice, and not an official record",
+    body: <>The map is a reading aid for public records. Boundaries, lease status and jurisdiction shown here are not legal determinations. Nothing here establishes ownership, rights of access or what may be done at a site. For official records, contact the <a href={CSLC_URL} className={A}>California State Lands Commission</a> or the agency that holds the record.</>,
+  },
+  {
+    id: "dates",
+    head: "Public records, as published",
+    body: <>The data comes from public sources and can be incomplete, out of date or wrong. Every layer names its publisher, edition and the date it was last checked (Layers panel, Sources; and <a href={ABOUT_URL + "#data"} className={A}>About</a>). A source may have changed since. Check the source before relying on anything here. Clouds and sea drift are a picture of the weather, part live and part illustrative, and not for navigation.</>,
+  },
+  {
+    id: "estimates",
+    head: "Screen scores are a sorting aid, and estimates are estimates",
+    body: <>Any score on a lease is an automated first pass over public records. It is not a finding about a lease, a lessee or a site. Anything labelled Estimate (a lease&apos;s category, its screening score) is this map&apos;s reading of the State&apos;s text, with its reason shown. <a href={ABOUT_URL + "#methodology"} className={A}>How they are made</a>.</>,
   },
   {
     id: "boundaries",
@@ -45,19 +62,24 @@ const ITEMS: { id: string; head: string; body: React.ReactNode }[] = [
     body: <>That a species or an agency is not listed for a place does not mean it is absent. Not a substitute for a site survey or agency consultation.</>,
   },
   {
-    id: "estimates",
-    head: "Estimates are estimates",
-    body: <>Anything labelled Estimate (a lease&apos;s category, its screening score) is this map&apos;s reading of the State&apos;s text, with its reason shown. <a href={ABOUT_URL + "#methodology"} className="text-water underline underline-offset-2">How they are made</a>.</>,
+    id: "access",
+    head: "Being on the map is not permission to go there",
+    body: <>Respect closures, private property and posted rules.</>,
   },
   {
-    id: "dates",
-    head: "Data comes from the listed sources as of the dates shown",
-    body: <>Every layer names its publisher, edition and the date it was last checked (Layers panel, Sources; and <a href={ABOUT_URL + "#data"} className="text-water underline underline-offset-2">About</a>). A source may have changed since. Clouds and sea drift are a picture of the weather, part live and part illustrative, and not for navigation.</>,
+    id: "as-is",
+    head: "Provided as is",
+    body: <>The site and the code are offered without warranty. See the <a href={REPO_URL + "/blob/main/LICENSE"} className={A}>licence in the repository</a>.</>,
   },
   {
     id: "credit",
     head: "Map data credit",
-    body: <>Background map © OpenMapTiles © <a href="https://www.openstreetmap.org/copyright" className="text-water underline underline-offset-2">OpenStreetMap contributors</a>, served by OpenFreeMap. Terrain: AWS Terrain Tiles. Each other dataset is credited with its layer.</>,
+    body: <>Background map © OpenMapTiles © <a href="https://www.openstreetmap.org/copyright" className={A}>OpenStreetMap contributors</a>, served by OpenFreeMap. Terrain: AWS Terrain Tiles. Each other dataset is credited with its layer.</>,
+  },
+  {
+    id: "corrections",
+    head: "Tell us what's wrong",
+    body: <>If something is inaccurate, write to <a href="mailto:evan@tahoelead.com" className={A}>evan@tahoelead.com</a> and it will be looked at.</>,
   },
 ];
 
@@ -73,7 +95,7 @@ export default function DisclaimersPage() {
       </header>
       <main className="mx-auto max-w-3xl px-4 pb-16 pt-8 text-[15px] leading-relaxed text-ink-soft">
         <h1 className="display text-[36px] text-ink">Disclaimers</h1>
-        <p className="mt-3">What this map does and does not tell you, in one place.</p>
+        <p className="mt-3">What this map does and does not tell you, in one place. It is an open source side project.</p>
         <ol className="mt-6 space-y-6">
           {ITEMS.map((it) => (
             <li key={it.id} id={it.id} className="scroll-mt-16">

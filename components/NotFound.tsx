@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { THEME } from "@/lib/theme.gen";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -14,9 +15,9 @@ export function NotFound() {
   return (
     <div className="flex min-h-screen flex-col bg-cream">
       <header className="flex items-center gap-3 border-b border-line bg-cream/95 px-4 py-2.5">
-        <Link href="/" className="flex items-center gap-2.5" aria-label="California Public Lands Map">
+        <Link href="/" className="flex items-center gap-2.5" aria-label={THEME.brand.appName}>
           <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-full bg-sage-deep text-[14px] font-bold text-paper">CA</span>
-          <span className="display hidden text-[17px] text-ink sm:inline">California Public Lands Map</span>
+          <span className="display hidden text-[17px] text-ink sm:inline">{THEME.brand.appName}</span>
         </Link>
       </header>
       <main className="mx-auto w-full max-w-xl flex-1 px-4 pt-16">

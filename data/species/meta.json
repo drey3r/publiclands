@@ -128,7 +128,7 @@
   },
   "curated": {
    "name": "General areas drawn by hand for this map",
-   "publisher": "California Public Lands Map",
+   "publisher": "publiclands.dev",
    "url": "https://github.com/drey3r/publiclands/blob/main/scripts/species/curated-areas.json",
    "licence": "CC0"
   },

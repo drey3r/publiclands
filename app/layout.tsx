@@ -9,7 +9,7 @@ import { CLOUDS_URL, COVER, MAP_URL } from "@/lib/config";
 export const metadata: Metadata = {
   metadataBase: new URL(MAP_URL),
   title: { default: THEME.brand.appName, template: `%s · ${THEME.brand.appName}` },
-  description: "Browse the California State Lands Commission's public lease records alongside parks and protected lands you can visit.",
+  description: "An open map of California's public lands and State Lands Commission lease records, built from open data.",
   // The theme's mark (the poppy), as the header shows it: the SVG itself, with PNG and ICO fallbacks drawn from it
   // (npm run theme:icons).
   icons: {

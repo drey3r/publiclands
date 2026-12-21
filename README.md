@@ -1,11 +1,18 @@
-# California Public Lands Map
+# <img src="themes/california/logo.svg" width="40" height="40" alt="" align="top"> publiclands.dev
 
-An interactive map of the California State Lands Commission's public lease records, shown next to the parks and
-protected lands people can visit.
+An open map of California's public lands and State Lands Commission lease records, built from public records, with
+all of the code behind it.
 
-**Live:** https://publiclands-map.vercel.app · **About and methodology:** https://publiclands-map.vercel.app/about
+![The front panel over the live map: choose what to see, then step in](docs/screenshots/cover.jpg)
 
-![Statewide view: 4,206 lease sites clustered over California, with the list of leases in view](docs/screenshots/statewide.jpg)
+![The map with its instruments: lease sites across California, the list of leases in view, and the layers panel](docs/screenshots/map.jpg)
+
+**[Explore the map](https://publiclands-map.vercel.app)** · **[Build your own](docs/skinning.md)** ·
+**[Where the data comes from](DATA_SOURCES.md)** · **[Contribute / get in touch](CONTRIBUTING.md)** (evan@tahoelead.com)
+
+publiclands.dev is an open source side project by Evan Dreyer. The approach grew out of the
+[Tahoe Lead Removal Project](https://tahoelead.com), where years of public-record work came before the removal of
+abandoned cable from Lake Tahoe. About and methodology: https://publiclands-map.vercel.app/about
 
 ![PRC 944 in 3D: Emerald Bay, Lake Tahoe, from the north side of the bay mouth](docs/screenshots/prc-944-3d.jpg)
 
@@ -13,7 +20,7 @@ protected lands people can visit.
 
 The look is one folder and the parts are one settings file, so a fork can change either without touching component
 code: [`docs/skinning.md`](docs/skinning.md) covers themes (`themes/<name>/`), making one from your own design
-board, and switching modules off in `site.config.json`. Adding a layer: [`docs/adding-a-layer.md`](docs/adding-a-layer.md).
+board, switching modules off in `site.config.json`, and the cover (the front panel: its words, its art, or off). Adding a layer: [`docs/adding-a-layer.md`](docs/adding-a-layer.md).
 Checking and shipping: [`docs/releasing.md`](docs/releasing.md).
 
 ## Why public lands

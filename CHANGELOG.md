@@ -1,6 +1,6 @@
 # Changelog
 
-Changes to the California Public Lands Map, newest first. Data snapshots and
+Changes to publiclands.dev, newest first. Data snapshots and
 counts are unchanged unless an entry says otherwise.
 
 ## 2026-12-15 · The phone round: one card always, cards that follow their place, a sheet that knows what is going on

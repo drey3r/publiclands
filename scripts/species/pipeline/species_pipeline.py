@@ -23,7 +23,7 @@ import urllib.parse, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-UA = "publiclands-species-pipeline/1.0 (California public lands map; contact via publiclands.dev)"
+UA = "publiclands-species-pipeline/1.0 (publiclands.dev)"
 
 STATUS = {  # code: (label, jurisdiction, counts as listed)
     "SE": ("State Endangered", "state", 1), "SE1": ("State Endangered (CESA)", "state", 1),

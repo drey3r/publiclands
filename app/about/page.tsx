@@ -5,10 +5,11 @@ import { DataLabel } from "@/components/ui";
 import { BACK_LABEL, BACK_URL, CSLC_URL, DISCLAIMER, REPO_URL } from "@/lib/config";
 import { CATS, STAGES, TYPES } from "@/lib/legend";
 import { loadFull } from "@/lib/server";
+import { THEME } from "@/lib/theme.gen";
 
 export const metadata: Metadata = {
   title: "About and methodology",
-  description: "What the California Public Lands Map shows, where its data comes from, and how leases are categorized and screened.",
+  description: "What publiclands.dev is, where its data comes from, and how leases are categorized and screened.",
 };
 
 /** What each stage of the review means. */
@@ -46,8 +47,23 @@ export default function AboutPage() {
 
       <main className="prose-about mx-auto max-w-3xl px-4 pb-16 pt-8 text-[15px] leading-relaxed text-ink-soft">
         <h1 className="display text-[36px] text-ink">About this map</h1>
+        <p className="mt-3"><b className="text-ink">{THEME.brand.appName}</b> is an open source side project by Evan Dreyer.</p>
         <p className="mt-3">
-          This map shows the leases the California State Lands Commission has issued on state-owned land, mostly the beds of
+          It maps California&apos;s public lands and the leases the State Lands Commission has granted on them, alongside the
+          infrastructure that was permitted there, the agencies that oversee each place, and the species that live there.
+          Everything on the map comes from public records, and each layer names its source.
+        </p>
+        <p className="mt-3">
+          The approach grew out of the <a href="https://tahoelead.com" className="text-water underline underline-offset-2">Tahoe Lead Removal Project</a>,
+          where years of public-record work came before the removal of abandoned cable from Lake Tahoe.
+        </p>
+        <p className="mt-3">
+          The code and the data pipeline are public at <a href={REPO_URL} className="text-water underline underline-offset-2">github.com/drey3r/publiclands</a>.
+          Use them, change them, build your own. Corrections and contributions are welcome:{" "}
+          <a href="mailto:evan@tahoelead.com" className="text-water underline underline-offset-2">evan@tahoelead.com</a>.
+        </p>
+        <p className="mt-3">
+          The map shows the leases the California State Lands Commission has issued on state-owned land, mostly the beds of
           rivers, lakes, bays and the ocean, together with public land from the California Protected Areas Database and the
           Commission&apos;s own reference layers. It is a reading aid for public records: each lease links to what the state&apos;s
           layer says about it and to this map&apos;s estimates, each with its reason.
