@@ -75,6 +75,19 @@ export default function Cover(p: CoverProps) {
   const gone = p.stage !== "up";
 
   useEffect(() => { panel.current?.focus({ preventScroll: true }); }, []);
+  // The animals come a little after the panel (their script is the creature studio's, fetched when the page is idle).
+  const root = useRef<HTMLDivElement>(null);
+  const art = useRef<HTMLDivElement>(null);
+  const sky = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let off: (() => void) | undefined, dead = false;
+    const start = () => { void import("./animals").then((m) => { if (!dead && art.current && sky.current) off = m.mountAnimals(art.current, sky.current, window.matchMedia("(prefers-reduced-motion: reduce)").matches); }); };
+    const t = window.setTimeout(() => ("requestIdleCallback" in window ? window.requestIdleCallback(start, { timeout: 3000 }) : start()), 1800);
+    // Nothing moves while the tab is hidden.
+    const vis = () => root.current?.classList.toggle("cv-paused", document.hidden);
+    document.addEventListener("visibilitychange", vis);
+    return () => { dead = true; window.clearTimeout(t); document.removeEventListener("visibilitychange", vis); off?.(); };
+  }, []);
   const go = useCallback((to: number, by?: 1 | -1) => {
     setPage((cur) => {
       const n = (to + PAGES.length) % PAGES.length;
@@ -147,14 +160,17 @@ export default function Cover(p: CoverProps) {
   const E = C.elements, B = C.build, A = C.aspirations;
 
   return (
-    <div className="cv-root" data-stage={p.stage} inert={gone || undefined}>
+    <div ref={root} className="cv-root" data-stage={p.stage} inert={gone || undefined}>
       <div className="cv-veil" aria-hidden />
+      {/* Behind the panel: whatever flies here passes behind it, never over its words. */}
+      <div ref={sky} className="cv-sky" />
       <main className="cv-stage">
         <section ref={panel} className="cv-panel" aria-label={C.aria.panel} tabIndex={-1}>
           <div className="cv-art">
             <Art name="ridge" className="cv-ridge" fit="xMidYMax slice" />
             <Art name="poppies" className="cv-poppies" fit="xMinYMax meet" />
             <Art name="redwoods" className="cv-redwoods" fit="xMaxYMax meet" />
+            <div ref={art} className="cv-fauna" />
             <div className="cv-title">
               <h1><span aria-hidden className="cv-logo" dangerouslySetInnerHTML={{ __html: LOGO }} /><span><Wordmark /></span></h1>
               <p>{C.tagline}</p>

@@ -110,6 +110,36 @@
 .cv-root :focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
 .cv-panel:focus { outline: none; }
 
+/* ---------- animals (./animals.ts): at most four, small, and never over words or controls */
+.cv-root.cv-paused, .cv-root.cv-paused * { animation-play-state: paused !important; }
+.cv-sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; transition: opacity 0.6s; }
+.cv-root:not([data-stage="up"]) .cv-sky { opacity: 0; }
+.cv-art { container-type: inline-size; }
+.cv-fauna { position: absolute; inset: 0; pointer-events: none; }
+.cv-animal { position: absolute; width: 0; height: 0; }
+.cv-animal .cr-body { pointer-events: auto; }
+.cv-animal[data-show]::after { content: attr(data-name); position: absolute; left: 0; bottom: 22px; translate: -50% 0; padding: 2px 8px; border: var(--border) solid var(--c-line); border-radius: var(--radius-pill); background: var(--c-surface); font-size: 11px; white-space: nowrap; color: var(--c-ink); }
+/* One bird glides across the whole screen, high up, about every half minute (its drawing already faces the way it flies). */
+.cv-bird { left: 0; top: 9%; animation: cv-glide 27s linear infinite; }
+.cv-bird .cr { rotate: -5deg; }
+.cv-bird .cr-mover, .cv-hopper .cr-mover, .cv-fish .cr-mover { animation: none !important; offset-path: none !important; }
+.cv-bird .cr-wing { animation-duration: 3.2s !important; }
+@keyframes cv-glide { 0% { translate: -8vw 5vh; } 50% { translate: 54vw -3vh; } 100% { translate: 112vw 6vh; } }
+/* One hops along the ground line, resting half way. */
+.cv-hopper { left: 0; bottom: 6.5%; animation: cv-along 30s linear infinite; }
+@keyframes cv-along { 0% { translate: -30px 0; } 42%, 54% { translate: 46cqw 0; } 100% { translate: calc(100cqw + 30px) 0; } }
+/* One drifts about the poppies (the studio's own loop). */
+.cv-butterfly { left: clamp(60px, 13cqw, 130px); top: 34%; }
+/* One breaks the water now and then. */
+.cv-fish { left: 60%; bottom: 0; animation: cv-leap 14s ease-in-out infinite; }
+@keyframes cv-leap {
+  0%, 82% { translate: 0 30px; rotate: -55deg; opacity: 0; }
+  84% { translate: 0 14px; rotate: -50deg; opacity: 1; }
+  89% { translate: 16px -9px; rotate: -8deg; opacity: 1; }
+  94% { translate: 34px 12px; rotate: 44deg; opacity: 1; }
+  96%, 100% { translate: 38px 30px; rotate: 55deg; opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   /* Pages cross-fade; nothing turns, floats, lifts or sways. */
   .cv-root, .cv-root * { animation: none !important; }
@@ -118,4 +148,7 @@
   .cv-root:not([data-stage="up"]) .cv-stage { transform: none; }
   .cv-tile, .cv-el, .cv-cta { transition: none; }
   .cv-tile:hover, .cv-el:hover, .cv-cta:hover { transform: none; }
+  /* The animals hold still where they have somewhere to sit. */
+  .cv-root .cv-animal, .cv-root .cv-animal * { animation: none !important; }
+  .cv-hopper { translate: 30cqw 0; }
 }
