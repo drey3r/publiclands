@@ -151,6 +151,56 @@
   96%, 100% { translate: 38px 30px; rotate: 55deg; opacity: 0; }
 }
 
+/* ---------- short windows (a laptop at 1280 x 720): a lower strip of art */
+@media (max-height: 700px) and (min-width: 821px) { .cv-art { height: 140px; } }
+
+/* ---------- phones and narrow windows: the panel is nearly the whole screen, the page scrolls inside it, and the
+   foot (with Explore always in it) stays put */
+.cv-cta-foot { display: none; }
+@media (max-width: 820px) {
+  .cv-stage { padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)); }
+  .cv-panel { max-height: 100%; height: 100%; border-radius: 22px; animation: none; }
+  .cv-art { height: 112px; }
+  .cv-poppies { height: 62%; }
+  .cv-redwoods { height: 60%; }
+  .cv-title { justify-content: flex-start; padding: 10px 10px 0; }
+  .cv-title h1 { gap: 8px; font-size: clamp(25px, 7.6vw, 34px); text-shadow: 0 0 8px var(--c-surface), 0 0 8px var(--c-surface); }
+  .cv-title p { max-width: 46%; font-size: 11.5px; line-height: 1.25; text-shadow: 0 0 5px var(--c-surface), 0 0 5px var(--c-surface), 0 0 8px var(--c-surface); }
+  @media (max-width: 480px) { .cv-title p { display: none; } }
+  .cv-tabs { flex-wrap: nowrap; justify-content: flex-start; gap: 6px; padding: 8px 10px 2px; overflow-x: auto; scrollbar-width: none; }
+  .cv-tabs::-webkit-scrollbar { display: none; }
+  .cv-tabs button { flex: none; gap: 6px; padding: 7px 11px; font-size: 13px; }
+  .cv-pages { flex: 1 1 auto; padding: 12px 14px 8px; }
+  .cv-page { justify-content: flex-start; }
+  .cv-kick { letter-spacing: 0.22em; font-size: 11px; }
+  .cv-sub { font-size: 14px; line-height: 1.35; margin-bottom: 10px; }
+  .cv-tiles, .cv-tiles:not([data-n="6"]) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .cv-tile { gap: 5px; padding: 10px 4px; }
+  .cv-tile b { font-size: 14.5px; }
+  .cv-tile small { font-size: 11px; }
+  .cv-tile .cv-disc { width: 44px !important; height: 44px !important; }
+  .cv-switch { width: 44px; height: 26px; }
+  .cv-switch::after { top: 4px; left: 4px; width: 18px; height: 18px; }
+  .cv-switch[aria-checked="true"]::after { transform: translateX(18px); }
+  .cv-go { margin: 12px 0 4px; }
+  .cv-quick select { max-width: 60vw; }
+  .cv-cta-page { display: none; }
+  .cv-two, .cv-two-even { grid-template-columns: 1fr; gap: 16px; }
+  .cv-els { grid-template-columns: 1fr; gap: 8px; }
+  .cv-body { font-size: 15px; }
+  .cv-form input, .cv-form textarea { font-size: 16px; }
+  .cv-form-foot { flex-wrap: wrap; }
+  .cv-foot { gap: 8px; padding: 20px 10px max(10px, env(safe-area-inset-bottom)); border-top: var(--border) solid var(--c-line); background: var(--c-paper); }
+  .cv-foot .cv-note { display: none; }
+  .cv-foot .cv-dots { position: absolute; left: 50%; top: 7px; translate: -50% 0; }
+  .cv-foot .cv-dots i { height: 6px; }
+  .cv-foot { position: relative; }
+  .cv-arrow { width: 44px; height: 44px; }
+  .cv-cta-foot { display: block; flex: 1; min-width: 0; padding: 11px 10px; font-size: 17px; }
+  .cv-hopper { bottom: 9%; }
+  .cv-butterfly { left: 15cqw; top: 46%; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   /* Pages cross-fade; nothing turns, floats, lifts or sways. */
   .cv-root, .cv-root * { animation: none !important; }

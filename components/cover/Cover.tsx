@@ -276,6 +276,8 @@ export default function Cover(p: CoverProps) {
             <button type="button" className="cv-arrow" aria-label={C.aria.previous} onClick={() => step(-1)}><span aria-hidden>←</span></button>
             <div className="cv-dots" role="img" aria-label={fill(C.aria.position, { n: String(page + 1), of: String(PAGES.length) })}>{PAGES.map((t, i) => <i key={t.key} data-on={i === page ? "1" : undefined} />)}</div>
             <span className="cv-note">{C.footnote}</span>
+            {/* A phone: Explore is here, on every page, so it is always within reach. */}
+            <button type="button" id="cover-explore-foot" className="cv-cta cv-cta-foot" onClick={explore}>{C.explore.button} <span aria-hidden>→</span></button>
             <button type="button" className="cv-arrow" aria-label={C.aria.next} onClick={() => step(1)}><span aria-hidden>→</span></button>
           </footer>
         </section>
