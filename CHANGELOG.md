@@ -3,6 +3,33 @@
 Changes to publiclands.dev, newest first. Data snapshots and
 counts are unchanged unless an entry says otherwise.
 
+## 2026-12-20 · The front panel, and a new name: publiclands.dev
+
+**Data:** unchanged.
+
+- **A new name.** The map is publiclands.dev: in the header, the browser tab, the share images, the README, About
+  and the not-found page. The older, longer name is gone throughout.
+- **A front panel over the live map.** The bare address opens with a floating panel while the real map, with its live
+  clouds, loads behind it. Four pages: *Explore the map* (the layers panel's six modules as switches, and its Quick
+  view), *Our aspirations*, *Elements* (what each module holds, with live counts) and *Build your own* (the
+  repository, how to skin it, and a contact form). Explore lifts the panel away; the header drops in and the list
+  and the layers panel slide in from their sides, with the modules as chosen. Nothing on the map moves.
+- **Links are untouched.** Any address that carries a view (a shared link, a lease, a species, a saved view) skips the
+  panel and opens exactly as before. "Front" in the header brings the panel back without reloading the map.
+- **A few animals.** A California condor crosses the screen behind the panel, a riparian brush rabbit hops along the
+  foot of the art, a Mission blue butterfly drifts about the poppies and a coho salmon breaks the water. They hold
+  still for readers who prefer reduced motion.
+- **For forks.** The panel is `components/cover/`, its words are one file (`content.ts`), its art is the theme's
+  (`themes/<name>/cover/`), and `"cover": false` in `site.config.json` opens straight to the map.
+  `docs/skinning.md`, "The cover".
+- **About and Disclaimers.** About now says plainly what this is: an open source side project, grown out of the
+  Tahoe Lead Removal Project. Disclaimers gained seven plain-language entries (a side project, not an agency; not
+  advice; public records as published; scores are a sorting aid; not permission to go there; provided as is; tell
+  us what is wrong) merged with the ones already there.
+- **Fixed: Water's master switch.** Switched off, the Water module's switch in the layers panel did nothing (its one
+  layer is a reference line, which the switch's starting set left out). It switches on now.
+- **Checks.** Three more in the quick tier, for the panel on wide screens and phones.
+
 ## 2026-12-15 · The phone round: one card always, cards that follow their place, a sheet that knows what is going on
 
 **Data:** unchanged.

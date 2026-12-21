@@ -396,7 +396,8 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
   // ---- filters → URL (shareable)
   useEffect(() => {
     // (While the cover is up the address stays bare: it is the front door, and a reload shows it again.)
-    if (!initial.current || cover !== "off") return;
+    // (Asked of the page, not of `cover`: on the first pass the state has not caught up with the page yet.)
+    if (!initial.current || cover !== "off" || coverUp()) return;
     const qs = toQuery(filters);
     const keep = new URLSearchParams(window.location.search);
     const next = new URLSearchParams(qs);

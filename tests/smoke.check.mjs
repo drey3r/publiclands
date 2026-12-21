@@ -841,4 +841,96 @@ await check("phone: the California, locate and start-fresh buttons are one size,
   assert(sc.top > 0 && sc.bottom <= 665, `with a module open the sheet does not scroll inside itself (scrolled ${sc.top}, its foot at ${Math.round(sc.bottom)})`);
 }, SAFARI);
 
+// ---------------------------------------------------------------- the cover (components/cover; site.config.json "cover")
+// A site without the cover (a second site, a fork that switched it off) skips these: it has no panel at the bare address.
+const hasCover = async (page) => { await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" }); return page.evaluate(() => document.documentElement.dataset.coverStage === "up"); };
+/** The cover's panel bobs, so a click is sent to the element itself rather than aimed at a point. */
+const tap = (page, sel) => page.evaluate((q) => document.querySelector(q).click(), sel);
+
+await check("the cover: up at the bare address over the loading map, skipped by any address with a view; Explore hands over the chosen modules and the instruments", async (page) => {
+  if (!(await hasCover(page))) { console.log("      (no cover on this site: skipped)"); return; }
+  await page.waitForSelector(".cv-panel");
+  await page.waitForFunction(() => document.querySelectorAll(".maplibregl-canvas").length === 1, null, { timeout: 30000 });
+  const hidden = await page.evaluate(() => ["#site-header", "#left-panel"].map((q) => { const r = document.querySelector(q).getBoundingClientRect(); return r.bottom <= 0 || r.right <= 0; }));
+  assert(hidden.every(Boolean), "the header or the list is on screen while the cover is up");
+  assert(new URL(page.url()).search === "", `the address changed under the cover: ${page.url()}`);
+  assert((await page.locator(".cv-tile").count()) === (await page.evaluate(() => document.querySelectorAll(".cv-tile").length)) && (await page.locator(".cv-tile").count()) >= 3, "no module tiles");
+  // Nature on, Lands off; then in.
+  await tap(page, '.cv-tile[data-module="nature"] .cv-switch');
+  await tap(page, '.cv-tile[data-module="lands"] .cv-switch');
+  const chosen = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll(".cv-tile")].map((t) => [t.dataset.module, t.dataset.on === "1"])));
+  await tap(page, "#cover-explore");
+  await page.waitForFunction(() => !document.documentElement.dataset.coverStage && !document.querySelector(".cv-root"), null, { timeout: 8000 });
+  await page.waitForSelector("#view-panel [data-module]");
+  const panel = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll("#view-panel [data-module]")].map((m) => [m.dataset.module, m.dataset.on === "1"])));
+  for (const [k, v] of Object.entries(chosen)) assert(panel[k] === v, `${k}: the cover said ${v ? "on" : "off"}, the layers panel shows ${panel[k] ? "on" : "off"}`);
+  assert(layersOn(page).includes("animals") && !layersOn(page).includes("state"), `the address does not carry the choice: ${page.url()}`);
+  assert(await page.evaluate(() => document.activeElement?.closest("#site-header") && document.activeElement.tagName === "INPUT"), "the search field does not have the keys after Explore");
+  // Front brings it back without a reload; a deep link never shows it.
+  await page.evaluate(() => { window.__same = true; });
+  await tap(page, "#to-front");
+  await page.waitForSelector(".cv-panel");
+  assert(await page.evaluate(() => window.__same === true && document.querySelector('.cv-tile[data-module="nature"]').dataset.on === "1"), "Front reloaded the page, or its switches do not show what is on");
+  await page.goto(`${BASE}/?layers=state,leases`, { waitUntil: "domcontentloaded" });
+  await page.waitForSelector("#list-scroll");
+  await page.waitForTimeout(1500);
+  assert(await page.evaluate(() => !document.documentElement.dataset.coverStage && !document.querySelector(".cv-root")), "a deep link showed the cover");
+});
+
+await check("the cover: four pages by pill, arrow key and Quick view; an Elements card leads to its tile; the form falls back to the mail app; a phone keeps Explore in reach", async (page) => {
+  if (!(await hasCover(page))) { console.log("      (no cover on this site: skipped)"); return; }
+  await page.waitForSelector(".cv-panel");
+  const tabs = page.locator('.cv-tabs [role="tab"]');
+  assert((await tabs.count()) === 4 && (await page.locator('.cv-tabs[role="tablist"]').count()) === 1, "the four pills are not a tablist of four tabs");
+  const cur = () => page.evaluate(() => document.querySelector("#cover-page").dataset.page);
+  await page.evaluate(() => document.querySelector('.cv-tabs [role="tab"]').focus());
+  await page.keyboard.press("ArrowRight");
+  assert((await cur()) === "aspirations", "ArrowRight on the pills did not turn the page");
+  assert(await page.evaluate(() => document.activeElement.getAttribute("aria-selected") === "true"), "focus did not follow the selected pill");
+  await page.keyboard.press("ArrowRight");
+  assert((await cur()) === "elements", "the third page is not Elements");
+  assert((await page.locator(".cv-el [data-count]").first().textContent()).match(/\d/), "an Elements card has no count");
+  assert(!(await page.locator(".cv-el").first().textContent()).includes("…"), "the lease count did not arrive on the Elements page");
+  await tap(page, '.cv-el[data-module="water"]');
+  await page.waitForFunction(() => document.querySelector("#cover-page").dataset.page === "explore");
+  assert(await page.evaluate(() => document.querySelector('.cv-tile[data-module="water"]').dataset.on === "1"), "the Elements card did not switch its module on");
+  // Quick view: the layers panel's own saved views.
+  await page.selectOption("#cover-quick", "leases");
+  await page.waitForFunction(() => { const on = (m) => document.querySelector(`.cv-tile[data-module="${m}"]`).dataset.on === "1"; return on("leases") && !on("lands") && !on("nature"); }, null, { timeout: 3000 }).catch(() => { throw new Error("Quick view 'Leases only' did not set the tiles"); });
+  assert((await page.locator('.cv-switch[role="switch"]').count()) >= 3, "the tiles' switches are not switches");
+  await page.keyboard.press("Escape");
+  assert((await page.locator(".cv-panel").count()) === 1, "Escape took the cover away");
+  // The form: with no key set it opens the mail app, addressed and filled in (after a person's few seconds).
+  await page.evaluate(() => document.querySelectorAll('.cv-tabs [role="tab"]')[3].click());
+  await page.waitForSelector("#cover-contact");
+  if ((await page.locator("#cover-contact").getAttribute("data-relay")) === "mailto") {
+    await page.fill('#cover-contact [name="name"]', "A Visitor");
+    await page.fill('#cover-contact [name="email"]', "visitor@example.org");
+    await page.fill('#cover-contact [name="message"]', "Hello from the checks");
+    await page.waitForTimeout(3200);
+    const asked = page.waitForRequest((r) => r.url().startsWith("mailto:"), { timeout: 4000 }).then((r) => r.url()).catch(() => null);
+    await page.evaluate(() => document.querySelector("#cover-contact").requestSubmit());
+    await page.waitForFunction(() => document.querySelector("#cover-contact").dataset.state === "mailto", null, { timeout: 4000 });
+    const url = await asked;
+    if (url) assert(/^mailto:[^?]+@[^?]+\?subject=.*body=.*Hello/.test(url), `the mail link is not addressed and filled in: ${url}`);
+  }
+});
+
+await check("the cover on a phone: the panel fills the screen, Explore is in the foot on every page, and the phone map opens as before", async (page) => {
+  if (!(await hasCover(page))) { console.log("      (no cover on this site: skipped)"); return; }
+  await page.waitForSelector(".cv-panel");
+  for (const i of [3, 2, 0]) {
+    await page.evaluate((n) => document.querySelectorAll('.cv-tabs [role="tab"]')[n].click(), i);
+    await page.waitForTimeout(250);
+    const ok = await page.evaluate(() => { const r = document.querySelector("#cover-explore-foot").getBoundingClientRect(); return r.width > 120 && r.top > 0 && r.bottom <= window.innerHeight; });
+    assert(ok, `Explore is not on screen on page ${i + 1}`);
+  }
+  assert(await page.evaluate(() => { const r = document.querySelector(".cv-panel").getBoundingClientRect(); return r.width >= window.innerWidth - 24 && r.height >= window.innerHeight - 40; }), "the panel does not fill the phone's screen");
+  await tap(page, "#cover-explore-foot");
+  await page.waitForFunction(() => !document.documentElement.dataset.coverStage, null, { timeout: 8000 });
+  await page.waitForSelector("#sheet-line");
+  const where = () => page.evaluate(() => { const h = document.querySelector("#site-header").getBoundingClientRect(), s = document.querySelector("#sheet-line").getBoundingClientRect(); return [Math.round(h.top), Math.round(s.top), window.innerHeight]; });
+  await page.waitForFunction(() => { const h = document.querySelector("#site-header").getBoundingClientRect(), s = document.querySelector("#sheet-line").getBoundingClientRect(); return h.top >= -1 && s.top < window.innerHeight; }, null, { timeout: 4000 }).catch(async () => { throw new Error(`the phone's header or sheet did not come in (header top, sheet top, screen: ${await where()})`); });
+}, PHONE);
+
 await done("quick checks");

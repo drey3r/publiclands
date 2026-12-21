@@ -14,7 +14,7 @@ rollback points, and the default view's size and speed.
 
 | Tier | Command | What | When |
 |---|---|---|---|
-| Quick (under three minutes) | `npm run check:quick` | About a dozen checks of what must never break: the default view within its size and speed budgets; Nature quiet; a species opens and clears; the layers modules; a lease as a card and as a file; old addresses; Browse and a CSV; start fresh; the phone layout. | Every release (the release command runs it against a production build). |
+| Quick (under three minutes) | `npm run check:quick` | About a dozen checks of what must never break: the default view within its size and speed budgets; Nature quiet; a species opens and clears; the layers modules; a lease as a card and as a file; old addresses; Browse and a CSV; start fresh; the phone layout; the cover (up at the bare address, skipped by a link, Explore, a phone). | Every release (the release command runs it against a production build). |
 | Full | `npm run check:ui` | Everything else, by area. `ONLY=<words>` runs one area or one check: `ONLY=ambience`, `ONLY="lease file"`. | Before a big change ships (`--full`), or on request. |
 | Speed | `npm run check:perf` | The speed budgets in `tests/budgets.json`, median of three, desktop and phone. | When the map's drawing or loading changed. |
 

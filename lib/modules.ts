@@ -21,7 +21,8 @@ export const moduleOn = (mod: Module, on: OnState) => layersOf(mod).some((l) => 
 const starter = (mod: Module) => {
   const ls = layersOf(mod);
   const d = ls.filter((l) => l.defaultOn);
-  return (d.length ? d : ls.filter((l) => (mod === "nature" || l.kind !== "designation") && l.group === "stack")).map((l) => l.id);
+  // (layersOf has already chosen the rows: a module's stack rows, or all of its rows when it has none, as Water has.)
+  return (d.length ? d : ls.filter((l) => mod === "nature" || l.kind !== "designation")).map((l) => l.id);
 };
 const set = (mod: Module, ids: string[]) => Object.fromEntries(layersOf(mod).map((l) => [l.id, ids.includes(l.id)]));
 
