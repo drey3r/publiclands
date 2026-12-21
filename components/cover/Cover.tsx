@@ -11,6 +11,7 @@ import { moduleOn, switchModule } from "@/lib/modules";
 import type { Module } from "@/layers/types";
 import { LOGO, THEME } from "@/lib/theme.gen";
 import { ART, IMAGES } from "./art.gen";
+import ContactForm from "./ContactForm";
 import { COVER as C } from "./content";
 import "./cover.css";
 
@@ -265,6 +266,7 @@ export default function Cover(p: CoverProps) {
                     <p className="cv-links"><ExtLink href={`https://${B.repo.text}`} className="cv-link">{B.repo.link}</ExtLink><ExtLink href={B.skin.href} className="cv-link">{B.skin.label}</ExtLink></p>
                     <p className="cv-body cv-small">{B.contributions}</p>
                   </div>
+                  <ContactForm />
                 </div>
               )}
             </div>
