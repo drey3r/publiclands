@@ -24,7 +24,7 @@ const ITEMS: { id: string; head: string; body: React.ReactNode }[] = [
   {
     id: "dates",
     head: "Public records, as published",
-    body: <>The data comes from public sources and can be incomplete, out of date or wrong. Every layer names its publisher, edition and the date it was last checked (Layers panel, Sources; and <a href={ABOUT_URL + "#data"} className={A}>About</a>). A source may have changed since. Check the source before relying on anything here. Clouds and sea drift are a picture of the weather, part live and part illustrative, and not for navigation.</>,
+    body: <>The data comes from public sources, as of the dates shown, and can be incomplete, out of date or wrong. Every layer names its publisher, edition and the date it was last checked (Layers panel, Sources; and <a href={ABOUT_URL + "#data"} className={A}>About</a>). A source may have changed since. Check the source before relying on anything here. Clouds and sea drift are a picture of the weather, part live and part illustrative, and not for navigation.</>,
   },
   {
     id: "estimates",
