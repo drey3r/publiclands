@@ -22,6 +22,23 @@ html[data-cover-stage] .maplibregl-canvas-container, html[data-cover-stage] .cr-
 .maplibregl-ctrl-top-left, .maplibregl-ctrl-top-right { transition: opacity 0.5s; }
 html[data-cover-stage] .maplibregl-ctrl-top-left, html[data-cover-stage] .maplibregl-ctrl-top-right { opacity: 0; pointer-events: none; }
 
+/* First arrival: a pale mist lies over the map until it has drawn, then lifts, so the map resolves behind the panel
+   instead of popping in tile by tile. It is in the page from the first paint (Explorer), takes no pointer, and is
+   removed once it has lifted. It is a wash and two soft banks that part as the whole sheet fades: opacity and
+   transform only, so it costs the map nothing. (A blur of the map behind it was tried and dropped: it cut the map's
+   frame rate to a few frames a second while it was up.) One eased fade; nothing is switched off in a single frame. */
+#cover-mist { display: none; }
+html[data-cover-stage] #cover-mist { display: block; position: absolute; inset: 0; z-index: 40; overflow: hidden; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--c-paper) 78%, transparent), color-mix(in srgb, var(--c-mist) 90%, transparent) 90%); opacity: 1; transition: opacity 0.9s cubic-bezier(0.45, 0, 0.25, 1); will-change: opacity; }
+html[data-cover-stage] #cover-mist::before, html[data-cover-stage] #cover-mist::after { content: ""; position: absolute; inset: -15%; transition: transform 1.2s cubic-bezier(0.3, 0, 0.2, 1); will-change: transform; }
+html[data-cover-stage] #cover-mist::before { background: radial-gradient(ellipse 46% 34% at 26% 34%, color-mix(in srgb, var(--c-surface) 92%, transparent), transparent 72%), radial-gradient(ellipse 40% 30% at 70% 78%, color-mix(in srgb, var(--c-paper) 88%, transparent), transparent 72%); }
+html[data-cover-stage] #cover-mist::after { background: radial-gradient(ellipse 44% 32% at 76% 26%, color-mix(in srgb, var(--c-paper) 90%, transparent), transparent 72%), radial-gradient(ellipse 42% 30% at 24% 76%, color-mix(in srgb, var(--c-surface) 86%, transparent), transparent 72%); }
+html[data-cover-stage] #cover-mist[data-clear] { opacity: 0; }
+html[data-cover-stage] #cover-mist[data-clear]::before { transform: translate(-7%, -3%) scale(1.1); }
+html[data-cover-stage] #cover-mist[data-clear]::after { transform: translate(7%, 3%) scale(1.1); }
+
 @media (prefers-reduced-motion: reduce) {
+  /* A simple fade of the wash; nothing drifts. */
+  html[data-cover-stage] #cover-mist { transition: opacity 0.4s linear !important; }
+  html[data-cover-stage] #cover-mist::before, html[data-cover-stage] #cover-mist::after { display: none; }
   html[data-cover-stage] #site-header, html[data-cover-stage] #left-panel, html[data-cover-stage] #view-panel, html[data-cover-stage] [data-phone-sheet], html[data-cover-stage] [data-phone-layers], .maplibregl-ctrl-top-left, .maplibregl-ctrl-top-right { transition: none !important; }
 }

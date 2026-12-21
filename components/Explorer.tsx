@@ -249,6 +249,17 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
   // ---- the cover (components/cover). Its stage is written on <html> (components/cover/stage.css lays the
   // instruments out from it, and the page's first paint already has it: app/layout.tsx) and mirrored here.
   const [cover, setCover] = useState<CoverStage>("off");
+  /**
+   * The mist over the map on first arrival (stage.css, #cover-mist): the panel is there first and the map comes into
+   * focus behind it once it has drawn. "on" from the page's first paint, "clearing" while it lifts, then gone for good.
+   * It only ever lies over the map: nothing waits for it, and Explore works through it.
+   */
+  const [mist, setMist] = useState<"on" | "clearing" | "off">(COVER ? "on" : "off");
+  const liftMist = useCallback(() => setMist((v) => (v === "on" ? "clearing" : v)), []);
+  useEffect(() => {
+    if (mist === "on") { const t = window.setTimeout(liftMist, 8000); return () => window.clearTimeout(t); } // a map that never draws: no fog for ever
+    if (mist === "clearing") { const t = window.setTimeout(() => setMist("off"), 1300); return () => window.clearTimeout(t); }
+  }, [mist, liftMist]);
   /** "Front" (the way back to the cover), for the pieces of the page drawn before it is defined. */
   const toFrontRef = useRef<() => void>(() => {});
   /** The next resize is the cover's doing: the map keeps its place on the screen through it. */
@@ -295,7 +306,7 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
     initialSearch.current = window.location.search;
     // The bare address: the cover is up (the page was painted that way). Anything else opens as the map always has.
     if (COVER && coverUp()) stageTo("up");
-    else delete document.documentElement.dataset.coverStage;
+    else { delete document.documentElement.dataset.coverStage; setMist("off"); }
     // A return from a lease page (the saved camera), or a shared link that carries its view.
     backView.current = savedViewFor(window.location.search) ?? viewFromParam(initial.current.get("view"));
     if (backView.current) restored.current = "pending";
@@ -811,6 +822,9 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
         quiet = false;
         if (!away.current) jumpHome();
         else homeView();
+        // Resizing empties the canvas. Draw it again now, inside this same frame, or the page shows a blank map
+        // until the next one is ready (seen as a flash when the cover hands over and the map takes its place).
+        m.redraw();
       });
       ro.observe(m.getContainer());
       m.once("remove", () => ro.disconnect());
@@ -821,10 +835,9 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
     (m: MLMap) => {
       map.current = m;
       setMapObj(m);
+      // The map has drawn: the mist lifts (once the panel is up, so the panel is always there first).
+      { let n = 0; const go = () => { if (document.querySelector(".cv-panel") || ++n > 15) liftMist(); else window.setTimeout(go, 100); }; go(); }
       const sp = initial.current;
-        // Resizing empties the canvas. Draw it again now, inside this same frame, or the page shows a blank map
-        // until the next one is ready (seen as a flash when the cover hands over and the map takes its place).
-        m.redraw();
       const back = backView.current;
       if (back) {
         // After this render's address rewrite and Home framing: then the saved camera, then saving resumes.
@@ -1696,6 +1709,7 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
    * slide in from their sides, and then the map takes its usual place (nothing on it moves: homeView) and the pointer.
    */
   const explore = useCallback((c: CoverChoice) => {
+    liftMist();
     setShow((v) => ({ ...v, ...c.on }));
     setFilters((f) => (c.infra === kindsOn(f).size > 0 ? f : allKinds(f, c.infra)));
     const live = () => {
@@ -1707,7 +1721,7 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
     stageTo("leaving");
     window.setTimeout(() => stageTo("arriving"), 480);
     window.setTimeout(live, 480 + 900);
-  }, [stageTo, fit]);
+  }, [stageTo, liftMist]);
 
   /**
    * Back to the front: the cover comes up again over the map as it is (nothing reloads; the switches on its first
@@ -1955,6 +1969,7 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
           </MobileSheet>
         )}
       </div>
+      {COVER && mist !== "off" && <div id="cover-mist" aria-hidden data-clear={mist === "clearing" ? "" : undefined} />}
       {COVER && cover !== "off" && (
         <Cover
           stage={cover}

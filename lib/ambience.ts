@@ -440,6 +440,8 @@ class CloudLayer implements CustomLayerInterface {
   private slid: [number, number, number] = [0.13, 0.57, 0.31];
   private morph = 0;
   private last = 0;
+  /** When the clouds were first drawn (ms), for their easing in; -1 until then. */
+  private born = -1;
 
   constructor(g: CloudGrid, private seaUrl = v("/data/ocean-mask.webp")) {
     this.grid = g;
@@ -570,6 +572,10 @@ class CloudLayer implements CustomLayerInterface {
       spread[i] = l.lift + l.spread * at.thin;
     });
     if (Math.max(...fade) <= 0) return;
+    // First appearance: the clouds ease in over a second instead of arriving whole in one frame.
+    if (this.born < 0) this.born = performance.now();
+    const age = (performance.now() - this.born) / 1000;
+    if (age < 1) { const e = age * age * (3 - 2 * age); for (let i = 0; i < 3; i++) fade[i] *= e; m.triggerRepaint(); }
     if (this.dirty) this.upload(gl);
     if (this.seaCanvas) {
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
