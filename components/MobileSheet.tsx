@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 export type SheetPos = "peek" | "half" | "full";
 const ORDER: SheetPos[] = ["peek", "half", "full"];
@@ -52,12 +53,20 @@ export function MobileSheet({
   const [safe, setSafe] = useState(0);
   const drag = useRef<{ y0: number; off0: number; moved: boolean; pts: { y: number; t: number }[]; id: number; pull?: boolean } | null>(null);
   const [dragOff, setDragOff] = useState<number | null>(null);
+  /** True for the frame in which the host was resized: the sheet moves to its place without a transition. */
+  const snap = useRef(false);
 
   // The host (the map area) sets the full height; the safe-area inset is read once from a probe.
   useLayoutEffect(() => {
     const host = root.current?.parentElement;
     if (!host) return;
-    const ro = new ResizeObserver(() => setHostH(host.clientHeight));
+    // When the map area changes height (the cover handing over, a rotated phone) the sheet takes its new place within
+    // the same frame and without sliding: otherwise it drops out of sight for a moment and slides back up.
+    const ro = new ResizeObserver(() => {
+      snap.current = true;
+      flushSync(() => setHostH(host.clientHeight));
+      requestAnimationFrame(() => { snap.current = false; });
+    });
     ro.observe(host);
     setHostH(host.clientHeight);
     const probe = document.createElement("div");
@@ -159,7 +168,7 @@ export function MobileSheet({
         visibility: hidden ? "hidden" : undefined,
         height: fullH || "calc(100% - 8px)",
         transform: `translate3d(0, ${off}px, 0)`,
-        transition: dragOff == null ? "transform 220ms cubic-bezier(.2,.8,.2,1)" : "none",
+        transition: dragOff == null && !snap.current ? "transform 220ms cubic-bezier(.2,.8,.2,1)" : "none",
         touchAction: scrolls ? "auto" : "none",
         paddingBottom: "env(safe-area-inset-bottom)",
         overscrollBehavior: "contain",

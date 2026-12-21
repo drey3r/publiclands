@@ -4,14 +4,16 @@
 .cv-root[data-stage="leaving"], .cv-root[data-stage="arriving"] { pointer-events: none; }
 
 /* A very light vignette between the map and the panel. */
-.cv-veil { position: absolute; inset: 0; background: radial-gradient(ellipse at center, color-mix(in srgb, var(--c-paper) 0%, transparent) 35%, color-mix(in srgb, var(--c-primary) 20%, transparent) 100%); transition: opacity 0.9s; animation: cv-fade 0.9s ease-out both; }
+.cv-veil { position: absolute; inset: 0; background: radial-gradient(ellipse at center, color-mix(in srgb, var(--c-paper) 0%, transparent) 35%, color-mix(in srgb, var(--c-primary) 20%, transparent) 100%); transition: opacity 0.9s; }
 .cv-root:not([data-stage="up"]) .cv-veil { opacity: 0; }
+/* Arriving is a transition from these starting styles, not a keyframe animation: an animation that has run still
+   holds its element, and the transition away would then never show (the panel and the vignette went in one frame). */
+@starting-style { .cv-veil { opacity: 0; } .cv-stage { opacity: 0; transform: translateY(-3%) scale(0.97); } }
 @keyframes cv-fade { from { opacity: 0; } }
 
 /* ---------- the floating panel */
-.cv-stage { position: absolute; inset: 0; display: grid; place-items: center; padding: 18px; perspective: 1600px; transition: transform 0.8s cubic-bezier(0.5, 0, 0.2, 1), opacity 0.6s; animation: cv-arrive 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-@keyframes cv-arrive { from { opacity: 0; transform: translateY(-3%) scale(0.97); } }
-.cv-root:not([data-stage="up"]) .cv-stage { transform: translateY(-8%) scale(0.92); opacity: 0; }
+.cv-stage { position: absolute; inset: 0; display: grid; place-items: center; padding: 18px; perspective: 1600px; transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.cv-root:not([data-stage="up"]) .cv-stage { transform: translateY(-8%) scale(0.92); opacity: 0; transition: transform 0.8s cubic-bezier(0.5, 0, 0.2, 1), opacity 0.6s; }
 .cv-panel { position: relative; display: flex; flex-direction: column; width: min(1040px, 100%); max-height: calc(100dvh - 36px); overflow: hidden; color: var(--c-ink); background: linear-gradient(180deg, var(--c-surface), var(--c-paper)); border: var(--border) solid color-mix(in srgb, var(--c-earth) 34%, var(--c-line)); border-radius: 28px; box-shadow: 0 30px 80px color-mix(in srgb, var(--c-ink) 28%, transparent), var(--shadow-sheet), inset 0 2px 0 color-mix(in srgb, var(--c-surface) 80%, transparent); animation: cv-float 7s ease-in-out infinite; }
 @keyframes cv-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
 
@@ -75,9 +77,9 @@
 .cv-switch[aria-checked="true"]::after { transform: translateX(16px); }
 .cv-cta { border: 0; border-radius: var(--radius-pill); padding: 13px 28px; font-family: var(--font-heading), ui-serif, Georgia, serif; font-size: 19px; color: var(--c-on-primary); background: var(--c-primary); box-shadow: 0 6px 16px color-mix(in srgb, var(--c-primary) 30%, transparent); cursor: pointer; transition: transform 0.2s, background 0.2s; }
 .cv-cta:hover { background: var(--c-primary-hover); transform: translateY(-2px); }
+.cv-cta.cv-cta-page { align-self: center; width: min(560px, 100%); margin: 12px 0 16px; padding: 16px 28px; font-size: 22px; }
 
 /* page 2 and page 4: two columns */
-.cv-cta.cv-cta-page { align-self: center; width: min(560px, 100%); margin: 12px 0 16px; padding: 16px 28px; font-size: 22px; }
 .cv-two { display: grid; grid-template-columns: 1.25fr 1fr; gap: 28px; align-items: center; }
 .cv-two-even { grid-template-columns: 1fr 1fr; align-items: start; }
 .cv-tahoe { padding: 18px; border: var(--border) solid var(--c-line); border-radius: 18px; background: linear-gradient(180deg, var(--c-mist), var(--c-surface)); }

@@ -822,6 +822,9 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
       map.current = m;
       setMapObj(m);
       const sp = initial.current;
+        // Resizing empties the canvas. Draw it again now, inside this same frame, or the page shows a blank map
+        // until the next one is ready (seen as a flash when the cover hands over and the map takes its place).
+        m.redraw();
       const back = backView.current;
       if (back) {
         // After this render's address rewrite and Home framing: then the saved camera, then saving resumes.
