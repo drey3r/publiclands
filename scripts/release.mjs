@@ -21,7 +21,7 @@ const args = new Set(process.argv.slice(2));
 const DRY = args.has("--dry-run"), FULL = args.has("--full");
 const localFile = path.join(root, "release.local.json");
 const local = fs.existsSync(localFile) ? JSON.parse(fs.readFileSync(localFile, "utf8")) : {};
-const PUBLIC = local.public ?? { url: "https://publiclands-map.vercel.app", repo: "drey3r/publiclands" };
+const PUBLIC = local.public ?? { url: "https://publiclands.dev", repo: "drey3r/publiclands" };
 const second = local.second ?? null;
 const doPublic = !args.has("--second-only") && !args.has("--private-only");
 const doSecond = !!second && !args.has("--public-only");

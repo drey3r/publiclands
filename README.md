@@ -7,12 +7,12 @@ all of the code behind it.
 
 ![The map with its instruments: lease sites across California, the list of leases in view, and the layers panel](docs/screenshots/map.jpg)
 
-**[Explore the map](https://publiclands-map.vercel.app)** · **[Build your own](docs/skinning.md)** ·
+**[Explore the map](https://publiclands.dev)** · **[Build your own](docs/skinning.md)** ·
 **[Where the data comes from](DATA_SOURCES.md)** · **[Contribute / get in touch](CONTRIBUTING.md)** (evan@tahoelead.com)
 
 publiclands.dev is an open source side project by Evan Dreyer. The approach grew out of the
 [Tahoe Lead Removal Project](https://tahoelead.com), where years of public-record work came before the removal of
-abandoned cable from Lake Tahoe. About and methodology: https://publiclands-map.vercel.app/about
+abandoned cable from Lake Tahoe. About and methodology: https://publiclands.dev/about
 
 ![PRC 944 in 3D: Emerald Bay, Lake Tahoe, from the north side of the bay mouth](docs/screenshots/prc-944-3d.jpg)
 

@@ -3,6 +3,25 @@
 Changes to publiclands.dev, newest first. Data snapshots and
 counts are unchanged unless an entry says otherwise.
 
+## 2026-12-21 · The front panel, second pass; publiclands.dev is the address
+
+**Data:** unchanged.
+
+- **The address is https://publiclands.dev.** Links, the share image's address and the README point there. The
+  vercel.app address still works.
+- **The front panel says less.** No line under the name. The first pill reads *The open map*. On the first page
+  *Explore the map* is a wide button under BUILD YOUR MAP, above the six switches, and the Quick view is gone from
+  the panel (the layers panel keeps its own). New wording on *Our aspirations* and its Tahoe card; *Elements* is the
+  six cards alone; *Build your own* opens with "The map and data are open source."
+- **The panel fits its page.** It is as tall as each page needs and eases from one height to the next; on a phone it
+  is no taller than its page.
+- **No flash on Explore.** The panel and the vignette now lift and fade as intended (they had been going in one
+  frame), and the map no longer blanks for a moment when it takes its place beside the list. On a phone the bottom
+  sheet no longer drops and slides back.
+- **Arriving.** The panel is there first; the map comes out of a pale mist behind it once it has drawn. The clouds
+  ease in over a second instead of arriving at once (on every address, not only the front). With reduced motion the
+  mist is a plain fade.
+
 ## 2026-12-20 · The front panel, and a new name: publiclands.dev
 
 **Data:** unchanged.
