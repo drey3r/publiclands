@@ -5,12 +5,12 @@
 import type { Module } from "@/layers/types";
 
 export const COVER = {
-  /** The wordmark is the theme's app name (themes/<name>/theme.json "brand"); a ".xyz" ending is drawn in the accent colour. */
-  tagline: "An open map of California's public lands, and the code behind it.",
+  /** The wordmark is the theme's app name (themes/<name>/theme.json "brand"); a ".xyz" ending is drawn in the accent colour.
+   *  Nothing is written under it. (The description search engines and link previews show is in app/layout.tsx.) */
   footnote: "Open source · built from public records",
   /** The four pages, in order. */
   pages: [
-    { key: "explore", label: "Explore the map", icon: "mountain" },
+    { key: "explore", label: "The open map", icon: "mountain" },
     { key: "aspirations", label: "Our aspirations", icon: "poppy" },
     { key: "elements", label: "Elements", icon: "layers" },
     { key: "build", label: "Build your own", icon: "arrange" },
@@ -18,7 +18,6 @@ export const COVER = {
 
   explore: {
     eyebrow: "Build your map",
-    line: "Choose what you want to see, then step in. You can change all of it once you're there.",
     /** The short line under each module's name. A module not listed here shows its own line from the layers panel. */
     tiles: {
       leases: "State lease sites",
@@ -28,9 +27,6 @@ export const COVER = {
       nature: "Listed species",
       water: "High and low water lines",
     } as Partial<Record<Module, string>>,
-    quickView: "Quick view",
-    /** Shown in the Quick view menu when the switches match none of the saved views. */
-    quickViewOwn: "Your own mix",
     button: "Explore the map",
   },
 
@@ -38,21 +34,18 @@ export const COVER = {
     eyebrow: "Our aspirations",
     headline: "A public platform for people who want to build public lands projects.",
     body: [
-      "Public lands belong to everyone, and the records about them should be just as easy to reach. publiclands.dev puts the leases, the land, the agencies and the living things on one map, built from open data, with every source shown and all of the code open for anyone to check or reuse.",
-      "It is an open source side project. Take it somewhere we haven't.",
+      "Public lands belong to everyone, but the information and data about them is spread out. We put the leases, the land, the agencies and the living things on one map, built from open data. Every source is shown and all of the code is open for anyone to check or reuse.",
     ],
     tahoe: {
       /** The picture is themes/<name>/cover/tahoe-lead.png; without it these words stand in. */
       logoAlt: "Tahoe Lead Removal Project",
       title: "Built on what we learned at Lake Tahoe",
-      body: "The Tahoe Lead Removal Project spent years in the public record before more than six miles of abandoned lead-sheathed cable came out of the lake. This map is that approach, made reusable.",
+      body: "The Tahoe Lead Removal Project uncovered that more than six miles of abandoned lead-sheathed cable were left for decades in violation of the lease they had secured of our public lands.",
       link: { label: "tahoelead.com", href: "https://tahoelead.com" },
     },
   },
 
   elements: {
-    eyebrow: "Elements",
-    line: "What the map is made of today. Every layer is a public record with its source attached.",
     /** One or two lines for each module. A module not listed here shows its own line from the layers panel. */
     cards: {
       leases: "{leases} State Lands Commission lease sites, each one a file you can open, plus the State's offshore oil and gas leases, wells and marine oil terminals.",
@@ -68,7 +61,7 @@ export const COVER = {
 
   build: {
     eyebrow: "Build your own",
-    headline: "The whole map is yours to fork.",
+    headline: "The map and data are open source.",
     body: "The map, the data pipeline and the look are in one public repository. Swap the theme, switch modules off, add your own layers, make it about your watershed or your county.",
     repo: { text: "github.com/drey3r/publiclands", link: "Open the repository" },
     skin: { label: "How to skin it", href: "https://github.com/drey3r/publiclands/blob/main/docs/skinning.md" },

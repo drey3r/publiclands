@@ -96,13 +96,13 @@ land ownership. To add your own layer, see
 ## The cover
 
 The site's bare address (`/`, with nothing after it) opens with a floating panel over the live map: four pages
-(Explore the map, Our aspirations, Elements, Build your own), a strip of art across its head and a few animals. Any
+(The open map, Our aspirations, Elements, Build your own), a strip of art across its head and a few animals. Any
 address that carries a view (a shared link, a lease, a species, a saved view) skips it and opens as the map always
 has. It all lives in `components/cover/`, apart from the map, and its art lives with the theme.
 
 - **Switch it off.** `"cover": false` in `site.config.json` (or leave the line out). The site then opens straight to
   the map, and none of the cover is loaded.
-- **Change the words.** Every word is in one file, `components/cover/content.ts`: the line under the name, the four
+- **Change the words.** Every word is in one file, `components/cover/content.ts`: the four
   page names, each tile's line, each element's description, the form's labels and its replies. Numbers in braces
   (`{leases}`, `{animals}`, `{plants}`, `{kinds}`) are filled in from the data when the page is drawn; do not type
   counts. The name itself is the theme's (`brand.appName`); an ending such as `.dev` is drawn in the accent colour.
@@ -122,8 +122,7 @@ has. It all lives in `components/cover/`, apart from the map, and its art lives 
 - **Change the animals.** `COVER_ANIMALS` at the foot of `content.ts` names four drawings from the creature studio
   (`lib/creatures/studio/animals.js`): one that glides across the screen, one that hops along the ground, one about
   the flowers, one that breaks the water. They hold still for readers who prefer reduced motion.
-- **The modules and the Quick view on its first page** are the layers panel's own (`layers/types.ts`,
-  `layers/presets.ts`): a module switched off in `site.config.json`, or a new one, shows up there with no change here.
+- **The modules on its first page** are the layers panel's own (`layers/types.ts`): a module switched off in `site.config.json`, or a new one, shows up there with no change here.
 - **The form** on "Build your own" posts to a form relay (Web3Forms) when `NEXT_PUBLIC_CONTACT_KEY` is set in the
   deployment's environment, and opens the visitor's own mail app when it is not. The address it writes to is
   `build.form.to` in `content.ts`. A fork should set its own key and its own address.

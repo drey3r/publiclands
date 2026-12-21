@@ -877,7 +877,7 @@ await check("the cover: up at the bare address over the loading map, skipped by 
   assert(await page.evaluate(() => !document.documentElement.dataset.coverStage && !document.querySelector(".cv-root")), "a deep link showed the cover");
 });
 
-await check("the cover: four pages by pill, arrow key and Quick view; an Elements card leads to its tile; the form falls back to the mail app; a phone keeps Explore in reach", async (page) => {
+await check("the cover: four pages by pill and arrow key; Explore above the tiles and no Quick view; an Elements card leads to its tile; the form falls back to the mail app; a phone keeps Explore in reach", async (page) => {
   if (!(await hasCover(page))) { console.log("      (no cover on this site: skipped)"); return; }
   await page.waitForSelector(".cv-panel");
   const tabs = page.locator('.cv-tabs [role="tab"]');
@@ -894,9 +894,10 @@ await check("the cover: four pages by pill, arrow key and Quick view; an Element
   await tap(page, '.cv-el[data-module="water"]');
   await page.waitForFunction(() => document.querySelector("#cover-page").dataset.page === "explore");
   assert(await page.evaluate(() => document.querySelector('.cv-tile[data-module="water"]').dataset.on === "1"), "the Elements card did not switch its module on");
-  // Quick view: the layers panel's own saved views.
-  await page.selectOption("#cover-quick", "leases");
-  await page.waitForFunction(() => { const on = (m) => document.querySelector(`.cv-tile[data-module="${m}"]`).dataset.on === "1"; return on("leases") && !on("lands") && !on("nature"); }, null, { timeout: 3000 }).catch(() => { throw new Error("Quick view 'Leases only' did not set the tiles"); });
+  // The first page: Explore is the wide button above the tiles; the Quick view is the layers panel's alone.
+  const first = await page.evaluate(() => { const b = document.querySelector("#cover-explore").getBoundingClientRect(), t = document.querySelector(".cv-tiles").getBoundingClientRect(); return { above: b.bottom <= t.top, wide: b.width, quick: !!document.querySelector("#cover-quick, .cv-quick") }; });
+  assert(first.above && first.wide >= 400, `Explore is not the wide button above the tiles (${Math.round(first.wide)} px wide, above: ${first.above})`);
+  assert(!first.quick, "the cover still has a Quick view");
   assert((await page.locator('.cv-switch[role="switch"]').count()) >= 3, "the tiles' switches are not switches");
   await page.keyboard.press("Escape");
   assert((await page.locator(".cv-panel").count()) === 1, "Escape took the cover away");
@@ -916,7 +917,7 @@ await check("the cover: four pages by pill, arrow key and Quick view; an Element
   }
 });
 
-await check("the cover on a phone: the panel fills the screen, Explore is in the foot on every page, and the phone map opens as before", async (page) => {
+await check("the cover on a phone: the panel is the screen's width and no taller than it, Explore is in the foot on every page, and the phone map opens as before", async (page) => {
   if (!(await hasCover(page))) { console.log("      (no cover on this site: skipped)"); return; }
   await page.waitForSelector(".cv-panel");
   for (const i of [3, 2, 0]) {
@@ -925,7 +926,7 @@ await check("the cover on a phone: the panel fills the screen, Explore is in the
     const ok = await page.evaluate(() => { const r = document.querySelector("#cover-explore-foot").getBoundingClientRect(); return r.width > 120 && r.top > 0 && r.bottom <= window.innerHeight; });
     assert(ok, `Explore is not on screen on page ${i + 1}`);
   }
-  assert(await page.evaluate(() => { const r = document.querySelector(".cv-panel").getBoundingClientRect(); return r.width >= window.innerWidth - 24 && r.height >= window.innerHeight - 40; }), "the panel does not fill the phone's screen");
+  assert(await page.evaluate(() => { const r = document.querySelector(".cv-panel").getBoundingClientRect(); return r.width >= window.innerWidth - 24 && r.top >= 0 && r.bottom <= window.innerHeight; }), "the panel is not the phone's width, or runs off its screen");
   await tap(page, "#cover-explore-foot");
   await page.waitForFunction(() => !document.documentElement.dataset.coverStage, null, { timeout: 8000 });
   await page.waitForSelector("#sheet-line");

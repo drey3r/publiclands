@@ -1694,12 +1694,9 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
    */
   const explore = useCallback((c: CoverChoice) => {
     setShow((v) => ({ ...v, ...c.on }));
-    setOpenOnly(c.openOnly);
     setFilters((f) => (c.infra === kindsOn(f).size > 0 ? f : allKinds(f, c.infra)));
-    if (c.preset) setArrange(CALIBRATED);
     const live = () => {
       stageTo("off");
-      if (c.frame) fit(c.frame, 10);
       // The search field takes the keys (not on a touch screen, where that would raise the keyboard over the map).
       if (!window.matchMedia("(pointer: coarse)").matches) requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector<HTMLInputElement>("#site-header input")?.focus({ preventScroll: true })));
     };
@@ -1961,7 +1958,6 @@ export default function Explorer({ children }: { children?: React.ReactNode }) {
           modules={coverModules}
           on={show}
           infra={!!show.leases && kindsOn(filters).size > 0}
-          openOnly={openOnly}
           counts={{ leases: all.length || null, animals: speciesCounts.animals, plants: speciesCounts.plants, kinds: EXPLORE_KINDS.length }}
           onExplore={explore}
         />
