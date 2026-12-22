@@ -30,6 +30,13 @@ its own `site.config.json`, its own layers). It is described in `release.local.j
 conflict and names the files, checks that the second site's own pieces are there and are not on `main`, and deploys.
 The `words` list in that file is searched for on `main` (files and commit messages) before anything is pushed.
 
+The second site can list further deployments of the same branch under `also`: the same code with other settings, at
+another address. Each is built, checked and deployed after it, in the same run. One marked `"locked": true` sits
+behind a sign-in. For it the release asks its local build for the six addresses the way an outside visitor would
+and stops, before deploying, unless every one is refused; after deploying it asks the live site the same. If the
+entry has `signIn` and the environment variable it names holds the password (`RELEASE_PASSWORD=… npm run release`),
+the six are then also loaded signed in. The password is never written to a file by the release.
+
 ## Rolling back
 
 **The public map** deploys from `main` on GitHub.

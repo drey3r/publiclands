@@ -8,6 +8,17 @@
     "url": "https://example.vercel.app",
     "env": { "NEXT_PUBLIC_NOINDEX": "1" },
     "onlyThere": ["themes/second", "layers/its-own-layer"],
-    "deploy": "vercel build --prod && vercel deploy --prebuilt --prod"
+    "deploy": "vercel build --prod && vercel deploy --prebuilt --prod",
+    "also": [
+      {
+        "about": "Optional. A further deployment of the same branch: its env is laid over the one above, deploy defaults to the one above. locked: it sits behind a sign-in, so the release requires the six addresses to be refused to a visitor who has not signed in (local build, then live). signIn: with the password in the named environment variable, the six are also loaded signed in.",
+        "name": "Second site, behind a sign-in",
+        "url": "https://example-locked.vercel.app",
+        "env": { "EXAMPLE_SETTING": "1" },
+        "deploy": "vercel build --prod && VERCEL_ORG_ID=team_x VERCEL_PROJECT_ID=prj_x vercel deploy --prebuilt --prod",
+        "locked": true,
+        "signIn": { "path": "/api/sign-in", "env": "RELEASE_PASSWORD" }
+      }
+    ]
   }
 }
